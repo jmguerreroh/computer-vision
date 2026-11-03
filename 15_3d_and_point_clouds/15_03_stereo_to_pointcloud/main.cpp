@@ -58,7 +58,7 @@ constexpr int BLOCK_SIZE = 5;          // SGBM matching window (odd)
 constexpr double FOCAL_PX = 800.0;     // Focal length in pixels
 constexpr double BASELINE_M = 0.06;    // Distance between cameras (6 cm)
 // Default depth limit, overridable with --maxz. Its unit is whatever Q uses:
-// metres with the assumed rig below, calibration-pattern units with --calib.
+// meters with the assumed rig below, calibration-pattern units with --calib.
 constexpr float MAX_Z = 10.0f;
 }
 
@@ -134,7 +134,7 @@ int main(int argc, char ** argv)
     "{@right | ../../data/aloeR.jpg | Right image of the stereo pair}"
     "{calib c | | Optional stereo_calibration.yml written by 14_03. With it the "
     "pair is rectified and the cloud is metric; without it the scale is arbitrary}"
-    "{maxz | 10.0 | Discard points beyond this Z, in the units of Q: metres with "
+    "{maxz | 10.0 | Discard points beyond this Z, in the units of Q: meters with "
     "the assumed rig, calibration-pattern units with --calib}"
     "{out o | cloud.ply | Where to write the resulting point cloud}");
   if (parser.has("help")) {
@@ -233,7 +233,7 @@ int main(int argc, char ** argv)
     // Q(2,3) is the focal length in pixels. Q(3,2) is -1/Tx, and for a
     // left-right rig Tx = -baseline, so the baseline is 1/Q(3,2). Both come in
     // the units of the calibration pattern, so if the squares were measured in
-    // millimetres the cloud comes out in millimetres.
+    // millimeters the cloud comes out in millimeters.
     std::cout << "Q read from " << calib_file << std::endl;
     std::cout << "  focal   = " << Q.at<double>(2, 3) << " px" << std::endl;
     std::cout << "  baseline= " << (Q.at<double>(3, 2) != 0.0 ?
@@ -297,7 +297,7 @@ int main(int argc, char ** argv)
   if (saved == 0) {
     std::cout << "No point survived the filters. Every pixel was either unmatched "
               << "or beyond\nthe " << max_z << " limit of --maxz, "
-              << "which is expressed in the units of Q: metres\nwith the assumed "
+              << "which is expressed in the units of Q: meters\nwith the assumed "
               << "rig, and whatever the calibration pattern used with --calib."
               << std::endl;
   }

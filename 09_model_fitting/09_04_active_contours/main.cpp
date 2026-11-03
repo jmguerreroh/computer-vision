@@ -7,7 +7,7 @@
  *       continuity (keeps the points evenly spaced), curvature (keeps the
  *       curve smooth, like a rod) and image (pulls the curve to strong
  *       gradients). The greedy algorithm moves one point at a time to the
- *       position of lowest energy in its m x m neighbourhood, and stops when
+ *       position of lowest energy in its m x m neighborhood, and stops when
  *       almost no point moves.
  *       The curvature term rounds the corners of the object. The second run
  *       keeps them: where the curve has a sharp turn over a strong edge, the
@@ -27,7 +27,7 @@
 namespace
 {
 constexpr int POINTS = 80;            // points of the curve
-constexpr int NEIGHBOURHOOD = 5;      // side m of the window each point examines
+constexpr int NEIGHBORHOOD = 5;      // side m of the window each point examines
 constexpr int MAX_ITERATIONS = 400;
 constexpr double STOP_FRACTION = 0.02;    // T1: stop when fewer points move
 constexpr double CORNER_CURVATURE = 0.25; // T2: minimum turn to be a corner
@@ -41,9 +41,9 @@ constexpr double IMAGE_MIN_RANGE = 0.02;  // see normalizeTerm
 constexpr double SIGMA = 10.0;
 constexpr int KERNEL = 61;
 
-// The three terms of a neighbourhood are measured in different units, so each
+// The three terms of a neighborhood are measured in different units, so each
 // one is brought to [0, 1] before its weight is applied. With min_range, a
-// neighbourhood whose values hardly change is not stretched to the whole
+// neighborhood whose values hardly change is not stretched to the whole
 // interval: it is the precaution of Williams and Shah with the image term,
 // because far from the edges the gradient only varies with the noise, and
 // stretched to [0, 1] it would weigh as much as a real edge, so the curve
@@ -74,13 +74,13 @@ double turn(const std::vector<cv::Point2f> & curve, int i)
 }
 
 // One iteration of the greedy algorithm: every point, in order, moves to the
-// position of lowest energy in its neighbourhood. Returns how many moved
+// position of lowest energy in its neighborhood. Returns how many moved
 int greedyIteration(
   std::vector<cv::Point2f> & curve, const cv::Mat & edge_strength,
   double alpha, const std::vector<double> & beta, double gamma)
 {
   const int n = static_cast<int>(curve.size());
-  const int half = NEIGHBOURHOOD / 2;
+  const int half = NEIGHBORHOOD / 2;
 
   // Mean spacing between consecutive points, which continuity asks every
   // point to keep with the previous one
@@ -116,7 +116,7 @@ int greedyIteration(
         const double gap = spacing - cv::norm(c - previous);
         continuity.push_back(gap * gap);
         // Curvature: squared second difference, small when c is halfway
-        // between its two neighbours
+        // between its two neighbors
         const cv::Point2f s = previous - 2 * c + next;
         curvature.push_back(s.x * s.x + s.y * s.y);
         // Image: minus the edge strength, so that strong edges have low energy
@@ -164,7 +164,7 @@ std::vector<bool> findCorners(
 // Runs greedy iterations until fewer than T1 N points move, or the maximum
 // is reached. Returns how many were run.
 // The greedy algorithm can also end in a cycle: a few points jump between two
-// neighbouring cells, back and forth, and the count of moved points never goes
+// neighboring cells, back and forth, and the count of moved points never goes
 // below T1 N. When the curve is back where it was two iterations ago it has
 // reached that cycle, and it stops as well
 int evolve(
@@ -287,7 +287,7 @@ int main(int argc, char ** argv)
   // are only looked for once the curve lies on the outline. Earlier, any bend
   // of the moving curve could be taken for a corner and lose its stiffness.
   // They are looked for once: recomputed at every iteration, a point that
-  // gains or loses its corner mark changes the energy of its neighbours, and
+  // gains or loses its corner mark changes the energy of its neighbors, and
   // the curve can keep oscillating there without ever stopping
   std::vector<cv::Point2f> cornered = plain;
   const std::vector<bool> corners = findCorners(cornered, edge_strength);

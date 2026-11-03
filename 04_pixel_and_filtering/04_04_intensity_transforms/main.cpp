@@ -4,8 +4,8 @@
  * @author José Miguel Guerrero Hernández
  *
  * This example demonstrates:
- * - Gamma correction: s = r^gamma, with r normalised to [0, 1]
- * - Logarithmic transform: s = log(1 + r), normalised so that s(1) = 1
+ * - Gamma correction: s = r^gamma, with r normalized to [0, 1]
+ * - Logarithmic transform: s = log(1 + r), normalized so that s(1) = 1
  * - Look-up tables: why they are the way to apply any per-pixel function
  *
  * @note An 8-bit image has only 256 possible input values, so a per-pixel

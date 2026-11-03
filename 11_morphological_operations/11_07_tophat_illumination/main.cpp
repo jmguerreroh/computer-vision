@@ -6,7 +6,7 @@
  * @note The problem this solves: global thresholding (10_01_threshold)
  *          assumes the object and the background are separated by ONE
  *          intensity value for the whole image. With uneven lighting that is
- *          false, and Otsu binarises half the picture instead of the ink.
+ *          false, and Otsu binarizes half the picture instead of the ink.
  *
  *          Grayscale morphology fixes it:
  *            opening  = background WITHOUT the bright details smaller than SE
@@ -85,7 +85,7 @@ void topHat(int, void *)
   const int morph_size = cv::getTrackbarPos(Config::TRACKBAR_KERNEL, Config::WINDOW_NAME);
 
   // An ellipse is the usual choice here: it has no privileged direction, so
-  // it does not favour horizontal or vertical strokes
+  // it does not favor horizontal or vertical strokes
   const cv::Mat element = cv::getStructuringElement(
     cv::MORPH_ELLIPSE,
     cv::Size(2 * morph_size + 1, 2 * morph_size + 1));
@@ -184,7 +184,7 @@ int main(int argc, char ** argv)
             << "% of the image" << std::endl;
   std::cout << "Anything far above the real amount of ink means Otsu has"
             << std::endl;
-  std::cout << "binarised the SHADOW, not the writing." << std::endl;
+  std::cout << "binarized the SHADOW, not the writing." << std::endl;
 
   // Create the display window
   cv::namedWindow(Config::WINDOW_NAME, cv::WINDOW_AUTOSIZE);

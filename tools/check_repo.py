@@ -150,7 +150,7 @@ def main():
     # 4b. Every bare NN_MM citation points at the example the comment describes.
     # Check 4 does not reach these: it requires the full name (NN_MM_something),
     # and a bare citation does not carry it. As a result the renumbering left 57
-    # of 61 citations pointing at the neighbouring example without anything
+    # of 61 citations pointing at the neighboring example without anything
     # failing, because the shifted number ALSO exists: the reader landed on a
     # real example, but about something else, and neither the compiler nor this
     # script said a word.
@@ -253,7 +253,7 @@ def main():
     # with that. It is the same defect as 4b, and it hid right next to it: the
     # renumbering shifted the chapters and the NN_MM citations of other
     # examples were fixed, but not the loose chapter numbers, which are a
-    # different thing. 22 of 33 pointed at the neighbouring chapter. Two gave
+    # different thing. 22 of 33 pointed at the neighboring chapter. Two gave
     # themselves away, because the example number was right and the chapter
     # number was not: "are chapter 11 (12_01_region_moments)" and
     # "Chapter 10 (11_06_flood_fill)".

@@ -21,7 +21,7 @@
  *          lets the image be rotated, which is the fastest way to see the
  *          weak point of the method: the mask is RIGID. On the unrotated
  *          square each mask fires exactly once, on the right corner. Rotate
- *          it and the count goes haywire: the rasterised edges become
+ *          it and the count goes haywire: the rasterized edges become
  *          staircases, some of their steps look exactly like the pattern,
  *          and by 10 degrees the real corner of the square is lost.
  */
@@ -46,7 +46,7 @@ const char * TRACKBAR_ANGLE = "Rotation (deg)";
 /**
  * @brief The four corner masks
  *
- * Top-left corner: the three neighbours above and the three to the left must
+ * Top-left corner: the three neighbors above and the three to the left must
  * be background, and the 2x2 block that starts at the pixel must be object.
  * The other three are the same mask rotated by 90 degrees.
  */
@@ -76,7 +76,7 @@ HitMissApp app;
  * @param degrees Rotation angle
  * @return Rotated binary image
  *
- * INTER_NEAREST is mandatory here: any interpolation would produce grey
+ * INTER_NEAREST is mandatory here: any interpolation would produce gray
  * pixels along the edges, and the image would stop being binary.
  */
 cv::Mat rotateBinary(const cv::Mat & src, int degrees)
@@ -85,8 +85,8 @@ cv::Mat rotateBinary(const cv::Mat & src, int degrees)
     return src.clone();
   }
 
-  const cv::Point2f centre(src.cols / 2.0f, src.rows / 2.0f);
-  const cv::Mat rotation = cv::getRotationMatrix2D(centre, degrees, 1.0);
+  const cv::Point2f center(src.cols / 2.0f, src.rows / 2.0f);
+  const cv::Mat rotation = cv::getRotationMatrix2D(center, degrees, 1.0);
 
   cv::Mat rotated;
   cv::warpAffine(src, rotated, rotation, src.size(), cv::INTER_NEAREST);

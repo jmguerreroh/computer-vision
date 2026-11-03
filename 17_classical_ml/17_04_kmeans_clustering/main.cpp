@@ -100,7 +100,7 @@ int main(int argc, char ** argv)
     // K-Means partitions N samples into K clusters by alternating two steps:
     //   E-step: assign each sample to its nearest centroid (Euclidean distance).
     //   M-step: recompute each centroid as the mean of all assigned samples.
-    // The algorithm minimises the within-cluster sum of squared distances
+    // The algorithm minimizes the within-cluster sum of squared distances
     // (inertia), which equals the compactness value returned below.
     //
     // Parameters used:

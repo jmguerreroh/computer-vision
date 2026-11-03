@@ -1,10 +1,10 @@
 # Chains the depth_image_proc nodes described in Chapter 19 so that a raw depth
-# image plus a colour image come out as a coloured point cloud on
+# image plus a color image come out as a colored point cloud on
 # /stereo/points, which is the input pcl_demo expects.
 #
 #   depth 16UC1, mm --convert_metric--> 32FC1, m --+
 #                                                  +--> point_cloud_xyzrgb --> /stereo/points
-#   colour image ----------------------------------+
+#   color image ----------------------------------+
 #
 # Both stages exist as standalone nodes, so this file adds no code: it only
 # fixes the remappings that would otherwise have to be typed by hand.
@@ -25,22 +25,22 @@ def generate_launch_description():
     arguments = [
         DeclareLaunchArgument(
             'depth_topic', default_value='/stereo/depth',
-            description='Raw depth image, 16UC1 in millimetres'),
+            description='Raw depth image, 16UC1 in millimeters'),
         DeclareLaunchArgument(
             'depth_info_topic', default_value='/stereo/camera_info',
             description='CameraInfo of the depth camera'),
         DeclareLaunchArgument(
             'rgb_topic', default_value='/color/image',
-            description='Rectified colour image, already registered on the depth one'),
+            description='Rectified color image, already registered on the depth one'),
         DeclareLaunchArgument(
             'rgb_info_topic', default_value='/color/camera_info',
-            description='CameraInfo of the colour camera'),
+            description='CameraInfo of the color camera'),
         DeclareLaunchArgument(
             'points_topic', default_value='/stereo/points',
             description='Resulting XYZRGB cloud'),
     ]
 
-    # Raw units to metres. The rest of the chain only works on 32FC1.
+    # Raw units to meters. The rest of the chain only works on 32FC1.
     convert_metric = Node(
         package='depth_image_proc',
         executable='convert_metric_node',
@@ -53,7 +53,7 @@ def generate_launch_description():
         output='screen',
     )
 
-    # Back-projection with K plus the colour of the homologous pixel.
+    # Back-projection with K plus the color of the homologous pixel.
     point_cloud_xyzrgb = Node(
         package='depth_image_proc',
         executable='point_cloud_xyzrgb_node',

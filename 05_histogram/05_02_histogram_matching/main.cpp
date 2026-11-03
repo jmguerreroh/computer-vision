@@ -149,7 +149,7 @@ cv::Mat buildMatchingLUT(const cv::Mat & source, const cv::Mat & reference)
 }
 
 /**
- * @brief Number of distinct grey levels present in an image
+ * @brief Number of distinct gray levels present in an image
  *
  * The matching, like the equalization, merges levels: it can only reorder
  * what is already there, never create new values.
@@ -241,7 +241,7 @@ int main(int argc, char ** argv)
   std::cout << std::string(table_width, '-') << std::endl;
 
   // The price paid: levels are merged, never created
-  std::cout << "\nDistinct grey levels: source " << countLevels(source)
+  std::cout << "\nDistinct gray levels: source " << countLevels(source)
             << " -> result " << countLevels(result)
             << " (reference has " << countLevels(reference) << ")" << std::endl;
   std::cout << "Matching redistributes the levels that exist, it does not "

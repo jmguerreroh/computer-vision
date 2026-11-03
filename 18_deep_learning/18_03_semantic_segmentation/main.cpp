@@ -6,10 +6,10 @@
  * This example demonstrates:
  * - cv::dnn::readNetFromONNX() with a segmentation network, whose output is
  *   not a list of boxes but a score map: 21 x H x W
- * - The preprocessing a torchvision model expects, normalisation included,
+ * - The preprocessing a torchvision model expects, normalization included,
  *   which blobFromImage cannot do on its own
  * - Turning the score volume into a label image with an argmax per pixel
- * - The PASCAL VOC colour palette, and blending the mask with the photo
+ * - The PASCAL VOC color palette, and blending the mask with the photo
  *
  * Detection (18_01, 18_02) answers "what is there and roughly where".
  * Semantic segmentation answers the same question PIXEL BY PIXEL: every
@@ -84,7 +84,7 @@ const char * MODEL = "../../data/models/deeplabv3/deeplabv3_mobilenetv3.onnx";
 const char * CLASSES = "../../data/models/deeplabv3/voc.names";
 constexpr int INPUT_SIZE = 384;      // The size the model was exported with
 // ImageNet statistics: every torchvision model was trained on inputs
-// normalised with these, and feeding it anything else quietly ruins the result
+// normalized with these, and feeding it anything else quietly ruins the result
 const cv::Scalar MEAN(0.485, 0.456, 0.406);
 const cv::Scalar STD(0.229, 0.224, 0.225);
 constexpr double OVERLAY = 0.55;     // Weight of the mask over the photo
@@ -111,8 +111,8 @@ std::vector<std::string> loadClassNames(const std::string & path)
 /**
  * @brief The PASCAL VOC palette, generated the way the dataset defines it
  *
- * The colour of class i comes from interleaving the bits of i, which is why
- * consecutive classes get very different colours. Hardcoding the 21 triplets
+ * The color of class i comes from interleaving the bits of i, which is why
+ * consecutive classes get very different colors. Hardcoding the 21 triplets
  * would work too, but this is the actual rule.
  */
 std::vector<cv::Vec3b> vocPalette(int num_classes)
@@ -133,7 +133,7 @@ std::vector<cv::Vec3b> vocPalette(int num_classes)
 }
 
 /**
- * @brief Builds the input blob with the normalisation torchvision expects
+ * @brief Builds the input blob with the normalization torchvision expects
  *
  * blobFromImage computes scalefactor * (pixel - mean), which covers the
  * division by 255 and the subtraction of the mean, but it has no per-channel
@@ -250,7 +250,7 @@ int main(int argc, char ** argv)
     const double ms = (static_cast<double>(cv::getTickCount()) - tick) /
       cv::getTickFrequency() * 1000.0;
 
-    // ---- From scores to labels, and from labels to colour --------------
+    // ---- From scores to labels, and from labels to color --------------
     int num_classes = 0;
     cv::Mat labels = argmaxPerPixel(scores, num_classes);
 
@@ -259,17 +259,17 @@ int main(int argc, char ** argv)
     // between class 7 and class 15 would invent class 11
     cv::resize(labels, labels, frame.size(), 0, 0, cv::INTER_NEAREST);
 
-    cv::Mat coloured(frame.size(), CV_8UC3);
+    cv::Mat colored(frame.size(), CV_8UC3);
     for (int y = 0; y < labels.rows; ++y) {
       const uchar * row = labels.ptr<uchar>(y);
-      cv::Vec3b * out = coloured.ptr<cv::Vec3b>(y);
+      cv::Vec3b * out = colored.ptr<cv::Vec3b>(y);
       for (int x = 0; x < labels.cols; ++x) {
         out[x] = palette[row[x]];
       }
     }
 
     cv::Mat blended;
-    cv::addWeighted(coloured, Config::OVERLAY, frame, 1.0 - Config::OVERLAY, 0.0,
+    cv::addWeighted(colored, Config::OVERLAY, frame, 1.0 - Config::OVERLAY, 0.0,
       blended);
 
     // ---- What came out, in numbers -------------------------------------
@@ -286,9 +286,9 @@ int main(int argc, char ** argv)
       }
       std::cout << "  " << std::setw(12) << std::left << classes[c] << " "
                 << std::setprecision(1) << share << " %" << std::endl;
-      // Legend on the image, in the colour the mask uses for that class
-      const cv::Scalar colour(palette[c][0], palette[c][1], palette[c][2]);
-      cv::rectangle(blended, cv::Rect(10, 10 + 22 * legend_line, 16, 16), colour,
+      // Legend on the image, in the color the mask uses for that class
+      const cv::Scalar color(palette[c][0], palette[c][1], palette[c][2]);
+      cv::rectangle(blended, cv::Rect(10, 10 + 22 * legend_line, 16, 16), color,
         cv::FILLED);
       cv::putText(blended, classes[c], cv::Point(32, 24 + 22 * legend_line),
         cv::FONT_HERSHEY_SIMPLEX, fontFor(blended, 0.5), cv::Scalar(255, 255, 255), 1, cv::LINE_AA);
@@ -296,7 +296,7 @@ int main(int argc, char ** argv)
     }
 
     showFit(Config::WINDOW_NAME, blended);
-    showFit("Label map", coloured);
+    showFit("Label map", colored);
 
     const int key = cv::waitKey(cap.get(cv::CAP_PROP_FRAME_COUNT) > 1 ? 1 : 0);
     if (key == 'q' || key == 27) {

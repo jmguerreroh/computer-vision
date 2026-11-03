@@ -45,9 +45,9 @@
 namespace
 {
 
-// Every length is in millimetres. Keeping a single unit everywhere avoids the
+// Every length is in millimeters. Keeping a single unit everywhere avoids the
 // conversion mistakes that this kind of formula invites, and the printing
-// function is the only place where metres appear
+// function is the only place where meters appear
 struct DepthOfField
 {
   double near_limit;

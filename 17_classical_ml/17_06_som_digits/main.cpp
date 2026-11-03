@@ -7,11 +7,11 @@
  * - A SOM implemented by hand: OpenCV has no self-organizing map, and the
  *   algorithm is short enough that writing it is the best way to see it
  * - The two decaying schedules that make it work: learning rate and
- *   neighbourhood radius
+ *   neighborhood radius
  * - Reading the trained map: every neuron is a codebook vector, and drawing
  *   it as a 20x20 image turns the map into an atlas of the dataset
  * - Measuring what the map is worth: quantization error, its accuracy when
- *   used as a classifier, and how many neighbouring neurons disagree
+ *   used as a classifier, and how many neighboring neurons disagree
  *
  * The dataset and the train/test split are the same as 17_03, so the accuracy
  * printed here can be put next to the KNN and SVM of that example. The
@@ -20,7 +20,7 @@
  * close. That compression is the point.
  *
  * What to look for in the map window: digits that look alike land in
- * neighbouring cells, because the update drags the whole neighbourhood of the
+ * neighboring cells, because the update drags the whole neighborhood of the
  * winner and not only the winner. No other clustering method guarantees that.
  */
 
@@ -46,7 +46,7 @@ constexpr int MAP_COLS = 12;
 constexpr int EPOCHS = 50;          // About ten seconds of training
 constexpr double ALPHA_INITIAL = 0.5;    // Learning rate at the start...
 constexpr double ALPHA_FINAL = 0.01;     // ...and at the end
-constexpr double SIGMA_FINAL = 0.6;      // Final neighbourhood radius, in cells
+constexpr double SIGMA_FINAL = 0.6;      // Final neighborhood radius, in cells
 constexpr int ZOOM = 3;                  // Scale of the map window
 constexpr uint64_t SEED = 7;             // Fixed: the run is reproducible
 }
@@ -88,7 +88,7 @@ void buildDataset(
  * @param sample Row vector with the features
  * @param distance Output, the distance to that neuron
  *
- * This is the competitive step, and it is a plain nearest-neighbour search.
+ * This is the competitive step, and it is a plain nearest-neighbor search.
  * The squared distance is enough to compare, but the square root is kept
  * because the quantization error is reported in the units of the data.
  */
@@ -145,7 +145,7 @@ int main(int argc, char ** argv)
             << " = " << num_neurons << " neurons" << std::endl;
 
   // ========================================
-  // Initialisation
+  // Initialization
   // ========================================
   // Each codebook starts as a copy of a random training sample. Starting from
   // real data instead of noise costs nothing and avoids dead neurons, the ones
@@ -160,7 +160,7 @@ int main(int argc, char ** argv)
   // Training
   // ========================================
   // Two things decay with time, and both must: the learning rate, so the map
-  // settles instead of chasing the last sample, and the neighbourhood radius,
+  // settles instead of chasing the last sample, and the neighborhood radius,
   // which starts covering half the map (that is what unfolds it globally) and
   // ends below one cell (that is what refines each neuron on its own)
   const double sigma_initial = std::max(Config::MAP_ROWS, Config::MAP_COLS) / 2.0;
@@ -186,7 +186,7 @@ int main(int argc, char ** argv)
       const int winner_row = winner / Config::MAP_COLS;
       const int winner_col = winner % Config::MAP_COLS;
 
-      // Cooperative step: the winner and its neighbours move towards the
+      // Cooperative step: the winner and its neighbors move towards the
       // sample, by an amount that falls off as a Gaussian ON THE MAP, not in
       // the feature space. That is what preserves the topology
       for (int j = 0; j < num_neurons; ++j) {
@@ -207,7 +207,7 @@ int main(int argc, char ** argv)
             << " s (" << Config::EPOCHS << " epochs)" << std::endl;
 
   // ========================================
-  // Labelling the map
+  // Labeling the map
   // ========================================
   // The SOM is UNSUPERVISED: it never saw a label. Labels are used only now,
   // to read the result: each neuron takes the majority digit among the
@@ -266,8 +266,8 @@ int main(int argc, char ** argv)
       if (here < 0) {
         continue;
       }
-      const int neighbours[2][2] = {{r, c + 1}, {r + 1, c}};
-      for (const auto & n : neighbours) {
+      const int neighbors[2][2] = {{r, c + 1}, {r + 1, c}};
+      for (const auto & n : neighbors) {
         if (n[0] >= Config::MAP_ROWS || n[1] >= Config::MAP_COLS) {
           continue;
         }
@@ -291,7 +291,7 @@ int main(int argc, char ** argv)
             << quantization_error << std::endl;
   std::cout << "Accuracy on the TEST set (label of the winning neuron): "
             << std::setprecision(2) << accuracy << " %" << std::endl;
-  std::cout << "Neighbouring neurons with different digits: " << borders << " of "
+  std::cout << "Neighboring neurons with different digits: " << borders << " of "
             << adjacencies << std::endl;
   std::cout << "The digits that touch the most on the map: " << pair.y << " and "
             << pair.x << " (" << static_cast<int>(most) << " frontiers)" << std::endl;

@@ -188,7 +188,7 @@ int main(int argc, char ** argv)
 
   // F is only defined up to scale (x'^T F x = 0 does not change if F is
   // multiplied by anything), and findFundamentalMat returns it with whatever
-  // scale the estimation produced. Normalising makes the printed matrix and
+  // scale the estimation produced. Normalizing makes the printed matrix and
   // the algebraic residual below comparable between one pair and the next.
   // Epipolar lines, distances and epipoles do not depend on this scale
   fundamental /= cv::norm(fundamental);
@@ -233,7 +233,7 @@ int main(int argc, char ** argv)
 
     // The constraint itself, x'^T F x, which should be zero. It is an
     // ALGEBRAIC residual: it has no units and it only means something once F
-    // is normalised, which is why the distance in pixels above is the number
+    // is normalized, which is why the distance in pixels above is the number
     // to trust
     const cv::Mat x = (cv::Mat_<double>(3, 1) << inliers_left[i].x, inliers_left[i].y, 1.0);
     const cv::Mat xp = (cv::Mat_<double>(3, 1) << inliers_right[i].x, inliers_right[i].y, 1.0);
@@ -270,7 +270,7 @@ int main(int argc, char ** argv)
             << (cv::Rect(cv::Point(), right.size()).contains(epipole_right) ?
     "  inside the image" : "  OUTSIDE the image") << std::endl;
   std::cout << "Both epipoles sit on the direction of the baseline, far from "
-    "the centre\nof the frame. Getting them near the middle of the image takes "
+    "the center\nof the frame. Getting them near the middle of the image takes "
     "a very\nconvergent pair, with each camera looking towards the other."
             << std::endl;
 

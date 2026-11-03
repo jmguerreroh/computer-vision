@@ -10,7 +10,7 @@
  *   1. Scale space: the image is blurred with Gaussians of growing sigma,
  *      grouped in octaves
  *   2. Difference of Gaussians (DoG): keypoints are the extrema in space AND
- *      scale, each value compared with its 26 neighbours. Low-contrast extrema
+ *      scale, each value compared with its 26 neighbors. Low-contrast extrema
  *      and those lying on an edge are discarded
  *   3. Orientation: the dominant direction of the gradient histogram around
  *      the point

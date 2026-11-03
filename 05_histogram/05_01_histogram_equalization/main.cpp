@@ -294,7 +294,7 @@ int main(int argc, char ** argv)
   cv::equalizeHist(gray, gray_eq);
   clahe->apply(gray, gray_clahe);
 
-  std::cout << "\nDistinct grey levels" << std::endl;
+  std::cout << "\nDistinct gray levels" << std::endl;
   std::cout << "  original: " << countLevels(gray) << std::endl;
   std::cout << "  global equalization: " << countLevels(gray_eq) << std::endl;
   std::cout << "  CLAHE: " << countLevels(gray_clahe) << std::endl;

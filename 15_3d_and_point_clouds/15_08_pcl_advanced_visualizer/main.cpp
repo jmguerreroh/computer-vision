@@ -154,7 +154,7 @@ pcl::visualization::PCLVisualizer::Ptr rgbVis(pcl::PointCloud<pcl::PointXYZRGB>:
  * @param cloud Input point cloud to visualize
  * @return Pointer to the PCL visualizer
  */
-pcl::visualization::PCLVisualizer::Ptr customColourVis(
+pcl::visualization::PCLVisualizer::Ptr customColorVis(
   pcl::PointCloud<pcl::PointXYZ>::ConstPtr cloud)
 {
   // Open 3D viewer and add point cloud
@@ -428,7 +428,7 @@ int main(int argc, char ** argv)
   std::cout << "Generating synthetic point cloud..." << std::endl;
   std::cout << "    Creating 3D elliptical helix" << std::endl;
   std::cout << "    Applying color gradient (R-G-B)" << std::endl;
-  // We're going to make an ellipse extruded along the z-axis. The colour for
+  // We're going to make an ellipse extruded along the z-axis. The color for
   // the XYZRGB cloud will gradually go from red to green to blue.
   std::uint8_t r(255), g(15), b(15);
   for (float z(-1.0); z <= 1.0; z += 0.05) {
@@ -494,7 +494,7 @@ int main(int argc, char ** argv)
   } else if (rgb) {
     viewer = rgbVis(point_cloud_ptr);
   } else if (custom_c) {
-    viewer = customColourVis(basic_cloud_ptr);
+    viewer = customColorVis(basic_cloud_ptr);
   } else if (normals) {
     viewer = normalsVis(point_cloud_ptr, cloud_normals2);
   } else if (shapes) {

@@ -13,7 +13,7 @@ Steps, in order (select some with --steps):
             transport_demo  the same through image_transport
             sync_demo       left and right with close stamps, both windows open
             pcl_demo        XYZRGB cloud in, the same points out, same header
-            launch_demo     depth + colour + camera_info in, cloud out, and
+            launch_demo     depth + color + camera_info in, cloud out, and
                             pcl_demo consuming it: the chain of the chapter
 
 It runs inside the image of tools/ci/Dockerfile.ros2:
@@ -331,7 +331,7 @@ def smoke_child():
                 W * H, W, H, pts.width * pts.height)
         names = [f.name for f in pts.fields]
         if 'rgb' not in names:
-            return 'cloud without colour: fields %s' % names
+            return 'cloud without color: fields %s' % names
 
     scenario('launch_demo: depth to cloud, consumed by pcl_demo',
              [['ros2', 'launch', 'launch_demo', 'depth_processing.launch.py'],

@@ -49,7 +49,7 @@ constexpr int MAX_CLUSTER = 100000;
 }
 
 /**
- * @brief A distinct colour per cluster, so the viewer shows them apart
+ * @brief A distinct color per cluster, so the viewer shows them apart
  */
 std::vector<std::array<double, 3>> palette()
 {
@@ -153,7 +153,7 @@ int main(int argc, char ** argv)
   // ========================================
   // Two points belong to the same object if a chain of points joins them in
   // which no step is longer than the tolerance. Without the KdTree the
-  // neighbour search would be quadratic and this step alone would dominate the
+  // neighbor search would be quadratic and this step alone would dominate the
   // runtime.
   pcl::search::KdTree<PointT>::Ptr tree(new pcl::search::KdTree<PointT>);
   tree->setInputCloud(rest);

@@ -80,7 +80,7 @@ constexpr double BILATERAL_SIGMA_SPACE_DIVISOR = 2.0;       // Coordinate space 
  * @param caption Text message to display
  * @return true if user pressed a key (to exit), false otherwise
  *
- * cv::getTextSize measures the text so the caption can be centred and, if it
+ * cv::getTextSize measures the text so the caption can be centerd and, if it
  * still does not fit across the image, written smaller. Starting it at a fixed
  * fraction of the width left the longest caption running off the right edge
  */

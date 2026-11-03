@@ -281,7 +281,7 @@ static void findDecisionBoundarySVM(double C)
  * @brief Decision Tree decision boundary.
  *
  * Recursively partitions the feature space with axis-aligned splits that
- * maximise class purity (Gini or entropy). Key parameters:
+ * maximize class purity (Gini or entropy). Key parameters:
  *   maxDepth=8         : limits tree height to prevent overfitting.
  *   minSampleCount=2   : a node is not split if it has fewer than 2 samples.
  *   CVFolds=0          : disables cross-validation pruning (faster).

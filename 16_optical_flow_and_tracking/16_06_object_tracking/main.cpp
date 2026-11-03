@@ -4,14 +4,14 @@
  * @author José Miguel Guerrero Hernández
  *
  * This example demonstrates:
- * - cv::calcHist() + cv::calcBackProject(): the colour model of an object
+ * - cv::calcHist() + cv::calcBackProject(): the color model of an object
  * - cv::CamShift(): the mean-shift window that also adapts size and angle
  * - cv::TrackerCSRT: a discriminative filter learned online
  * - Running both on the same clip and timing them, which is the only fair way
  *   to compare a tracker against another
  *
  * The two families answer the same question with opposite assumptions.
- * CamShift knows nothing about the object except ITS COLOUR HISTOGRAM: it
+ * CamShift knows nothing about the object except ITS COLOR HISTOGRAM: it
  * climbs the back-projection towards the mode, so it is very fast and it
  * survives deformations and rotations. CSRT LEARNS the appearance of the
  * patch and updates that model frame by frame: it is much more precise and
@@ -19,12 +19,12 @@
  *
  * On the default clip the difference is brutal and the example measures it.
  * The target is a face, and the restaurant behind it is lit in the same warm
- * hue as skin, so the colour model is NOT discriminative: CamShift keeps
+ * hue as skin, so the color model is NOT discriminative: CamShift keeps
  * finding more object outside the box, the window grows several times its
  * initial area and ends up covering half the shot. CSRT stays on the face.
- * That is not a bug in CamShift, it is its assumption failing: colour alone
- * is enough only when the colour of the object is rare in the scene. Run it
- * with --select on something of a distinctive colour and the same code
+ * That is not a bug in CamShift, it is its assumption failing: color alone
+ * is enough only when the color of the object is rare in the scene. Run it
+ * with --select on something of a distinctive color and the same code
  * tracks perfectly.
  *
  * The default clip has a scene cut at frame 98. The example stops right
@@ -64,11 +64,11 @@ const char * WINDOW_NAME = "CamShift (green) vs CSRT (red)";
 }
 
 /**
- * @brief Hue histogram of the object, used as its colour model
+ * @brief Hue histogram of the object, used as its color model
  *
  * Only the HUE channel is used: it is the component of HSV that does not
  * change when the light does (Chapter 3), which is exactly what a tracker
- * needs. Pixels that are too dark or too grey are masked out because their
+ * needs. Pixels that are too dark or too gray are masked out because their
  * hue is numerically unstable, and letting them in poisons the model.
  */
 cv::Mat hueHistogram(const cv::Mat & frame_hsv, const cv::Rect & roi)
@@ -146,7 +146,7 @@ int main(int argc, char ** argv)
   std::cout << "Initial box: " << roi << " at frame " << Config::START_FRAME << std::endl;
 
   // ========================================
-  // Initialise both trackers on the same box
+  // Initialize both trackers on the same box
   // ========================================
   cv::Mat frame_hsv;
   cv::cvtColor(frame, frame_hsv, cv::COLOR_BGR2HSV);
@@ -203,12 +203,12 @@ int main(int argc, char ** argv)
       ++csrt_lost;
     }
 
-    // How far apart the two answers are, in pixels between centres, and how
+    // How far apart the two answers are, in pixels between centers, and how
     // much the CamShift window has grown: those two numbers are the whole
     // comparison
-    const cv::Point2f csrt_centre(csrt_box.x + csrt_box.width / 2.0f,
+    const cv::Point2f csrt_center(csrt_box.x + csrt_box.width / 2.0f,
       csrt_box.y + csrt_box.height / 2.0f);
-    separation += cv::norm(camshift_result.center - csrt_centre);
+    separation += cv::norm(camshift_result.center - csrt_center);
     last_camshift_area = camshift_result.size.area();
 
     // ---- Draw --------------------------------------------------------
@@ -243,7 +243,7 @@ int main(int argc, char ** argv)
     std::cout << "CSRT:     " << csrt_ms / frames << " ms/frame  ("
               << csrt_ms / camshift_ms << "x slower)" << std::endl;
     std::cout << "CSRT reported a loss in " << csrt_lost << " frames" << std::endl;
-    std::cout << "Mean distance between the two centres: " << separation / frames
+    std::cout << "Mean distance between the two centers: " << separation / frames
               << " px" << std::endl;
     std::cout << "CamShift window: " << initial_area << " px2 at the start, "
               << last_camshift_area << " px2 at the end ("
@@ -252,7 +252,7 @@ int main(int argc, char ** argv)
       "the face.\nCamShift is nearly free, but here it grows over everything that "
       "shares\nthe hue of skin, and the two answers drift apart. Look at the "
       "back-\nprojection window: whatever is bright in it is what CamShift "
-      "believes\nthe object to be. Colour is enough only when the colour is "
+      "believes\nthe object to be. Color is enough only when the color is "
       "rare in the\nscene, which is exactly the assumption to check before "
       "choosing this\nfamily of tracker." << std::endl;
   }

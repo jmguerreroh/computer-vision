@@ -129,7 +129,7 @@ cv::Mat applySyntheticIllumination(const cv::Mat & src, cv::Mat & illumination)
  * @return CV_32F matrix with the filter
  *
  * cv::dft leaves the DC term at (0,0) and the spectrum wrapped around, so the
- * distance to the origin is measured to the NEAREST corner, not to the centre
+ * distance to the origin is measured to the NEAREST corner, not to the center
  * of the matrix. Building H this way avoids having to shift quadrants.
  */
 cv::Mat buildTransferFunction(cv::Size size)
@@ -172,7 +172,7 @@ cv::Mat rescaleRobust(const cv::Mat & src)
 }
 
 /**
- * @brief Applies the homomorphic filter to a grey-scale image
+ * @brief Applies the homomorphic filter to a grayscale image
  */
 cv::Mat homomorphicFilter(const cv::Mat & gray)
 {
@@ -236,10 +236,10 @@ cv::Rect fractionOfImage(cv::Size size, double x, double y, double w, double h)
  * @brief Mean local contrast inside a region
  * @param gray Image to measure
  * @param region Rectangle to average over
- * @return Mean standard deviation of a WINDOW x WINDOW neighbourhood
+ * @return Mean standard deviation of a WINDOW x WINDOW neighborhood
  *
  * This is what the filter is expected to restore: in the shaded area the
- * differences between neighbouring pixels were multiplied by a small factor,
+ * differences between neighboring pixels were multiplied by a small factor,
  * so the detail is still there but with almost no contrast.
  */
 double localContrast(const cv::Mat & gray, const cv::Rect & region)

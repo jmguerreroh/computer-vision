@@ -237,7 +237,7 @@ int main(int argc, char ** argv)
   cv::Mat gray, binary;
   cv::cvtColor(src, gray, cv::COLOR_BGR2GRAY);
 
-  // Use Otsu's method for automatic threshold. Binarising is unavoidable
+  // Use Otsu's method for automatic threshold. Binarizing is unavoidable
   // before tracing a contour; cv::threshold and Otsu are the subject of
   // 10_01, here they are just the step that gets us a silhouette
   cv::threshold(gray, binary,

@@ -12,7 +12,7 @@
  * far the region is from being convex. Being a ratio of two areas it is
  * invariant to translation, rotation and scale.
  *
- * The convexity defects go one step further: instead of summarising the shape
+ * The convexity defects go one step further: instead of summarizing the shape
  * in a single number they say how many inlets there are and where. Each one is
  * returned as four values (start, end, farthest point, depth), and the depth
  * is what separates a real valley from the one-pixel noise that any digital
@@ -132,7 +132,7 @@ int main(int argc, char ** argv)
   std::cout << "  solidity              " << solidity
             << "   (area / hull area)" << std::endl;
 
-  // Colour copy to draw on: the region in grey, the hull in red, the defects
+  // Color copy to draw on: the region in gray, the hull in red, the defects
   // in orange with their farthest point in green, as in the book figure
   cv::Mat canvas;
   cv::cvtColor(binary, canvas, cv::COLOR_GRAY2BGR);

@@ -27,7 +27,7 @@ models, ROS 2) and how to build from source.
 
 ## Repository structure
 
-The examples are organised by chapter and follow the order in which the book
+The examples are organized by chapter and follow the order in which the book
 introduces the material. There are 80 in total: 75 numbered `NN_MM` examples,
 where `NN` is the book chapter, plus the 5 ROS 2 packages of chapter 19, which
 are named after the package instead of numbered because `colcon` builds them by
