@@ -16,7 +16,7 @@ su fuente original.
 | Fotografías del libro | `aerial_view.png`, `building_facade.png`, `chess.png`, `coins.png`, `futbol.png`, `smarties.png`, `starry_night.png`, `page_uneven.png`, `horse.png`, `shapes.png`, `create_shapes.py` | autor del libro | MIT, como el resto del repositorio |
 | Vídeo del capítulo 16 | `853889-hd_1920_1080_25fps.mp4` | [Pexels 853889](https://www.pexels.com/video/853889/) | licencia de Pexels, la indicada en la página del vídeo (como la cita el libro) |
 | Calibración | `calibration_images/` | cedidas por el autor de [niconielsen32/ComputerVision](https://github.com/niconielsen32/ComputerVision); el libro lo indica en el capítulo 14 | uso con permiso de su autor; **no** están bajo MIT |
-| Marcadores y 3D | `aruco/`, `pcl_data/` | autor del libro, salvo `pcl_data/`, de los tutoriales de PCL | MIT / licencia de PCL |
+| Marcadores y 3D | `aruco/`, `pcl_data/` | `aruco/choriginal.jpg`, del tutorial de ChArUco de OpenCV; `pcl_data/`, de los tutoriales de PCL; el resto, del autor del libro | Apache 2.0 / licencia de PCL / MIT |
 | Modelos DNN | `models/` | los descargan los guiones `download_model.sh` de cada ejemplo | licencia de cada modelo (consultar su fuente) |
 
 Notas:

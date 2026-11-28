@@ -78,8 +78,10 @@ int main(int argc, char ** argv)
   }
 
   // The calibration file stores the intrinsic matrix and the distortion
-  // coefficients -- exactly what 14_01 computed. cv::FileStorage reads the
-  // YAML/XML format OpenCV uses to serialize matrices.
+  // coefficients, the same kind of file 14_01 writes. The default one belongs
+  // to the camera that took the default image: a calibration is only valid
+  // for the camera it was obtained with. cv::FileStorage reads the YAML/XML
+  // format OpenCV uses to serialize matrices.
   cv::Mat camera_matrix, dist_coeffs;
   cv::FileStorage fs(calib_path, cv::FileStorage::READ);
   if (!fs.isOpened()) {
@@ -208,8 +210,8 @@ int main(int argc, char ** argv)
   cv::solvePnP(object_points, charuco_corners, camera_matrix, dist_coeffs,
                rvec_pnp, tvec_pnp);
   std::cout << "Same pose with cv::solvePnP: tvec = " << tvec_pnp
-            << "  (difference " << cv::norm(tvec - tvec_pnp) << " m)"
-            << std::endl;
+            << "  (difference " << cv::norm(tvec - tvec_pnp) << " m, rvec "
+            << cv::norm(rvec - rvec_pnp) << " rad)" << std::endl;
 
   // ========================================
   // Visualization
