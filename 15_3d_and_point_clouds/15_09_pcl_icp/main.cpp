@@ -170,9 +170,11 @@ int main(int argc, char ** argv)
   // Fill the source point cloud with random but structured data
   std::cout << "\n=== Generating Source Point Cloud ===" << std::endl;
   for (auto & point : *cloud_source) {
-    point.x = 1024 * rand() / (RAND_MAX + 1.0f);
-    point.y = 1024 * rand() / (RAND_MAX + 1.0f);
-    point.z = 1024 * rand() / (RAND_MAX + 1.0f);
+    // Coordinates in [-1, 1). (The PCL tutorial writes 1024 * rand(), which
+    // overflows an int: undefined behaviour that happened to give this range)
+    point.x = 2.0f * rand() / (RAND_MAX + 1.0f) - 1.0f;
+    point.y = 2.0f * rand() / (RAND_MAX + 1.0f) - 1.0f;
+    point.z = 2.0f * rand() / (RAND_MAX + 1.0f) - 1.0f;
   }
 
   std::cout << "Source cloud has " << cloud_source->size() << " points:" << std::endl;
@@ -233,7 +235,8 @@ int main(int argc, char ** argv)
 
   std::cout << "ICP Parameters:" << std::endl;
   std::cout << "  Max iterations: " << icp.getMaximumIterations() << std::endl;
-  std::cout << "  Transformation epsilon: " << icp.getTransformationEpsilon() << std::endl;
+  std::cout << "  Transformation epsilon: " << std::scientific << icp.getTransformationEpsilon()
+            << std::fixed << std::endl;
   std::cout << "  Euclidean fitness epsilon: " << icp.getEuclideanFitnessEpsilon() << std::endl;
   std::cout << "  Max correspondence distance: " << icp.getMaxCorrespondenceDistance() << std::endl;
 

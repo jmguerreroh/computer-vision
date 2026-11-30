@@ -1,0 +1,33 @@
+# Mapping with the camera and the wheel odometry as its motion prior.
+# StrataSLAM profile (docs/user/profiles.md in its repository); every option
+# not written here keeps its default.
+strataslam:
+  version: 1
+
+robot:
+  platform: ground
+  base_frame: base_link
+  odom_frame: odom
+  map_frame: map
+
+sensors:
+  camera:
+    rgb_topic: /camera/color/image_raw
+    depth_topic: /camera/aligned_depth_to_color/image_raw
+    info_topic: /camera/color/camera_info
+  external_odometry:
+    topic: /wheel/odometry
+
+fusion:
+  # The launch passes the simulator's own vocabulary (loop_closure:=true); the
+  # node logs "visual vocabulary: .../vocab.bin (10000 words, from the launch)".
+  # `default`, the one shipped, is trained on real images and does not match
+  # the simulator's descriptors.
+  vocabulary: ""
+
+multifloor:
+  # One floor and a robot on wheels: no IMU or barometer to tell a floor change
+  # from a lost camera, so with `floors` a session that does not relocalize
+  # opens a new floor 3 m above (StrataSLAM's ADR-0013). `planar` keeps
+  # everything on one level.
+  mode: planar

@@ -211,8 +211,9 @@ int main(int argc, char ** argv)
 
   // How many samples: a sample of two points is clean with probability
   // (1 - e)^2, so N = log(1 - p) / log(1 - (1 - e)^2) of them give at least
-  // one clean sample with probability p. N counts attempts, so the value is
-  // rounded up
+  // one clean sample with probability p. N counts attempts, so it has to be
+  // an integer: the integer part plus one (one more than needed when the
+  // quotient happens to be exact)
   const double clean_sample = (1.0 - outliers) * (1.0 - outliers);
   const int iterations =
     static_cast<int>(std::log(1.0 - confidence) / std::log(1.0 - clean_sample)) + 1;

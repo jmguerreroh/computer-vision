@@ -15,9 +15,12 @@
  *                       CDF is closest to it. That mapping is the LUT
  *   3. cv::LUT       -> apply it, one table lookup per pixel
  *
- * The quality of the result is measured with cv::compareHist: the four
- * metrics must all agree that the output is closer to the reference than the
- * input was.
+ * The quality of the result is measured with cv::compareHist. By default the
+ * source is aerial_view_hazy.png, the aerial view with a haze that squeezes its
+ * histogram into a high band (data/create_aerial_view_hazy.py), and the output
+ * is the table of chapter 5: the four metrics agree that the result is closer
+ * to the reference than the source was. With the original aerial_view.png,
+ * which is already close to the reference, they do not all agree.
  *
  * @see https://docs.opencv.org/4.x/d6/dc7/group__imgproc__hist.html
  */
@@ -171,7 +174,7 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@input | ../../data/aerial_view.png | Input file}"
+    "{@input | ../../data/aerial_view_hazy.png | Input file}"
     "{@reference | ../../data/building_facade.png | Reference image whose histogram is matched}");
   if (parser.has("help")) {
     parser.printMessage();

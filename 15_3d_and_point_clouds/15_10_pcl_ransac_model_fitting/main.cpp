@@ -14,7 +14,7 @@
  * RANSAC Models:
  * - Plane Model:  Points following equation: z = -(x + y)
  * - Sphere Model: Points on unit sphere: x² + y² + z² = 1
- * - Outliers:     Random points added (20% for both models)
+ * - Outliers:     Random points added (50% for the plane, 20% for the sphere)
  *
  * RANSAC Parameters:
  * - Distance Threshold: 0.01 units (maximum point-to-model distance)
@@ -138,13 +138,16 @@ int main(int argc, char ** argv)
         argc, argv,
         "-s") >= 0 || pcl::console::find_argument(argc, argv, "-sf") >= 0)
     {
-      // Generate random x, y coordinates in range [0, 1024]
-      (*cloud)[i].x = 1024 * rand() / (RAND_MAX + 1.0);
-      (*cloud)[i].y = 1024 * rand() / (RAND_MAX + 1.0);
+      // Random x, y in [-1, 1), inside the unit disc so that the sphere
+      // of radius 1 has a real z for them
+      do {
+        (*cloud)[i].x = 2.0 * rand() / (RAND_MAX + 1.0) - 1.0;
+        (*cloud)[i].y = 2.0 * rand() / (RAND_MAX + 1.0) - 1.0;
+      } while ((*cloud)[i].x * (*cloud)[i].x + (*cloud)[i].y * (*cloud)[i].y > 1.0);
 
       // Every 5th point (20%) is an outlier with random z coordinate
       if (i % 5 == 0) {
-        (*cloud)[i].z = 1024 * rand() / (RAND_MAX + 1.0);
+        (*cloud)[i].z = 2.0 * rand() / (RAND_MAX + 1.0) - 1.0;
       }
       // Even points: upper hemisphere of sphere (positive z)
       else if (i % 2 == 0) {
@@ -161,13 +164,13 @@ int main(int argc, char ** argv)
     }
     // Create plane model by default (without -s/-sf options)
     else {
-      // Generate random x, y coordinates in range [0, 1024]
-      (*cloud)[i].x = 1024 * rand() / (RAND_MAX + 1.0);
-      (*cloud)[i].y = 1024 * rand() / (RAND_MAX + 1.0);
+      // Random x, y in [-1, 1)
+      (*cloud)[i].x = 2.0 * rand() / (RAND_MAX + 1.0) - 1.0;
+      (*cloud)[i].y = 2.0 * rand() / (RAND_MAX + 1.0) - 1.0;
 
       // Even points (50%): outliers with random z coordinate
       if (i % 2 == 0) {
-        (*cloud)[i].z = 1024 * rand() / (RAND_MAX + 1.0);
+        (*cloud)[i].z = 2.0 * rand() / (RAND_MAX + 1.0) - 1.0;
       }
       // Odd points (50%): inliers that satisfy plane equation z = -(x + y)
       else {

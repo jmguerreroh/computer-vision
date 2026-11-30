@@ -86,15 +86,17 @@ void erodeDilate(int, void *)
   int morph_elem = cv::getTrackbarPos(Config::TRACKBAR_ELEMENT, Config::WINDOW_NAME);
   int morph_size = cv::getTrackbarPos(Config::TRACKBAR_KERNEL, Config::WINDOW_NAME);
 
+  // Map the trackbar position to the shape with the named constants, in the
+  // order the trackbar label lists them
+  static const int SHAPES[] = {cv::MORPH_RECT, cv::MORPH_CROSS, cv::MORPH_ELLIPSE};
+
   // Create the structuring element
-  // morph_elem: The shape of the structuring element:
-  //    cv::MORPH_RECT (rectangular)
-  //    cv::MORPH_ELLIPSE (elliptical)
-  //    cv::MORPH_CROSS (cross-shaped)
+  // morph_elem: the shape of the structuring element, in the order of the
+  // trackbar label: cv::MORPH_RECT, cv::MORPH_CROSS, cv::MORPH_ELLIPSE
   // Size: 2 * morph_size + 1 ensures an odd size for a well-defined center
   // Anchor: cv::Point(morph_size, morph_size) specifies the center of the kernel
   cv::Mat element = cv::getStructuringElement(
-        morph_elem,
+        SHAPES[morph_elem],
         cv::Size(2 * morph_size + 1, 2 * morph_size + 1),
         cv::Point(morph_size, morph_size));
 

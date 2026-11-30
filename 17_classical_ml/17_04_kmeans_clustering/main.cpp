@@ -129,7 +129,8 @@ int main(int argc, char ** argv)
       centers         // Output: final cluster centers
     );
     // compactness = sum over all points of squared distance to their assigned
-    // centroid. Lower = tighter, better-separated clusters.
+    // centroid. Lower = tighter clusters (it says nothing about how well
+    // separated they are).
 
     img = cv::Scalar::all(0);  // Clear canvas to black
 
@@ -150,8 +151,8 @@ int main(int argc, char ** argv)
       cv::circle(img, c, 40, Config::COLOR_TAB[i], 1, cv::LINE_AA);
     }
 
-    // Print compactness as a quality metric: lower values mean more compact
-    // (tighter) clusters; useful to compare different K values or runs
+    // Print compactness: lower values mean tighter clusters. It is a sum, so
+    // it always falls as K grows: compare runs with the same K and data
     std::cout << "Compactness: " << compactness << std::endl;
 
     cv::imshow("clusters", img);

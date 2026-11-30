@@ -1,0 +1,526 @@
+# Chapter 19 · Vision in ROS 2
+
+[Versión en español](../es/19_vision_ros2.md) · [Guide index](README.md)
+
+Lab guide for chapter 19 of the book. Each section covers one package of the [`19_vision_ros2`](../../19_vision_ros2/) folder: what it does, how to run it, what output to expect, how it works and what to try next. Unlike the other chapters, there are no standalone programs here but ROS 2 packages: they are built with `colcon`, not with CMake, and started with `ros2 run` or `ros2 launch`, as the [main README](../../README.md#ros-2-examples-chapter-19) explains. The commands are written from the root of the repository.
+
+| Package | What it does | Book section |
+|---------|--------------|--------------|
+| [opencv_demo](#opencv_demo) | Turns each ROS image into a `cv::Mat` with `cv_bridge`, converts it to gray and publishes it again | *Complete example: an image processing node* |
+| [transport_demo](#transport_demo) | The same node with `image_transport`: one publisher and one topic per wire format | *Publisher and subscriber* (image_transport) |
+| [sync_demo](#sync_demo) | Pairs two cameras with `message_filters` and processes them in a single callback | *Complete example: synchronizing a stereo pair* |
+| [pcl_demo](#pcl_demo) | Turns a `PointCloud2` into a `pcl::PointCloud` and back, with the gap for a PCL algorithm | *From PointCloud2 to pcl::PointCloud* |
+| [launch_demo](#launch_demo) | Chains the `depth_image_proc` nodes that produce the cloud `pcl_demo` consumes | *Combining nodes with a launch file* |
+| [slam_demo](#slam_demo) | Maps a simulated robot with StrataSLAM and compares what helps the camera: nothing, the wheels or an EKF | *Localization, mapping and sensor fusion* |
+
+**Before you start.** The packages are built all at once, or one by one with `--packages-select`, and every terminal that runs a node must source the workspace first:
+
+```bash
+rosdep install --from-paths 19_vision_ros2 --ignore-src -r -y
+colcon build --base-paths 19_vision_ros2 --symlink-install
+source install/setup.bash
+```
+
+`--base-paths` keeps `colcon` from descending into the rest of the repository. Every node works the same against a live camera or against a recording (`ros2 bag play`). With neither, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publishes a still image from `data/` on the topic you ask for, which is how the outputs of this guide were obtained (ROS 2 Jazzy).
+
+<a name="opencv_demo"></a>
+## opencv_demo · The bridge to OpenCV
+
+Code: [`opencv_demo`](../../19_vision_ros2/opencv_demo/src/opencv_processing.cpp)
+
+This is the package the book builds step by step. It subscribes to `/color/image`, turns each image into a `cv::Mat` with `cv_bridge`, converts it to grayscale with OpenCV, at full resolution, and publishes the result on `/image_processed` with the header of the original image. Everything between the two conversions is ordinary OpenCV, the same code as in the earlier chapters.
+
+### Build and run
+
+```bash
+colcon build --base-paths 19_vision_ros2 --packages-select opencv_demo --symlink-install
+source install/setup.bash
+ros2 run opencv_demo opencv_processing
+```
+
+Without a camera, in another terminal:
+
+```bash
+ros2 run image_publisher image_publisher_node data/fruits.jpg \
+    --ros-args -r image_raw:=/color/image -p publish_rate:=10.0
+```
+
+The node opens no window. The result is shown by `ros2 run rqt_image_view rqt_image_view /image_processed`, and Ctrl+C stops the node.
+
+### What to look at
+
+```
+$ ros2 run opencv_demo opencv_processing
+[INFO] [...] [image_processing]: Image processing node initialized
+
+$ ros2 topic echo --once /color/image --field encoding
+bgr8
+$ ros2 topic echo --once /image_processed --field encoding
+mono8
+$ ros2 topic echo --once /image_processed --field header
+stamp:
+  sec: ...
+  nanosec: ...
+frame_id: camera
+$ ros2 topic hz /image_processed
+average rate: 10.000
+	min: 0.100s max: 0.100s std dev: 0.00020s window: 43
+```
+
+- **The node is called `image_processing`.** The executable is `opencv_processing`, but the node name is set by the constructor (`Node("image_processing")`), and that is the one in `ros2 node list` and in every log line.
+- **The header goes through untouched.** The `frame_id` is that of the input image (`camera`, the one of `image_publisher`) and so is the timestamp: the result can be related to any other message of that camera. And it comes out at the rate it comes in, 10 Hz.
+- **An image that is not color raises the exception.** Publishing a 2 × 2 depth image on `/color/image` (`encoding: 16UC1`, with `ros2 topic pub`), the callback catches it and the node stays alive:
+
+  ```
+  [ERROR] [...] [image_processing]: cv_bridge exception: [16UC1] is not a color format. but [bgr8] is. The conversion does not make sense
+  ```
+
+  With `encoding: 32FC1` it says the same. With an `rgb8` image, on the other hand, nothing happens: `cv_bridge` reorders the channels and the result comes out in `mono8`.
+- **An incompatible QoS gives no error, but it does give a warning.** The node publishes best effort. A reliable subscriber (`ros2 topic echo --qos-reliability reliable /image_processed`) receives nothing, and both ends say so:
+
+  ```
+  [WARN] [...] [image_processing]: New subscription discovered on topic '/image_processed', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+  [WARN] [...] [_ros2cli_...]: New publisher discovered on topic '/image_processed', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+  ```
+
+### How it works
+
+The subscriber and the publisher use `rclcpp::SensorDataQoS()`, which is best effort, like most camera drivers. The way into OpenCV is a single call:
+
+```cpp
+cv_bridge::CvImagePtr cv_bridge::toCvCopy(
+    const sensor_msgs::msg::Image::ConstSharedPtr & source,
+    const std::string & encoding = std::string());
+```
+
+- `source`: the received message.
+- `encoding`: the encoding wanted in the `cv::Mat`. If it differs from that of the message, `cv_bridge` converts when the conversion makes sense (`rgb8` to `bgr8`) and throws `cv_bridge::Exception` when it does not (`16UC1` to `bgr8`). Empty, it leaves it as it comes.
+- Returns a pointer to a `CvImage`, with the header, the encoding and the image (`->image`). `toCvCopy` copies the pixels, so the image can be modified without touching the message.
+
+The output takes the way back:
+
+```cpp
+cv_bridge::CvImage(const std_msgs::msg::Header & header,
+                   const std::string & encoding,
+                   const cv::Mat & image = cv::Mat());
+sensor_msgs::msg::Image::SharedPtr cv_bridge::CvImage::toImageMsg() const;
+```
+
+- `header`: the header of the original message, which keeps the timestamp and the frame.
+- `encoding`: that of the `cv::Mat` handed over, `MONO8` here, because `cv::cvtColor` with `COLOR_BGR2GRAY` leaves a single channel.
+
+### Things to try
+
+1. Ask `toCvCopy` for `MONO8` and remove `cv::cvtColor`. Does it still work with a `bgr8` camera? And with a `16UC1` image?
+2. Set the subscriber to `rclcpp::QoS(10).reliable()` and feed it with `image_publisher` and then with a best-effort publisher (`ros2 topic pub --qos-reliability best_effort ...`). In which of the two cases does the callback run, and which node gives the warning?
+3. Publish the result with a new header (`this->now()`) instead of the original one. What changes in `ros2 topic echo --field header`, and what would happen to a node that had to pair that image with the depth one?
+4. Replace `toCvCopy` with `toCvShare`. Why does it work the same here, and what would happen if the code modified `frame` in place?
+
+<a name="transport_demo"></a>
+## transport_demo · The same node, with transport
+
+Code: [`transport_demo`](../../19_vision_ros2/transport_demo/src/transport_processing.cpp)
+
+It repeats [opencv_demo](#opencv_demo) replacing the subscriber and the publisher with those of `image_transport`. The publisher advertises `/image_processed` and, next to it, one sub-topic per wire format that the installed transport plugins provide. The subscriber picks one of them by name, `raw` here.
+
+### Build and run
+
+```bash
+colcon build --base-paths 19_vision_ros2 --packages-select transport_demo --symlink-install
+source install/setup.bash
+ros2 run transport_demo transport_processing
+```
+
+With `image_publisher` in another terminal, as in [opencv_demo](#opencv_demo), compare what each format weighs:
+
+```bash
+ros2 topic list | grep image_processed
+ros2 topic bw /image_processed              # uncompressed
+ros2 topic bw /image_processed/compressed   # JPEG
+```
+
+It opens no window either: `ros2 run rqt_image_view rqt_image_view --force-discover` lets you choose the sub-topic. Ctrl+C stops it.
+
+### What to look at
+
+```
+[INFO] [...] [transport_processing]: Transport node initialized
+[INFO] [...] [transport_processing]: Image received: unwrapping using 'raw' transport.
+[INFO] [...] [FFMPEGPublisher]: using libav encoder: libx264
+[WARN] [...] [transport_processing]: gop_size not set, defaulting to 10. This may severely affect lag and performance!
+
+$ ros2 topic list | grep image_processed
+/image_processed
+/image_processed/compressed
+/image_processed/compressedDepth
+/image_processed/ffmpeg
+/image_processed/theora
+/image_processed/zstd
+
+$ ros2 topic bw /image_processed
+2.22 MB/s from 18 messages
+	Message size mean: 0.25 MB min: 0.25 MB max: 0.25 MB
+$ ros2 topic bw /image_processed/compressed
+631.70 KB/s from 43 messages
+	Message size mean: 72.85 KB min: 72.85 KB max: 72.85 KB
+$ ros2 topic bw /image_processed/zstd
+1.37 MB/s from 37 messages
+	Message size mean: 0.18 MB min: 0.18 MB max: 0.18 MB
+```
+
+- **One publisher, six topics.** The node calls `advertise` only once. Each installed plugin adds its own, so the list depends on the machine (`ros2 run image_transport list_transports` tells which are there).
+- **The size depends on the scene.** The output image is `fruits.jpg` in gray, 512 × 480 bytes (0.25 MB). JPEG brings it to about 73 KB, and `zstd`, which loses nothing, only to 0.18 MB. A scene with more texture or more noise would give other ratios, and measuring them on your own images is the only way to decide. The rate (MB/s) varies from one measurement to the next, the message size does not.
+- **"Image received" does not mean an image has arrived.** The line is written when the subscription is created, before anything is received, and only reports the chosen transport.
+- **The `gop_size` warning comes from the `ffmpeg` plugin**, which is created with the publisher even if nobody subscribes to that sub-topic. It is not an error of the node.
+
+### How it works
+
+`image_transport` needs a `shared_ptr` to the node, which does not exist yet inside the constructor. That is why the subscriber and the publisher are created in `initialize()`, which `main` calls after constructing the node. The subscription (Jazzy signature):
+
+```cpp
+image_transport::Subscriber image_transport::create_subscription(
+    rclcpp::Node * node,
+    const std::string & base_topic,
+    const image_transport::Subscriber::Callback & callback,
+    const std::string & transport,
+    rmw_qos_profile_t custom_qos = rmw_qos_profile_default,
+    rclcpp::SubscriptionOptions options = rclcpp::SubscriptionOptions());
+```
+
+- `base_topic`: the base topic, `/color/image`. The actual topic depends on the transport: with `compressed` it would be `/color/image/compressed`.
+- `transport`: the format to receive (`raw`, `compressed`...). If its plugin is not installed, it throws `TransportLoadException`, which the node catches.
+- `custom_qos`: `rmw_qos_profile_sensor_data` here, best effort.
+
+On Lyrical, the API takes the node interface (`*this`) and the QoS as an `rclcpp::QoS`. The code picks one or the other depending on whether the header `image_transport/node_interfaces.hpp` exists, and builds on both without warnings. The publisher:
+
+```cpp
+image_transport::Publisher image_transport::ImageTransport::advertise(
+    const std::string & base_topic, uint32_t queue_size, bool latch = false);
+```
+
+- `base_topic`: `image_processed`, without a slash, which in the root namespace ends up as `/image_processed`. Each plugin adds its sub-topic under it.
+- `queue_size`: 1, the queue of the publisher.
+
+The callback uses `cv_bridge::toCvShare` instead of `toCvCopy`: it shares the pixels of the message without copying them, which is enough because `cv::cvtColor` writes to another matrix.
+
+### Things to try
+
+1. Ask the subscriber for the `compressed` transport instead of `raw`. Which topic does it subscribe to now, and what must the camera publish for anything to arrive?
+2. Measure `ros2 topic bw` with a live camera or with a very noisy image. Does the ratio between `raw` and `compressed` hold?
+3. Find the parameters of the `compressed` plugin with `ros2 param list /transport_processing` and lower the JPEG quality. How much does the size drop, and from what quality is it visible in `rqt_image_view`?
+4. Look at the `compressedDepth` sub-topic. What should happen when a `mono8` image is published on it, and what kind of image is it meant for?
+
+<a name="sync_demo"></a>
+## sync_demo · Two cameras at once
+
+Code: [`sync_demo`](../../19_vision_ros2/sync_demo/src/sync_processing.cpp)
+
+It subscribes to `/left/image` and `/right/image` with `message_filters` and an `ApproximateTime` policy, which delivers both images already paired by their timestamps in a single callback. The callback shows them in two windows. It is the runnable version of the synchronization diagram of the book.
+
+### Build and run
+
+```bash
+colcon build --base-paths 19_vision_ros2 --packages-select sync_demo --symlink-install
+source install/setup.bash
+ros2 run sync_demo sync_processing
+```
+
+Without a stereo camera, two `image_publisher` nodes (each in its own terminal, with a different node name) act as left and right:
+
+```bash
+ros2 run image_publisher image_publisher_node data/aloeL.jpg \
+    --ros-args -r __node:=left_pub -r image_raw:=/left/image -p publish_rate:=10.0
+ros2 run image_publisher image_publisher_node data/aloeR.jpg \
+    --ros-args -r __node:=right_pub -r image_raw:=/right/image -p publish_rate:=10.0
+```
+
+The *Left Image* and *Right Image* windows open with the first pair. They do not respond to the keyboard (`cv::waitKey(1)` only refreshes them): Ctrl+C in the terminal stops the node and closes them.
+
+### What to look at
+
+```
+[INFO] [...] [sync_processing]: Synchronizer node initialized
+
+$ ros2 node info /sync_processing
+/sync_processing
+  Subscribers:
+    /left/image: sensor_msgs/msg/Image
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /right/image: sensor_msgs/msg/Image
+...
+```
+
+- **The console says nothing per pair.** The proof that the synchronizer pairs is the two windows: they do not open until the first pair is formed. If they do not appear, none has arrived.
+- **The two publishers do not share a clock.** Each `image_publisher` stamps its images with its own timer, so the timestamps never match exactly. Even so, the windows open: `ApproximateTime` pairs the closest ones.
+- **Two subscriptions, one callback.** `ros2 node info` lists the two `message_filters` subscriptions as ordinary subscriptions of the node.
+
+### How it works
+
+Each camera has its `message_filters::Subscriber`, with the sensor-data QoS. From Kilted on (rclcpp 29) it takes it as an `rclcpp::QoS`, and up to Jazzy as an `rmw_qos_profile_t`. The code picks the form with `RCLCPP_VERSION_GTE`. Both subscribers go into a synchronizer:
+
+```cpp
+using SyncPolicy = message_filters::sync_policies::ApproximateTime<
+    sensor_msgs::msg::Image, sensor_msgs::msg::Image>;
+
+message_filters::Synchronizer<SyncPolicy>(const SyncPolicy & policy, F0 & f0, F1 & f1);
+```
+
+- `policy`: the policy, built with the size of its queue, `SyncPolicy(10)`: how many messages of each topic it keeps while it looks for a pair.
+- `f0`, `f1`: the two subscribers, in the order in which they reach the callback.
+
+`registerCallback` gives it the callback, which receives both images at once (`left`, `right`). Inside, `cv_bridge::toCvShare` turns them into `cv::Mat` without copying them and `cv::imshow` shows them.
+
+### Things to try
+
+1. Drop the queue to `SyncPolicy(1)` and count the pairs with a counter in the callback. How many are lost compared with the queue of 10?
+2. Switch the policy to `ExactTime` with the two `image_publisher` nodes. Does the callback run? What would a real stereo pair need for it to run?
+3. Publish the left image at 10 Hz and the right one at 3 Hz. At what rate does the callback run, and which left images are discarded?
+4. Limit the maximum gap of a pair with the policy's `setMaxIntervalDuration`. What value stops pairing the images of the previous point?
+
+<a name="pcl_demo"></a>
+## pcl_demo · From the cloud to processing
+
+Code: [`pcl_demo`](../../19_vision_ros2/pcl_demo/src/pcl_processing.cpp)
+
+It receives a `sensor_msgs/msg/PointCloud2` cloud on `/stereo/points`, converts it to a `pcl::PointCloud<pcl::PointXYZRGB>` with `pcl_conversions`, converts it back and publishes it on `/pcl_processed` with the original header. As it stands, it does not modify the cloud: the gap between the two conversions is where any PCL algorithm of chapter 15 fits (filtering, segmentation, ICP...).
+
+### Build and run
+
+```bash
+colcon build --base-paths 19_vision_ros2 --packages-select launch_demo pcl_demo --symlink-install
+source install/setup.bash
+ros2 launch launch_demo depth_processing.launch.py    # terminal 1: produces /stereo/points
+ros2 run pcl_demo pcl_processing                       # terminal 2
+```
+
+The input cloud is produced by [launch_demo](#launch_demo) from an RGB-D camera or a recording. The node opens no window: the cloud is shown in RViz2 (topic `/pcl_processed`, with the *Fixed Frame* set to the `frame_id` of the cloud). Ctrl+C stops it.
+
+### What to look at
+
+In this test, a small script published at 5 Hz, as a driver would, the first color and depth pair of `data/tum_rgbd/rgbd_dataset_freiburg1_desk`, with the depth converted to millimeters (TUM stores it with 5000 units per meter) and its `CameraInfo`.
+
+```
+[INFO] [...] [pcl_processing]: PCL processing node initialized
+
+$ ros2 topic echo --once /pcl_processed --no-arr
+A message was lost!!!
+	total count change:1
+	total count: 1---
+...
+header:
+  stamp:
+    sec: ...
+    nanosec: ...
+  frame_id: camera
+height: 480
+width: 640
+fields: '<sequence type: sensor_msgs/msg/PointField, length: 4>'
+is_bigendian: false
+point_step: 32
+row_step: 20480
+data: '<sequence type: uint8, length: 9830400>'
+is_dense: false
+```
+
+- **The cloud is organized.** It has the shape of the image, 480 rows by 640 columns, with one point per pixel, including those without depth. Those are NaN, which is why `is_dense` is false.
+- **Four fields, 32 bytes per point.** The fields are `x`, `y`, `z` and `rgb` (at offsets 0, 4, 8 and 16), four `float` values that would take 16 bytes, but `pcl::PointXYZRGB` is aligned to 16 and leaves gaps. Each cloud thus weighs about 9.8 MB. The input one, `/stereo/points`, has the same layout.
+- **Large messages get lost.** `ros2 topic echo` reported three lost messages before receiving one, and `ros2 topic hz /stereo/points` measured an average of 2.6 Hz for clouds published at 5 Hz. On Lyrical it is worse: the [main README](../../README.md#ros-2-examples-chapter-19) explains how to enable the large-data mode of Fast DDS.
+
+### How it works
+
+The node subscribes and publishes with `rclcpp::SensorDataQoS()`. Both conversions are templates of `pcl_conversions`:
+
+```cpp
+template<typename T>
+void pcl::fromROSMsg(const sensor_msgs::msg::PointCloud2 & cloud, pcl::PointCloud<T> & pcl_cloud);
+
+template<typename T>
+void pcl::toROSMsg(const pcl::PointCloud<T> & pcl_cloud, sensor_msgs::msg::PointCloud2 & cloud);
+```
+
+- `cloud`: the ROS message. `fromROSMsg` looks in its `fields` for the fields that the point type `T` has and copies them, and `toROSMsg` writes the `fields` from `T`.
+- `pcl_cloud`: the PCL cloud, of `pcl::PointXYZRGB` here.
+
+After `toROSMsg`, the node copies the original header into the output (`output.header = msg->header`). The PCL header stores the timestamp in microseconds, and copying the original one keeps it exact.
+
+### Things to try
+
+1. Put a `pcl::VoxelGrid` between the two conversions (chapter 15), with 1 cm and 5 cm leaves. How many points are left in each case, and how much does each message weigh now (`ros2 topic bw`)?
+2. After that filter, is the cloud still organized? Look at `height` and `width` in the output.
+3. Change the point type to `pcl::PointXYZ`. What does `fromROSMsg` do with the `rgb` field, and how much does each point take now?
+4. Remove the line that copies the header. What changes in `ros2 topic echo --once /pcl_processed --field header`?
+
+<a name="launch_demo"></a>
+## launch_demo · A launch file for the depth chain
+
+Code: [`launch_demo`](../../19_vision_ros2/launch_demo/launch/depth_processing.launch.py)
+
+It has no code of its own: it is a launch file that starts two `depth_image_proc` nodes with their remappings already written. `convert_metric` turns the depth from millimeters (`16UC1`) into meters (`32FC1`), and `point_cloud_xyzrgb` back-projects each pixel with the matrix *K* of the camera and gives it the color of the homologous pixel. The result is the cloud on `/stereo/points` that [pcl_demo](#pcl_demo) consumes.
+
+### Build and run
+
+```bash
+colcon build --base-paths 19_vision_ros2 --packages-select launch_demo --symlink-install
+source install/setup.bash
+ros2 launch launch_demo depth_processing.launch.py
+ros2 launch launch_demo depth_processing.launch.py --show-args    # its arguments
+```
+
+It expects the raw depth on `/stereo/depth` with its `CameraInfo` on `/stereo/camera_info`, and the color image, rectified and registered on the depth one, on `/color/image` with `/color/camera_info`. If the camera uses other names, the arguments `depth_topic`, `depth_info_topic`, `rgb_topic`, `rgb_info_topic` and `points_topic` change them (for example, `depth_topic:=/camera/depth/image_raw`). Ctrl+C stops both nodes.
+
+### What to look at
+
+With the same data as in [pcl_demo](#pcl_demo):
+
+```
+[INFO] [launch]: All log files can be found below /home/.../.ros/log/...
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [convert_metric_node-1]: process started with pid [...]
+[INFO] [point_cloud_xyzrgb_node-2]: process started with pid [...]
+[convert_metric_node-1] [INFO] [...] [FFMPEGPublisher]: using libav encoder: libx264
+[convert_metric_node-1] [WARN] [...] [convert_metric]: gop_size not set, defaulting to 10. This may severely affect lag and performance!
+```
+
+And the first time, with the color image published best effort:
+
+```
+[point_cloud_xyzrgb_node-2] [WARN] [...] [point_cloud_xyzrgb]: New publisher discovered on topic '/color/image', offering incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+[point_cloud_xyzrgb_node-2] [WARN] [...] [point_cloud_xyzrgb]: New publisher discovered on topic '/color/camera_info', offering incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+```
+
+- **One file, two processes.** Each node starts in its own process, with its own `pid`, and `output='screen'` prefixes each line with the process name.
+- **The `gop_size` warning shows up again.** `convert_metric` publishes through `image_transport`, like [transport_demo](#transport_demo), and the `ffmpeg` plugin is created with it.
+- **`point_cloud_xyzrgb` subscribes to the color image as reliable.** With the color image best effort, no cloud came out, only these warnings. With the color image reliable, the 640 × 480 cloud reached `pcl_demo`. It is the combination that fails in the QoS figure of the book, now between nodes that are not ours.
+
+### How it works
+
+Each node is a `Node` action of `launch_ros`:
+
+```python
+launch_ros.actions.Node(package='depth_image_proc',
+                        executable='convert_metric_node',
+                        name='convert_metric',
+                        remappings=[('image_raw', depth_topic), ...],
+                        output='screen')
+```
+
+- `package`, `executable`: the same that would be typed after `ros2 run`.
+- `name`: the node name, which replaces the one the executable brings.
+- `remappings`: (internal name, actual name) pairs, what `ros2 run` would write as `-r image_raw:=/stereo/depth`. The link between the two nodes is the intermediate topic `/stereo/converted_depth`: output (`image`) of `convert_metric` and input (`depth_registered/image_rect`) of `point_cloud_xyzrgb`.
+- `output='screen'`: the node log goes to the terminal and not only to the file in `~/.ros/log`.
+
+The actual topic names are arguments (`DeclareLaunchArgument`), read with `LaunchConfiguration`, that can be changed at launch time without touching the file. The order matters: the other `depth_image_proc` nodes work on depth in meters (`32FC1`), which is why `convert_metric` comes first.
+
+### Things to try
+
+1. Start both nodes by hand with `ros2 run ... --ros-args -r ...`, as in the book. Which remapping is easiest to forget, and what symptom does it give?
+2. Add a third node, `point_cloud_xyz_node`, that publishes the cloud without color on `/stereo/points_xyz`. Which remappings does it need, and how much does its cloud weigh compared with the color one?
+3. If the camera already gave depth in meters (`32FC1`), which node would be left over and what would have to change in the file?
+4. Put both nodes in a `ComposableNodeContainer`. What would that gain for a cloud of almost 10 MB per message?
+
+<a name="slam_demo"></a>
+## slam_demo · robot_localization and StrataSLAM on a simulated robot
+
+Code: [`slam_demo`](../../19_vision_ros2/slam_demo/src/sensor_prep.cpp)
+
+A ground robot drives a closed loop around one floor of a simulated building with an RGB-D camera, wheel odometry and an IMU. The package maps that recording with StrataSLAM and lets you choose what helps the camera:
+
+| `odometry:=` | Motion prior of StrataSLAM |
+|---|---|
+| `none` | nothing: the camera alone |
+| `wheels` | the wheel odometry |
+| `ekf` | wheels and gyroscope fused by `robot_localization` (`config/ekf.yaml`) |
+
+It can also blind the camera for a while (`blackout_duration:=`) and switch loop closure off (`loop_closure:=false`). Each run saves a map, and `strataslam eval` compares its trajectory with the true one (ATE).
+
+### Build and run
+
+Requirements:
+
+- `robot_localization`: `sudo apt install ros-${ROS_DISTRO}-robot-localization`
+- StrataSLAM (Apache-2.0), which is not in the ROS 2 distributions: build it from `github.com/EasyNavigation/StrataSLAM` and source its workspace before this one. `rosdep` cannot install it. The package starts it through StrataSLAM's own launch file with `use_sim_time:=true`, an argument added after v0.2.0: use a later version or the `main` branch.
+
+```bash
+cd <repository root>
+colcon build --base-paths 19_vision_ros2 --packages-select slam_demo --symlink-install
+source install/setup.bash
+
+# Once: the recording (scenario S14, 97 s), its true trajectory and a vocabulary
+P=$(ros2 pkg prefix slam_demo)/share/slam_demo/profiles/record.yaml
+ros2 run strataslam_ros strataslam_sim_export_bag S14 ~/slam_demo_data --profile $P
+
+# One run (rate:=4 plays it four times faster; the result is the same)
+ros2 launch slam_demo slam_demo.launch.py data:=$HOME/slam_demo_data odometry:=wheels rate:=4
+strataslam eval $(ls -dt ~/strataslam_maps/*/ | head -1) --gt ~/slam_demo_data
+```
+
+The launch ends by itself when the recording does. StrataSLAM saves the map then and prints its folder. `ros2 launch slam_demo slam_demo.launch.py --show-args` lists all the arguments, with their defaults (`odometry:=wheels`, `blackout_start:=30.0`, `wheel_sigma_v:=0.02`, `wheel_sigma_w:=0.02`, `gyro_sigma:=0.005`...).
+
+**See it.** While the map is built, add `rviz:=true`:
+
+```bash
+ros2 launch slam_demo slam_demo.launch.py data:=$HOME/slam_demo_data \
+    odometry:=none blackout_duration:=10 rate:=2 rviz:=true
+```
+
+RViz2 opens with `config/slam_demo.rviz`: the cloud of the current floor colored by height, the path of that floor in blue, the robot as an orange arrow and, in magenta, what the camera sees at that moment (it stops changing during the blackout). With `rviz:=true` the launch does not stop when the recording ends: it saves the map (`~/save_map`) and leaves RViz2 open to look at it. Closing RViz2 stops everything.
+
+A saved map, with all its floors:
+
+```bash
+ros2 launch slam_demo view_map.launch.py                     # the latest map
+ros2 launch slam_demo view_map.launch.py map:=~/strataslam_maps/<folder>
+```
+
+`pcd_to_pointcloud` (from `pcl_ros`) publishes the map's `global_cloud.pcd` on `/cloud_pcd`, and RViz2 shows it with `config/saved_map.rviz`. After a ten-second blackout without odometry, the second piece of the map lies on the first one, turned and shifted: the walls appear twice.
+
+Without a screen (a remote machine), RViz2 cannot open, but the numbers of `strataslam eval` are the same.
+
+### What to look at
+
+On start-up, `sensor_prep` prints the sigmas it will declare and, if one was asked for, when the blackout will be:
+
+```
+[INFO] [...] [sensor_prep]: wheels: sigma_v 0.020 m/s, sigma_w 0.020 rad/s; gyro 0.0050 rad/s
+[INFO] [...] [sensor_prep]: camera blackout from 30.0 s to 40.0 s
+```
+
+Measured with the commands above (`rate:=4`):
+
+| Run | ATE RMSE | Sessions |
+|---|---|---|
+| any `odometry:=`, no blackout | 0.018 m | 1 |
+| any `odometry:=`, no blackout, `loop_closure:=false` | 0.038 m | 1 |
+| `odometry:=none blackout_duration:=3` | 0.47 m | 2, joined by loop closures |
+| `odometry:=none blackout_duration:=10` | 4.7 m | 2, never joined |
+| `odometry:=wheels blackout_duration:=10` | 0.019 m | 1 |
+| `odometry:=ekf blackout_duration:=10` | 0.020 m | 1 |
+
+- **While the camera sees, the prior does not matter.** The wheels only predict where the next frame will be, and the camera corrects it at once. The difference with and without loop closure is that of figure *vo_bucle* in chapter 15.
+- **During a blackout, it is all that matters.** With the camera alone, the log says `tracking lost: new session` when the images come back, and the map goes on in a second piece that starts from scratch. After three seconds, the loop closures at the end of the loop find the first piece again and tie both together (0.47 m: what was walked blind is lost). After ten, none is accepted, the two pieces stay apart, and the ATE jumps to meters. With the wheels, or the filter, the pose is carried through the ten seconds and the map stays whole. It is the blind stretch of figure *flow_fusion* in chapter 16, on a complete system.
+- **One level.** The profiles use `multifloor.mode: planar`: without an IMU or a barometer, StrataSLAM cannot tell a lost camera from a ride in a lift, and in its default mode it would file the second piece as a new floor 3 m above.
+- Playback is live, so two identical runs are not identical: now and then a run accepts a loop closure or two fewer (0.023 m instead of 0.018 m). Compare differences larger than that.
+
+### How it works
+
+- `sensor_prep` sits between the recording and the other nodes (the launch plays the recording with its topics under `/raw`):
+  - The simulator gives the wheels as a pose only. A real base driver also gives the velocity, which is what `robot_localization` fuses, so the node differentiates the pose into `v` and `ω`.
+  - The simulator declares every covariance as zero, which a Kalman filter reads as "this sensor never makes a mistake". The node fills the covariance of the wheels and the gyroscope from the parameters `wheel_sigma_v`, `wheel_sigma_w` and `gyro_sigma`: that is the `R` of each sensor.
+  - The camera topics go through generic subscriptions, without being deserialized, and are dropped during the blackout.
+- `config/ekf.yaml` is the listing of the book with two sensors. There is no `odom1`: the camera goes to StrataSLAM, which receives the filter's output. Feeding its visual odometry back into the filter would count the camera twice.
+- `config/slam_demo.rviz` and `config/saved_map.rviz` are the two RViz2 views, and `launch/view_map.launch.py` shows a saved map.
+- `profiles/` holds one StrataSLAM profile per `odometry:=` value, plus `record.yaml`, used only to export the recording.
+- StrataSLAM starts through its own launch file (`strataslam.launch.py`), so `viewer:=true` opens its live view in Rerun as well.
+- Every node runs on the clock of the recording (`use_sim_time`), which is why `rate:=` does not change the result.
+
+### Things to try
+
+1. Try other blackout lengths (`blackout_duration:=1`, `3`, `5`, `7`) with `odometry:=none`. From what length does a new session open (look for `tracking_loss_timeout` in the StrataSLAM profile documentation), and from what length are the two pieces no longer joined?
+2. Change `multifloor.mode` to `floors` in `profiles/camera.yaml` and repeat the ten-second blackout. Open the map with `view_map.launch.py`: where is the second piece, and why?
+3. With `odometry:=ekf` and the blackout, declare the gyroscope perfect (`gyro_sigma:=0.0001`) or useless (`gyro_sigma:=1.0`), and do the same with `wheel_sigma_w`. Does the ATE change by more than the run-to-run noise? Why might ten seconds be too short for it to show?
+4. Record `/odometry/filtered` during a blackout run (`ros2 bag record`) and plot it against `trajectory.tum`, with honest and with wrong sigmas.
+5. Move the blackout to another moment (`blackout_start:=`), on a straight stretch and in a turn. Does it matter whether the robot is turning when the camera goes blind?
+
+---
+
+[Guide index](README.md) · [Versión en español](../es/19_vision_ros2.md)

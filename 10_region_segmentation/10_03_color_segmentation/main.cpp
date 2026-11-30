@@ -59,9 +59,12 @@ void showFit(const std::string & window, const cv::Mat & image)
 namespace Config
 {
 // Saturation/Value limits shared by all colors: excludes near-gray pixels
-// (low S) and very dark pixels (low V), where hue is unreliable noise
-constexpr int MIN_SATURATION = 80;
-constexpr int MIN_VALUE = 60;
+// (low S) and dark pixels (low V), where hue is unreliable noise. These and
+// the hue intervals below are the ones of the figures of chapter 10, measured
+// on smarties.png, whose balls are red, orange, green, blue and brown (there is
+// no yellow: the orange ones sit at H = 6-20)
+constexpr int MIN_SATURATION = 120;
+constexpr int MIN_VALUE = 120;
 }
 
 /**
@@ -138,8 +141,8 @@ int main(int argc, char ** argv)
   // Segment three colors with a single hue interval each
   // ========================================
   const std::vector<ColorRange> colors = {
-    {"Yellow", 20, 35},
-    {"Green", 40, 80},
+    {"Orange", 6, 20},
+    {"Green", 58, 82},
     {"Blue", 100, 130},
   };
 
@@ -166,10 +169,10 @@ int main(int argc, char ** argv)
   // ========================================
   //
   // Hue is an ANGLE: red sits at 0 degrees, so "reddish" covers both the
-  // start (H in [0, 10]) and the end (H in [170, 179]) of the axis. A single
+  // start (H in [0, 2]) and the end (H in [172, 179]) of the axis. A single
   // inRange cannot express that interval -- build two masks and OR them.
-  cv::Mat red_low = maskForColor(hsv, {"RedLow", 0, 10});
-  cv::Mat red_high = maskForColor(hsv, {"RedHigh", 170, 179});
+  cv::Mat red_low = maskForColor(hsv, {"RedLow", 0, 2});
+  cv::Mat red_high = maskForColor(hsv, {"RedHigh", 172, 179});
 
   cv::Mat red_mask;
   cv::bitwise_or(red_low, red_high, red_mask);
@@ -178,7 +181,7 @@ int main(int argc, char ** argv)
   cv::bitwise_and(src, src, red_segmented, red_mask);
 
   const double red_percent = 100.0 * cv::countNonZero(red_mask) / total_pixels;
-  std::cout << "  Red: hue [0, 10] U [170, 179] (wrap-around!) -> "
+  std::cout << "  Red: hue [0, 2] U [172, 179] (wrap-around!) -> "
             << red_percent << "% of the image" << std::endl;
 
   showFit("Mask Red (two ranges OR-ed)", red_mask);

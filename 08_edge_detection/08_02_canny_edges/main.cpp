@@ -3,7 +3,8 @@
  * @brief Canny edge detection demonstration using OpenCV
  * @author José Miguel Guerrero Hernández
  * @note The Canny algorithm is a multi-stage edge detector that uses:
- *       1) Gaussian filter for noise reduction
+ *       1) Gaussian filter for noise reduction (NOT done by cv::Canny: the
+ *          caller smooths first, which is what the second version below does)
  *       2) Gradient calculation using Sobel operators
  *       3) Non-maximum suppression for edge thinning
  *       4) Hysteresis thresholding for edge tracking
@@ -104,7 +105,8 @@ int main(int argc, char ** argv)
   // ========================================
   // Canny edge detection - Version 2: With explicit Gaussian blur preprocessing
   // ========================================
-  // Although Canny applies blur internally, explicit blur can improve noisy images
+  // cv::Canny does not smooth the image itself (its only filtering is the
+  // Sobel aperture), so the Gaussian stage of the algorithm is up to the caller
   cv::Mat blurred, edges_blurred;
   cv::GaussianBlur(gray, blurred, cv::Size(5, 5), 1.4);
   cv::Canny(blurred, edges_blurred, 50, 150, 3, false);

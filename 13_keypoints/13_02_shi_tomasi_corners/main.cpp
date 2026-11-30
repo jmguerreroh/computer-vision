@@ -13,7 +13,7 @@
  *
  * Algorithm Steps:
  *   1. Compute image gradients (Ix, Iy) with Sobel derivatives
- *   2. Build structure tensor M = [Ix², IxIy; IxIy, Iy²] (Gaussian weighted)
+ *   2. Build structure tensor M = [Ix², IxIy; IxIy, Iy²] (unweighted sum over a blockSize window)
  *   3. Calculate eigenvalues (λ₁, λ₂) for each pixel
  *   4. Corner response = min(λ₁, λ₂)
  *   5. Apply non-maximum suppression and quality threshold
@@ -152,7 +152,7 @@ void detectAndDrawCorners()
   // Parameters:
   //   - image: grayscale input
   //   - max_corners: maximum number to find (0 = unlimited)
-  //   - quality_level: minimum quality (percentage of best corner, 0.0-1.0)
+  //   - quality_level: minimum quality, as a fraction of the best corner's (0.0-1.0]
   //   - min_distance: minimum Euclidean distance between corners
   //   - mask: optional ROI
   //   - block_size: size of averaging neighborhood for gradients
@@ -288,7 +288,7 @@ void printHelp()
   std::cout << "----------------------------------------" << std::endl;
   std::cout << "Algorithm Steps:" << std::endl;
   std::cout << "  1. Compute image derivatives (Ix, Iy)" << std::endl;
-  std::cout << "  2. Structure tensor M = G*[Ix², IxIy; IxIy, Iy²]" << std::endl;
+  std::cout << "  2. Structure tensor M = block sum of [Ix², IxIy; IxIy, Iy²]" << std::endl;
   std::cout << "  3. Shi-Tomasi: R = min(λ₁, λ₂)" << std::endl;
   std::cout << "  4. Harris: R = det(M) - k·trace(M)²" << std::endl;
   std::cout << "  5. Non-maximum suppression" << std::endl;
@@ -347,10 +347,10 @@ int main(int argc, char ** argv)
   cv::createTrackbar(app.trackbar_quality, app.window_name,
                      nullptr, Config::MAX_QUALITY_SCALED,
     [](int val, void *) {
-      app.quality_level = val / static_cast<double>(Config::QUALITY_SCALE_FACTOR);
-      if (app.quality_level > 0) {  // Prevent invalid values
-        detectAndDrawCorners();
-      }
+      // goodFeaturesToTrack requires qualityLevel > 0, and the value stays
+      // stored for the other trackbars, so the bar's 0 is taken as 1 (0.01)
+      app.quality_level = std::max(val, 1) / static_cast<double>(Config::QUALITY_SCALE_FACTOR);
+      detectAndDrawCorners();
     });
   cv::setTrackbarPos(app.trackbar_quality, app.window_name,
                     static_cast<int>(app.quality_level * Config::QUALITY_SCALE_FACTOR));
@@ -362,7 +362,8 @@ int main(int argc, char ** argv)
   cv::createTrackbar(app.trackbar_block, app.window_name,
                      nullptr, Config::MAX_BLOCK_SIZE,
     [](int val, void *) {
-      // Block size must be odd and >= 1
+      // Block size >= 1, kept odd so the window has a centre pixel
+      // (goodFeaturesToTrack itself also accepts even sizes)
       if (val < Config::MIN_BLOCK_SIZE) {
         val = Config::MIN_BLOCK_SIZE;
       }

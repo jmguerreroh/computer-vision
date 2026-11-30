@@ -142,16 +142,18 @@ int main(int argc, char ** argv)
       status,           // Status of each point (1 = found, 0 = lost)
       err,              // Error vector
       cv::Size(15, 15), // Size of search window at each pyramid level
-      2,                // Number of pyramid levels (higher values capture larger motions)
+      2,                // Highest pyramid level, 0-based: 3 levels (higher captures larger motions)
       criteria          // Stop after 10 iterations or when the point position
                         // shifts less than 0.03 px between iterations (EPS)
     );
 
     std::vector<cv::Point2f> good_new;
+    std::vector<cv::Scalar> good_colors;   // each point keeps its colour
     for (size_t i = 0; i < p0.size(); i++) {
       // Select good points where tracking was successful
       if (status[i] == 1) {
         good_new.push_back(p1[i]);
+        good_colors.push_back(colors[i]);
         // Draw the movement of tracked points
         cv::line(mask, p1[i], p0[i], colors[i], 2);
         cv::circle(frame, p1[i], 5, colors[i], -1);
@@ -180,6 +182,7 @@ int main(int argc, char ** argv)
     // replenish the pool -- try adding that here as an exercise.
     old_gray = frame_gray.clone();
     p0 = good_new;
+    colors = good_colors;
   }
 
   return EXIT_SUCCESS;

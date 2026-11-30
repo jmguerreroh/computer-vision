@@ -13,8 +13,9 @@
  *          3. Find local maxima in accumulator (potential centers)
  *          4. For each center candidate, determine radius by voting
  *
- *          This approach is more efficient than 3D voting, reducing
- *          complexity from O(n³) to O(n²).
+ *          This is cheaper than voting in 3D: the accumulator only holds
+ *          the centres (2D), and the radius is found afterwards for each
+ *          candidate centre.
  */
 
 #include <string>
@@ -144,6 +145,16 @@ int main(int argc, char ** argv)
   // Clone original to preserve it
   cv::Mat result = src.clone();
 
+  std::cout << "Circles found: " << circles.size() << std::endl;
+  if (!circles.empty()) {
+    float r_min = circles[0][2], r_max = circles[0][2];
+    for (const cv::Vec3f & c : circles) {
+      r_min = std::min(r_min, c[2]);
+      r_max = std::max(r_max, c[2]);
+    }
+    std::cout << "Radii from " << r_min << " to " << r_max << " px" << std::endl;
+  }
+
   // Draw detected circles on the result image
   // Each circle is stored as Vec3f: [center_x, center_y, radius]
   for (size_t i = 0; i < circles.size(); i++) {
@@ -151,7 +162,7 @@ int main(int argc, char ** argv)
     cv::Point center = cv::Point(c[0], c[1]);
     int radius = c[2];
 
-    // Draw small filled circle at center (yellow)
+    // Draw small filled circle at center (dark yellow)
     cv::circle(result, center, 3, cv::Scalar(0, 100, 100), -1, cv::LINE_AA);
 
     // Draw circle perimeter (magenta)

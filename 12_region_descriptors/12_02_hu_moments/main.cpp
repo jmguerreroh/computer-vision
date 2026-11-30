@@ -4,7 +4,9 @@
  * @author José Miguel Guerrero Hernández
  * @note This example demonstrates how to compute Hu invariant moments from
  *       contours and use them to compare shape similarity via matchShapes.
- *       Hu moments are invariant to translation, scale, and rotation.
+ *       Hu moments are invariant to translation, scale, and rotation of the
+ *       shape. Computed on an image with the intensity as mass (binaryImage
+ *       false), they also depend on the intensity scale.
  */
 
 #include <cstdlib>
@@ -14,6 +16,7 @@
 #include <iomanip>
 #include <sstream>   // std::ostringstream (contour labels)
 #include <vector>
+#include <array>
 #include <cmath>
 
 namespace Config
@@ -240,7 +243,8 @@ int main(int argc, char ** argv)
 
   // Filter out small contours to remove noise
   const auto filtered_contours = filterContoursByArea(contours, Config::MIN_CONTOUR_AREA);
-  std::cout << "Contours after filtering (area > " << Config::MIN_CONTOUR_AREA << "): "
+  std::cout << "Contours after filtering (area > " << std::defaultfloat
+            << Config::MIN_CONTOUR_AREA << "): "
             << filtered_contours.size() << "\n" << std::endl;
 
   // ========================================

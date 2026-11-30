@@ -184,6 +184,9 @@ if(PCL_FOUND)
   add_pcl_example(15_3d_and_point_clouds/15_12_pcl_correspondence)
   add_pcl_example(15_3d_and_point_clouds/15_13_pcl_plane_clustering)
 endif()
+# 15_14 reads a TUM RGB-D sequence that is not in the repository and is too
+# large to fetch on every build: download_data.sh in its folder gets it once
+add_cv_example(15_3d_and_point_clouds/15_14_visual_odometry)
 
 # --- 16 Optical flow and tracking ----------------------------------------------
 add_cv_example(16_optical_flow_and_tracking/16_01_frame_difference)
@@ -192,6 +195,7 @@ add_cv_example(16_optical_flow_and_tracking/16_03_dense_flow)
 add_cv_example(16_optical_flow_and_tracking/16_04_background_subtraction)
 add_cv_example(16_optical_flow_and_tracking/16_05_kalman_tracking)
 add_cv_example(16_optical_flow_and_tracking/16_06_object_tracking)
+add_cv_example(16_optical_flow_and_tracking/16_07_ekf_fusion)
 
 # --- 17 Classical machine learning ---------------------------------------------
 add_cv_example(17_classical_ml/17_01_knn_classification)
@@ -202,7 +206,7 @@ add_cv_example(17_classical_ml/17_05_classifier_comparison)
 add_cv_example(17_classical_ml/17_06_som_digits)
 
 # --- 18 Deep learning ----------------------------------------------------------
-# The three of them fetch or export their model on first build, each with the
+# The four of them fetch or export their model on first build, each with the
 # script that lives beside its source
 add_cv_example(18_deep_learning/18_01_yolov4_darknet
   EXTRA_LIBS Threads::Threads)
@@ -228,4 +232,12 @@ add_custom_command(
   COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_03_semantic_segmentation/download_model.sh
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_03_semantic_segmentation
   COMMENT "Exporting DeepLabV3 model if needed..."
+)
+
+add_cv_example(18_deep_learning/18_04_monocular_depth)
+add_custom_command(
+  TARGET 18_04_monocular_depth PRE_BUILD
+  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_04_monocular_depth/download_model.sh
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_04_monocular_depth
+  COMMENT "Downloading MiDaS small model if needed..."
 )

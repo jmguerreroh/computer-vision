@@ -66,13 +66,13 @@ struct MLApp
   std::vector<int> trained_points_markers;
 
   // BGR color per class for drawing points and decision regions
-  std::vector<cv::Vec3b> class_colors{Config::MAX_CLASSES};
+  std::vector<cv::Vec3b> class_colors = std::vector<cv::Vec3b>(Config::MAX_CLASSES);
 
   // Currently active class (assigned to the next mouse click)
   int current_class = 0;
 
   // Per-class point count; checked before training to ensure at least 1 point per class
-  std::vector<int> class_counters{Config::MAX_CLASSES, 0};
+  std::vector<int> class_counters = std::vector<int>(Config::MAX_CLASSES, 0);
 };
 
 // Global app state (required for OpenCV callbacks).
@@ -263,8 +263,8 @@ static void findDecisionBoundarySVM(double C)
   predictAndPaint(svm, app.img_dst);
 
   // Overlay support vectors as white filled circles
-  // getSupportVectors() returns the compressed (alpha-weighted) vectors;
-  // each row is one support vector [x, y] in feature space
+  // getSupportVectors() returns one support vector [x, y] per row (only a
+  // linear kernel compresses them into a single alpha-weighted vector)
   cv::Mat sv = svm->getSupportVectors();
   for (int i = 0; i < sv.rows; i++) {
     const float * support_vector = sv.ptr<float>(i);
@@ -319,7 +319,7 @@ static void findDecisionBoundaryDT()
  *   weakCount=100       : ensemble size — more trees = lower bias but slower.
  *   weightTrimRate=0.95 : ignore the 5% of samples with the lowest weights
  *                         to speed up each iteration.
- *   maxDepth=2          : each weak learner is a decision stump (depth 2).
+ *   maxDepth=2          : each weak learner is a tree of depth 2 (a stump would be 1).
  */
 static void findDecisionBoundaryBT()
 {

@@ -57,7 +57,8 @@ void showFit(const std::string & window, const cv::Mat & image)
 namespace Config
 {
 // Harris corner detection parameters
-constexpr int BLOCK_SIZE = 2;             // Neighborhood size for derivative calculation
+// Window over which the structure tensor is summed (the derivatives use APERTURE_SIZE)
+constexpr int BLOCK_SIZE = 2;
 constexpr int APERTURE_SIZE = 3;          // Sobel operator aperture size (3, 5, or 7)
 constexpr double K_VALUE = 0.04;          // Harris free parameter (typical: 0.04-0.06)
 

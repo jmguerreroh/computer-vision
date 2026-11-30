@@ -182,8 +182,14 @@ int main(int argc, char ** argv)
   // ========================================
   // Convert to Binary Image
   // ========================================
-  cv::Mat gray, binary;
-  cv::cvtColor(src, gray, cv::COLOR_BGR2GRAY);
+  // The grey image is decoded as such, like the figures of the book do. Reading
+  // it in colour and converting with cv::cvtColor rounds differently (about
+  // 800 000 pixels of coins.png change by one level), and that is enough to
+  // move Otsu's threshold from 171 to 172 and the count of components from
+  // 26 to 27, so the output would not match the book
+  const cv::Mat gray = cv::imread(cv::samples::findFile(filename, false),
+                                  cv::IMREAD_GRAYSCALE);
+  cv::Mat binary;
 
   // Use Otsu's method for automatic threshold
   const double threshold_value = cv::threshold(gray, binary, 0,

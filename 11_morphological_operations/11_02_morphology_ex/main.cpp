@@ -73,15 +73,14 @@ struct MorphApp
 MorphApp app;
 
 /**
- * @brief Callback function for trackbar events - applies opening or closing
+ * @brief Callback function for trackbar events - applies the selected operation
  *
  * @note The two parameters are imposed by the OpenCV trackbar callback
  *       signature and are deliberately left unnamed: there is nothing to
  *       document about them, and the state comes from the global app object.
  *
- * Morphological transformations available:
- *   cv::MORPH_ERODE    - Erosion: removes small objects, shrinks bright areas
- *   cv::MORPH_DILATE   - Dilation: expands bright areas
+ * Morphological transformations available (cv::MORPH_ERODE and
+ * cv::MORPH_DILATE also exist, but are 11_01):
  *   cv::MORPH_OPEN     - Opening: erosion followed by dilation (removes noise)
  *   cv::MORPH_CLOSE    - Closing: dilation followed by erosion (fills holes)
  *   cv::MORPH_GRADIENT - Difference between dilation and erosion (edge detection)
@@ -95,9 +94,12 @@ void morphologicalOperations(int, void *)
   int morph_elem = cv::getTrackbarPos(Config::TRACKBAR_ELEMENT, Config::WINDOW_NAME);
   int morph_size = cv::getTrackbarPos(Config::TRACKBAR_KERNEL, Config::WINDOW_NAME);
 
+  // Map the trackbar position to the shape with the named constants, in the
+  // order the trackbar label lists them
+  static const int SHAPES[] = {cv::MORPH_RECT, cv::MORPH_CROSS, cv::MORPH_ELLIPSE};
   // Create the structuring element with specified shape and size
   cv::Mat element = cv::getStructuringElement(
-        morph_elem,
+        SHAPES[morph_elem],
         cv::Size(2 * morph_size + 1, 2 * morph_size + 1),
         cv::Point(morph_size, morph_size));
 
@@ -113,9 +115,10 @@ void morphologicalOperations(int, void *)
   };
   const int operation = OPERATIONS[morph_operator];
 
-  // Top-hat and black-hat operate naturally on grayscale images: they
-  // isolate details smaller than the structuring element, which is the
-  // basis of "grayscale morphology" for illumination correction
+  // On a colour image every operation is applied to each channel separately.
+  // Top-hat and black-hat isolate details smaller than the structuring
+  // element, the basis of grey-level morphology for illumination correction
+  // (11_07)
   cv::morphologyEx(app.src, app.dst, operation, element);
 
   showFit(Config::WINDOW_NAME, app.dst);

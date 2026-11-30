@@ -78,7 +78,7 @@ constexpr double BILATERAL_SIGMA_SPACE_DIVISOR = 2.0;       // Coordinate space 
  * @brief Displays a caption message on a black background
  * @param src Source image used to determine display size
  * @param caption Text message to display
- * @return true if user pressed a key (to exit), false otherwise
+ * @return true if the user pressed a key (to skip to the next filter), false otherwise
  *
  * cv::getTextSize measures the text so the caption can be centerd and, if it
  * still does not fit across the image, written smaller. Starting it at a fixed
@@ -110,7 +110,7 @@ bool displayCaption(const cv::Mat & src, const std::string & caption)
  * @brief Displays an image with optional kernel size information overlay
  * @param img Image to display
  * @param kernelSize Kernel size to show in overlay (0 to hide)
- * @return true if user pressed a key (to exit), false otherwise
+ * @return true if the user pressed a key (to skip to the next filter), false otherwise
  */
 bool displayResult(const cv::Mat & img, int kernelSize = 0)
 {
@@ -130,7 +130,7 @@ bool displayResult(const cv::Mat & img, int kernelSize = 0)
 /**
  * @brief Applies homogeneous (normalized box) blur with increasing kernel sizes
  * @param src Input source image to blur
- * @return true if user pressed a key (to exit), false otherwise
+ * @return true if the user pressed a key (to skip to the next filter), false otherwise
  */
 bool demoHomogeneousBlur(const cv::Mat & src)
 {
@@ -148,7 +148,7 @@ bool demoHomogeneousBlur(const cv::Mat & src)
 /**
  * @brief Applies Gaussian blur with increasing kernel sizes
  * @param src Input source image to blur
- * @return true if user pressed a key (to exit), false otherwise
+ * @return true if the user pressed a key (to skip to the next filter), false otherwise
  */
 bool demoGaussianBlur(const cv::Mat & src)
 {
@@ -167,7 +167,7 @@ bool demoGaussianBlur(const cv::Mat & src)
 /**
  * @brief Applies median blur with increasing kernel sizes
  * @param src Input source image to blur
- * @return true if user pressed a key (to exit), false otherwise
+ * @return true if the user pressed a key (to skip to the next filter), false otherwise
  */
 bool demoMedianBlur(const cv::Mat & src)
 {
@@ -185,7 +185,7 @@ bool demoMedianBlur(const cv::Mat & src)
 /**
  * @brief Applies bilateral filter with increasing kernel sizes
  * @param src Input source image to filter
- * @return true if user pressed a key (to exit), false otherwise
+ * @return true if the user pressed a key (to skip to the next filter), false otherwise
  *
  * @note Bilateral filter parameters:
  *   - d: Diameter of pixel neighborhood (kernel size)
@@ -295,15 +295,17 @@ int main(int argc, char ** argv)
 
   cv::namedWindow(Config::WINDOW_NAME, cv::WINDOW_AUTOSIZE);
 
-  // Show original
-  if (displayCaption(src, "Original Image")) {return EXIT_SUCCESS;}
-  if (displayResult(src)) {return EXIT_SUCCESS;}
+  // Show original. A key pressed during any stage ends that stage and moves
+  // on to the next one, so the whole sequence can be stepped through quickly
+  if (!displayCaption(src, "Original Image")) {
+    displayResult(src);
+  }
 
   // Run all blur demos
-  if (demoHomogeneousBlur(src)) {return EXIT_SUCCESS;}
-  if (demoGaussianBlur(src)) {return EXIT_SUCCESS;}
-  if (demoMedianBlur(src)) {return EXIT_SUCCESS;}
-  if (demoBilateralBlur(src)) {return EXIT_SUCCESS;}
+  demoHomogeneousBlur(src);
+  demoGaussianBlur(src);
+  demoMedianBlur(src);
+  demoBilateralBlur(src);
 
   // Final lesson: same filters, radically different results depending on
   // the NOISE TYPE. These windows stay open until a key is pressed.

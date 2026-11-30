@@ -1,0 +1,217 @@
+# Capítulo 5 · El histograma
+
+[English version](../en/05_histogram.md) · [Índice de guiones](README.md)
+
+Guion de prácticas del capítulo 5 del libro. Cada apartado corresponde a un ejemplo del directorio [`05_histogram`](../../05_histogram/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+
+| Ejemplo | Qué hace | Sección del libro |
+|---------|----------|-------------------|
+| [05_01](#05_01) | Ecualiza una imagen en color de tres formas y cuenta los niveles que deja cada una | *Ecualización de histograma* |
+| [05_02](#05_02) | Hace corresponder el histograma de una imagen con el de otra y mide si se acercan | *Correspondencia de histogramas* |
+| [05_03](#05_03) | Compara histogramas de color con las cuatro métricas del libro | *Comparación de histogramas* |
+
+<a name="05_01"></a>
+## 05_01 · Ecualización de histograma
+
+Código: [`05_01_histogram_equalization`](../../05_histogram/05_01_histogram_equalization/main.cpp)
+
+Dibuja el histograma de los tres canales de una imagen en color, ecualiza cada canal por separado, después ecualiza solo el canal V de la imagen convertida a HSV y, por último, aplica CLAHE a ese mismo canal. Termina contando cuántos niveles de gris distintos deja cada método.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 05_01_histogram_equalization   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./05_01_histogram_equalization                   # building_facade.png
+./05_01_histogram_equalization mi_foto.jpg       # cualquier imagen en color
+```
+
+Se abren seis ventanas: la imagen y su histograma, antes y después de ecualizar los tres canales, y los resultados de ecualizar solo V y de CLAHE. Cualquier tecla las cierra.
+
+### Qué mirar
+
+```
+=== Histogram Equalization Demo ===
+Image: 1448x1086 pixels
+
+Distinct gray levels
+  original: 250
+  global equalization: 162
+  CLAHE: 256
+```
+
+- **Ecualizar los tres canales desvía los colores.** Cada canal recibe su propia transformación, así que cambian las proporciones entre ellos y se desplazan los matices. Compara *Equalized Image* con *Equalized V channel only*: la segunda gana el mismo contraste y conserva los colores.
+- **La ecualización pierde niveles.** La transformación es monótona, pero no inyectiva: varios niveles de entrada acaban en el mismo de salida, y los 250 niveles se quedan en 162. El histograma ocupa todo el rango, con huecos entre las barras.
+- **CLAHE no es una transformación, sino muchas.** Cada bloque recibe la suya, de modo que un mismo nivel de entrada puede acabar en niveles de salida distintos, y la cuenta puede incluso crecer (256 aquí).
+
+### Cómo funciona
+
+El histograma de cada canal sale de `cv::calcHist`:
+
+```cpp
+void cv::calcHist(const cv::Mat * images, int nimages, const int * channels,
+                  cv::InputArray mask, cv::OutputArray hist, int dims,
+                  const int * histSize, const float ** ranges,
+                  bool uniform = true, bool accumulate = false);
+```
+
+- `images`, `nimages`, `channels`: las imágenes de entrada y qué canal de cada una se cuenta. La firma admite varias imágenes y varios canales porque la misma función construye histogramas de más de una dimensión.
+- `mask`: opcional, para contar solo una región. Con `cv::Mat()` cuentan todos los píxeles.
+- `dims` y `histSize`: el número de dimensiones y el de bins de cada una. Aquí, una dimensión y 256 bins, uno por nivel.
+- `ranges`: el rango de cada dimensión, `[0, 256)` para 8 bits.
+- `accumulate`: si es cierto, no se borra el histograma anterior, lo que suma los histogramas de varias imágenes.
+
+La ecualización en sí es una sola llamada, y solo acepta imágenes de un canal:
+
+```cpp
+void cv::equalizeHist(cv::InputArray src, cv::OutputArray dst);
+```
+
+Por eso el ejemplo separa la imagen en planos (`cv::split`), ecualiza cada uno y los vuelve a juntar (`cv::merge`), y por eso la versión que conserva el color convierte antes a HSV y ecualiza solo V.
+
+CLAHE es un objeto que se configura una vez y se aplica tantas veces como haga falta:
+
+```cpp
+cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE(2.0, cv::Size(8, 8));
+clahe->apply(v_channel, v_channel);
+```
+
+- `clipLimit` (2,0): los recuentos que pasan de este valor se recortan y se reparten antes de calcular el histograma acumulado, para que una zona plana (un cielo, una pared) no se estire sin límite. Valores habituales: de 2 a 4.
+- `tileGridSize` (8 × 8): número de bloques. Con más bloques, la adaptación es más local.
+
+### Para probar
+
+1. Ecualiza el canal L de Lab en lugar del V de HSV. ¿Se nota alguna diferencia?
+2. Cambia `clipLimit` a 1, 4 y 40, y `tileGridSize` a 2 × 2 y 16 × 16. ¿Con qué valores se hace visible el ruido de las zonas uniformes?
+3. Ejecútalo sobre una imagen que ya esté bien contrastada. ¿Cuántos niveles pierde ahí la ecualización global?
+4. Pasa a `cv::calcHist` una máscara que deje solo la mitad superior de la imagen y compara los dos histogramas.
+5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira las cuñas de gris (fila 2, columna 1 de la carta): dieciséis escalones arriba y una rampa continua abajo. ¿Qué le hace la ecualización global a cada mitad, y qué hace CLAHE?
+
+<a name="05_02"></a>
+## 05_02 · Correspondencia de histogramas
+
+Código: [`05_02_histogram_matching`](../../05_histogram/05_02_histogram_matching/main.cpp)
+
+Transforma una imagen fuente para que su histograma se acerque al de una imagen de referencia, y después mide con las cuatro métricas de `cv::compareHist` si el resultado se parece de verdad más a la referencia que la fuente. OpenCV no trae la correspondencia hecha, así que el ejemplo la construye con tres piezas que sí trae.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 05_02_histogram_matching   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./05_02_histogram_matching                               # aerial_view_hazy.png hacia building_facade.png
+./05_02_histogram_matching fuente.png referencia.png     # cualquier par de imágenes
+```
+
+Las dos imágenes se leen en gris. Se abren tres ventanas (fuente, referencia y resultado), y cualquier tecla las cierra.
+
+### Qué mirar
+
+```
+Distance to the reference histogram:
+----------------------------------------------------------
+Metric          Source        Result        Better
+----------------------------------------------------------
+Correlation     0.0906        0.6990        higher
+Chi-Square      6.2745        0.2018        lower
+Intersection    0.4086        0.6294        higher
+Bhattacharyya   0.5948        0.4620        lower
+----------------------------------------------------------
+
+Distinct gray levels: source 150 -> result 143 (reference has 249)
+```
+
+Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 95 a 250 ([`data/create_aerial_view_hazy.py`](../../data/create_aerial_view_hazy.py)).
+
+- **Las cuatro métricas coinciden en que el resultado se acerca a la referencia, pero no en cuánto.** El chi-cuadrado baja en un factor 31, mientras que la distancia de Bhattacharyya solo pasa de 0,59 a 0,46. Esta compara raíces de probabilidades, así que los bins vacíos que deja la correspondencia (el peine del histograma del resultado) le pesan mucho.
+- **La correspondencia junta niveles y nunca crea otros nuevos**: 150 niveles en la fuente, 143 en el resultado.
+
+### Cómo funciona
+
+La correspondencia es `T = CDF_ref⁻¹ ∘ CDF_src`, construida en tres pasos:
+
+1. `cv::calcHist` da el histograma de cada imagen. Los dos se dividen por su número de píxeles antes de acumularlos, para poder comparar imágenes de distinto tamaño.
+2. Para cada nivel `r` de la fuente, la tabla toma el nivel `z` de la referencia cuyo valor acumulado está más cerca del de `r`. Los histogramas acumulados discretos son funciones escalonadas sin inversa exacta: de ahí lo de «más cerca».
+3. `cv::LUT` aplica la tabla, una consulta por píxel.
+
+```cpp
+cv::Mat buildMatchingLUT(const cv::Mat & source, const cv::Mat & reference);
+```
+
+Devuelve una tabla de 1 × 256 de tipo `CV_8U`, la que espera `cv::LUT`. Como el resultado es una tabla, transformar la imagen cuesta lo mismo que cualquier otra operación píxel a píxel, por mucho que haya costado calcularla.
+
+La comparación usa `cv::compareHist` con los cuatro métodos (`cv::HISTCMP_CORREL`, `cv::HISTCMP_CHISQR`, `cv::HISTCMP_INTERSECT` y `cv::HISTCMP_BHATTACHARYYA`). Sus parámetros se explican en [05_03](#05_03).
+
+### Para probar
+
+1. Usa la vista aérea original, sin neblina, que ya se parece a la referencia: `./05_02_histogram_matching ../../data/aerial_view.png ../../data/building_facade.png`. ¿Coinciden ahora las cuatro métricas? ¿Por qué la de Bhattacharyya es la que más se resiente?
+2. Intercambia las imágenes: haz corresponder la fachada con la vista aérea. ¿Es la tabla la inversa de la anterior?
+3. Haz corresponder una imagen consigo misma. ¿Qué tabla sale, y por qué?
+4. Sustituye el «nivel más cercano» del paso 2 por el primer nivel de la referencia cuyo valor acumulado no sea menor (`>=`). ¿Cambia el resultado?
+
+<a name="05_03"></a>
+## 05_03 · Comparación de histogramas
+
+Código: [`05_03_histogram_comparison`](../../05_histogram/05_03_histogram_comparison/main.cpp)
+
+Compara el histograma de color de una imagen con el de ella misma, con el de su propia mitad inferior y con el de otras dos imágenes, con las cuatro métricas del libro, e imprime los resultados en forma de tabla.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 05_03_histogram_comparison   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./05_03_histogram_comparison                 # las tres Histogram_Comparison_Source_*.jpg de data/
+./05_03_histogram_comparison mi_carpeta/     # una carpeta con tres imágenes con esos nombres
+```
+
+Se abren cinco ventanas: las cuatro imágenes y sus histogramas de matiz lado a lado. Cualquier tecla las cierra.
+
+### Qué mirar
+
+```
+Comparison Results (Base vs Others):
+-----------------------------------------------------------------
+Method         Self        Half        Test1       Test2
+-----------------------------------------------------------------
+Correlation    1.0000      0.8804      0.2046      0.0665
+Chi-Square     0.0000      4.6834      2697.9818   4763.8027
+Intersection   18.8947     13.0220     5.4409      2.5817
+Bhattacharyya  0.0000      0.2379      0.6798      0.8742
+-----------------------------------------------------------------
+```
+
+- **La imagen frente a sí misma es el control**: cada métrica da su valor perfecto (correlación 1, chi-cuadrado y Bhattacharyya 0).
+- **Su mitad inferior da un valor alto, pero no perfecto**: dos fragmentos de la misma escena comparten colores sin ser idénticos.
+- **Dos métricas mejoran al crecer y dos al decrecer.** Aquí las cuatro ordenan las imágenes igual (ella misma, la mitad, la prueba 1 y la prueba 2), pero en escalas muy distintas: el chi-cuadrado no tiene techo.
+- **La intersección de la imagen consigo misma no es 1**, sino 18,89, la suma de sus bins. Los histogramas se normalizan para que su bin más alto valga 1 (`cv::NORM_MINMAX`), no para que sumen 1.
+
+### Cómo funciona
+
+Los histogramas no son de intensidad, sino bidimensionales de matiz y saturación: 50 × 60 bins sobre la imagen convertida a HSV (matiz en [0, 180), saturación en [0, 256)). Describen mejor el color que un histograma de gris y aguantan mejor los cambios de iluminación, que mueven sobre todo V.
+
+```cpp
+cv::calcHist(&hsv, 1, channels /* {0, 1} */, cv::Mat(), hist, 2, hist_size, ranges);
+cv::normalize(hist, hist, 0, 1, cv::NORM_MINMAX);
+```
+
+La comparación es una sola llamada:
+
+```cpp
+double cv::compareHist(cv::InputArray H1, cv::InputArray H2, int method);
+```
+
+- `H1`, `H2`: los dos histogramas, del mismo tamaño y tipo, tal como los devuelve `cv::calcHist`, y normalizados de la misma forma.
+- `method`: la métrica, una de `cv::HISTCMP_CORREL`, `cv::HISTCMP_CHISQR`, `cv::HISTCMP_INTERSECT` o `cv::HISTCMP_BHATTACHARYYA`.
+- Devuelve la similitud o la distancia de la métrica elegida: la correlación y la intersección mejoran al crecer, y el chi-cuadrado y la distancia de Bhattacharyya, al decrecer.
+
+### Para probar
+
+1. Normaliza los histogramas para que sumen 1 (`cv::NORM_L1`) y vuelve a ejecutarlo. ¿Qué métricas cambian y cuáles no?
+2. Usa solo el matiz (un histograma de una dimensión con 50 bins). ¿Cambia el orden de las imágenes?
+3. Aclara la imagen base (`convertTo` con `beta = 60`) y compárala con la original, primero con el histograma H-S y después con uno de gris. ¿Cuál de los dos aguanta mejor el cambio de luz?
+4. Cambia el número de bins a 10 × 10 y a 180 × 256. ¿Qué le pasa al chi-cuadrado de la mitad inferior?
+
+---
+
+[Índice de guiones](README.md) · [English version](../en/05_histogram.md)

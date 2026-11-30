@@ -35,7 +35,8 @@
 
 namespace
 {
-// The images this example works on are about 1400 px on the long side, and
+// Display helper shared with the other examples, whose images are about
+// 1400 px on the long side (horse.png is small, so here it changes nothing):
 // several windows at that size do not fit on a normal screen. The processing
 // always runs at full resolution: only the copy sent to the screen is reduced,
 // with INTER_AREA, which is the interpolation meant for shrinking
@@ -141,8 +142,9 @@ int main(int argc, char ** argv)
     cv::Scalar(40, 40, 200), 2);
 
   int deep = 0, shallow = 0;
-  // convexityDefects needs at least a triangle, and it refuses a hull given as
-  // points: it wants the indices computed above
+  // Defects are only looked for when the hull has more than three vertices.
+  // convexityDefects refuses a hull given as points: it wants the indices
+  // computed above
   if (hull_indices.size() > 3) {
     std::vector<cv::Vec4i> defects;
     cv::convexityDefects(contour, hull_indices, defects);
@@ -174,13 +176,14 @@ int main(int argc, char ** argv)
     }
     std::cout << "\n  " << deep << " defect(s) kept, " << shallow
               << " discarded as contour noise." << std::endl;
-    std::cout << "  The discarded ones are one or two pixels deep: every digital"
+    std::cout << "  The discarded ones are shallower than the threshold: most are the"
               << std::endl;
-    std::cout << "  contour has them, and they are not features of the shape."
+    std::cout << "  sub-pixel steps every digital contour has, the rest small dents"
               << std::endl;
+    std::cout << "  that this threshold treats as noise (try --depth)." << std::endl;
   } else {
     std::cout << "\nThe hull has " << hull_indices.size()
-              << " vertices: too few for convexityDefects, which needs a polygon."
+              << " vertices: too few to look for convexity defects."
               << std::endl;
   }
 

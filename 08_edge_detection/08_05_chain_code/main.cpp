@@ -83,12 +83,17 @@ std::vector<int> computeChainCode(const std::vector<cv::Point> & contour)
     return chain_code;
   }
 
-  for (size_t i = 0; i < contour.size() - 1; ++i) {
-    const int dx = contour[i + 1].x - contour[i].x;
-    const int dy = contour[i + 1].y - contour[i].y;
+  // The contour is closed: the last step goes from the last point back to the
+  // first, so there is one code per contour point, as in the book (the square
+  // of shapes.png takes 400 steps and the rhombus 280)
+  for (size_t i = 0; i < contour.size(); ++i) {
+    const cv::Point & next = contour[(i + 1) % contour.size()];
+    const int dx = next.x - contour[i].x;
+    const int dy = next.y - contour[i].y;
 
-    // With CHAIN_APPROX_NONE every step between consecutive contour points
-    // is exactly one pixel, so (dx, dy) is always in {-1, 0, 1}
+    // With CHAIN_APPROX_NONE every step between consecutive contour points,
+    // the closing one included, is exactly one pixel, so (dx, dy) is always
+    // in {-1, 0, 1}
     CV_Assert(std::abs(dx) <= 1 && std::abs(dy) <= 1);
 
     // Map (dx, dy) to chain code direction (0-7)
@@ -152,10 +157,13 @@ void drawChainCodeArrows(
 /**
  * @brief Computes the first difference of a chain code
  * @param chain_code Original chain code
- * @return First difference chain code (rotation invariant)
+ * @return First difference chain code, one value per code
  *
- * First difference = (code[i] - code[i-1]) mod 8
- * This representation is invariant to starting point rotation
+ * First difference = (code[i] - code[i-1]) mod 8, taken circularly (the first
+ * code is compared with the last one, since the contour is closed). It counts
+ * turns instead of directions, so it does not change when the shape is rotated
+ * by a multiple of 45 degrees. It still depends on the starting point: another
+ * start gives a circular rotation of the same sequence
  */
 std::vector<int> computeFirstDifference(const std::vector<int> & chain_code)
 {
@@ -165,8 +173,9 @@ std::vector<int> computeFirstDifference(const std::vector<int> & chain_code)
     return diff;
   }
 
-  for (size_t i = 1; i < chain_code.size(); ++i) {
-    const int d = (chain_code[i] - chain_code[i - 1] + 8) % 8;
+  const size_t n = chain_code.size();
+  for (size_t i = 0; i < n; ++i) {
+    const int d = (chain_code[i] - chain_code[(i + n - 1) % n] + 8) % 8;
     diff.push_back(d);
   }
 

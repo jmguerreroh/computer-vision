@@ -72,8 +72,8 @@ int countNeighbors(const cv::Mat & img, int x, int y)
 /**
  * @brief Count 0->1 transitions in circular scan of neighbors
  * @param img Binary image
- * @param x Row coordinate
- * @param y Column coordinate
+ * @param x Column coordinate
+ * @param y Row coordinate
  * @return Number of transitions (1 = simple point, >1 = junction)
  */
 int countTransitions(const cv::Mat & img, int x, int y)
@@ -91,8 +91,8 @@ int countTransitions(const cv::Mat & img, int x, int y)
 /**
  * @brief Check if pixel can be removed in the given step
  * @param img Binary image
- * @param x Row coordinate
- * @param y Column coordinate
+ * @param x Column coordinate
+ * @param y Row coordinate
  * @param step Thinning step (1 or 2)
  * @return true if pixel should be removed
  */

@@ -9,7 +9,7 @@
  *   - FAST: Features from Accelerated Segment Test (keypoint detector)
  *   - BRIEF: Binary Robust Independent Elementary Features (descriptor)
  *   - Oriented: Computes orientation for rotation invariance
- *   - Free to use (patent-free, unlike SIFT/SURF)
+ *   - Free to use (never patented, unlike SURF; SIFT's patent expired in 2020)
  *
  * Why ORB?
  *   - Very fast (real-time applications)
@@ -350,7 +350,7 @@ void printHelp()
   std::cout << "What is ORB?" << std::endl;
   std::cout << "  - Oriented FAST keypoint detector" << std::endl;
   std::cout << "  - Rotated BRIEF binary descriptor" << std::endl;
-  std::cout << "  - Fast, rotation-invariant, patent-free" << std::endl;
+  std::cout << "  - Fast, rotation-invariant, binary descriptor" << std::endl;
   std::cout << "----------------------------------------" << std::endl;
   std::cout << "Descriptor Properties:" << std::endl;
   std::cout << "  - 256-bit binary vector (32 bytes)" << std::endl;
@@ -414,6 +414,7 @@ void showDescriptorInfo()
       std::cout << std::hex << std::setfill('0') << std::setw(2)
                 << static_cast<int>(descriptors.at<uchar>(i, j)) << " ";
     }
+    std::cout << std::dec << std::setfill(' ');   // back to decimal for what follows
     std::cout << "..." << std::endl << std::endl;
   }
   std::cout << "========================================\n" << std::endl;
@@ -463,14 +464,17 @@ int main(int argc, char ** argv)
   // ========================================
   cv::namedWindow(app.window_name, cv::WINDOW_AUTOSIZE);
 
-  // Create trackbars for parameter adjustment
+  // Create trackbars for parameter adjustment. Both exist before any position
+  // is set: setTrackbarPos fires onTrackbar, which reads BOTH bars, and a bar
+  // not yet created would read as 0 and be clamped to the minimum
+  const int initial_features = app.n_features;
+  const int initial_levels = app.n_levels;
   cv::createTrackbar(app.trackbar_features, app.window_name,
                      nullptr, Config::MAX_FEATURES_LIMIT, onTrackbar);
-  cv::setTrackbarPos(app.trackbar_features, app.window_name, app.n_features);
-
   cv::createTrackbar(app.trackbar_levels, app.window_name,
                      nullptr, Config::MAX_LEVELS_LIMIT, onTrackbar);
-  cv::setTrackbarPos(app.trackbar_levels, app.window_name, app.n_levels);
+  cv::setTrackbarPos(app.trackbar_levels, app.window_name, initial_levels);
+  cv::setTrackbarPos(app.trackbar_features, app.window_name, initial_features);
 
   // ========================================
   // Execute Initial Detection

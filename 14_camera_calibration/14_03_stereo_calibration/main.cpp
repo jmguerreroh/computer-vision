@@ -244,13 +244,10 @@ int main(int argc, char ** argv)
   // ========================================
   // Step 5: measure the gain
   // ========================================
+  // Both averages over the same pairs: those in which the board is found
+  // again after rectifying
   double before = 0.0;
   int counted = 0;
-  for (std::size_t i = 0; i < left_points.size(); i++) {
-    before += rowMismatch(left_points[i], right_points[i]);
-  }
-  before /= static_cast<double>(left_points.size());
-
   double after = 0.0;
   for (std::size_t i = 0; i < used_left.size(); i++) {
     cv::Mat left_gray = cv::imread(used_left[i], cv::IMREAD_GRAYSCALE);
@@ -262,14 +259,16 @@ int main(int argc, char ** argv)
     if (findCorners(left_gray, left_corners) &&
       findCorners(right_gray, right_corners))
     {
+      before += rowMismatch(left_points[i], right_points[i]);
       after += rowMismatch(left_corners, right_corners);
       counted++;
     }
   }
+  before /= std::max(counted, 1);
   after /= std::max(counted, 1);
 
-  std::cout << "\nVertical mismatch of the same corner in both images:"
-            << std::endl;
+  std::cout << "\nVertical mismatch of the same corner in both images ("
+            << counted << " pairs):" << std::endl;
   std::cout << "  before rectifying: " << before << " px" << std::endl;
   std::cout << "  after rectifying:  " << after << " px" << std::endl;
   std::cout << "That is what turns the disparity search into a 1D scan along"

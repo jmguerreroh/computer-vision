@@ -15,7 +15,8 @@
  *             -1 -> must be background
  *              0 -> don't care
  *
- *          Same skeleton as 11_01_erode_dilate, only the operation changes.
+ *          Same trackbar-driven structure as 11_01_erode_dilate, on a
+ *          grey image binarized first.
  *
  *          The example detects the four right-angle corners of a shape and
  *          lets the image be rotated, which is the fastest way to see the

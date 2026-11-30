@@ -1,0 +1,25 @@
+# Profile to export the simulated recording: camera, IMU and wheels, all three
+# written to the bag. Not for mapping.
+# StrataSLAM profile (docs/user/profiles.md in its repository); every option
+# not written here keeps its default.
+strataslam:
+  version: 1
+
+robot:
+  platform: ground
+  base_frame: base_link
+  odom_frame: odom
+  map_frame: map
+
+sensors:
+  camera:
+    rgb_topic: /camera/color/image_raw
+    depth_topic: /camera/aligned_depth_to_color/image_raw
+    info_topic: /camera/color/camera_info
+  imu:
+    topic: /imu
+  external_odometry:
+    topic: /wheel/odometry
+
+fusion:
+  vocabulary: ""                       # the launch passes the simulator's one (loop_closure:=true)

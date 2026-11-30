@@ -298,7 +298,9 @@ int main(int argc, char ** argv)
     showFit(Config::WINDOW_NAME, blended);
     showFit("Label map", colored);
 
-    const int key = cv::waitKey(cap.get(cv::CAP_PROP_FRAME_COUNT) > 1 ? 1 : 0);
+    // A single image (frame count 1) waits for a key. A video or a camera
+    // (whose frame count is 0 or -1) keeps going
+    const int key = cv::waitKey(cap.get(cv::CAP_PROP_FRAME_COUNT) == 1 ? 0 : 1);
     if (key == 'q' || key == 27) {
       break;
     }

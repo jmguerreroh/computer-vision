@@ -108,7 +108,8 @@ int main(int argc, char ** argv)
                   cv::Scalar::all(Config::MEASUREMENT_NOISE_PX *
                                   Config::MEASUREMENT_NOISE_PX));
 
-  // P: initial uncertainty of the state (large: we know nothing yet)
+  // P: initial uncertainty of the state (1 px²: the state starts at the
+  // window centre, and the first measurements quickly take over)
   cv::setIdentity(kalman.errorCovPost, cv::Scalar::all(1.0));
 
   // Initial state: center of the window, zero velocity

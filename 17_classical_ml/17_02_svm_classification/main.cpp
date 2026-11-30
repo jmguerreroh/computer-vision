@@ -100,7 +100,7 @@ int main(int argc, char ** argv)
     cv::Scalar(0.4 * Config::WIDTH));
   rng.fill(train_class.colRange(1, 2), cv::RNG::UNIFORM, cv::Scalar(0), cv::Scalar(Config::HEIGHT));
 
-  // --- Class 2: right clean region (last n_linear_samples rows of the first half) ---
+  // --- Class 2: right clean region (last n_linear_samples rows of the whole matrix) ---
   train_class = train_data.rowRange(2 * Config::NTRAINING_SAMPLES - n_linear_samples,
     2 * Config::NTRAINING_SAMPLES);
   rng.fill(train_class.colRange(0, 1), cv::RNG::UNIFORM, cv::Scalar(0.6 * Config::WIDTH),
@@ -137,8 +137,8 @@ int main(int argc, char ** argv)
   //                   (risk of overfitting).
   //   Kernel LINEAR : decision boundary is a straight hyperplane (w·x + b = 0).
   //                   Suitable here because the classes are mostly separable.
-  //   TermCriteria  : stop after 1e7 iterations or when the change in the
-  //                   objective function is smaller than 1e-6.
+  //   TermCriteria  : stop after 1e7 iterations (the type is MAX_ITER only,
+  //                   so the 1e-6 epsilon is not used).
   //-------------------------------------------------------------------------
   std::cout << "Starting training process" << std::endl;
   cv::Ptr<cv::ml::SVM> svm = cv::ml::SVM::create();

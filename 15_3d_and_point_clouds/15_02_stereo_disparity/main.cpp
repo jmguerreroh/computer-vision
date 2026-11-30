@@ -34,8 +34,8 @@
  *
  * The parameter max_disparity (num_disparities) sets the disparity search range [0, max_disparity).
  * It MUST be positive and a multiple of 16 because the internal SIMD implementation
- * processes blocks of 16 disparities at a time. If the value is not a multiple of 16 it
- * is rounded up:
+ * processes blocks of 16 disparities at a time. The program rejects any other value;
+ * only the halved range used when the views are downscaled is rounded up internally:
  *
  *   if (max_disp % 16 != 0) max_disp += 16 - (max_disp % 16);
  *
@@ -391,6 +391,10 @@ int main(int argc, char ** argv)
           left, filtered_disp, conf_map / 255.0f, solved_filtered_disp,
           fbs_spatial, fbs_luma, fbs_chroma, fbs_lambda);
 #else
+    // HAVE_EIGEN is a macro of the OpenCV build, not visible here: without it
+    // this example cannot call the solver, and fbs_conf stays as plain WLS
+    std::cout << "fbs_conf: the Fast Bilateral Solver needs OpenCV built with Eigen;"
+              << " showing the WLS result only" << std::endl;
     (void)fbs_spatial;
     (void)fbs_luma;
     (void)fbs_chroma;
@@ -446,6 +450,10 @@ int main(int argc, char ** argv)
 
     // --- WLS Filtering (no confidence) ---
     wls_filter->setLambda(lambda);
+    filtering_time = static_cast<double>(cv::getTickCount());
+    wls_filter->filter(left_disp, left, filtered_disp, cv::Mat(), ROI);
+    filtering_time = (static_cast<double>(cv::getTickCount()) - filtering_time) /
+      cv::getTickFrequency();
 
   } else {
     std::cout << "Unsupported filter";

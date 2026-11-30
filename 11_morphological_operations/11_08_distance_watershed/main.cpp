@@ -17,9 +17,9 @@
  * Pipeline (the classic recipe):
  *   1. Binarize (Otsu, 10_01)
  *   2. Clean noise with morphological opening (11_02)
- *   3. Sure BACKGROUND = dilation of the blob (11_01)
+ *   3. Sure BACKGROUND = what lies outside the dilated blob (11_01)
  *   4. Sure FOREGROUND = high peaks of the distance transform
- *   5. Unknown region = background minus foreground
+ *   5. Unknown region = dilated blob minus sure foreground
  *   6. Label the sure regions (connectedComponents, 10_02) -> markers
  *   7. cv::watershed() resolves the unknown region
  */
@@ -152,9 +152,10 @@ int main(int argc, char ** argv)
   // ========================================
   // Step 4: sure foreground via the distance transform
   // ========================================
-  // distanceTransform replaces each white pixel with its Euclidean distance
-  // to the nearest black pixel. Object CENTERS get the highest values --
-  // even when two objects touch, each keeps its own peak. Thresholding at a
+  // distanceTransform replaces each white pixel with its distance to the
+  // nearest black pixel (Euclidean, approximated with a 5x5 mask). Object
+  // CENTERS get the highest values -- even when two objects touch, each keeps
+  // its own peak. Thresholding at a
   // fraction of the maximum keeps one island per object.
   cv::Mat distance;
   cv::distanceTransform(cleaned, distance, cv::DIST_L2, 5);
@@ -225,7 +226,7 @@ int main(int argc, char ** argv)
   }
 
   showFit("1. Original", src);
-  showFit("2. Binary (Otsu) + opening", cleaned);
+  showFit("2. Binary (Otsu) + opening + holes filled", cleaned);
   showFit("3. Distance transform", distance_display);
   showFit("4. Sure foreground (markers source)", sure_foreground);
   showFit("5. Watershed regions", result);

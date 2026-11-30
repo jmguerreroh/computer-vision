@@ -135,7 +135,7 @@ int main(int argc, char ** argv)
       cv::cornerSubPix(
         grayscale,        // Input grayscale image (single-channel)
         corners,          // Initial corner coordinates to refine
-        cv::Size(11, 11), // Half-size of the search window (11x11 pixels)
+        cv::Size(11, 11), // Half-size of the search window (the window is 23x23 pixels)
         cv::Size(-1, -1), // Half-size of the dead region (-1,-1 means no dead region)
         cv::TermCriteria(
           cv::TermCriteria::EPS |
@@ -198,7 +198,7 @@ int main(int argc, char ** argv)
   // with the estimated parameters. Below ~0.5 px is an excellent calibration.
   double error = cv::calibrateCamera(
     chess_board_3d,  // 3D points (object points) in the world coordinate system
-    chess_board_2d,  // 2D points (in image plane) in the camera coordinate system
+    chess_board_2d,  // 2D points: their pixel coordinates in each image
     frame_size,      // Image size (width, height)
     K,               // Output intrinsic matrix (3x3)
     dist_coeffs,     // Output distortion coefficients (radial & tangential)
@@ -260,6 +260,11 @@ int main(int argc, char ** argv)
   // When a calibration gives a high error, the reflex is to capture MORE
   // images. It is usually more effective to do the opposite: look at the
   // error per view and REMOVE the ones that stand out.
+  // The poses (rvecs, tvecs) belong to the first calibration, so the axes
+  // drawn on each view below use that calibration too
+  const cv::Matx33f K_all = K;
+  const cv::Vec<float, 5> dist_all = dist_coeffs;
+  int views_used = static_cast<int>(view_errors.size());
   const std::size_t discarded = view_errors.size() - good_3d.size();
   if (discarded > 0 && good_3d.size() >= 3) {
     cv::Matx33f K_clean(cv::Matx33f::eye());
@@ -279,6 +284,7 @@ int main(int argc, char ** argv)
     K = K_clean;
     dist_coeffs = dist_clean;
     error = error_clean;
+    views_used = static_cast<int>(good_3d.size());
   }
 
   // ========================================
@@ -291,7 +297,7 @@ int main(int argc, char ** argv)
   cv::FileStorage fs(out_path, cv::FileStorage::WRITE);
   fs << "image_width" << frame_size.width << "image_height" << frame_size.height;
   fs << "square_size_mm" << square_size.width;
-  fs << "views_used" << static_cast<int>(good_3d.size());
+  fs << "views_used" << views_used;
   fs << "reprojection_error" << error;
   fs << "camera_matrix" << cv::Mat(K);
   fs << "distortion_coefficients" << cv::Mat(dist_coeffs);
@@ -336,7 +342,7 @@ int main(int argc, char ** argv)
     original = cv::imread(calibrated_files[i], cv::IMREAD_COLOR);
 
     // Draw the 3D axes
-    cv::drawFrameAxes(original, K, dist_coeffs, rvecs[i], tvecs[i], 120, 10);
+    cv::drawFrameAxes(original, K_all, dist_all, rvecs[i], tvecs[i], 120, 10);
 
     // Remap the image using the precomputed interpolation maps
     auto t_remap_start = std::chrono::high_resolution_clock::now();

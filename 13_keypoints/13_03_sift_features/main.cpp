@@ -323,7 +323,8 @@ int main(int argc, char ** argv)
   // ========================================
   // cv::SIFT::create() with its defaults keeps every keypoint it finds
   // (nfeatures = 0), three layers per octave, and discards extrema whose
-  // contrast is below 0.04 or whose ratio of Hessian eigenvalues exceeds 10
+  // contrast is below contrastThreshold = 0.04 (divided internally by the
+  // number of layers per octave) or whose ratio of Hessian eigenvalues exceeds 10
   app.sift = cv::SIFT::create();
   app.sift->detect(app.gray, app.keypoints);
 

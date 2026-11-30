@@ -50,11 +50,12 @@ struct KNNApp
   cv::Mat img_dst;                                            // Classification output
   std::vector<cv::Point> trained_points;                      // Training point positions
   std::vector<int> trained_points_markers;                    // Training point class labels
-  std::vector<cv::Vec3b> class_colors{Config::MAX_CLASSES};   // Colors per class
+  // Colors per class
+  std::vector<cv::Vec3b> class_colors = std::vector<cv::Vec3b>(Config::MAX_CLASSES);
   int current_class = 0;                                      // Active class for new points
   // Points per class: every class needs at least one training point before the
   // classifier can run
-  std::vector<int> class_counters{Config::MAX_CLASSES, 0};
+  std::vector<int> class_counters = std::vector<int>(Config::MAX_CLASSES, 0);
 };
 
 // Global app state (required for OpenCV callbacks)
@@ -171,8 +172,9 @@ static void runKNN(int K)
   // ------------------------------------------------------------------
   // 3. Train the model
   //
-  // For KNN, "training" only stores the samples in the internal structure
-  // (KD-tree). There are no parameters to optimize.
+  // For KNN, "training" only stores the samples (the default algorithm is
+  // brute force: every prediction compares with all of them). There are no
+  // parameters to optimize.
   // ------------------------------------------------------------------
   knn->train(train_data);
 

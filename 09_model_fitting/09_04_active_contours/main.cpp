@@ -10,8 +10,10 @@
  *       position of lowest energy in its m x m neighborhood, and stops when
  *       almost no point moves.
  *       The curvature term rounds the corners of the object. The second run
- *       keeps them: where the curve has a sharp turn over a strong edge, the
- *       curvature weight of that point is set to zero.
+ *       lets the curve bend more at them: where the curve has a sharp turn
+ *       over a strong edge, the curvature weight of that point is set to
+ *       zero. It still stops a few pixels short of each vertex, because the
+ *       smoothed edge force peaks slightly inside it.
  */
 
 #include <string>

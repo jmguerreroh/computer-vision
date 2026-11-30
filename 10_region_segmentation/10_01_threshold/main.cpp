@@ -140,9 +140,14 @@ int main(int argc, char ** argv)
   // Preprocessing
   // ========================================
 
-  // Convert to grayscale (thresholding requires single-channel image)
-  cv::Mat gray;
-  cv::cvtColor(src, gray, cv::COLOR_BGR2GRAY);
+  // Thresholding works on a single channel.
+  // The grey image is decoded as such, like the figures of the book do. Reading
+  // it in colour and converting with cv::cvtColor rounds differently (about
+  // 800 000 pixels of coins.png change by one level), and that is enough to
+  // move Otsu's threshold from 171 to 172 and the count of components from
+  // 26 to 27, so the output would not match the book
+  const cv::Mat gray = cv::imread(cv::samples::findFile(image_path, false),
+                                  cv::IMREAD_GRAYSCALE);
 
   // ========================================
   // Apply Different Thresholding Methods

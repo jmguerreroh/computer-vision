@@ -128,8 +128,8 @@ int main(int argc, char ** argv)
 {
   const std::string keys =
     "{help h | | Show this help message}"
-    "{@left  | ../../data/left.jpg  | Left image of the pair}"
-    "{@right | ../../data/right.jpg | Right image of the pair}";
+    "{@left  | ../../data/left.jpeg  | Left image of the pair}"
+    "{@right | ../../data/right.jpeg | Right image of the pair}";
   cv::CommandLineParser parser(argc, argv, keys);
   if (parser.has("help")) {
     parser.printMessage();

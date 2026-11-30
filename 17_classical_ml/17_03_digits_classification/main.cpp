@@ -242,7 +242,7 @@ int main(int argc, char ** argv)
   cv::Mat svm_confusion;
   const double svm_accuracy = evaluate(svm_predictions, test_labels, svm_confusion);
   std::cout << "[SVM] accuracy on TEST set: "
-            << 100.0 * svm_accuracy << "%" << std::endl;
+            << std::fixed << std::setprecision(2) << 100.0 * svm_accuracy << "%" << std::endl;
   printConfusionMatrix(svm_confusion);
 
   // ========================================
@@ -253,7 +253,7 @@ int main(int argc, char ** argv)
             << std::endl;
   std::cout << "  - Raw pixels already work surprisingly well on clean data;"
             << std::endl;
-  std::cout << "    real images need the descriptors of Chapters 11 and 12 or learned"
+  std::cout << "    real images need the descriptors of Chapters 12 and 13 or learned"
             << std::endl;
   std::cout << "    features (CNNs, next examples)" << std::endl;
   std::cout << "\nPress any key to exit..." << std::endl;

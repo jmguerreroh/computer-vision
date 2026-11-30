@@ -50,6 +50,16 @@ def examples():
     return out
 
 
+def around(f, line, m, reach=80):
+    """The text a citation is judged by. In code, its whole line (a comment is
+    short). In Markdown a whole paragraph is one line, and the words of the
+    other sentences would count as evidence, so only the reach characters on
+    each side of the citation are taken, about what a wrapped line held."""
+    if not f.endswith('.md'):
+        return line
+    return line[max(0, m.start() - reach):m.end() + reach]
+
+
 def main():
     quiet = '--quiet' in sys.argv
     failures = []
@@ -237,7 +247,7 @@ def main():
                     failures.append('%s:%d cites %s, which is not an example'
                                     % (rel, n, num))
                     continue
-                ev = evidence(line)
+                ev = evidence(around(f, line, m))
                 if own:
                     ev -= ex_tokens[own] | {own}
                 ev = {w for w in ev if discriminates(w)}
@@ -273,7 +283,7 @@ def main():
         # The sentence makes two claims: that THIS example belongs to chapter 8,
         # and that moments belong to chapter 12. The evidence of the second one
         # falls on the citation of the first.
-        ('08_edge_detection/08_05_chain_code/main.cpp', 282),
+        ('08_edge_detection/08_05_chain_code/main.cpp', 291),
     }
 
     chap_source, chap_tokens = {}, {}
@@ -289,7 +299,10 @@ def main():
     ros2 = os.path.join(ROOT, ROS2_CHAPTER)
     if os.path.isdir(ros2):
         chap_source['19'] = ''
-        chap_tokens['19'] = {'ros2', 'ros', 'launch', 'transport', 'sync', 'pcl', 'opencv'}
+        # 'depth' too: depth_image_proc is a chapter 19 topic, and since 18_04
+        # (monocular_depth) the word would otherwise belong to chapter 18 only.
+        chap_tokens['19'] = {'ros2', 'ros', 'launch', 'transport', 'sync', 'pcl', 'opencv', 'slam',
+                             'depth'}
         for src in glob.glob(os.path.join(ros2, '*', 'src', '*.cpp')):
             chap_source['19'] += read(src).lower()
 
@@ -341,7 +354,7 @@ def main():
                 if num not in chap_source and num != '01':
                     failures.append('%s:%d cites chapter %s, which does not exist' % (rel, n, num))
                     continue
-                ev = evidence(line)
+                ev = evidence(around(f, line, m))
                 if own:
                     ev -= chap_tokens.get(own, set())
                 ev = {w for w in ev - CHAP_GENERIC if discriminates_chap(w)}
@@ -501,6 +514,68 @@ def main():
                 failures.append('%s:%d declares M or N as a dimension; the book uses W and H'
                                 % (rel, n_line))
 
+    # The lab guides live in guides/, away from the code, so nothing keeps them
+    # in step with it: an example renamed, removed or added leaves its guide
+    # pointing nowhere, or leaves it without a guide. Every relative link of a
+    # guide and of an example README must lead to a file that exists, and an
+    # #anchor into a guide to an <a name> that exists in it. The two languages
+    # must have the same pages with the same anchors, a chapter page must have
+    # one section per example of its folder, and the README of each of those
+    # examples must link to its section in both languages.
+    guides = os.path.join(ROOT, 'guides')
+    if os.path.isdir(guides):
+        anchor_re = re.compile(r'<a name="([^"]+)"></a>')
+        link_re = re.compile(r'\]\(([^)\s]+)\)')
+        pages = sorted(glob.glob(os.path.join(guides, '**', '*.md'), recursive=True))
+        ex_readmes = [os.path.join(ROOT, chap, ex, 'README.md') for chap, ex in ex_list]
+        for f in pages + [r for r in ex_readmes if os.path.isfile(r)]:
+            rel = os.path.relpath(f, ROOT)
+            for n_line, line in enumerate(read(f).split('\n'), 1):
+                for m in link_re.finditer(line):
+                    target = m.group(1)
+                    if re.match(r'^[a-z]+:', target):
+                        continue
+                    path, _, frag = target.partition('#')
+                    dest = os.path.normpath(os.path.join(os.path.dirname(f), path)) if path else f
+                    if not os.path.exists(dest):
+                        failures.append('%s:%d links to %s, which does not exist'
+                                        % (rel, n_line, path))
+                    elif (frag and dest.startswith(guides + os.sep) and dest.endswith('.md')
+                          and frag not in anchor_re.findall(read(dest))):
+                        failures.append('%s:%d links to #%s, which %s does not have'
+                                        % (rel, n_line, frag, os.path.relpath(dest, ROOT)))
+        langs = sorted(d for d in os.listdir(guides) if os.path.isdir(os.path.join(guides, d)))
+        names = {lang: sorted(os.path.basename(p) for p in glob.glob(os.path.join(guides, lang, '*.md')))
+                 for lang in langs}
+        for lang in langs:
+            for name in names[lang]:
+                for other in langs:
+                    if name not in names[other]:
+                        failures.append('guides/%s/%s has no counterpart in guides/%s'
+                                        % (lang, name, other))
+                    elif lang < other and (set(anchor_re.findall(read(os.path.join(guides, lang, name))))
+                          != set(anchor_re.findall(read(os.path.join(guides, other, name))))):
+                        failures.append('guides/%s/%s and guides/%s/%s have different sections'
+                                        % (lang, name, other, name))
+                chap = name[:-3]
+                if not os.path.isdir(os.path.join(ROOT, chap)):
+                    continue
+                have = {a for a in anchor_re.findall(read(os.path.join(guides, lang, name)))
+                        if re.match(r'^\d\d_\d\d$', a)}
+                want = {ex[:5] for c, ex in ex_list if c == chap}
+                for n in sorted(want - have):
+                    failures.append('guides/%s/%s has no section for example %s' % (lang, name, n))
+                for n in sorted(have - want):
+                    failures.append('guides/%s/%s has a section for %s, which does not exist'
+                                    % (lang, name, n))
+                for c, ex in ex_list:
+                    if c != chap:
+                        continue
+                    readme = os.path.join(ROOT, c, ex, 'README.md')
+                    link = '../../guides/%s/%s#%s' % (lang, name, ex[:5])
+                    if not os.path.isfile(readme) or link not in read(readme):
+                        failures.append('%s/%s/README.md does not link to %s' % (c, ex, link[6:]))
+
     if failures:
         print('\nFAILED: %d inconsistenc%s\n' % (len(failures),
                                                  'y' if len(failures) == 1 else 'ies'))
@@ -515,6 +590,7 @@ def main():
         print('OK: every chapter reference points at the chapter that deals with it.')
         print('OK: the help matches the parser, and the kernels match the book.')
         print('OK: dimensions are written W and H, as in the book.')
+        print('OK: the lab guides link to what exists and cover their chapters in both languages.')
     return 0
 
 

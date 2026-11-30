@@ -25,6 +25,10 @@ __pycache__/
 # ---------------------------------------------------------------------------
 data/models/
 
+# The TUM RGB-D sequence of 15_14 (CC BY 4.0, ~350 MB): download_data.sh in
+# that example's folder brings it back.
+data/tum_rgbd/
+
 # ---------------------------------------------------------------------------
 # Whatever the examples write when they run
 #
@@ -150,12 +154,14 @@ data/pcl_data/result_*.pcd
 /*/15_11_pcl_registration/15_11_pcl_registration
 /*/15_12_pcl_correspondence/15_12_pcl_correspondence
 /*/15_13_pcl_plane_clustering/15_13_pcl_plane_clustering
+/*/15_14_visual_odometry/15_14_visual_odometry
 /*/16_01_frame_difference/16_01_frame_difference
 /*/16_02_sparse_flow/16_02_sparse_flow
 /*/16_03_dense_flow/16_03_dense_flow
 /*/16_04_background_subtraction/16_04_background_subtraction
 /*/16_05_kalman_tracking/16_05_kalman_tracking
 /*/16_06_object_tracking/16_06_object_tracking
+/*/16_07_ekf_fusion/16_07_ekf_fusion
 /*/17_01_knn_classification/17_01_knn_classification
 /*/17_02_svm_classification/17_02_svm_classification
 /*/17_03_digits_classification/17_03_digits_classification
@@ -165,4 +171,5 @@ data/pcl_data/result_*.pcd
 /*/18_01_yolov4_darknet/18_01_yolov4_darknet
 /*/18_02_yolo_ultralytics/18_02_yolo_ultralytics
 /*/18_03_semantic_segmentation/18_03_semantic_segmentation
+/*/18_04_monocular_depth/18_04_monocular_depth
 /*/06_01_dft/06_01_dft_frequencies

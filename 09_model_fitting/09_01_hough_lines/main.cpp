@@ -9,6 +9,7 @@
  */
 
 #include <string>
+#include <cmath>
 #include <algorithm>
 #include <cstdlib>
 #include <opencv2/imgcodecs.hpp>
@@ -49,7 +50,6 @@ void showFit(const std::string & window, const cv::Mat & image)
 
 int main(int argc, char ** argv)
 {
-  // Load input image
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
@@ -105,7 +105,7 @@ int main(int argc, char ** argv)
   //   image: 8-bit, single-channel binary source image (edge map)
   //   lines: output vector of lines as (rho, theta) pairs
   //     rho: perpendicular distance from origin to the line
-  //     theta: angle of the perpendicular in radians [0, π]
+  //     theta: angle of the perpendicular in radians [0, π)
   //   rho: distance resolution in pixels (1 pixel)
   //   theta: angle resolution in radians (1° = CV_PI/180)
   //   threshold: accumulator threshold - minimum votes to detect line (200)
@@ -113,22 +113,26 @@ int main(int argc, char ** argv)
   std::vector<cv::Vec2f> lines;
   cv::HoughLines(edges, lines, 1, CV_PI / 180, 200, 0, 0);
 
+  std::cout << "Standard Hough: " << lines.size() << " lines" << std::endl;
+
   // Draw detected lines on the image
   // Lines are in (rho, theta) polar form - convert to Cartesian endpoints
   // Line equation: x*cos(θ) + y*sin(θ) = ρ
+  // Walking the image diagonal from the point closest to the origin, in both
+  // directions, always leaves the image, whatever its size
+  const double reach = std::hypot(src.cols, src.rows);
   for (size_t i = 0; i < lines.size(); i++) {
     float rho = lines[i][0], theta = lines[i][1];
     cv::Point pt1, pt2;
     double a = std::cos(theta), b = std::sin(theta);
     double x0 = a * rho, y0 = b * rho;  // Point on the line closest to origin
     // (cos t, sin t) is the line's NORMAL direction, so (-sin t, cos t) is
-    // its DIRECTION vector. Walking +-1000 px along it from (x0, y0) gives
-    // two endpoints guaranteed to be outside the image, so the drawn
-    // segment always crosses the full view
-    pt1.x = cvRound(x0 + 1000 * (-b));
-    pt1.y = cvRound(y0 + 1000 * (a));
-    pt2.x = cvRound(x0 - 1000 * (-b));
-    pt2.y = cvRound(y0 - 1000 * (a));
+    // its DIRECTION vector. Walking +-reach along it from (x0, y0) gives two
+    // endpoints outside the image, so the drawn segment crosses the full view
+    pt1.x = cvRound(x0 + reach * (-b));
+    pt1.y = cvRound(y0 + reach * (a));
+    pt2.x = cvRound(x0 - reach * (-b));
+    pt2.y = cvRound(y0 - reach * (a));
     cv::line(standard_hough_result, pt1, pt2, cv::Scalar(0, 0, 255), 3, cv::LINE_AA);
   }
 
@@ -145,6 +149,7 @@ int main(int argc, char ** argv)
   //   maxLineGap: maximum gap between points to join as single line (10 pixels)
   std::vector<cv::Vec4i> linesP;
   cv::HoughLinesP(edges, linesP, 1, CV_PI / 180, 50, 50, 10);
+  std::cout << "Probabilistic Hough: " << linesP.size() << " segments" << std::endl;
 
   // Draw detected line segments
   // Each line is already represented as (x1, y1, x2, y2) endpoints - no conversion needed

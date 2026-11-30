@@ -85,8 +85,13 @@ cv::Mat computeDFT(const cv::Mat & image)
   // Step 1: Expand image to optimal size for faster DFT computation
   // DFT is fastest when array size is a power of 2, or factors of 2, 3, and 5
   cv::Mat padded;
+  // The sizes are also made even: fftShift swaps four equal quadrants, and
+  // with an odd size it would have to crop a row or a column of the spectrum,
+  // which the inverse DFT would then miss
   int optimal_rows = cv::getOptimalDFTSize(image.rows);
   int optimal_cols = cv::getOptimalDFTSize(image.cols);
+  if (optimal_rows % 2) {optimal_rows = cv::getOptimalDFTSize(optimal_rows + 1);}
+  if (optimal_cols % 2) {optimal_cols = cv::getOptimalDFTSize(optimal_cols + 1);}
 
   // Pad with zeros on the right and bottom borders
   cv::copyMakeBorder(image, padded,
@@ -136,7 +141,8 @@ cv::Mat fftShift(const cv::Mat & magI)
 {
   cv::Mat result = magI.clone();
 
-  // Crop if odd number of rows or columns
+  // Crop if odd number of rows or columns (computeDFT pads to even sizes, so
+  // this only happens with a spectrum computed elsewhere)
   result = result(cv::Rect(0, 0, result.cols & -2, result.rows & -2));
 
   // Calculate center point

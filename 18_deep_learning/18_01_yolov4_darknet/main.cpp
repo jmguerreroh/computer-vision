@@ -326,8 +326,10 @@ int main(int argc, char ** argv)
 
     cv::imshow("YOLO v4-tiny", frame);
 
-    // waitKey(1) keeps the GUI responsive; 'q'/ESC stop the loop
-    int key = cv::waitKey(1);
+    // waitKey(1) keeps the GUI responsive on a video or a camera; a single
+    // image (frame count 1) waits for a key, or it would close at once.
+    // 'q'/ESC stop the loop
+    int key = cv::waitKey(cap.get(cv::CAP_PROP_FRAME_COUNT) == 1 ? 0 : 1);
     if (key == 'q' || key == 27) {
       break;
     }

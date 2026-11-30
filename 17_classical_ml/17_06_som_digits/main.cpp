@@ -43,7 +43,7 @@ constexpr int NUM_CLASSES = 10;
 constexpr float TRAIN_RATIO = 0.5f;  // Left half train, right half test (17_03)
 constexpr int MAP_ROWS = 12;         // The map: 12x12 = 144 neurons
 constexpr int MAP_COLS = 12;
-constexpr int EPOCHS = 50;          // About ten seconds of training
+constexpr int EPOCHS = 50;          // About fifteen seconds of training
 constexpr double ALPHA_INITIAL = 0.5;    // Learning rate at the start...
 constexpr double ALPHA_FINAL = 0.01;     // ...and at the end
 constexpr double SIGMA_FINAL = 0.6;      // Final neighborhood radius, in cells
@@ -244,7 +244,7 @@ int main(int argc, char ** argv)
   // What the map is worth
   // ========================================
   // Used as a classifier: a test sample takes the label of its winner. It is
-  // a 1-NN against 100 prototypes instead of against 2500 samples
+  // a 1-NN against MAP_ROWS x MAP_COLS prototypes instead of 2500 samples
   int correct = 0;
   for (int i = 0; i < test_samples.rows; ++i) {
     double distance = 0.0;

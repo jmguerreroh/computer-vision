@@ -75,7 +75,7 @@ bool alignImages(
   // ========================================
   // ORB (Oriented FAST and Rotated BRIEF):
   // - Fast, rotation-invariant binary descriptor
-  // - Patent-free alternative to SIFT/SURF
+  // - Free binary alternative to SIFT/SURF (SIFT's patent expired in 2020)
   // - Uses FAST keypoint detector + BRIEF descriptor
   std::vector<cv::KeyPoint> keypoints_1, keypoints_2;
   cv::Mat descriptors_1, descriptors_2;
@@ -142,9 +142,9 @@ bool alignImages(
   //   - Keeps best model after iterations
   // Output: 3x3 homography matrix H where p_2 = H·p_1
   //
-  // NOTE: RANSAC is stochastic (random), so each run produces slightly
-  //       different homographies (but visually similar alignments).
-  //       Use cv::setRNGSeed(0) for reproducible results.
+  // NOTE: RANSAC samples at random, but OpenCV seeds its sampler itself, so
+  //       here every run gives the same homography. Different data, or a
+  //       different OpenCV version, may give a slightly different one.
   //
   // Threshold: Maximum reprojection error (in pixels) to consider a point as inlier
   //   - Lower values (e.g., 3.0) = stricter, more accurate but fewer inliers
@@ -202,7 +202,7 @@ int main(int argc, char ** argv)
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
     "{@input | ../../data/form.jpg | Input file}"
-    "{@scene | ../../data/scanned-form.jpg | Scene image where the reference is searched}");
+    "{@scene | ../../data/scanned-form.jpg | Image aligned onto the reference}");
   if (parser.has("help")) {
     parser.printMessage();
     return EXIT_SUCCESS;

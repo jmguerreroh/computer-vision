@@ -9,9 +9,9 @@
  * - Cleaning the mask with morphology (Chapter 11) and boxing the moving
  *   objects with findContours (Chapter 8)
  *
- * Difference with 16_01 (frame differencing): differencing compares each
- * frame against the PREVIOUS one, so an object that stops moving disappears
- * instantly. MOG2 instead models every pixel as a mixture of Gaussians
+ * Difference with 16_01 (frame differencing): differencing compares frames
+ * a short time apart, so an object that stops moving disappears at once.
+ * MOG2 instead models every pixel as a mixture of Gaussians
  * learned over MANY frames: it tolerates gradual lighting changes, adapts
  * to permanent scene changes, and can flag shadows separately.
  */

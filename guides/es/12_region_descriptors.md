@@ -1,0 +1,312 @@
+# Capítulo 12 · Descriptores de región
+
+[English version](../en/12_region_descriptors.md) · [Índice de guiones](README.md)
+
+Guion de prácticas del capítulo 12 del libro. Cada apartado corresponde a un ejemplo del directorio [`12_region_descriptors`](../../12_region_descriptors/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+
+| Ejemplo | Qué hace | Sección del libro |
+|---------|----------|-------------------|
+| [12_01](#12_01) | Extrae contornos con Canny y calcula sus momentos, su centroide, su área y su perímetro | *Momentos e invariantes de Hu* |
+| [12_02](#12_02) | Comprueba la invarianza de los siete momentos de Hu y compara cuatro figuras con `cv::matchShapes` | *Momentos e invariantes de Hu* |
+| [12_03](#12_03) | Calcula la envolvente convexa, la solidez y los defectos de convexidad de una silueta | *Envolvente convexa y solidez* |
+
+<a name="12_01"></a>
+## 12_01 · Momentos de una región
+
+Código: [`12_01_region_moments`](../../12_region_descriptors/12_01_region_moments/main.cpp)
+
+Pasa la fotografía de monedas a gris, la suaviza, extrae sus bordes con Canny y busca los contornos. Descarta los que encierran 150 píxeles o menos y calcula, para cada uno de los demás, los momentos espaciales, centrales y centrales normalizados, el centroide, el área y el perímetro.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 12_01_region_moments   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./12_01_region_moments                   # coins.png
+./12_01_region_moments mi_foto.jpg       # cualquier imagen, que se pasa a gris
+```
+
+Se abren seis ventanas: la original, la imagen en gris, la suavizada, los bordes de Canny, cada contorno relleno de un color (*Colored Contours*) y la original con los contornos en verde, los centroides en rojo y sus coordenadas (*Contours with Centroids*). Las imágenes de más de 800 píxeles de lado se reducen al mostrarlas, pero todo se calcula a resolución completa. Cualquier tecla las cierra.
+
+### Qué mirar
+
+Se reproduce solo el primero de los tres contornos que se detallan, y unas pocas filas del resumen final.
+
+```
+Image loaded: 1448x1086 pixels
+
+Total contours found: 1013
+Contours after filtering (area > 150): 17
+
+========================================
+Detailed Moments Information
+========================================
+
+Contour #0:
+  Centroid: (516.51, 726.17)
+  Spatial moments:
+    m00 = 415.00, m10 = 214350.50, m01 = 301362.17
+    m20 = 111662098.67, m11 = 155131564.17, m02 = 219420118.33
+    m30 = 58684045164.25, m21 = 80525971596.63, m12 = 112575564133.50, m03 = 160177601362.15
+  Central moments:
+    mu20 = 948515.89, mu11 = -524173.44, mu02 = 578779.78
+    mu30 = 29933374.03, mu21 = -18650840.81, mu12 = 4768980.18, mu03 = -150277.77
+  Normalized central moments:
+    nu20 = 5.51, nu11 = -3.04, nu02 = 3.36
+    nu30 = 8.53, nu21 = -5.32, nu12 = 1.36, nu03 = -0.04
+...
+(Showing only first 3 of 17 contours)
+
+========================================
+Area and Perimeter Summary
+========================================
+Contour # 0 | Area (m00):   415.00 | Area (cv):   415.00 | Perimeter:  1596.79
+Contour # 1 | Area (m00):   250.50 | Area (cv):   250.50 | Perimeter:   484.46
+...
+Contour #12 | Area (m00):   937.00 | Area (cv):   937.00 | Perimeter:  1637.01
+...
+Contour #16 | Area (m00):   330.50 | Area (cv):   330.50 | Perimeter:  2926.11
+========================================
+```
+
+- **Los contornos no son las monedas, sino sus bordes.** Canny deja trazos finos que no siempre se cierran, y `cv::findContours` rodea cada trazo por sus dos lados. Por eso las áreas van de 154 a 937 píxeles con perímetros de hasta 2926, mientras que cada una de las ocho monedas de esta imagen ocupa entre 18 957 y 45 678 píxeles en [10_02](10_region_segmentation.md#10_02). Son 17 contornos para ocho monedas.
+- **`m00` y `cv::contourArea` coinciden en los 17 contornos.** Sobre un contorno, `cv::moments` no cuenta píxeles: calcula los momentos del polígono que forman sus puntos, el mismo que mide `cv::contourArea`. De ahí las áreas como 250.50, que ningún recuento de píxeles puede dar: un polígono de vértices enteros tiene un área múltiplo de 0,5.
+- **Los momentos normalizados de un trazo fino son muy grandes.** El contorno 0 da `nu20 = 5.51`, mientras que el círculo relleno de [12_02](#12_02) tiene `h1 = nu20 + nu02` de 0,16. La normalización divide por una potencia del área, y un trazo tiene muy poca área para lo repartida que está.
+
+### Cómo funciona
+
+El preprocesado es el del Capítulo 8: gris, un suavizado gaussiano de 5 × 5 (con σ calculada a partir del tamaño) y Canny con umbrales 50 y 100. Los contornos salen de `cv::findContours` con `cv::RETR_TREE` (todos, con su jerarquía) y `cv::CHAIN_APPROX_SIMPLE`, y se quedan los de área mayor que 150. Los momentos de cada uno salen de una sola llamada:
+
+```cpp
+cv::Moments cv::moments(cv::InputArray array, bool binaryImage = false);
+```
+
+- `array`: un contorno (la lista de puntos) o una imagen de un canal. Con un contorno, los momentos son los del polígono que encierra, calculados a partir de sus vértices. Con una imagen, cada píxel suma su intensidad, como en la definición del libro. Sobre la misma región los dos resultados no tienen por qué coincidir: uno mide un polígono y el otro cuenta celdas.
+- `binaryImage`: solo cuenta con una imagen. Con `true`, todo píxel no nulo pesa 1, de modo que los momentos no dependen de la intensidad.
+- El valor devuelto, la estructura `cv::Moments`, trae los tres juegos hasta orden 3: `m00`…`m03` (espaciales), `mu20`…`mu03` (centrales, invariantes a la traslación) y `nu20`…`nu03` (normalizados, invariantes también a la escala).
+
+El centroide es `(m10/m00, m01/m00)`, y la función `calculateCentroid` devuelve `(0, 0)` si `m00` vale 0, para no dividir por cero. El área y el perímetro salen de la misma lista de puntos:
+
+```cpp
+double cv::contourArea(cv::InputArray contour, bool oriented = false);
+double cv::arcLength(cv::InputArray curve, bool closed);
+```
+
+- `oriented`, de `cv::contourArea`: con `true` da el área con signo, que indica el sentido en que se recorre el contorno. El ejemplo usa el valor por defecto.
+- `closed`, de `cv::arcLength`: si la curva es cerrada, cuenta también el segmento que une el último punto con el primero. El ejemplo pasa `true`.
+
+Sobre una máscara binaria, el área es el recuento de píxeles a 1, que da `cv::countNonZero`. El ejemplo no la calcula, pero es el área de la definición del libro.
+
+### Para probar
+
+1. Sustituye Canny por la binarización de Otsu invertida de [10_02](10_region_segmentation.md#10_02) (`cv::threshold` con `cv::THRESH_BINARY_INV | cv::THRESH_OTSU`). ¿Cuántos contornos pasan ahora el filtro, y se parecen sus áreas a las de las monedas?
+2. Con esos contornos, rellena cada uno en una máscara (`cv::drawContours` con `cv::FILLED`) y compara `cv::countNonZero` con `cv::contourArea`. ¿Cuál da más, y por qué?
+3. Cambia `cv::RETR_TREE` por `cv::RETR_EXTERNAL`. ¿Cuántos contornos quedan tras el filtro?
+4. Calcula `cv::moments` sobre la imagen en gris con `binaryImage` a `true` y a `false`. ¿Qué momentos cambian, y en qué proporción?
+
+<a name="12_02"></a>
+## 12_02 · Invariantes de Hu
+
+Código: [`12_02_hu_moments`](../../12_region_descriptors/12_02_hu_moments/main.cpp)
+
+Hace dos comprobaciones. Primero calcula los siete invariantes de Hu de la imagen de figuras entera, tomando la intensidad de cada píxel como masa, y los de la misma imagen girada 90° y reducida al 25 %, y compara los dos juegos. Después extrae los contornos de las cuatro figuras, calcula los invariantes de cada una y compara todas las parejas con `cv::matchShapes`.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 12_02_hu_moments   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./12_02_hu_moments                    # shapes.png
+./12_02_hu_moments mi_imagen.png      # cualquier imagen, que se pasa a gris
+```
+
+Se abren cuatro ventanas: la original, la imagen girada y reducida (*Rotated + Resized (1/4)*), los bordes de Canny y el análisis (*Hu Moments - Shape Analysis*), con el contorno de cada figura en un color, su centroide en rojo y la etiqueta `#i h1=`, con el primer invariante en escala logarítmica. Cualquier tecla las cierra.
+
+### Qué mirar
+
+Se reproducen solo los contornos 0 y 1. Los otros dos tienen el mismo formato.
+
+```
+Image loaded: 750x750 pixels
+
+========================================
+Hu Moments: Original vs Rotated+Resized
+(Rotated 90° + Resized to 25%)
+========================================
+  Original image:
+    h1 = 7.072777e-04  (log: 3.1504)
+    ...
+  Comparison (log-scale difference):
+    h1: orig=3.1504  trans=3.1505  |diff|=0.0001  ✓ similar
+    h2: orig=10.3879  trans=10.3908  |diff|=0.0029  ✓ similar
+    h3: orig=14.5757  trans=14.6264  |diff|=0.0507  ✓ similar
+    h4: orig=13.7781  trans=13.7870  |diff|=0.0089  ✓ similar
+    h5: orig=-27.9762  trans=-28.0078  |diff|=0.0316  ✓ similar
+    h6: orig=18.9731  trans=18.9831  |diff|=0.0100  ✓ similar
+    h7: orig=-28.4697  trans=-28.5936  |diff|=0.1239  ✓ similar
+
+Image similarity (cv::matchShapes):     0.000009
+Total contours found: 4
+Contours after filtering (area > 500): 4
+
+========================================
+Hu Invariant Moments per Contour
+========================================
+
+Contour #0:
+  Centroid: (200.00, 563.90)
+  Area: 4429.00  Perimeter: 314.59
+  Hu moments:
+    h1 = 1.924373e-01  (log: 0.7157)
+    h2 = 1.749375e-06  (log: 5.7571)
+    h3 = 4.557117e-03  (log: 2.3413)
+    h4 = 4.899668e-08  (log: 7.3098)
+    h5 = -7.321416e-13  (log: -12.1354)
+    h6 = -6.480494e-11  (log: -10.1884)
+    h7 = 5.070675e-25  (log: 24.2949)
+
+Contour #1:
+  Centroid: (550.00, 550.00)
+  Area: 10078.00  Perimeter: 398.32
+  Hu moments:
+    h1 = 1.666042e-01  (log: 0.7783)
+    h2 = 0.000000e+00  (log: 0.0000)
+    h3 = 8.315175e-28  (log: 27.0801)
+    h4 = 6.510556e-27  (log: 26.1864)
+    h5 = -1.514826e-53  (log: -52.8196)
+    h6 = 0.000000e+00  (log: 0.0000)
+    h7 = 0.000000e+00  (log: 0.0000)
+...
+========================================
+Shape Similarity (cv::matchShapes)
+========================================
+Method: CONTOURS_MATCH_I1 (lower = more similar)
+
+                     C#0         C#1         C#2         C#3
+         C#0    0.000000    0.112384    0.144271    0.112796
+         C#1    0.112384    0.000000    0.031886    0.000412
+         C#2    0.144271    0.031886    0.000000    0.031475
+         C#3    0.112796    0.000412    0.031475    0.000000
+```
+
+Por sus centroides y por [`data/create_shapes.py`](../../data/create_shapes.py), el contorno 0 es el triángulo, el 1 el cuadrado girado 45° (un rombo), el 2 el círculo y el 3 el cuadrado.
+
+- **La imagen girada y reducida conserva los siete invariantes**: la mayor diferencia en escala logarítmica es la de h7, 0,12, y `cv::matchShapes` entre las dos imágenes da 0.000009. Pero mira qué se mide: la imagen es un lienzo blanco con cuatro figuras negras, así que con la intensidad como masa los momentos describen sobre todo el lienzo, no las figuras. Y como cada píxel pesa hasta 255, h1 sale 255 veces menor que sobre una máscara de ceros y unos: el numerador de η20 crece con la intensidad y el denominador, con su cuadrado.
+- **El rombo y el cuadrado son la misma forma para `cv::matchShapes`**: su distancia es 0.000412, frente a unos 0,03 de cualquiera de los dos con el círculo y más de 0,11 con el triángulo. La matriz es simétrica, con ceros en la diagonal.
+- **Un invariante que debería ser cero da un logaritmo sin sentido.** El rombo es simétrico, y sus invariantes de tercer orden deberían anularse, como los del rectángulo del libro. Salen valores como `-1.514826e-53`, restos del redondeo, cuyo logaritmo es -52.8196. Su signo y su tamaño no dicen nada de la forma. Lo mismo vale para el h7 del triángulo, `5.070675e-25`.
+
+### Cómo funciona
+
+La primera parte trabaja sobre la imagen en gris, sin binarizar. `cv::moments(gray, false)` toma la intensidad de cada píxel como masa, y la versión girada sale de `cv::getRotationMatrix2D` (90° alrededor del centro, escala 1) y `cv::warpAffine` con el mismo tamaño, seguidos de `cv::resize` con un factor 0,25. Como la imagen es cuadrada, el giro de 90° no deja nada fuera. Los invariantes salen de los momentos con:
+
+```cpp
+void cv::HuMoments(const cv::Moments & m, double hu[7]);
+```
+
+- `m`: los momentos de la región, tal como los devuelve `cv::moments`.
+- `hu`: recibe los siete invariantes, en orden, de φ1 a φ7.
+
+Sus magnitudes son muy dispares (en esta salida, de `1.9e-01` a `1.5e-53`), así que el programa los imprime también como `-sign(h)·log10|h|`, la escala de la tabla del libro, y escribe 0 cuando el invariante es exactamente cero. La marca `✓ similar` aparece cuando la diferencia es menor que 0,5, un umbral elegido por el programa.
+
+La segunda parte suaviza la imagen, aplica Canny con umbrales 50 y 150 y busca los contornos externos (`cv::RETR_EXTERNAL`), de los que se quedan los de área mayor que 500. Cada pareja se compara con:
+
+```cpp
+double cv::matchShapes(cv::InputArray contour1, cv::InputArray contour2,
+                       int method, double parameter);
+```
+
+- `contour1`, `contour2`: los dos contornos que se comparan. También acepta imágenes en gris, y la primera parte del ejemplo la usa así.
+- `method`: `cv::CONTOURS_MATCH_I1`, `I2` o `I3`, las tres formas de combinar las diferencias entre los siete invariantes en escala logarítmica. El ejemplo usa `I1`, que suma, en valor absoluto, las diferencias entre sus inversos.
+- `parameter`: no se usa en la implementación actual, así que se pasa 0.
+- El valor devuelto es una **distancia**: 0 significa formas idénticas, y cuanto mayor, más distintas. No está acotado por arriba.
+
+### Para probar
+
+1. Invierte la imagen en gris (`cv::bitwise_not`) antes de la primera parte, para que la masa sean las figuras y no el lienzo. ¿Siguen siendo tan pequeñas las diferencias?
+2. Pasa `true` como segundo argumento de `cv::moments(gray, ...)`. ¿Qué invariantes cambian, y por qué?
+3. Cambia `ROTATION_ANGLE` a 45. ¿Qué pasa con las esquinas del lienzo que `cv::warpAffine` deja fuera, y cómo afecta a la comparación?
+4. Cambia `cv::CONTOURS_MATCH_I1` por `I2` y por `I3`. ¿Sigue siendo el rombo la figura más parecida al cuadrado? ¿Cambia el orden de las demás?
+5. Recorta de `../../data/test_chart.png`, la carta de prueba del libro, la casilla de las formas canónicas (fila 3, columna 1: x de 0 a 255, y de 512 a 767), que tiene un círculo, un cuadrado girado, un triángulo y una estrella, y pásasela al ejemplo. ¿Qué pareja de formas da el valor más bajo de `cv::matchShapes`, y te lo esperabas?
+
+<a name="12_03"></a>
+## 12_03 · Envolvente convexa y defectos
+
+Código: [`12_03_convex_hull`](../../12_region_descriptors/12_03_convex_hull/main.cpp)
+
+Binariza la silueta de un caballo con Otsu, toma su contorno exterior más grande, calcula su envolvente convexa y su solidez, y busca los defectos de convexidad, de los que se queda solo con los que superan una profundidad mínima. El caballo es fuertemente no convexo por las patas, el cuello y la cola.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 12_03_convex_hull   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./12_03_convex_hull                        # horse.png, profundidad mínima de 10 píxeles
+./12_03_convex_hull --depth=5              # otra profundidad mínima
+./12_03_convex_hull mi_silueta.png         # una región clara sobre fondo oscuro
+```
+
+Se abre una ventana, *Convex hull and convexity defects*, con la región en gris oscuro sobre negro, la envolvente en rojo y, para cada defecto que supera el umbral, las líneas naranjas que unen su entrada y su salida con el punto más profundo, marcado en verde. Cualquier tecla la cierra.
+
+### Qué mirar
+
+```
+Region
+  contour points        1695
+  area                  29059.50 px
+  convex hull area      56919.00 px
+  hull vertices         27
+  perimeter             1893.41 px
+  solidity              0.5105   (area / hull area)
+
+Convexity defects deeper than 10.0 px
+  depth   38.06 px   farthest point (188, 73)
+  depth   77.80 px   farthest point (51, 82)
+  depth  120.34 px   farthest point (111, 136)
+  depth   53.52 px   farthest point (268, 58)
+
+  4 defect(s) kept, 18 discarded as contour noise.
+  The discarded ones are shallower than the threshold: most are the
+  sub-pixel steps every digital contour has, the rest small dents
+  that this threshold treats as noise (try --depth).
+```
+
+- **Una solidez de 0.5105**: al caballo le falta casi la mitad de su envolvente, que se apoya en solo 27 de los 1695 puntos del contorno.
+- **De 22 defectos, el umbral de 10 píxeles deja 4**, entre 38 y 120 píxeles de profundidad. Son los entrantes que se ven en la ventana.
+- **No todos los descartados son escalones del contorno digital.** Con `--depth=1` pasan 8 y quedan 14 descartados: los cuatro nuevos miden 3.35, 4.57, 7.71 y 8.00 píxeles, y los dos últimos están juntos, en (292, 20) y (289, 15). Mira en la ventana si son forma o ruido antes de elegir el umbral.
+
+### Cómo funciona
+
+La imagen se lee en gris y se binariza con Otsu (`cv::THRESH_BINARY`), así que la región tiene que ser más clara que el fondo. `cv::findContours` con `cv::RETR_EXTERNAL` y `cv::CHAIN_APPROX_NONE` devuelve los contornos exteriores con todos sus puntos, y el ejemplo toma el de mayor área: el resto serían motas. La envolvente sale de:
+
+```cpp
+void cv::convexHull(cv::InputArray points, cv::OutputArray hull,
+                    bool clockwise = false, bool returnPoints = true);
+```
+
+- `points`: el contorno, tal como lo devuelve `cv::findContours`.
+- `clockwise`: el sentido en que se recorre la envolvente. El ejemplo usa el valor por defecto.
+- `returnPoints`: decide qué sale en `hull`. Con `true` salen los **puntos** del polígono, que es lo que hace falta para medir su área y para dibujarlo. Con `false` salen los **índices** de esos puntos dentro del contorno, y esa es la forma que exige `cv::convexityDefects`. El ejemplo llama dos veces, una de cada manera, porque necesita las dos cosas.
+
+La solidez es `cv::contourArea` del contorno dividida por `cv::contourArea` de la envolvente. Los defectos salen de:
+
+```cpp
+void cv::convexityDefects(cv::InputArray contour, cv::InputArray convexhull,
+                          cv::OutputArray convexityDefects);
+```
+
+- `contour`: el mismo contorno.
+- `convexhull`: la envolvente como índices, no como puntos.
+- `convexityDefects`: un `cv::Vec4i` por defecto, con el índice del punto de entrada, el del de salida, el del punto más alejado de la envolvente y la **profundidad**. Esa cuarta componente viene en **coma fija con ocho bits decimales**, así que hay que dividirla entre 256 para leerla en píxeles. Es el error clásico con esta función, y pasa desapercibido porque no rompe nada: simplemente deja todas las profundidades 256 veces mayores.
+
+El ejemplo solo la llama si la envolvente tiene más de tres vértices, y descarta los defectos con una profundidad menor que `--depth`.
+
+### Para probar
+
+1. Ejecútalo con `--depth=1`, `--depth=5` y `--depth=50`. ¿Dónde pondrías la frontera entre forma y ruido en esta silueta?
+2. Ejecútalo sobre `../../data/shapes.png`, que tiene figuras negras sobre fondo blanco. ¿Qué región toma como la mayor, y qué solidez da? ¿Qué cambia si usas `cv::THRESH_BINARY_INV`?
+3. Quita la división entre 256 y ejecútalo con el umbral por defecto. ¿Cuántos defectos pasan ahora?
+4. Cambia `cv::CHAIN_APPROX_NONE` por `cv::CHAIN_APPROX_SIMPLE`. ¿Cambian el área, la solidez y el número de defectos descartados?
+
+---
+
+[Índice de guiones](README.md) · [English version](../en/12_region_descriptors.md)

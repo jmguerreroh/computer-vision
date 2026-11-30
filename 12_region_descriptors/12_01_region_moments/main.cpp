@@ -87,9 +87,12 @@ constexpr int TEXT_OFFSET_Y = -10;
  * @brief Display all moment values for a given contour
  * @param moments Moments structure containing spatial, central, and normalized moments
  *
- * Moments are computed as:
+ * On an image, the moments are sums over the pixels with the intensity as mass:
  * - Spatial moments: m_ij = sum(I(x,y) * x^i * y^j)
  * - Central moments: mu_ij = sum(I(x,y) * (x - x_bar)^i * (y - y_bar)^j)
+ * On a contour, as here, cv::moments integrates over the polygon it encloses
+ * (Green's theorem), so m00 is the area of that polygon, the same value as
+ * cv::contourArea, and not a count of pixels
  * - Normalized central moments: nu_ij = mu_ij / m00^((i+j)/2 + 1)
  */
 void displayMoments(const cv::Moments & moments)

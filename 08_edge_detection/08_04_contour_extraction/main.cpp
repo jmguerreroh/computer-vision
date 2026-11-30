@@ -126,8 +126,9 @@ int main(int argc, char ** argv)
   cv::findContours(edges, contours, hierarchy, cv::RETR_TREE, cv::CHAIN_APPROX_SIMPLE);
 
   // Why so many contours? findContours traces the boundary of every WHITE
-  // region. A Canny edge is itself a thin white stroke, so each stroke
-  // produces TWO nested contours (its outer and inner boundary). The
+  // region. A Canny edge is itself a thin white stroke: a closed stroke
+  // produces TWO nested contours (its outer and inner boundary), and an open
+  // one a single contour that goes around it on both sides. The
   // alternative used in the next examples -- binarizing with Otsu instead
   // of Canny -- yields exactly one contour per object.
   std::cout << "Total contours found: " << contours.size() << "\n" << std::endl;

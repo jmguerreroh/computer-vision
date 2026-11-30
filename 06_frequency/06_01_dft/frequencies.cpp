@@ -148,6 +148,7 @@ int main(int argc, char ** argv)
   cv::Mat reference_image;  // Resized image for reconstruction
   cv::Mat original_image;   // Original image before resizing
   int max_freq = parser.get<int>("maxfreq");
+  const bool max_freq_given = (max_freq != -1);   // -1 is the parser default
   int size = parser.get<int>("size");
   const int single_u = parser.get<int>("u");
   const int single_v = parser.get<int>("v");
@@ -237,7 +238,8 @@ int main(int argc, char ** argv)
   std::cout << "DFT size: " << complex_dft.cols << "x" << complex_dft.rows << std::endl;
 
   // Auto-adjust max_freq to include all DFT frequencies if user didn't specify
-  if (argc < 3) {
+  // it with --maxfreq
+  if (!max_freq_given) {
     max_freq = std::max(complex_dft.rows, complex_dft.cols) - 1;
     std::cout << "Using full DFT spectrum, max_freq updated to: " << max_freq << std::endl;
   }

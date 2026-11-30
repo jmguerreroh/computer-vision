@@ -71,6 +71,7 @@ MODELS = {
     '18_01_yolov4_darknet': ['yolov4/yolov4-tiny.weights', 'yolov4/yolov4-tiny.cfg'],
     '18_02_yolo_ultralytics': ['yolo11/yolo11n.onnx'],
     '18_03_semantic_segmentation': ['deeplabv3/deeplabv3_mobilenetv3.onnx'],
+    '18_04_monocular_depth': ['midas/model-small.onnx'],
 }
 
 
@@ -306,6 +307,10 @@ def verdict(binary, code, out, cv_version):
         if code == 1 and '4.9' in out:
             return 'PASS', 'refused OpenCV %d.%d as documented' % cv_version
         return 'FAIL', 'expected the OpenCV >= 4.9 message and exit 1, got %s\n%s' % (describe(code), out)
+    if binary == '15_14_visual_odometry' and code == 1 and 'download_data.sh' in out:
+        # README: its TUM sequence is downloaded by hand, never by the build;
+        # without it the example must say how to get it and exit.
+        return 'SKIP', 'TUM sequence not downloaded (download_data.sh)'
     if code == 0:
         if '[autopilot] ignored X error' in out:
             # The viz teardown race the autopilot tolerates (see autopilot.cpp):

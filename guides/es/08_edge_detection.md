@@ -1,0 +1,335 @@
+# Capítulo 8 · Detección de bordes
+
+[English version](../en/08_edge_detection.md) · [Índice de guiones](README.md)
+
+Guion de prácticas del capítulo 8 del libro. Cada apartado corresponde a un ejemplo del directorio [`08_edge_detection`](../../08_edge_detection/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+
+| Ejemplo | Qué hace | Sección del libro |
+|---------|----------|-------------------|
+| [08_01](#08_01) | Calcula el gradiente de Sobel a mano con `cv::filter2D` y con `cv::Sobel`, y comprueba que coinciden | *Operador Sobel* |
+| [08_02](#08_02) | Aplica Canny a la imagen en gris con y sin un suavizado gaussiano previo | *Detector de Canny* |
+| [08_03](#08_03) | Calcula el Laplaciano a mano, con 4 y 8 vecinos, y con `cv::Laplacian` | *Operador Laplaciano* |
+| [08_04](#08_04) | Extrae con `cv::findContours` los contornos de un mapa de Canny y cuenta cuántos salen | *Códigos de cadena* |
+| [08_05](#08_05) | Construye el código de Freeman de cada contorno de una imagen binaria y su primera diferencia | *Códigos de cadena* |
+
+<a name="08_01"></a>
+## 08_01 · Operador Sobel
+
+Código: [`08_01_sobel_edges`](../../08_edge_detection/08_01_sobel_edges/main.cpp)
+
+Calcula el gradiente de una imagen en gris de dos formas: a mano, pasando las dos máscaras de Sobel del libro con `cv::filter2D`, y con la función optimizada `cv::Sobel`. Muestra las dos derivadas por separado y su combinación, y además la derivada cruzada (`dx = 1, dy = 1`), que no es un detector de bordes diagonales.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 08_01_sobel_edges   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./08_01_sobel_edges                  # building_facade.png
+./08_01_sobel_edges mi_foto.jpg      # cualquier imagen, que se lee en gris
+```
+
+Se abren ocho ventanas, reducidas para que quepan en pantalla (el cálculo se hace a resolución completa): la original, las tres del método manual (*Manual: Gradient X*, *Gradient Y* y *Combined Edges*) y las cuatro de `cv::Sobel`, que añaden *Sobel: Mixed derivative d2/dxdy*. Cualquier tecla las cierra.
+
+### Qué mirar
+
+El programa no escribe nada en la consola: todo está en las ventanas.
+
+- **Las dos vías dan exactamente lo mismo.** Las ventanas *Manual* y *Sobel* son idénticas, píxel a píxel. Detrás de `cv::Sobel` no hay nada distinto de una convolución con la máscara del libro, solo una implementación más rápida (separable).
+- **Cada derivada ve una orientación.** En *Gradient X* solo aparecen los bordes verticales de la fachada, como los laterales de las ventanas, y en *Gradient Y* solo los horizontales. La combinación responde a los dos.
+- **Los bordes claro-oscuro y oscuro-claro salen igual de blancos.** El gradiente tiene signo, pero `cv::convertScaleAbs` toma el valor absoluto antes de pasar a 8 bits. También satura: en esta imagen Gx va de −756 a 786, y todo lo que pasa de 255 se ve igual de blanco.
+- **La derivada cruzada se enciende en las esquinas**, donde la intensidad cambia en los dos ejes a la vez, y se apaga a lo largo de los bordes horizontales y verticales.
+
+### Cómo funciona
+
+El método manual define las dos máscaras como matrices de 3 × 3 y las pasa con `cv::filter2D` a profundidad `CV_16S`. La función de OpenCV hace lo mismo en una llamada:
+
+```cpp
+void cv::Sobel(cv::InputArray src, cv::OutputArray dst, int ddepth,
+               int dx, int dy, int ksize = 3, double scale = 1,
+               double delta = 0, int borderType = cv::BORDER_DEFAULT);
+```
+
+- `ddepth`: profundidad de la salida. Debe ser con signo, `CV_16S` o `CV_32F`: el gradiente es negativo en los bordes que van de claro a oscuro, y con `CV_8U` esa mitad se perdería al recortarse a cero.
+- `dx`, `dy`: orden de la derivada en cada eje. Con `dx = 1, dy = 0` se obtiene Gx y con `dx = 0, dy = 1`, Gy. No tiene sentido poner ambos a cero. Con los dos a 1 se obtiene la derivada cruzada ∂²f/∂x∂y.
+- `ksize`: lado de la máscara, impar. Con 3 se usan las matrices del libro, y con −1 (`cv::FILTER_SCHARR`) se aplica el kernel de Scharr, más preciso a ese mismo tamaño.
+- `scale`, `delta`: factor y desplazamiento que se aplican al resultado, útiles para llevarlo a un rango visualizable.
+
+Para ver el gradiente hay que volver a 8 bits:
+
+```cpp
+cv::convertScaleAbs(grad_x, abs_grad_x);      // |Gx|, saturado a [0, 255]
+cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
+```
+
+`cv::convertScaleAbs` toma el valor absoluto y satura, así que los bordes en los dos sentidos se vuelven claros. La magnitud se aproxima con `0,5·|Gx| + 0,5·|Gy|`, que es la norma L1 escalada: mucho más rápida que la raíz cuadrada y suficiente para umbralizar. Los pesos de 0,5 evitan que la suma pase de 255.
+
+### Para probar
+
+1. Cambia `CV_16S` por `CV_8U` en las dos llamadas a `cv::Sobel`. ¿Qué bordes desaparecen de *Gradient X*?
+2. Calcula la magnitud euclídea con `cv::magnitude` sobre los gradientes en `CV_32F` y compárala con la aproximación L1. ¿En qué orientaciones de borde se separan más?
+3. Pasa `ksize = -1` para usar Scharr. ¿Se nota en los bordes inclinados?
+4. Sustituye las máscaras de Sobel por las de Prewitt del libro en el método manual. ¿Qué cambia en las zonas con textura?
+
+<a name="08_02"></a>
+## 08_02 · Detector de Canny
+
+Código: [`08_02_canny_edges`](../../08_edge_detection/08_02_canny_edges/main.cpp)
+
+Pasa una imagen en color a gris y le aplica Canny dos veces con los mismos umbrales (50 y 150): directamente, y después de un suavizado gaussiano de 5 × 5 con σ = 1,4. Así se ve el efecto de la primera etapa del algoritmo, que `cv::Canny` no hace por su cuenta.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 08_02_canny_edges   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./08_02_canny_edges                  # building_facade.png
+./08_02_canny_edges mi_foto.jpg      # cualquier imagen en color
+```
+
+Se abren cinco ventanas numeradas: la original en color, la gris, *3. Canny Edges (Direct)*, la imagen suavizada y *5. Canny Edges (After Blur)*. Cualquier tecla las cierra. Los umbrales están fijos en el código: no hay barras de desplazamiento.
+
+### Qué mirar
+
+El programa no escribe nada en la consola. Compara las ventanas 3 y 5.
+
+- **Sin suavizar, la textura se convierte en bordes.** Los detalles finos y el ruido de la fachada pasan el umbral alto en muchos puntos, y la histéresis los conserva porque forman cadenas conectadas. Si cuentas los píxeles blancos de los dos mapas con `cv::countNonZero`, salen 275 322 sin suavizar y 151 103 después del gaussiano, sobre 1 572 528 píxeles.
+- **Los bordes que sobreviven al suavizado son los de la estructura**: las molduras, los arcos y las ventanas. Siguen teniendo un píxel de ancho, porque la supresión de no máximos actúa después del suavizado.
+
+### Cómo funciona
+
+```cpp
+void cv::Canny(cv::InputArray image, cv::OutputArray edges,
+               double threshold1, double threshold2,
+               int apertureSize = 3, bool L2gradient = false);
+```
+
+- `image`: imagen de 8 bits. El ejemplo le pasa la gris.
+- `edges`: el mapa de bordes, binario (0 o 255), del mismo tamaño.
+- `threshold1`, `threshold2`: los umbrales bajo y alto de la histéresis (50 y 150 en el ejemplo). El orden no importa, OpenCV toma el menor como T_L. La relación recomendada T_H/T_L está entre 2:1 y 3:1, y aquí es 3:1.
+- `apertureSize`: tamaño de la máscara de Sobel interna, 3, 5 o 7.
+- `L2gradient`: con `true` la magnitud se calcula como √(Gx² + Gy²) y con `false`, el valor por omisión, como |Gx| + |Gy|.
+
+`cv::Canny` **no suaviza la imagen**. La primera etapa del algoritmo original es un filtrado gaussiano, pero la función de OpenCV solo aplica el Sobel de `apertureSize`. Si la imagen tiene ruido, hay que pasarle antes un `cv::GaussianBlur`, como hace la segunda versión del ejemplo:
+
+```cpp
+cv::GaussianBlur(gray, blurred, cv::Size(5, 5), 1.4);
+cv::Canny(blurred, edges_blurred, 50, 150, 3, false);
+```
+
+Sin ese paso el ruido genera bordes espurios que la histéresis ya no puede distinguir de los verdaderos, porque también forman cadenas conectadas. `cv::Canny` no suaviza por su cuenta, y la diferencia entre las ventanas 3 y 5 lo muestra.
+
+### Para probar
+
+1. Prueba en la versión suavizada los pares (25, 75) y (100, 300), que guardan la misma razón 3:1. ¿Qué bordes de la fachada se pierden primero?
+2. Añade una barra con `cv::createTrackbar` para el umbral alto y deja el bajo en un tercio. ¿A partir de qué valor empiezan a partirse los contornos de las ventanas?
+3. Sube la σ del gaussiano a 3. ¿Qué detalles desaparecen y cuánto se desplazan los bordes que quedan?
+4. Pasa `L2gradient = true`. ¿Cambia el mapa en los bordes inclinados?
+
+<a name="08_03"></a>
+## 08_03 · Operador Laplaciano
+
+Código: [`08_03_laplacian_edges`](../../08_edge_detection/08_03_laplacian_edges/main.cpp)
+
+Repite el esquema de [08_01](#08_01) con el operador de segundo orden: aplica a mano la máscara del Laplaciano de 4 vecinos y la de 8 vecinos con `cv::filter2D`, y después llama a `cv::Laplacian`. Muestra el valor absoluto de cada resultado.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 08_03_laplacian_edges   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./08_03_laplacian_edges                  # building_facade.png
+./08_03_laplacian_edges mi_foto.jpg      # cualquier imagen en color
+```
+
+Se abren cinco ventanas: la original en color, la gris, *Manual: Laplacian 4-connected*, *Manual: Laplacian 8-connected* y *OpenCV: Laplacian (ksize=1)*. Cualquier tecla las cierra.
+
+### Qué mirar
+
+El programa no escribe nada en la consola.
+
+- **La máscara manual de 4 vecinos y `cv::Laplacian` coinciden.** El ejemplo usa la máscara con el centro positivo (+4) y OpenCV la de centro negativo (−4) del libro, así que los resultados con signo son opuestos. Tras el valor absoluto, las dos ventanas son idénticas.
+- **El Laplaciano marca los dos lados de cada borde.** Un escalón da un lóbulo positivo y otro negativo, y con el valor absoluto los dos se ven blancos, con el cruce por cero, que es donde está el borde, en oscuro entre ellos.
+- **La versión de 8 vecinos responde más**, porque suma también las diagonales: los bordes y el ruido de las zonas lisas salen más brillantes. Su respuesta media es más del doble que la de 4 vecinos.
+- **El ruido se nota más que en Sobel.** El ejemplo no suaviza antes de derivar, y la segunda derivada amplifica las altas frecuencias más que la primera.
+
+### Cómo funciona
+
+```cpp
+void cv::Laplacian(cv::InputArray src, cv::OutputArray dst, int ddepth,
+                   int ksize = 1, double scale = 1, double delta = 0,
+                   int borderType = cv::BORDER_DEFAULT);
+```
+
+- `ddepth`: como en `cv::Sobel`, con signo (`CV_16S` en el ejemplo). Aquí importa aún más, porque lo que localiza el borde es el **cruce por cero**, y sin valores negativos no hay cruce que detectar.
+- `ksize`: con 1, el valor por omisión, se usa la máscara 3 × 3 de 4 vecinos del libro. Con valores mayores, impares, OpenCV deriva dos veces con máscaras de Sobel de ese tamaño.
+- `scale`, `delta`, `borderType`: como en `cv::Sobel`.
+
+Las dos máscaras manuales son:
+
+```cpp
+// 4 vecinos          // 8 vecinos
+//  0 -1  0           // -1 -1 -1
+// -1  4 -1           // -1  8 -1
+//  0 -1  0           // -1 -1 -1
+```
+
+El signo es un convenio: con el centro positivo se calcula −∇²f, y el cruce por cero cae en el mismo sitio. Conviene suavizar antes, porque la segunda derivada amplifica el ruido más que la primera. Esa combinación es el LoG del libro.
+
+### Para probar
+
+1. Suaviza con `cv::GaussianBlur` (σ = 1 y σ = 2) antes de `cv::Laplacian`. ¿Qué pasa con el ruido de las zonas lisas, y con el grosor de los bordes?
+2. Muestra el resultado con signo en lugar del valor absoluto (`convertScaleAbs(lap, out, 0.5, 128)`). ¿De qué lado de cada borde queda el lóbulo positivo?
+3. Marca los cruces por cero: píxeles con un vecino de signo contrario y una diferencia mayor que un umbral. ¿Cómo cambia el mapa con ese umbral?
+4. Prueba `ksize = 3` y `ksize = 5`. ¿Se parece el resultado a haber suavizado antes?
+
+<a name="08_04"></a>
+## 08_04 · Extracción de contornos
+
+Código: [`08_04_contour_extraction`](../../08_edge_detection/08_04_contour_extraction/main.cpp)
+
+Suaviza la fotografía de monedas, saca su mapa de bordes con Canny (umbrales 50 y 100) y extrae los contornos de ese mapa con `cv::findContours`, que convierte los píxeles sueltos de un detector en listas de puntos. Los dibuja sobre negro y sobre la imagen original, y cuenta cuántos ha encontrado.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 08_04_contour_extraction   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./08_04_contour_extraction                  # coins.png
+./08_04_contour_extraction mi_foto.jpg      # cualquier imagen en color
+```
+
+Se abren seis ventanas: la original, la gris, la suavizada, *Canny Edges*, *Contours Only* (contornos en rojo sobre negro) y *Contours Overlay* (contornos en verde sobre la imagen). Cualquier tecla las cierra.
+
+### Qué mirar
+
+```
+Image loaded: 1448x1086 pixels
+
+Total contours found: 1013
+
+Press any key to exit...
+```
+
+- **Más de mil contornos para ocho monedas.** `cv::findContours` rastrea la frontera de cada región **blanca**, y un borde de Canny es un trazo blanco de un píxel de ancho, no una región rellena: el contorno rodea el trazo por sus dos lados, y un trazo cerrado da dos contornos, el exterior y el del agujero. Cualquier detalle que Canny marque dentro de una moneda suma los suyos.
+- **Para contar objetos hay que partir de regiones, no de bordes.** Con una imagen umbralizada, cada moneda es una región maciza y da un solo contorno exterior. Es lo que hacen [08_05](#08_05) y el ejemplo 10_02 del capítulo 10.
+
+### Cómo funciona
+
+```cpp
+void cv::findContours(cv::InputArray image,
+                      cv::OutputArrayOfArrays contours,
+                      cv::OutputArray hierarchy, int mode, int method,
+                      cv::Point offset = cv::Point());
+```
+
+- `image`: imagen binaria de un canal (aquí, el mapa de Canny). Todo píxel distinto de cero cuenta como blanco, y la función rastrea la frontera de cada región blanca.
+- `contours`: un vector de vectores de `cv::Point`, con la lista de puntos de cada contorno.
+- `hierarchy`: un `cv::Vec4i` por contorno con los índices del siguiente, el anterior, el primer hijo y el padre (−1 si no hay). Dice qué contorno es el agujero de cuál.
+- `mode`: qué contornos se devuelven. `cv::RETR_EXTERNAL` solo los exteriores, `cv::RETR_LIST` todos sin jerarquía y `cv::RETR_TREE`, el del ejemplo, todos con su jerarquía completa.
+- `method`: cómo se guardan los puntos. `cv::CHAIN_APPROX_SIMPLE`, el del ejemplo, comprime los tramos rectos a sus extremos, y `cv::CHAIN_APPROX_NONE` conserva todos los píxeles.
+
+El algoritmo es el seguimiento de bordes de Suzuki y Abe (1985), que además de trazar cada contorno establece la jerarquía de anidamiento. Para dibujarlos:
+
+```cpp
+cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 1);
+```
+
+El índice −1 pide todos los contornos, y `maxLevel = 1` con la jerarquía dibuja los contornos y sus hijos directos.
+
+### Para probar
+
+1. Cambia `cv::RETR_TREE` por `cv::RETR_EXTERNAL`. ¿Cuántos contornos quedan?
+2. Sustituye Canny por `cv::threshold` con `cv::THRESH_BINARY_INV | cv::THRESH_OTSU`. ¿Cuántos contornos salen ahora, y cuántos tienen un área mayor que la de una moneda pequeña (`cv::contourArea`)?
+3. Recorre `hierarchy` y cuenta los contornos sin padre y los que sí lo tienen. ¿Cuadra con la idea de que cada trazo cerrado da dos?
+4. Cambia `cv::CHAIN_APPROX_SIMPLE` por `cv::CHAIN_APPROX_NONE` y suma los puntos de todos los contornos en los dos casos. ¿Cuánto ahorra la compresión?
+
+<a name="08_05"></a>
+## 08_05 · Código de cadena
+
+Código: [`08_05_chain_code`](../../08_edge_detection/08_05_chain_code/main.cpp)
+
+Binariza una imagen con cuatro figuras (un cuadrado, un círculo, un triángulo y un rombo), extrae sus contornos exteriores y construye el código de Freeman de 8 direcciones de cada uno, con su primera diferencia. Imprime ambos y dibuja las direcciones como flechas sobre el contorno.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 08_05_chain_code   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./08_05_chain_code                  # shapes.png
+./08_05_chain_code mi_silueta.png   # cualquier imagen con objetos oscuros sobre fondo claro
+```
+
+La imagen por defecto la genera [`data/create_shapes.py`](../../data/create_shapes.py). Se abren cinco ventanas: la original, la gris, la binaria (Otsu, invertida), *Contours with Landmarks* y *Chain Code Directions*. En las dos últimas, el círculo rojo es el punto de partida de cada contorno, el azul su centroide (la media de sus puntos), y las flechas rojas, una de cada pocas, las direcciones del código. Cualquier tecla las cierra.
+
+### Qué mirar
+
+```
+Total contours found: 4
+
+--- Contour #1 ---
+  Points: 272
+  Area: 4300.00 pixels²
+  Chain Code Length: 272
+  Chain Code: 56565655656556565655656556565655656556565655656565... (272 total)
+  First Diff: 21717170171701717170171701717170171701717170171717... (272 total)
+
+--- Contour #2 ---
+  Points: 280
+  Area: 9800.00 pixels²
+  Chain Code Length: 280
+  Chain Code: 55555555555555555555555555555555555555555555555555... (280 total)
+  First Diff: 20000000000000000000000000000000000000000000000000... (280 total)
+
+--- Contour #3 ---
+  Points: 280
+  Area: 7704.00 pixels²
+  Chain Code Length: 280
+  Chain Code: 54444444454444544545454545455455555555556556565656... (280 total)
+  First Diff: 27000000017000170171717171710710000000001701717171... (280 total)
+
+--- Contour #4 ---
+  Points: 400
+  Area: 10000.00 pixels²
+  Chain Code Length: 400
+  Chain Code: 66666666666666666666666666666666666666666666666666... (400 total)
+  First Diff: 20000000000000000000000000000000000000000000000000... (400 total)
+...
+```
+
+Los contornos salen en orden inverso al de lectura: el 1 es el triángulo, el 2 el rombo, el 3 el círculo y el 4 el cuadrado. Al final se imprime la leyenda de las ocho direcciones.
+
+- **Cada lado recto es una racha de un solo dígito.** El cuadrado empieza en su esquina superior izquierda y baja por el lado izquierdo (6), y el rombo arranca en su vértice superior y baja en diagonal hacia la izquierda (5). El recorrido va en sentido antihorario tal como se ve en pantalla.
+- **Una recta que no es horizontal, vertical ni diagonal alterna dos direcciones contiguas**: el lado del triángulo es 5656565565..., con el 6 suelto entre los 5. El círculo pasa por todas las direcciones.
+- **La primera diferencia es cero a lo largo de un lado recto** y solo cambia en los giros. Como girar la figura 45° suma la misma constante a todos los dígitos, la primera diferencia no cambia con esos giros.
+- **Hay un dígito por punto del contorno**: 400 saltos el cuadrado y 280 el rombo, como dice el libro. El último salto vuelve del último punto al primero, y por eso la primera diferencia, que también es circular, empieza en 2: el giro de 90° de la esquina de partida. El área es la del polígono que pasa por los centros de los píxeles: 10000 para un cuadrado que ocupa 101 × 101 píxeles.
+
+### Cómo funciona
+
+No hay función de OpenCV que calcule el código de cadena: se recorre la lista de puntos que devuelve `cv::findContours` y se traduce cada salto a una de las ocho direcciones.
+
+```cpp
+std::vector<int> computeChainCode(const std::vector<cv::Point> & contour);
+```
+
+Para cada par de puntos consecutivos calcula `dx` y `dy`, que siempre valen −1, 0 o 1, y los traduce a un dígito: 0 al este y el resto en sentido antihorario (2 arriba, 4 al oeste, 6 abajo). El eje y de la imagen crece hacia abajo, así que «arriba» es `dy = -1`. Un `CV_Assert` comprueba que ningún salto sea mayor que un píxel.
+
+El contorno debe extraerse con `cv::CHAIN_APPROX_NONE`:
+
+```cpp
+cv::findContours(binary, contours, hierarchy, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_NONE);
+```
+
+Con `cv::CHAIN_APPROX_SIMPLE`, la opción habitual, solo se guardan los extremos de cada tramo recto, los saltos dejan de ser de un píxel y el código de cadena pierde su sentido. `cv::RETR_EXTERNAL` se queda con la silueta de cada figura.
+
+`computeFirstDifference` resta cada dígito del anterior módulo 8, también de forma circular (el primero se compara con el último), y el área se calcula con la fórmula del área de Gauss (*shoelace*) sobre los mismos puntos, que es lo que hace `cv::contourArea` por dentro. Antes de todo, `cv::threshold` con `cv::THRESH_BINARY_INV | cv::THRESH_OTSU` deja las figuras en blanco, que es lo que espera `cv::findContours`.
+
+### Para probar
+
+1. Quita de `computeChainCode` el salto que cierra el contorno (que el bucle llegue solo hasta el penúltimo punto). ¿Qué giro desaparece de la primera diferencia del cuadrado?
+2. Calcula el histograma de direcciones de cada contorno. ¿Tienen el cuadrado y el rombo el mismo perfil desplazado una casilla?
+3. Normaliza el código respecto al punto de partida: de todas sus rotaciones circulares, quédate con la menor. ¿Da el mismo código el cuadrado si empiezas a recorrerlo desde otra esquina?
+4. Cambia `cv::CHAIN_APPROX_NONE` por `cv::CHAIN_APPROX_SIMPLE`. ¿Cuántos puntos quedan en el cuadrado, y qué hace el `CV_Assert`?
+
+---
+
+[Índice de guiones](README.md) · [English version](../en/08_edge_detection.md)

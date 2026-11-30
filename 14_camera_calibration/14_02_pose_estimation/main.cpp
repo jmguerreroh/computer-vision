@@ -20,7 +20,8 @@
  * chessboard of 14_01 requires seeing the whole pattern), so the pose can
  * be estimated even under partial occlusion.
  *
- * @note Uses the classic cv::aruco API (opencv_contrib, OpenCV <= 4.6).
+ * @note Needs opencv_contrib (aruco). It uses the classic cv::aruco API up to
+ *       OpenCV 4.6 and the newer one from 4.7 on (see the #if below).
  *       Data: image and calibration come from the official OpenCV tutorial.
  */
 
@@ -220,7 +221,7 @@ int main(int argc, char ** argv)
   cv::aruco::drawDetectedMarkers(display, marker_corners, marker_ids);
   cv::aruco::drawDetectedCornersCharuco(display, charuco_corners, charuco_ids,
                                         cv::Scalar(255, 0, 0));
-  // Axes drawn at the board origin: X red, Y green, Z blue (towards camera)
+  // Axes drawn at the board origin: X red, Y green, Z blue (normal to the board)
   cv::drawFrameAxes(display, camera_matrix, dist_coeffs, rvec, tvec,
                     Config::AXIS_LENGTH);
 
