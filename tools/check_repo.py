@@ -25,6 +25,7 @@ import glob
 import io
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -399,10 +400,23 @@ def main():
             failures.append('%s: uses neither of the two parsers' % ex)
 
     # 6. The default data paths point at files that exist
+    #
+    # Except the data an example downloads itself: the TUM sequence of 15_14
+    # and the models of chapter 18 are not versioned (git ignores them) and a
+    # download_*.sh in the example's folder brings them back. A fresh clone, as
+    # the CI's, does not have them, and must not fail for it; a path that git
+    # ignores with no script to fetch it still fails.
+    def downloaded(chap, ex, path):
+        if not glob.glob(os.path.join(ROOT, chap, ex, 'download_*.sh')):
+            return False
+        return subprocess.run(['git', '-C', ROOT, 'check-ignore', '-q', path]).returncode == 0
+
     for chap, ex in ex_list:
         for src in glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')):
             for path in set(re.findall(r'\.\./\.\./(data/[A-Za-z0-9_./?*-]+)', read(src))):
                 full = os.path.join(ROOT, path)
+                if not os.path.exists(full) and downloaded(chap, ex, path):
+                    continue
                 # A prefix the code completes at run time (result_000.pcd) does
                 # not name any file that can be checked here
                 if path.endswith('_'):
