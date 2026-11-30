@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "These are the code examples of the book Computer Vision. If you use them, please cite the book."
+title: "Computer Vision Examples"
+type: software
+license: MIT
+authors:
+  - family-names: Guerrero Hernández
+    given-names: José Miguel
+    email: josemiguel.guerrero@urjc.es
+    affiliation: "Universidad Rey Juan Carlos"
+    orcid: "https://orcid.org/0000-0003-2521-514X"
+abstract: >-
+  Companion code of the book Computer Vision: C++ examples with OpenCV and the
+  Point Cloud Library, organized by chapter, plus the ROS 2 packages of its
+  last chapter.
+keywords:
+  - computer vision
+  - OpenCV
+  - Point Cloud Library
+  - ROS 2
+repository-code: "https://github.com/jmguerreroh/computer-vision"
+preferred-citation:
+  type: book
+  title: "Computer Vision"
+  authors:
+    - family-names: Guerrero Hernández
+      given-names: José Miguel
+      orcid: "https://orcid.org/0000-0003-2521-514X"

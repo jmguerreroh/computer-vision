@@ -340,7 +340,7 @@ def main():
     reviewed_chap += [os.path.join(ROOT, 'README.md'), os.path.join(ROOT, 'data', 'README.md'),
                       os.path.join(ROOT, 'CMakeLists.txt')]
 
-    # "capítulo N" too: data/README.md is written in Spanish.
+    # "capítulo N" too, for any file written in Spanish.
     chap_ref = re.compile(r'\b[Cc]hapter\s+(\d+)|\bcap[i\u00ed]tulo\s+(\d+)')
     for f in reviewed_chap:
         if not os.path.exists(f):

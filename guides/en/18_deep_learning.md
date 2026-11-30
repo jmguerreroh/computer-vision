@@ -107,7 +107,7 @@ cd vision_examples/bin
 ./18_02_yolo_ultralytics my_video.mp4             # any video
 ```
 
-The model is not downloaded ready-made: the first build runs `export_model.py`, which downloads the YOLO11n weights (`yolo11n.pt`) from Ultralytics, exports them to `data/models/yolo11/yolo11n.onnx`, writes `coco.names` and deletes the `.pt`. It needs network access and the four Python packages of the first line. Without them, the build warns and skips the export.
+The model is not downloaded ready-made: the first build runs `export_model.py`, which downloads the YOLO11n weights (`yolo11n.pt`) from Ultralytics, exports them to `data/models/yolo11/yolo11n.onnx`, writes `coco.names` and deletes the `.pt`. It needs network access and the four Python packages of the first line. Without them, the build warns and skips the export. The `ultralytics` package and the YOLO11 weights are under **AGPL-3.0**, not MIT like this repository: whoever ships them in a product or service must comply with that license or get Ultralytics' commercial one.
 
 **It needs OpenCV 4.9 or later.** Older versions cannot read the `Split` node of YOLO11's attention block, and `readNetFromONNX` fails.
 
@@ -169,7 +169,7 @@ cd vision_examples/bin
 ./18_03_semantic_segmentation my_photo.jpg             # any image
 ```
 
-As in [18_02](#18_02), the model is exported locally: the first build runs `export_model.py`, which downloads the DeepLabV3-MobileNetV3 weights from `torchvision`, exports them to `data/models/deeplabv3/deeplabv3_mobilenetv3.onnx` with a fixed 384 × 384 input and writes `voc.names`. It needs network access and the packages of the first line.
+As in [18_02](#18_02), the model is exported locally: the first build runs `export_model.py`, which downloads the DeepLabV3-MobileNetV3 weights from `torchvision`, exports them to `data/models/deeplabv3/deeplabv3_mobilenetv3.onnx` with a fixed 384 × 384 input and writes `voc.names`. It needs network access and the packages of the first line. The export has been tested with torch 2.3.1 and 2.14. Since torch 2.5, `torch.onnx.export` accepts a `dynamo` argument, and since 2.9 the dynamo exporter is the default; whenever the argument exists the script asks for the legacy exporter, because the dynamo one produces a graph that OpenCV's ONNX importer cannot read.
 
 Two windows open, reduced to at most 800 pixels a side: *Semantic segmentation (DeepLabV3)*, the photo with the mask on top and a legend with the classes present, and *Label map*, the colored labels alone. With an image, any key closes them. With a video, `q` or `Esc`.
 

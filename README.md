@@ -17,7 +17,7 @@
 
 # Computer Vision Examples
 
-Code examples for the Computer Vision subject of the Robotics Software Engineering Degree at URJC, using C++, OpenCV, and the Point Cloud Library (PCL).
+The code of the book *Computer Vision*, by José Miguel Guerrero: one folder per chapter, with C++ examples that use OpenCV and the Point Cloud Library (PCL), and the ROS 2 packages of the last chapter. They are also the lab material of the Computer Vision subject of the Robotics Software Engineering Degree at Universidad Rey Juan Carlos.
 
 ---
 
@@ -40,7 +40,7 @@ The rest of this README explains each step, the optional pieces (chapter 18 mode
 
 ## Repository structure
 
-The examples are organized by chapter and follow the order in which the book introduces the material. There are 89 in total: 83 numbered `NN_MM` examples, where `NN` is the book chapter, plus the 6 ROS 2 packages of chapter 19, which are named after the package instead of numbered because `colcon` builds them by name. The folder column below is the authoritative mapping between a book chapter and its code.
+The examples are organized by chapter and follow the order in which the book introduces the material. There are 89 in total: 83 numbered `NN_MM` examples, where `NN` is the book chapter, plus the 6 ROS 2 packages of chapter 19, which are named after the package instead of numbered because `colcon` builds them by name. The folder column below is the authoritative mapping between a book chapter and its code. Chapter 1, the introduction, has no examples of its own: it explains how to get and build this repository, as this README does.
 
 | Chapter | Folder | Topic | Examples |
 |---------|--------|-------|----------|
@@ -102,7 +102,6 @@ sudo apt install build-essential cmake git pkg-config
 **OpenCV:**
 
 ```bash
-sudo apt update
 sudo apt install libopencv-dev
 ```
 
@@ -115,7 +114,6 @@ pkg-config --modversion opencv4
 **PCL:**
 
 ```bash
-sudo apt update
 sudo apt install libpcl-dev
 ```
 
@@ -135,7 +133,7 @@ The four examples of chapter 18 get their model on first build, each with the `d
 
 `18_04_monocular_depth` **downloads about 66 MB**, the MiDaS v2.1 small model in ONNX (MIT license) that its authors publish, from `github.com/isl-org/MiDaS`. It loads with OpenCV 4.6 and later, so it runs on both tested releases.
 
-`18_02_yolo_ultralytics` and `18_03_semantic_segmentation` export their ONNX model locally instead, with a `download_model.sh`/`export_model.py` pair. If the required Python packages aren't installed, the script prints a warning and skips the export.
+`18_02_yolo_ultralytics` and `18_03_semantic_segmentation` export their ONNX model locally instead, with a `download_model.sh`/`export_model.py` pair. If the required Python packages aren't installed, the script prints a warning and skips the export. The Ultralytics package and the YOLO11 weights that 18_02 exports are under **AGPL-3.0**, not MIT: they are not part of this repository, but whoever ships them in a product or service must comply with that license or get Ultralytics' commercial one.
 
 `pip` itself is not installed by default either:
 
@@ -144,8 +142,6 @@ sudo apt install python3-pip
 pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim  # 18_02
 pip install --user --break-system-packages torch torchvision onnxscript           # 18_03
 ```
-
-The 18_03 export has been tested with torch 2.3.1 and 2.14. Since torch 2.5, `torch.onnx.export` accepts a `dynamo` argument, and since 2.9 the dynamo exporter is the default; whenever the argument exists the script asks for the legacy exporter, because the dynamo one produces a graph that OpenCV's ONNX importer cannot read. If an export fails for any other reason, the script warns and the build still finishes.
 
 Re-run `bash download_model.sh` inside each example's folder (or rebuild its target) afterwards to generate the missing model files.
 
@@ -164,12 +160,12 @@ sudo apt install build-essential cmake git pkg-config libgtk-3-dev \
     libtbb-dev libdc1394-dev
 ```
 
-2. Clone OpenCV and the contrib modules:
+2. Clone OpenCV and the contrib modules, both at the same 4.x release. The examples are written for OpenCV 4: 4.10.0 is the version of Ubuntu 26.04, and any release from 4.6 on works (4.9 or later for `18_02`). Do not build the default branch, which may already be OpenCV 5.
 
 ```bash
 mkdir ~/opencv_build && cd ~/opencv_build
-git clone https://github.com/opencv/opencv.git
-git clone https://github.com/opencv/opencv_contrib.git
+git clone --depth 1 -b 4.10.0 https://github.com/opencv/opencv.git
+git clone --depth 1 -b 4.10.0 https://github.com/opencv/opencv_contrib.git
 ```
 
 3. Configure:
@@ -184,26 +180,18 @@ Without CUDA:
 ```bash
 cmake -D CMAKE_BUILD_TYPE=RELEASE \
     -D CMAKE_INSTALL_PREFIX=/usr/local \
-    -D INSTALL_C_EXAMPLES=ON \
-    -D INSTALL_PYTHON_EXAMPLES=ON \
     -D OPENCV_GENERATE_PKGCONFIG=ON \
     -D OPENCV_EXTRA_MODULES_PATH=~/opencv_build/opencv_contrib/modules \
-    -D BUILD_EXAMPLES=ON \
-    -D OPENCV_ENABLE_NONFREE=ON \
     ..
 ```
 
-With CUDA (adjust `CUDA_ARCH_BIN` for your GPU — see https://developer.nvidia.com/cuda-gpus):
+With CUDA (set `CUDA_ARCH_BIN` to the [compute capability of your GPU](https://developer.nvidia.com/cuda-gpus)):
 
 ```bash
 cmake -D CMAKE_BUILD_TYPE=RELEASE \
     -D CMAKE_INSTALL_PREFIX=/usr/local \
-    -D INSTALL_C_EXAMPLES=ON \
-    -D INSTALL_PYTHON_EXAMPLES=ON \
     -D OPENCV_GENERATE_PKGCONFIG=ON \
     -D OPENCV_EXTRA_MODULES_PATH=~/opencv_build/opencv_contrib/modules \
-    -D BUILD_EXAMPLES=ON \
-    -D OPENCV_ENABLE_NONFREE=ON \
     -D WITH_CUDA=ON \
     -D OPENCV_DNN_CUDA=ON \
     -D WITH_CUDNN=ON \
@@ -343,11 +331,11 @@ The one exception to processing at full resolution is `16_03_dense_flow`: Farneb
 
 ---
 
-## ROS 2 examples (Chapter 19)
+## ROS 2 examples (chapter 19)
 
-The Chapter 19 examples live here like every other chapter, under `19_vision_ros2/`, but they are not built with the rest. They are ROS 2 packages, not standalone programs: they need a workspace, they are built with `colcon` and they are run with `ros2 run`. The workspace is the root of this repository itself, the folder `git clone` created: not `19_vision_ros2`, and no separate `src/` folder. The top-level `CMakeLists.txt` ignores that folder on purpose, so the repository still builds for anyone who only wants the OpenCV examples and has no ROS 2 installed.
+The chapter 19 examples live here like every other chapter, under `19_vision_ros2/`, but they are not built with the rest. They are ROS 2 packages, not standalone programs: they need a workspace, they are built with `colcon` and they are run with `ros2 run`. The workspace is the root of this repository itself, the folder `git clone` created: not `19_vision_ros2`, and no separate `src/` folder. The top-level `CMakeLists.txt` ignores that folder on purpose, so the repository still builds for anyone who only wants the OpenCV examples and has no ROS 2 installed.
 
-There are six packages. `opencv_demo`, `transport_demo`, `sync_demo` and `pcl_demo` are one per piece developed in the chapter. `launch_demo` holds the launch file that chains the `depth_image_proc` nodes to produce the cloud `pcl_demo` consumes. `slam_demo` maps a recording of the StrataSLAM simulator with `robot_localization` and compares sensor combinations by their trajectory error. The [lab guide of chapter 19](guides/en/19_vision_ros2.md) covers the six of them.
+There are six packages. `opencv_demo`, `transport_demo`, `sync_demo` and `pcl_demo` are one per piece developed in the chapter. `launch_demo` holds the launch file that chains the `depth_image_proc` nodes to produce the cloud `pcl_demo` consumes. `slam_demo` maps a recording of the StrataSLAM simulator with `robot_localization` and compares sensor combinations by their trajectory error.
 
 ```bash
 cd computer-vision                     # the repository root, not 19_vision_ros2
@@ -360,14 +348,6 @@ source install/setup.bash
 `--base-paths` is what keeps `colcon` from descending into the rest of the repository, where it would find the OpenCV/PCL project of the other chapters. It is a relative path: run from any other folder, `colcon` builds nothing and exits without an error, reporting `Summary: 0 packages finished`. `rosdep` warns that it cannot resolve `strataslam_ros`; that is expected until StrataSLAM has been prepared (below).
 
 The packages are tested with **ROS 2 Jazzy** (Ubuntu 24.04) and **ROS 2 Lyrical** (Ubuntu 26.04). Where the ROS API changed between them (the removal of `ament_target_dependencies`, the `.hpp` headers of `message_filters`, and QoS passed as `rclcpp::QoS`), the code builds on both without warnings.
-
-> **Large messages on Lyrical.** With its default transport, the Fast DDS of Lyrical often drops large best-effort messages: a 640×480 point cloud (about 5 MB) can take tens of seconds to get through to `pcl_demo`, or not arrive at all, while a small cloud arrives at once. Jazzy does not show this. Enabling the large-data mode of Fast DDS, in every terminal that runs a node, fixes it:
->
-> ```bash
-> export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA
-> ```
->
-> Measured over five runs each: without it, 4 of 5 clouds arrived, after 7 to 55 s; with it, 5 of 5 in 1 to 2 s.
 
 Requirements, beyond one of those distributions: `cv_bridge`, `image_transport` (plus `image-transport-plugins`), `message_filters`, `pcl_ros`, `depth_image_proc` and, for `slam_demo`, `robot_localization`. `rosdep` installs them from the manifests, or by hand:
 
@@ -383,34 +363,7 @@ sudo apt install ros-${ROS_DISTRO}-cv-bridge \
 
 `slam_demo` also needs StrataSLAM (v0.3.0 or later, which adds the launch argument `use_sim_time`), which is not in the ROS 2 distributions, and a recording of its simulator. `19_vision_ros2/slam_demo/get_strataslam.sh` prepares both once, inside this repository: it clones StrataSLAM into `19_vision_ros2/strataslam`, where the same `rosdep` and `colcon` build it with the rest of the chapter (in `Release`, through the `colcon.meta` at the root), and exports the recording to `19_vision_ros2/slam_demo/data`. Each run saves its map in `19_vision_ros2/slam_demo/maps`. git ignores the three folders. The [lab guide](guides/en/19_vision_ros2.md#slam_demo) has the commands, and what can be changed and where. Without StrataSLAM, `colcon` still builds `slam_demo`, but its launch file cannot start the mapping.
 
-| Package | Executable | Subscribes to | Publishes | What it shows |
-|---|---|---|---|---|
-| `opencv_demo` | `opencv_processing` | `/color/image` | `/image_processed` | The `cv_bridge` round trip: ROS message to `cv::Mat` and back, keeping the original header |
-| `transport_demo` | `transport_processing` | `/color/image` | `image_processed` (+ transport sub-topics) | The same node through `image_transport`: one publisher, several wire formats |
-| `sync_demo` | `sync_processing` | `/left/image`, `/right/image` | (displays) | `message_filters` with an `ApproximateTime` policy: one callback, two images already paired |
-| `pcl_demo` | `pcl_processing` | `/stereo/points` | `/pcl_processed` | `pcl_conversions`: `PointCloud2` to `pcl::PointCloud` and back. The gap between both conversions is where your PCL algorithm goes |
-| `launch_demo` | (launch only) | | `/stereo/points` | Chains the `depth_image_proc` nodes that produce the cloud `pcl_demo` consumes |
-| `slam_demo` | `sensor_prep` (+ launch) | `/raw/...` (a simulator recording) | `/wheel/odometry`, `/imu/data`, camera topics | Gives the simulated wheels and IMU their covariance, blinds the camera on demand, and runs `robot_localization` and StrataSLAM on them. `rviz:=true` shows the map in RViz2, and `view_map.launch.py` a saved one |
-
-Every node works the same against a live camera or against a recording:
-
-```bash
-ros2 bag record /color/image /color/camera_info /stereo/depth -o session
-ros2 bag play session
-```
-
-Things worth trying:
-
-- **`opencv_demo`**: ask `toCvCopy` for `BGR8` on a depth topic and watch the `cv_bridge` exception; then ask for `BGR8` on an `rgb8` camera and notice that nothing breaks, because `cv_bridge` converts.
-- **`transport_demo`**: compare `ros2 topic bw /image_processed` with `ros2 topic bw /image_processed/compressed`. The saving depends on the scene, not on the format in the abstract.
-- **`sync_demo`**: drop the queue size to 1 and count how many pairs are lost; switch the policy to `ExactTime` and watch the callback stop firing unless the cameras share a hardware trigger.
-- **`pcl_demo`**: drop a `VoxelGrid` filter between the two conversions and compare `ros2 topic hz` on input and output.
-
-A note on QoS: these nodes use plain `rclcpp::SensorDataQoS()`, which is *best effort*, on both ends. Forcing it to `.reliable()` on the subscriber makes it incompatible with any publisher that offers best effort, which is what most camera drivers do, and the only sign is an `incompatible QoS` warning in the console of each node, easy to miss among the rest: the topic is listed, `ros2 topic hz` reports data, and the callback simply never runs. Check the actual profiles with:
-
-```bash
-ros2 topic info /color/image --verbose
-```
+The [lab guide of chapter 19](guides/en/19_vision_ros2.md) takes each package in turn: the topics it uses, how to feed it from a camera or a recording, what to look at and what to try, including the two traps that give no error (an incompatible QoS, and large messages on Lyrical).
 
 ---
 
@@ -451,9 +404,9 @@ sudo apt install pkg-config
    ```bash
    sudo usermod -aG video $USER
    ```
-3. Make sure the `v4l2` module is loaded:
+3. Check that the camera has a device (`ls /dev/video*`). For a USB webcam, make sure its driver, `uvcvideo`, is loaded:
    ```bash
-   sudo modprobe v4l2
+   sudo modprobe uvcvideo
    ```
 
 ---
@@ -491,7 +444,7 @@ export PATH=/usr/local/cuda/bin:$PATH
 export LD_LIBRARY_PATH=/usr/local/cuda/lib64:$LD_LIBRARY_PATH
 ```
 
-Also verify `CUDA_ARCH_BIN` matches your GPU's compute capability at https://developer.nvidia.com/cuda-gpus.
+Also check that `CUDA_ARCH_BIN` matches the [compute capability of your GPU](https://developer.nvidia.com/cuda-gpus).
 
 ---
 
@@ -529,15 +482,20 @@ tools/ci/run_local.sh 26.04        # only one of them
 
 This project was made by [Jose Miguel Guerrero], Associate Professor at [Universidad Rey Juan Carlos].
 
-Copyright &copy; 2020-2026.
+## Citing
 
-[![Twitter](https://img.shields.io/badge/follow-@jm__guerrero-green.svg)](https://twitter.com/jm__guerrero)
+If you use these examples, please cite the book. The citation metadata are in [CITATION.cff](CITATION.cff), which is what the *Cite this repository* button of GitHub reads.
+
+```bibtex
+@book{guerrero_computer_vision,
+  author = {Guerrero Hern{\'a}ndez, Jos{\'e} Miguel},
+  title  = {Computer Vision}
+}
+```
 
 ## License
 
-This work is licensed under the terms of the [MIT license](https://opensource.org/license/mit).
-
-[![License:MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+The code is licensed under the terms of the [MIT license](LICENSE). The data in `data/` keeps the license of its original source, listed in [data/README.md](data/README.md), and so do the models that the chapter 18 examples download or export: AGPL-3.0 for the Ultralytics YOLO11 of `18_02`.
 
 [Universidad Rey Juan Carlos]: https://www.urjc.es/
 [Jose Miguel Guerrero]: https://sites.google.com/view/jmguerrero

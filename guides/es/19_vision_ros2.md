@@ -332,7 +332,7 @@ is_dense: false
 
 - **La nube es organizada.** Tiene la forma de la imagen, 480 filas por 640 columnas, con un punto por píxel, también los que no tienen profundidad. Esos valen NaN, y por eso `is_dense` es falso.
 - **Cuatro campos, 32 bytes por punto.** Los campos son `x`, `y`, `z` y `rgb` (en los desplazamientos 0, 4, 8 y 16), cuatro `float` que ocuparían 16 bytes, pero `pcl::PointXYZRGB` está alineado a 16 y deja huecos. Cada nube pesa así unos 9,8 MB. La de entrada, `/stereo/points`, tiene la misma disposición.
-- **Los mensajes grandes se pierden.** `ros2 topic echo` avisó de tres mensajes perdidos antes de recibir uno, y `ros2 topic hz /stereo/points` midió una media de 2,6 Hz para nubes publicadas a 5 Hz. En Lyrical es peor: el [README principal](../../README.md#ros-2-examples-chapter-19) explica cómo activar el modo de datos grandes de Fast DDS.
+- **Los mensajes grandes se pierden.** `ros2 topic echo` avisó de tres mensajes perdidos antes de recibir uno, y `ros2 topic hz /stereo/points` midió una media de 2,6 Hz para nubes publicadas a 5 Hz. En Lyrical es peor: con su transporte por defecto, Fast DDS pierde a menudo los mensajes grandes *best effort*, y una nube de 640×480 (unos 5 MB) puede tardar decenas de segundos en llegar, o no llegar, mientras que una pequeña llega al instante. Activar el modo de datos grandes de Fast DDS, con `export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA` en cada terminal que lance un nodo, lo arregla: en cinco ejecuciones de cada caso, sin él llegaron 4 de 5 nubes, tras 7 a 55 s, y con él 5 de 5, en 1 a 2 s. En Jazzy no ocurre.
 
 ### Cómo funciona
 
