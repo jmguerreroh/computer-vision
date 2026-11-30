@@ -1,0 +1,50 @@
+# The OpenCV and PCL examples on one Ubuntu release, in the image of
+# tools/ci/Dockerfile (the same one tools/ci/run_local.sh uses, so a failure
+# here can be reproduced locally). Not triggered on its own: examples.yml runs
+# the quick steps on every push, weekly.yml all of them once a week.
+
+name: Examples (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      ubuntu:
+        description: 'Ubuntu release: 24.04 or 26.04'
+        type: string
+        required: true
+      steps:
+        description: 'Steps of tools/ci/run_examples.py, comma-separated'
+        type: string
+        required: true
+
+jobs:
+  examples:
+    name: Ubuntu ${{ inputs.ubuntu }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: tools/ci
+          file: tools/ci/Dockerfile
+          build-args: UBUNTU=${{ inputs.ubuntu }}
+          tags: vision-ci:${{ inputs.ubuntu }}
+          load: true
+          cache-from: type=gha,scope=ubuntu-${{ inputs.ubuntu }}
+          cache-to: type=gha,mode=max,scope=ubuntu-${{ inputs.ubuntu }}
+
+      - name: ${{ inputs.steps }}
+        run: |
+          docker run --rm --init \
+            -v "$PWD":/src:ro \
+            -v "$GITHUB_STEP_SUMMARY":/summary.md -e GITHUB_STEP_SUMMARY=/summary.md \
+            vision-ci:${{ inputs.ubuntu }} \
+            xvfb-run -a -s "-screen 0 1920x1080x24" \
+            python3 /src/tools/ci/run_examples.py --src /src --work /work \
+              --require-models --title "Ubuntu ${{ inputs.ubuntu }}" \
+              --steps ${{ inputs.steps }}

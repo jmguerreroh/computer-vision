@@ -15,6 +15,10 @@ Steps, in order (select some with --steps):
             pcl_demo        XYZRGB cloud in, the same points out, same header
             launch_demo     depth + color + camera_info in, cloud out, and
                             pcl_demo consuming it: the chain of the chapter
+  slam    slam_demo as its lab guide runs it: get_strataslam.sh (clones and
+          builds StrataSLAM inside 19_vision_ros2, exports the recording), one
+          run with wheel odometry, and the ATE of the map it saves under
+          SLAM_MAX_ATE. Minutes, not seconds: only in the weekly (full) run.
 
 It runs inside the image of tools/ci/Dockerfile.ros2:
 
@@ -24,6 +28,8 @@ Exit code 0 if everything passed, 1 otherwise.
 """
 
 import argparse
+import glob
+import json
 import os
 import re
 import signal
@@ -36,8 +42,14 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run_examples import Report, own_cmake_warnings, prepare, run  # noqa: E402
 
-STEPS = ['deps', 'build', 'test', 'smoke']
+STEPS = ['deps', 'build', 'test', 'smoke', 'slam']
 PKG_DIR = '19_vision_ros2'
+SLAM_DIR = os.path.join(PKG_DIR, 'slam_demo')
+
+# The book and the guide quote about 0.02 m for odometry:=wheels; a run measured
+# 0.018 m. The margin is for the machine, not for a regression: a broken prior or
+# a lost track gives metres.
+SLAM_MAX_ATE = 0.05
 
 
 def ros_env(root):
@@ -88,6 +100,41 @@ def step_smoke(root, report, args):
             report.add('smoke', name, status, detail.replace('\\n', '\n'))
     if code not in (0, 1):
         report.add('smoke', 'smoke test process', 'FAIL', out)
+
+
+def step_slam(root, report, args):
+    # 1. What the guide asks a student to run once, as it is
+    code, out, secs = run(['bash', '-c', 'source /opt/ros/$ROS_DISTRO/setup.bash && '
+                           + os.path.join(SLAM_DIR, 'get_strataslam.sh')],
+                          cwd=root, timeout=3600)
+    if code != 0:
+        report.add('slam', 'get_strataslam.sh', 'FAIL', out)
+        return
+    report.add('slam', 'get_strataslam.sh', 'PASS', '%.0f s' % secs)
+
+    # 2. One run. StrataSLAM 0.3.0 ends its launch with exit code 1 after the
+    # map is saved (a second Shutdown, see the guide), so the exit code alone
+    # does not tell; the saved map does.
+    env = ros_env(root)
+    env['ROS_DOMAIN_ID'] = str(args.domain)
+    code, out, secs = run(['ros2', 'launch', 'slam_demo', 'slam_demo.launch.py',
+                           'odometry:=wheels', 'rate:=4'], cwd=root, env=env, timeout=900)
+    maps = sorted(glob.glob(os.path.join(root, SLAM_DIR, 'maps', '*', 'global_cloud.pcd')))
+    if code not in (0, 1) or 'save_map:' not in out or not maps:
+        report.add('slam', 'slam_demo.launch.py odometry:=wheels rate:=4', 'FAIL', out)
+        return
+    report.add('slam', 'slam_demo.launch.py odometry:=wheels rate:=4', 'PASS', '%.0f s' % secs)
+
+    # 3. The error of that map against the true trajectory
+    code, out, _ = run(['strataslam', 'eval', os.path.dirname(maps[-1]),
+                        '--gt', os.path.join(SLAM_DIR, 'data'), '--json'], cwd=root, env=env)
+    try:
+        ate = json.loads(out[out.index('{'):])['metrics']['ate_rmse_m']
+    except (ValueError, KeyError):
+        report.add('slam', 'strataslam eval', 'FAIL', out)
+        return
+    report.add('slam', 'ATE under %.2f m' % SLAM_MAX_ATE,
+               'PASS' if ate < SLAM_MAX_ATE else 'FAIL', 'ATE %.3f m' % ate)
 
 
 # --- The smoke test proper, in the sourced environment ----------------------------

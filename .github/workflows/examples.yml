@@ -1,0 +1,25 @@
+# Every push: the OpenCV and PCL examples build with no warning and answer
+# --help, on both supported releases (Ubuntu 24.04: OpenCV 4.6, PCL 1.14;
+# Ubuntu 26.04: OpenCV 4.10, PCL 1.15). Running them is left to weekly.yml.
+
+name: examples
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '26.04']
+    uses: ./.github/workflows/reusable-examples.yml
+    with:
+      ubuntu: ${{ matrix.ubuntu }}
+      steps: build,help

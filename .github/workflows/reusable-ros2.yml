@@ -1,0 +1,51 @@
+# The ROS 2 packages of chapter 19 on one distribution, in the image of
+# tools/ci/Dockerfile.ros2 (the same one tools/ci/run_local.sh uses). Not
+# triggered on its own: ros-jazzy.yml and ros-lyrical.yml run the quick steps on
+# every push, weekly.yml all of them once a week, slam_demo with StrataSLAM
+# included.
+
+name: ROS 2 (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      ros_distro:
+        description: 'ROS 2 distribution: jazzy or lyrical'
+        type: string
+        required: true
+      steps:
+        description: 'Steps of tools/ci/ros2_check.py, comma-separated'
+        type: string
+        required: true
+
+jobs:
+  ros2:
+    name: ROS 2 ${{ inputs.ros_distro }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90  # the weekly run builds StrataSLAM
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: tools/ci
+          file: tools/ci/Dockerfile.ros2
+          build-args: ROS_DISTRO=${{ inputs.ros_distro }}
+          tags: vision-ci:${{ inputs.ros_distro }}
+          load: true
+          cache-from: type=gha,scope=ros2-${{ inputs.ros_distro }}
+          cache-to: type=gha,mode=max,scope=ros2-${{ inputs.ros_distro }}
+
+      - name: ${{ inputs.steps }}
+        run: |
+          docker run --rm --init \
+            -v "$PWD":/src:ro \
+            -v "$GITHUB_STEP_SUMMARY":/summary.md -e GITHUB_STEP_SUMMARY=/summary.md \
+            vision-ci:${{ inputs.ros_distro }} \
+            xvfb-run -a -s "-screen 0 1920x1080x24" \
+            python3 /src/tools/ci/ros2_check.py --src /src --work /work \
+              --title "ROS 2 ${{ inputs.ros_distro }}" \
+              --steps ${{ inputs.steps }}

@@ -1,0 +1,42 @@
+# Once a week, and by hand: everything, to notice when an update of Ubuntu,
+# OpenCV, PCL, ROS 2 or StrataSLAM breaks something even though this repository
+# did not change.
+#
+#   examples  each example built on its own, every example run unattended (GUI
+#             included, on a virtual screen) and the tree left clean
+#   ROS 2     the nodes fed with synthetic messages and their output checked,
+#             and slam_demo end to end as its lab guide does it: StrataSLAM
+#             cloned and built by get_strataslam.sh, one run, and the ATE of
+#             the map it saves
+
+name: weekly
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '26.04']
+    uses: ./.github/workflows/reusable-examples.yml
+    with:
+      ubuntu: ${{ matrix.ubuntu }}
+      steps: build,check,standalone,help,run,clean
+
+  ros2:
+    strategy:
+      fail-fast: false
+      matrix:
+        ros_distro: [jazzy, lyrical]
+    uses: ./.github/workflows/reusable-ros2.yml
+    with:
+      ros_distro: ${{ matrix.ros_distro }}
+      steps: deps,build,test,smoke,slam

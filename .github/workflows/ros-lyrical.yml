@@ -1,0 +1,21 @@
+# Every push: rosdep, colcon build (no compiler warning) and colcon test of the
+# ROS 2 packages of chapter 19 on ROS 2 Lyrical (Ubuntu 26.04). Feeding the nodes and
+# running slam_demo with StrataSLAM are left to weekly.yml.
+
+name: ROS 2 Lyrical
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ros2:
+    uses: ./.github/workflows/reusable-ros2.yml
+    with:
+      ros_distro: lyrical
+      steps: deps,build,test
