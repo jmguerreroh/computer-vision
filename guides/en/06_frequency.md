@@ -12,7 +12,7 @@ Lab guide for chapter 6 of the book. Each section covers one example of the [`06
 | [06_04](#06_04) | Filters an image with a bank of four Gabor filters and shows each kernel next to its response | *Gabor filters* |
 | [06_05](#06_05) | Darkens a photograph with a synthetic spotlight and corrects it with the homomorphic filter | *Homomorphic filtering* |
 
-<a name="06_01"></a>
+<a id="06_01"></a>
 ## 06_01 · Fourier transform
 
 Code: [`06_01_dft`](../../06_frequency/06_01_dft/main.cpp) and [`frequencies.cpp`](../../06_frequency/06_01_dft/frequencies.cpp)
@@ -115,7 +115,7 @@ To filter in frequency, the product by a mask `H` would be done with `cv::mulSpe
 3. Remove the even-size adjustment from `computeDFT`. `fftShift` will then crop the last row of the spectrum of `starry_night.png` (1125 rows). What does the reconstruction look like, and why?
 4. With `./06_01_dft_frequencies --size=64`, pause with the space bar as soon as the reconstruction is recognizable. How many frequencies have been added, according to the title?
 
-<a name="06_02"></a>
+<a id="06_02"></a>
 ## 06_02 · Cosine transform
 
 Code: [`06_02_dct`](../../06_frequency/06_02_dct/main.cpp)
@@ -192,7 +192,7 @@ double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
 3. Apply the DCT in 8 × 8 blocks, as JPEG does, and keep only the 2 × 2 corner of each block. What artefact appears?
 4. Run it on `../../data/test_chart.png`. Which areas of the chart suffer most from the cropping?
 
-<a name="06_03"></a>
+<a id="06_03"></a>
 ## 06_03 · Wavelet transform
 
 Code: [`06_03_wavelet_denoising`](../../06_frequency/06_03_wavelet_denoising/main.cpp)
@@ -268,7 +268,7 @@ The threshold sets the trade-off: too low and the noise stays, too high and the 
 3. Raise the threshold to 60 and to 100. From which value does the brushstroke texture disappear?
 4. With `SHRINK_NONE`, measure with `cv::norm` the difference between the padded image and the reconstructed one. Is it exactly zero?
 
-<a name="06_04"></a>
+<a id="06_04"></a>
 ## 06_04 · Gabor filter bank
 
 Code: [`06_04_gabor_bank`](../../06_frequency/06_04_gabor_bank/main.cpp)
@@ -329,7 +329,7 @@ The filtering is `cv::filter2D(src, response, CV_32F, kernel)`, the same convolu
 4. Run it on `../../data/test_chart.png` with `LAMBDA` set to 5 and to 20. Which areas of the chart light up in each case?
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look at the oriented textures (row 2, column 4 of the chart): four gratings at 0°, 45°, 90° and 135°, each with its own frequency. Which filter of the bank responds to each grating, and does any of them respond to more than one?
 
-<a name="06_05"></a>
+<a id="06_05"></a>
 ## 06_05 · Homomorphic filtering
 
 Code: [`06_05_homomorphic_filter`](../../06_frequency/06_05_homomorphic_filter/main.cpp)

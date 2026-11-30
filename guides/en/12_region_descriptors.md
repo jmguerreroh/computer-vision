@@ -10,7 +10,7 @@ Lab guide for chapter 12 of the book. Each section covers one example of the [`1
 | [12_02](#12_02) | Checks the invariance of the seven Hu moments and compares four shapes with `cv::matchShapes` | *Moments and Hu invariants* |
 | [12_03](#12_03) | Computes the convex hull, the solidity and the convexity defects of a silhouette | *Convex hull and solidity* |
 
-<a name="12_01"></a>
+<a id="12_01"></a>
 ## 12_01 · Moments of a region
 
 Code: [`12_01_region_moments`](../../12_region_descriptors/12_01_region_moments/main.cpp)
@@ -104,7 +104,7 @@ On a binary mask, the area is the count of pixels at 1, which `cv::countNonZero`
 3. Change `cv::RETR_TREE` to `cv::RETR_EXTERNAL`. How many contours are left after the filter?
 4. Compute `cv::moments` on the gray image with `binaryImage` set to `true` and to `false`. Which moments change, and in what proportion?
 
-<a name="12_02"></a>
+<a id="12_02"></a>
 ## 12_02 · Hu invariants
 
 Code: [`12_02_hu_moments`](../../12_region_descriptors/12_02_hu_moments/main.cpp)
@@ -228,7 +228,7 @@ double cv::matchShapes(cv::InputArray contour1, cv::InputArray contour2,
 4. Change `cv::CONTOURS_MATCH_I1` to `I2` and to `I3`. Is the diamond still the shape closest to the square? Does the order of the others change?
 5. Crop from `../../data/test_chart.png`, the book's test chart, the tile of canonical shapes (row 3, column 1: x from 0 to 255, y from 512 to 767), which holds a circle, a rotated square, a triangle and a star, and give it to the example. Which pair of shapes gives the lowest `cv::matchShapes` value, and did you expect it?
 
-<a name="12_03"></a>
+<a id="12_03"></a>
 ## 12_03 · Convex hull and defects
 
 Code: [`12_03_convex_hull`](../../12_region_descriptors/12_03_convex_hull/main.cpp)

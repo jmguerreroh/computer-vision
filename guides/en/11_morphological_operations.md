@@ -17,7 +17,7 @@ Almost every example is interactive: it opens a window with trackbars that contr
 | [11_07](#11_07) | Removes the uneven lighting of a page with a black-hat before thresholding it | *Top-hat: separating the object from its illumination* |
 | [11_08](#11_08) | Separates touching coins with the distance transform and watershed | *Watershed segmentation* |
 
-<a name="11_01"></a>
+<a id="11_01"></a>
 ## 11_01 · Dilation and erosion
 
 Code: [`11_01_erode_dilate`](../../11_morphological_operations/11_01_erode_dilate/main.cpp)
@@ -89,7 +89,7 @@ if (morph_operator == 0) {
 3. Run it on `../../data/fruits.jpg` with a large dilation. Do colors that were not in the image appear at the edges of the fruit?
 4. Pass `cv::BORDER_CONSTANT` with `cv::Scalar(0)` as the border to the erosion. What happens to the frame of the image as the SE grows?
 
-<a name="11_02"></a>
+<a id="11_02"></a>
 ## 11_02 · Compound operations
 
 Code: [`11_02_morphology_ex`](../../11_morphological_operations/11_02_morphology_ex/main.cpp)
@@ -151,7 +151,7 @@ cv::morphologyEx(app.src, app.dst, OPERATIONS[morph_operator], element);
 3. Run it on `../../data/page_uneven.png` with black-hat and a large SE. What is left of the text? And of the shadow?
 4. Apply an opening and then a closing with the same SE, and compare it with the reverse order. Do they give the same result?
 
-<a name="11_03"></a>
+<a id="11_03"></a>
 ## 11_03 · Morphological contours
 
 Code: [`11_03_morphological_contours`](../../11_morphological_operations/11_03_morphological_contours/main.cpp)
@@ -209,7 +209,7 @@ Here no subtraction saturates, because the dilation is never smaller than the or
 3. Binarize the image with `cv::threshold` before operating and repeat the previous count. Does the answer change?
 4. Run it on `../../data/building_facade.png` with the gradient and compare it with the Sobel gradient magnitude of chapter 8. How are they alike?
 
-<a name="11_04"></a>
+<a id="11_04"></a>
 ## 11_04 · Hit-or-Miss transform
 
 Code: [`11_04_hit_or_miss`](../../11_morphological_operations/11_04_hit_or_miss/main.cpp)
@@ -285,7 +285,7 @@ The rotation is done by `cv::warpAffine` with `cv::INTER_NEAREST` (chapter 7). A
 3. Change the center of the mask to 0 (don't care). What new matches appear?
 4. Design a mask that detects the end points of a one-pixel-thick line and try it on the skeleton of [11_05](#11_05).
 
-<a name="11_05"></a>
+<a id="11_05"></a>
 ## 11_05 · Skeleton by thinning
 
 Code: [`11_05_skeletonization`](../../11_morphological_operations/11_05_skeletonization/main.cpp)
@@ -341,7 +341,7 @@ The comparison is `cv::absdiff` between the two skeletons followed by `cv::count
 3. Call `zhangSuenThinning(skeleton_manual, true)` to watch the skeleton form iteration by iteration. Where does the thinning start?
 4. Run the program several times and write down the timings. How much do they vary? What would you do to measure them more reliably?
 
-<a name="11_06"></a>
+<a id="11_06"></a>
 ## 11_06 · Filling with `cv::floodFill`
 
 Code: [`11_06_flood_fill`](../../11_morphological_operations/11_06_flood_fill/main.cpp)
@@ -432,7 +432,7 @@ With the mask on, before each call the example lowers whatever is already in it 
 3. Turn the mask on with `m`, fill a region and click next to it. Where does the second fill stop?
 4. Change the example to use `cv::FLOODFILL_MASK_ONLY` and count regions without painting the image. What would you have to do to label every region of the image this way, like `cv::connectedComponents`?
 
-<a name="11_07"></a>
+<a id="11_07"></a>
 ## 11_07 · Top-hat and uneven illumination
 
 Code: [`11_07_tophat_illumination`](../../11_morphological_operations/11_07_tophat_illumination/main.cpp)
@@ -498,7 +498,7 @@ The marked percentage is `cv::countNonZero` of the binary image divided by the n
 3. Set *Op* to 1 (top-hat). What does Otsu mark now? What is bright on a dark background on this page?
 4. Run it on `../../data/coins.png`, which has uniform lighting. Does the black-hat improve on the direct threshold, or make it worse?
 
-<a name="11_08"></a>
+<a id="11_08"></a>
 ## 11_08 · Distance and watershed
 
 Code: [`11_08_distance_watershed`](../../11_morphological_operations/11_08_distance_watershed/main.cpp)

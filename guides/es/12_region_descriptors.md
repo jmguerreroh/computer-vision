@@ -10,7 +10,7 @@ Guion de prácticas del capítulo 12 del libro. Cada apartado corresponde a un e
 | [12_02](#12_02) | Comprueba la invarianza de los siete momentos de Hu y compara cuatro figuras con `cv::matchShapes` | *Momentos e invariantes de Hu* |
 | [12_03](#12_03) | Calcula la envolvente convexa, la solidez y los defectos de convexidad de una silueta | *Envolvente convexa y solidez* |
 
-<a name="12_01"></a>
+<a id="12_01"></a>
 ## 12_01 · Momentos de una región
 
 Código: [`12_01_region_moments`](../../12_region_descriptors/12_01_region_moments/main.cpp)
@@ -104,7 +104,7 @@ Sobre una máscara binaria, el área es el recuento de píxeles a 1, que da `cv:
 3. Cambia `cv::RETR_TREE` por `cv::RETR_EXTERNAL`. ¿Cuántos contornos quedan tras el filtro?
 4. Calcula `cv::moments` sobre la imagen en gris con `binaryImage` a `true` y a `false`. ¿Qué momentos cambian, y en qué proporción?
 
-<a name="12_02"></a>
+<a id="12_02"></a>
 ## 12_02 · Invariantes de Hu
 
 Código: [`12_02_hu_moments`](../../12_region_descriptors/12_02_hu_moments/main.cpp)
@@ -228,7 +228,7 @@ double cv::matchShapes(cv::InputArray contour1, cv::InputArray contour2,
 4. Cambia `cv::CONTOURS_MATCH_I1` por `I2` y por `I3`. ¿Sigue siendo el rombo la figura más parecida al cuadrado? ¿Cambia el orden de las demás?
 5. Recorta de `../../data/test_chart.png`, la carta de prueba del libro, la casilla de las formas canónicas (fila 3, columna 1: x de 0 a 255, y de 512 a 767), que tiene un círculo, un cuadrado girado, un triángulo y una estrella, y pásasela al ejemplo. ¿Qué pareja de formas da el valor más bajo de `cv::matchShapes`, y te lo esperabas?
 
-<a name="12_03"></a>
+<a id="12_03"></a>
 ## 12_03 · Envolvente convexa y defectos
 
 Código: [`12_03_convex_hull`](../../12_region_descriptors/12_03_convex_hull/main.cpp)

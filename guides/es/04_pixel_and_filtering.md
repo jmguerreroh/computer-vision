@@ -12,7 +12,7 @@ Guion de prácticas del capítulo 4 del libro. Cada apartado corresponde a un ej
 | [04_04](#04_04) | Aplica la gamma, la logarítmica y el negativo con una tabla de consulta y mide lo que ahorra | *Transformaciones de intensidad no lineales* |
 | [04_05](#04_05) | Recorre los cuatro filtros de suavizado con máscaras crecientes y los compara sobre ruido de sal y pimienta | *Suavizado* |
 
-<a name="04_01"></a>
+<a id="04_01"></a>
 ## 04_01 · Operaciones píxel a píxel
 
 Código: [`04_01_point_operations`](../../04_pixel_and_filtering/04_01_point_operations/main.cpp)
@@ -72,7 +72,7 @@ La llamada equivalente al bucle del ejemplo es `cv::threshold(src, thresholded, 
 3. Prueba los umbrales 64 y 192. ¿Qué partes del cuadro aparecen y desaparecen?
 4. Usa `cv::THRESH_BINARY | cv::THRESH_OTSU` e imprime el valor que devuelve `cv::threshold`. ¿Se parece al 128 elegido a mano?
 
-<a name="04_02"></a>
+<a id="04_02"></a>
 ## 04_02 · Convolución
 
 Código: [`04_02_convolution`](../../04_pixel_and_filtering/04_02_convolution/main.cpp)
@@ -149,7 +149,7 @@ return kernel / 9.0f;    // que sume 1
 3. Calcula la magnitud del gradiente con `cv::magnitude(edges_x, edges_y, mag)` y muéstrala. ¿Qué bordes recoge que cada máscara por separado no recogía?
 4. Compara `edges_x` con el resultado de `cv::Sobel(src, dst, CV_32F, 1, 0, 3)` usando `cv::norm`. ¿Coinciden?
 
-<a name="04_03"></a>
+<a id="04_03"></a>
 ## 04_03 · Operaciones lógicas
 
 Código: [`04_03_bitwise_operations`](../../04_pixel_and_filtering/04_03_bitwise_operations/main.cpp)
@@ -204,7 +204,7 @@ Las operaciones son **bit a bit**. Con imágenes que solo valen 0 y 255 (los och
 3. Usa el círculo 2 como máscara para invertir solo esa zona de una fotografía: `cv::bitwise_not(foto, salida, circle2)`. ¿Qué vale `salida` fuera del círculo?
 4. Sustituye uno de los círculos por una imagen en gris con niveles intermedios. ¿Sigue teniendo sentido leer el AND como una intersección?
 
-<a name="04_04"></a>
+<a id="04_04"></a>
 ## 04_04 · Transformaciones de intensidad
 
 Código: [`04_04_intensity_transforms`](../../04_pixel_and_filtering/04_04_intensity_transforms/main.cpp)
@@ -277,7 +277,7 @@ La comparación de coste (`compareCost`) recorre cada fila con `per_pixel.ptr<uc
 4. Escribe la tabla de un estiramiento lineal de contraste entre dos niveles *a* y *b*. ¿Qué hace `cv::saturate_cast` con los valores que caen fuera de [0, 255]?
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira la esfera sombreada (fila 2, columna 2 de la carta). ¿Qué valor de gamma deja ver mejor la zona en sombra, y qué le pasa entonces al degradado del fondo?
 
-<a name="04_05"></a>
+<a id="04_05"></a>
 ## 04_05 · Suavizado
 
 Código: [`04_05_smoothing`](../../04_pixel_and_filtering/04_05_smoothing/main.cpp)

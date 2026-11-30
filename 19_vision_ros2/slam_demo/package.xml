@@ -19,9 +19,11 @@
   <exec_depend>robot_localization</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>pcl_ros</exec_depend>
-  <!-- StrataSLAM is not in the ROS 2 distributions: build it from source
-       (github.com/EasyNavigation/StrataSLAM) in the same workspace or in an
-       overlay; rosdep cannot install it (rosdep install -r goes on without it). -->
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- StrataSLAM is not in the ROS 2 distributions: get_strataslam.sh clones
+       it into 19_vision_ros2/strataslam, in this same workspace, where rosdep
+       and colcon find it. Until then rosdep cannot install it (rosdep install
+       -r goes on without it). -->
   <exec_depend version_gt="0.2.0">strataslam_ros</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>

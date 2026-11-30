@@ -13,7 +13,7 @@ Guion de prácticas del capítulo 17 del libro. Cada apartado corresponde a un e
 | [17_05](#17_05) | Compara las fronteras de diez clasificadores del módulo `ml` sobre los mismos puntos | *Aprendizaje supervisado* |
 | [17_06](#17_06) | Implementa a mano un mapa auto-organizado de 12 × 12 neuronas sobre los dígitos | *Mapas auto-organizados* |
 
-<a name="17_01"></a>
+<a id="17_01"></a>
 ## 17_01 · Clasificación con k-NN
 
 Código: [`17_01_knn_classification`](../../17_classical_ml/17_01_knn_classification/main.cpp)
@@ -100,7 +100,7 @@ float cv::ml::KNearest::findNearest(cv::InputArray samples, int k,
 3. Sustituye `predict()` por `findNearest()` con `neighborResponses` y `dist`, y haz que cada vecino vote con peso 1/d². ¿Cambia la frontera de *kNN 15*?
 4. Multiplica la coordenada y por 100 antes de entrenar y de clasificar. ¿Qué forma toman las regiones?
 
-<a name="17_02"></a>
+<a id="17_02"></a>
 ## 17_02 · Clasificación con SVM
 
 Código: [`17_02_svm_classification`](../../17_classical_ml/17_02_svm_classification/main.cpp)
@@ -174,7 +174,7 @@ Después, cada píxel (x, y) se clasifica con `svm->predict()` y se pinta de ver
 3. Baja el tope de iteraciones a 100. ¿Cuánto tarda ahora, y dónde queda la recta?
 4. Pon `FRAC_LINEAR_SEP` a 1 para que no haya franja central. ¿Cuántos vectores soporte quedan?
 
-<a name="17_03"></a>
+<a id="17_03"></a>
 ## 17_03 · Clasificación de dígitos
 
 Código: [`17_03_digits_classification`](../../17_classical_ml/17_03_digits_classification/main.cpp)
@@ -276,7 +276,7 @@ float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results
 3. Cambia la SVM a kernel `RBF` y entrénala con `trainAuto()`. ¿Cuánto tarda y cuánto gana?
 4. Calcula el índice κ de cada matriz de confusión con la ecuación del libro. ¿Ordena los dos clasificadores igual que la exactitud?
 
-<a name="17_04"></a>
+<a id="17_04"></a>
 ## 17_04 · Agrupamiento con k-means
 
 Código: [`17_04_kmeans_clustering`](../../17_classical_ml/17_04_kmeans_clustering/main.cpp)
@@ -338,7 +338,7 @@ double cv::kmeans(cv::InputArray data, int K, cv::InputOutputArray bestLabels,
 3. Escribe la compacidad dividida por el número de puntos. ¿Se parecen más los valores de una pantalla a otra?
 4. Sube la desviación típica de las nubes al 15 % del lienzo. ¿Cuándo dejan los grupos de coincidir con las nubes?
 
-<a name="17_05"></a>
+<a id="17_05"></a>
 ## 17_05 · Comparación de clasificadores
 
 Código: [`17_05_classifier_comparison`](../../17_classical_ml/17_05_classifier_comparison/main.cpp)
@@ -410,7 +410,7 @@ Las macros `USE_NBC`, `USE_KNN`, etc., al principio del fichero, activan o desac
 3. Sube el número de árboles del bosque aleatorio de 5 a 100. ¿Se suaviza su frontera?
 4. Cambia el kernel de la SVM a `RBF`. ¿Qué valor de gamma necesitas, sabiendo que las coordenadas van en píxeles?
 
-<a name="17_06"></a>
+<a id="17_06"></a>
 ## 17_06 · Mapa auto-organizado
 
 Código: [`17_06_som_digits`](../../17_classical_ml/17_06_som_digits/main.cpp)

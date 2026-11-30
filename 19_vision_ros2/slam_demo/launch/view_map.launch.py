@@ -3,14 +3,17 @@
 # node of pcl_ros (chapter 19, section on PCL in ROS 2).
 #
 #   ros2 launch slam_demo view_map.launch.py                       # the latest map
-#   ros2 launch slam_demo view_map.launch.py map:=~/strataslam_maps/<folder>
+#   ros2 launch slam_demo view_map.launch.py map:=19_vision_ros2/slam_demo/maps/<folder>
+#
+# The latest map is looked for where slam_demo.launch.py saves them,
+# 19_vision_ros2/slam_demo/maps, or in maps:= if it was given another folder.
 #
 # Closing RViz2 ends the launch.
 
 import glob
 import os
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, EmitEvent, LogInfo, OpaqueFunction,
                             RegisterEventHandler)
@@ -20,13 +23,32 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
+def package_dir():
+    """Return 19_vision_ros2/slam_demo in the source tree, or None (as in slam_demo.launch.py)."""
+    prefix = get_package_prefix('slam_demo')
+    for root in (os.path.dirname(prefix), os.path.dirname(os.path.dirname(prefix))):
+        candidate = os.path.join(root, '19_vision_ros2', 'slam_demo')
+        if os.path.isfile(os.path.join(candidate, 'package.xml')):
+            return candidate
+    return None
+
+
 def _setup(context):
-    folder = os.path.expanduser(LaunchConfiguration('map').perform(context))
+    arg = lambda name: LaunchConfiguration(name).perform(context)  # noqa: E731
+    folder = os.path.abspath(os.path.expanduser(arg('map'))) if arg('map') else ''
     if not folder:
-        maps = sorted(glob.glob(os.path.expanduser('~/strataslam_maps/*/global_cloud.pcd')),
+        here = package_dir()
+        if arg('maps'):
+            maps_dir = os.path.abspath(os.path.expanduser(arg('maps')))
+        elif here:
+            maps_dir = os.path.join(here, 'maps')
+        else:
+            raise RuntimeError('cannot find 19_vision_ros2/slam_demo: give map:=')
+        maps = sorted(glob.glob(os.path.join(maps_dir, '*', 'global_cloud.pcd')),
                       key=os.path.getmtime)
         if not maps:
-            raise RuntimeError('no map in ~/strataslam_maps: give one with map:=')
+            raise RuntimeError(f'no map in {maps_dir}: run slam_demo.launch.py first, '
+                               'or give one with map:=')
         folder = os.path.dirname(maps[-1])
     cloud = os.path.join(folder, 'global_cloud.pcd')
     if not os.path.isfile(cloud):
@@ -46,6 +68,9 @@ def _setup(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('map', default_value='',
-                              description='Map folder (default: the latest in ~/strataslam_maps)'),
+                              description='Map folder (default: the latest in maps:=)'),
+        DeclareLaunchArgument('maps', default_value='',
+                              description='Where to look for the latest map (default: '
+                                          '19_vision_ros2/slam_demo/maps)'),
         OpaqueFunction(function=_setup),
     ])

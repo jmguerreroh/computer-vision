@@ -16,7 +16,7 @@ The first four process by default the town-square video the figures of the chapt
 | [16_06](#16_06) | Pits CamShift against CSRT on the same object, and times them | *Other tracking methods* |
 | [16_07](#16_07) | Fuses wheels, gyroscope and visual odometry with an extended Kalman filter | *Wheels, gyroscope and visual odometry* |
 
-<a name="16_01"></a>
+<a id="16_01"></a>
 ## 16_01 · Accumulated frame difference
 
 Code: [`16_01_frame_difference`](../../16_optical_flow_and_tracking/16_01_frame_difference/main.cpp)
@@ -89,7 +89,7 @@ void cv::applyColorMap(cv::InputArray src, cv::OutputArray dst, int colormap);
 3. Make the blocks overlap: keep the last n frames in a queue and produce one result per frame read. How does the playback speed change?
 4. Replace `cv::NORM_MINMAX` with a fixed scale, the same for every result. What do you see now when the scene barely moves?
 
-<a name="16_02"></a>
+<a id="16_02"></a>
 ## 16_02 · Sparse flow with Lucas-Kanade
 
 Code: [`16_02_sparse_flow`](../../16_optical_flow_and_tracking/16_02_sparse_flow/main.cpp)
@@ -148,7 +148,7 @@ At the end of each loop, the current frame becomes the previous one and the poin
 3. Add the forward-backward check: also track from the new frame back to the previous one and drop the points that do not come back to within one pixel of where they started. How many does it drop that `status` accepted?
 4. Set `maxLevel` to 0. Which points are lost first?
 
-<a name="16_03"></a>
+<a id="16_03"></a>
 ## 16_03 · Dense flow with Farnebäck
 
 Code: [`16_03_dense_flow`](../../16_optical_flow_and_tracking/16_03_dense_flow/main.cpp)
@@ -216,7 +216,7 @@ The angle goes to the hue channel, which in 8 bits lives in [0, 180), so it is d
 3. Fix the maximum brightness by hand (for example, 10 pixels) instead of normalizing each pair. What do you see now in the frames with little motion?
 4. Draw on top the vectors of a grid, one every 16 pixels, with `cv::arrowedLine`. Do they agree with what the colors say?
 
-<a name="16_04"></a>
+<a id="16_04"></a>
 ## 16_04 · Background subtraction with MOG2
 
 Code: [`16_04_background_subtraction`](../../16_optical_flow_and_tracking/16_04_background_subtraction/main.cpp)
@@ -289,7 +289,7 @@ Then `cv::threshold` at 200 keeps the foreground, an opening removes the loose p
 3. Set `DETECT_SHADOWS` to `false`. How many boxes come out now, and how big?
 4. Replace MOG2 with `cv::createBackgroundSubtractorKNN()`. Which mask is cleaner in this scene?
 
-<a name="16_05"></a>
+<a id="16_05"></a>
 ## 16_05 · Tracking with a Kalman filter
 
 Code: [`16_05_kalman_tracking`](../../16_optical_flow_and_tracking/16_05_kalman_tracking/main.cpp)
@@ -348,7 +348,7 @@ The implementation detail that decides how the filter behaves is this: `predict(
 3. While the target is hidden, call `correct()` with the last measurement instead of not calling it. What does the estimate do?
 4. Draw an ellipse with the position uncertainty (the first two diagonal components of `errorCovPre`). How does it grow while the target is hidden?
 
-<a name="16_06"></a>
+<a id="16_06"></a>
 ## 16_06 · Tracking by color and by filter
 
 Code: [`16_06_object_tracking`](../../16_optical_flow_and_tracking/16_06_object_tracking/main.cpp)
@@ -440,7 +440,7 @@ CSRT has the common interface of the `opencv_contrib` trackers: `cv::TrackerCSRT
 3. Replace `cv::CamShift` with `cv::meanShift`, which does not change the size of the window. What is the mean distance between the two centers now?
 4. Raise `LAST_FRAME` above the scene cut at frame 98. What do the two boxes do after the cut? Does CSRT notice?
 
-<a name="16_07"></a>
+<a id="16_07"></a>
 ## 16_07 · Sensor fusion with an EKF
 
 Code: [`16_07_ekf_fusion`](../../16_optical_flow_and_tracking/16_07_ekf_fusion/main.cpp)

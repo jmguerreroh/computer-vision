@@ -21,7 +21,7 @@ Guion de prácticas del capítulo 15 del libro. Cada apartado corresponde a un e
 | [15_13](#15_13) | Submuestrea una captura real, quita el plano de la mesa y agrupa los objetos | *El pipeline de percepción 3D* |
 | [15_14](#15_14) | Estima la trayectoria de una cámara RGB-D sobre una secuencia TUM y la compara con la real | *El pipeline de la odometría visual* |
 
-<a name="15_01"></a>
+<a id="15_01"></a>
 ## 15_01 · Geometría epipolar
 
 Código: [`15_01_epipolar_geometry`](../../15_3d_and_point_clouds/15_01_epipolar_geometry/main.cpp)
@@ -121,7 +121,7 @@ El epipolo es el vector nulo de F (el izquierdo) o de Fᵀ (el derecho), y el ej
 3. Haz un par de fotos tuyas girando la cámara hacia un objeto entre una y otra. ¿Dónde caen ahora los epipolos?
 4. Baja `NUM_FEATURES` a 500. ¿Cuántas correspondencias quedan, y cambia mucho la inclinación media?
 
-<a name="15_02"></a>
+<a id="15_02"></a>
 ## 15_02 · Disparidad estéreo
 
 Código: [`15_02_stereo_disparity`](../../15_3d_and_point_clouds/15_02_stereo_disparity/main.cpp)
@@ -227,7 +227,7 @@ Las cifras salen de `cv::ximgproc::computeMSE` y `cv::ximgproc::computeBadPixelP
 3. Guarda el mapa de confianza con `--dst_conf_path=conf.png`. ¿Dónde es más baja la confianza, y coincide con los bordes de las hojas?
 4. Baja `--max_disparity` a 32. ¿Qué parte de la escena deja de medirse?
 
-<a name="15_03"></a>
+<a id="15_03"></a>
 ## 15_03 · De la disparidad a la nube de puntos
 
 Código: [`15_03_stereo_to_pointcloud`](../../15_3d_and_point_clouds/15_03_stereo_to_pointcloud/main.cpp)
@@ -312,7 +312,7 @@ El SGBM es mínimo: ventana de 5, 160 disparidades, P1 y P2 recomendados para tr
 3. Ejecuta el par Aloe con `--maxz=1`. ¿Qué parte de la escena desaparece?
 4. Pon `handleMissingValues` a `false` y quita el filtro de `valid_mask`. ¿Qué valores de Z aparecen en el PLY?
 
-<a name="15_04"></a>
+<a id="15_04"></a>
 ## 15_04 · ICP con OpenCV
 
 Código: [`15_04_opencv_icp`](../../15_3d_and_point_clouds/15_04_opencv_icp/main.cpp)
@@ -390,7 +390,7 @@ El ejemplo aplica la pose con `cv::ppf_match_3d::transformPCPose` y guarda el re
 3. Pasa la misma nube como origen y como destino. ¿Qué pose y qué residuo devuelve?
 4. Baja `rejectionScale` a 1. ¿Qué le pasa al residuo con las nubes por defecto?
 
-<a name="15_05"></a>
+<a id="15_05"></a>
 ## 15_05 · Escritura de nubes en PCD
 
 Código: [`15_05_pcl_write`](../../15_3d_and_point_clouds/15_05_pcl_write/main.cpp)
@@ -469,7 +469,7 @@ La nube se configura antes de llenarla: `width` = 5 y `height` = 1 la declaran n
 3. Haz la nube organizada, con diez puntos en `width` = 5 y `height` = 2. ¿Qué cambia en la cabecera?
 4. Pon un punto a `NaN`. ¿Qué escribe el fichero en esa línea?
 
-<a name="15_06"></a>
+<a id="15_06"></a>
 ## 15_06 · Lectura de nubes en PCD
 
 Código: [`15_06_pcl_read`](../../15_3d_and_point_clouds/15_06_pcl_read/main.cpp)
@@ -539,7 +539,7 @@ La nube se maneja con `pcl::PointCloud<pcl::PointXYZ>::Ptr`, un puntero comparti
 3. Copia `test_pcd.pcd`, cambia `POINTS 5` por `POINTS 6` y léelo. ¿Qué devuelve `loadPCDFile`?
 4. Mide con `std::chrono` los tres recorridos sobre `head.pcd` (100 000 puntos) sin imprimir nada. ¿Hay diferencia?
 
-<a name="15_07"></a>
+<a id="15_07"></a>
 ## 15_07 · Visualización simple de nubes
 
 Código: [`15_07_pcl_simple_visualizer`](../../15_3d_and_point_clouds/15_07_pcl_simple_visualizer/main.cpp)
@@ -604,7 +604,7 @@ El visor se crea con un título, `showCloud` le pasa la nube y `runOnVisualizati
 3. Compara el centro de la caja y el centroide de `milk.pcd`. ¿En qué eje difieren más?
 4. Pulsa `j` en el visor. ¿Dónde guarda la captura y con qué nombre?
 
-<a name="15_08"></a>
+<a id="15_08"></a>
 ## 15_08 · Visualización avanzada de nubes
 
 Código: [`15_08_pcl_advanced_visualizer`](../../15_3d_and_point_clouds/15_08_pcl_advanced_visualizer/main.cpp)
@@ -689,7 +689,7 @@ Las normales se calculan con `pcl::NormalEstimation`, un `pcl::search::KdTree` p
 3. Cambia el nivel de `addPointCloudNormals` de 10 a 1. ¿Se sigue entendiendo la figura?
 4. En el modo `-a`, cambia los siete coeficientes del cono uno a uno. ¿Qué controla cada uno?
 
-<a name="15_09"></a>
+<a id="15_09"></a>
 ## 15_09 · ICP con PCL
 
 Código: [`15_09_pcl_icp`](../../15_3d_and_point_clouds/15_09_pcl_icp/main.cpp)
@@ -770,7 +770,7 @@ icp.align(pcl::PointCloud<PointSource> & output);
 3. Baja `setMaxCorrespondenceDistance` a 0,1. ¿Converge? ¿Qué *fitness* da?
 4. Genera 500 puntos y añade 50 espurios solo al destino. ¿Qué le pasa al error de la transformación?
 
-<a name="15_10"></a>
+<a id="15_10"></a>
 ## 15_10 · Ajuste de modelos con RANSAC
 
 Código: [`15_10_pcl_ransac_model_fitting`](../../15_3d_and_point_clouds/15_10_pcl_ransac_model_fitting/main.cpp)
@@ -821,7 +821,7 @@ ransac.getInliers(std::vector<int> & inliers);
 3. Imprime los coeficientes con `ransac.getModelCoefficients()`. ¿Se parecen a los de x + y + z = 0?
 4. Ajusta una esfera a los puntos del plano. ¿Qué encuentra RANSAC?
 
-<a name="15_11"></a>
+<a id="15_11"></a>
 ## 15_11 · Registro incremental de varias nubes
 
 Código: [`15_11_pcl_registration`](../../15_3d_and_point_clouds/15_11_pcl_registration/main.cpp)
@@ -894,7 +894,7 @@ El ICP alinea la nube i − 1 con la i, así que para llevar la i al sistema de 
 3. Sube el lado del vóxel a 0,1. ¿Cuántos puntos quedan, y sigue saliendo bien la alineación?
 4. Pasa las capturas en orden inverso. ¿En el sistema de cuál acaba el modelo?
 
-<a name="15_12"></a>
+<a id="15_12"></a>
 ## 15_12 · Reconocimiento de objetos por correspondencias
 
 Código: [`15_12_pcl_correspondence`](../../15_3d_and_point_clouds/15_12_pcl_correspondence/main.cpp)
@@ -986,7 +986,7 @@ Los pasos y sus parámetros:
 3. Ejecuta con `-r`. ¿Qué resolución tiene el modelo y qué radios resultan?
 4. Baja el umbral de emparejamiento de 0,25 a 0,1. ¿Qué le pasa al número de correspondencias y al de instancias?
 
-<a name="15_13"></a>
+<a id="15_13"></a>
 ## 15_13 · Segmentación de plano y agrupamiento
 
 Código: [`15_13_pcl_plane_clustering`](../../15_3d_and_point_clouds/15_13_pcl_plane_clustering/main.cpp)
@@ -1064,7 +1064,7 @@ ec.extract(std::vector<pcl::PointIndices> & clusters);
 3. Cambia `LEAF_SIZE` a 0,005 y a 0,02. ¿Qué pasa con el porcentaje del plano y con los objetos?
 4. Llama otra vez a `seg.segment` sobre lo que queda tras quitar la mesa. ¿Qué segundo plano encuentra?
 
-<a name="15_14"></a>
+<a id="15_14"></a>
 ## 15_14 · Odometría visual RGB-D
 
 Código: [`15_14_visual_odometry`](../../15_3d_and_point_clouds/15_14_visual_odometry/main.cpp)

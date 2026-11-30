@@ -9,7 +9,7 @@ Guion de prácticas del capítulo 7 del libro. Cada apartado corresponde a un ej
 | [07_01](#07_01) | Traslada, gira, cambia de tamaño y deforma una imagen con transformaciones afines | *Transformadas elementales*, *Interpolación* |
 | [07_02](#07_02) | Rectifica la vista oblicua de un tablero con una homografía y compara con el intento afín | *Homografía* |
 
-<a name="07_01"></a>
+<a id="07_01"></a>
 ## 07_01 · Transformaciones afines
 
 Código: [`07_01_affine_transforms`](../../07_geometric_and_registration/07_01_affine_transforms/main.cpp)
@@ -116,7 +116,7 @@ Conviene distinguir dos operaciones que usan la misma matriz. `cv::warpAffine` t
 4. Completa con la fila (0, 0, 1) las matrices de la deformación y de la rotación, multiplícalas y aplica el producto con una sola llamada. ¿Sale lo mismo que en *Warp + Rotate*? ¿En qué orden hay que multiplicarlas?
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira los *chirps* (fila 4, columna 3 de la carta), cuya frecuencia crece a lo largo de la casilla, en la reducción a la mitad. ¿A partir de qué punto aparece el *aliasing* con cada interpolación?
 
-<a name="07_02"></a>
+<a id="07_02"></a>
 ## 07_02 · Corrección de perspectiva
 
 Código: [`07_02_perspective_correction`](../../07_geometric_and_registration/07_02_perspective_correction/main.cpp)

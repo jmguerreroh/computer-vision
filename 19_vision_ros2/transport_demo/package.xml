@@ -12,7 +12,7 @@
   <depend>rclcpp</depend>
   <depend>sensor_msgs</depend>
   <depend>cv_bridge</depend>
-  <depend>OpenCV</depend>
+  <depend>libopencv-dev</depend>
   <depend>image_transport</depend>
   <!-- The formats beyond raw (compressed, theora, zstd...) are plugins loaded at
        run time. Without them the node only offers raw, which defeats its point. -->

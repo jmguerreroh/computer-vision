@@ -12,7 +12,7 @@ Guion de prácticas del capítulo 13 del libro. Cada apartado corresponde a un e
 | [13_04](#13_04) | Detecta y describe puntos ORB y muestra su escala, su orientación y su reparto por niveles | *ORB* |
 | [13_05](#13_05) | Empareja puntos ORB de dos imágenes y estima con RANSAC la homografía que las alinea | *Registro basado en características* |
 
-<a name="13_01"></a>
+<a id="13_01"></a>
 ## 13_01 · Detector de Harris
 
 Código: [`13_01_harris_corners`](../../13_keypoints/13_01_harris_corners/main.cpp)
@@ -84,7 +84,7 @@ Después, `cv::normalize` con `cv::NORM_MINMAX` lleva R a [0, 255] en coma flota
 4. `cv::cornerHarris` se vuelve a calcular cada vez que se mueve la barra, aunque no depende del umbral. ¿Cómo lo sacarías de la función de respuesta?
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y compara las esquinas que encuentra en el tablero (fila 1, columna 4 de la carta) con las de los rectángulos girados (fila 3, columna 4). ¿Se detectan igual las esquinas de los rectángulos sea cual sea su giro?
 
-<a name="13_02"></a>
+<a id="13_02"></a>
 ## 13_02 · Detector de Shi-Tomasi
 
 Código: [`13_02_shi_tomasi_corners`](../../13_keypoints/13_02_shi_tomasi_corners/main.cpp)
@@ -169,7 +169,7 @@ Cada barra tiene su función de respuesta, que guarda el nuevo valor en el estad
 3. Sube *Min Distance* a 50. ¿Qué esquinas del tablero se quedan sin marcar, y por qué esas?
 4. Ejecútalo sobre `../../data/building_facade.png`. ¿Dónde se concentran las 100 mejores esquinas de una fachada?
 
-<a name="13_03"></a>
+<a id="13_03"></a>
 ## 13_03 · Puntos SIFT y escala
 
 Código: [`13_03_sift_features`](../../13_keypoints/13_03_sift_features/main.cpp)
@@ -247,7 +247,7 @@ La prueba de repetibilidad, en la función `update`:
 3. Crea el detector con `cv::SIFT::create(0, 3, 0.08)`. ¿Cuántos puntos se pierden, y de qué tamaño son?
 4. Sustituye la reducción por un giro (ángulo 30 y factor 1 en `cv::getRotationMatrix2D`). ¿Se repiten mejor o peor que al reducir?
 
-<a name="13_04"></a>
+<a id="13_04"></a>
 ## 13_04 · Detección y descripción con ORB
 
 Código: [`13_04_orb_features`](../../13_keypoints/13_04_orb_features/main.cpp)
@@ -327,7 +327,7 @@ Detectar y describir en una sola llamada es más eficiente que hacerlo por separ
 4. Ejecútalo sobre `../../data/chess.png` y compara los puntos con los de SIFT de [13_03](#13_03). ¿Caen en las esquinas o en las casillas?
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira los rectángulos girados (fila 3, columna 4 de la carta). ¿Cuántos puntos pone ORB en cada uno, y cambia la orientación que les asigna con el giro del rectángulo?
 
-<a name="13_05"></a>
+<a id="13_05"></a>
 ## 13_05 · Emparejamiento y RANSAC
 
 Código: [`13_05_ransac_matching`](../../13_keypoints/13_05_ransac_matching/main.cpp)

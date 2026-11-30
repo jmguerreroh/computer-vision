@@ -11,7 +11,7 @@ Lab guide for chapter 9 of the book. Each section covers one example of the [`09
 | [09_03](#09_03) | Fits a line to the edges of a cornice by least squares and by RANSAC, with a bird in the way | *Least squares* and *RANSAC* |
 | [09_04](#09_04) | Fits an active contour with the greedy algorithm, without and with corners | *Active contours* |
 
-<a name="09_01"></a>
+<a id="09_01"></a>
 ## 09_01 · Hough transform for lines
 
 Code: [`09_01_hough_lines`](../../09_model_fitting/09_01_hough_lines/main.cpp)
@@ -75,7 +75,7 @@ The practical difference is in the output. `cv::HoughLines` returns `(ρ, θ)` p
 3. Change `maxLineGap` to 0 and to 50. What happens to the segments that cross several squares of the board?
 4. Run it on `../../data/test_chart.png`. How many lines does each variant find with the same thresholds?
 
-<a name="09_02"></a>
+<a id="09_02"></a>
 ## 09_02 · Hough transform for circles
 
 Code: [`09_02_hough_circles`](../../09_model_fitting/09_02_hough_circles/main.cpp)
@@ -133,7 +133,7 @@ Each circle comes out as a `cv::Vec3f` with the center and the radius, `(x, y, r
 3. Set `minDist` to `rows/64`. Do several circles appear on the same sweet?
 4. Switch to `cv::HOUGH_GRADIENT_ALT` with `dp = 1.5` and `param2 = 0.9`. Do the circles or their radii change?
 
-<a name="09_03"></a>
+<a id="09_03"></a>
 ## 09_03 · Least squares versus RANSAC
 
 Code: [`09_03_least_squares_ransac`](../../09_model_fitting/09_03_least_squares_ransac/main.cpp)
@@ -197,7 +197,7 @@ The number of iterations comes from the options: the integer part of `log(1 - p)
 3. Run it with `--outliers=0.8`. How many iterations does it ask for now? Compare it with the fourth exercise of the chapter.
 4. Replace the vertical residual by the perpendicular distance, for instance with `cv::fitLine` and `cv::DIST_L2`. Does the line of the cornice change? And the one the bird drags?
 
-<a name="09_04"></a>
+<a id="09_04"></a>
 ## 09_04 · Active contours
 
 Code: [`09_04_active_contours`](../../09_model_fitting/09_04_active_contours/main.cpp)

@@ -12,7 +12,7 @@ Lab guide for chapter 4 of the book. Each section covers one example of the [`04
 | [04_04](#04_04) | Applies gamma, the logarithmic curve and the negative with a look-up table and measures what it saves | *Non-linear intensity transformations* |
 | [04_05](#04_05) | Runs the four smoothing filters with growing masks and compares them on salt-and-pepper noise | *Smoothing* |
 
-<a name="04_01"></a>
+<a id="04_01"></a>
 ## 04_01 · Pixel-to-pixel operations
 
 Code: [`04_01_point_operations`](../../04_pixel_and_filtering/04_01_point_operations/main.cpp)
@@ -72,7 +72,7 @@ The call equivalent to the loop of the example is `cv::threshold(src, thresholde
 3. Try thresholds 64 and 192. Which parts of the painting appear and disappear?
 4. Use `cv::THRESH_BINARY | cv::THRESH_OTSU` and print the value `cv::threshold` returns. Is it close to the hand-picked 128?
 
-<a name="04_02"></a>
+<a id="04_02"></a>
 ## 04_02 · Convolution
 
 Code: [`04_02_convolution`](../../04_pixel_and_filtering/04_02_convolution/main.cpp)
@@ -149,7 +149,7 @@ return kernel / 9.0f;    // adds up to 1
 3. Compute the gradient magnitude with `cv::magnitude(edges_x, edges_y, mag)` and show it. Which edges does it pick up that each mask alone missed?
 4. Compare `edges_x` with the result of `cv::Sobel(src, dst, CV_32F, 1, 0, 3)` using `cv::norm`. Do they match?
 
-<a name="04_03"></a>
+<a id="04_03"></a>
 ## 04_03 · Logical operations
 
 Code: [`04_03_bitwise_operations`](../../04_pixel_and_filtering/04_03_bitwise_operations/main.cpp)
@@ -204,7 +204,7 @@ The operations are **bitwise**. With images that only hold 0 and 255 (all eight 
 3. Use circle 2 as a mask to invert only that area of a photograph: `cv::bitwise_not(photo, out, circle2)`. What is `out` outside the circle?
 4. Replace one of the circles with a gray image with intermediate levels. Does it still make sense to read the AND as an intersection?
 
-<a name="04_04"></a>
+<a id="04_04"></a>
 ## 04_04 · Intensity transforms
 
 Code: [`04_04_intensity_transforms`](../../04_pixel_and_filtering/04_04_intensity_transforms/main.cpp)
@@ -277,7 +277,7 @@ The cost comparison (`compareCost`) walks each row with `per_pixel.ptr<uchar>(y)
 4. Write the table of a linear contrast stretch between two levels *a* and *b*. What does `cv::saturate_cast` do with the values that fall outside [0, 255]?
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look at the shaded sphere (row 2, column 2 of the chart). Which gamma value shows the shadowed side best, and what happens then to the background gradient?
 
-<a name="04_05"></a>
+<a id="04_05"></a>
 ## 04_05 · Smoothing
 
 Code: [`04_05_smoothing`](../../04_pixel_and_filtering/04_05_smoothing/main.cpp)

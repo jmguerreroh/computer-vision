@@ -9,7 +9,7 @@ Lab guide for chapter 7 of the book. Each section covers one example of the [`07
 | [07_01](#07_01) | Translates, rotates, resizes and deforms an image with affine transforms | *Elementary transforms*, *Interpolation* |
 | [07_02](#07_02) | Rectifies an oblique view of a chessboard with a homography and compares it with the affine attempt | *Homography* |
 
-<a name="07_01"></a>
+<a id="07_01"></a>
 ## 07_01 · Affine transforms
 
 Code: [`07_01_affine_transforms`](../../07_geometric_and_registration/07_01_affine_transforms/main.cpp)
@@ -116,7 +116,7 @@ Two operations that use the same matrix are worth telling apart. `cv::warpAffine
 4. Complete the deformation and rotation matrices with the row (0, 0, 1), multiply them and apply the product in a single call. Is the result the same as *Warp + Rotate*? In which order must they be multiplied?
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look at the chirps (row 4, column 3 of the chart), whose frequency grows along the tile, in the half-size reduction. From which point does aliasing appear with each interpolation?
 
-<a name="07_02"></a>
+<a id="07_02"></a>
 ## 07_02 · Perspective correction
 
 Code: [`07_02_perspective_correction`](../../07_geometric_and_registration/07_02_perspective_correction/main.cpp)

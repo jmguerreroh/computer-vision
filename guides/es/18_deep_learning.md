@@ -13,7 +13,7 @@ Los cuatro ejemplos ejecutan en la CPU, con el módulo `dnn` de OpenCV, una red 
 | [18_03](#18_03) | Asigna a cada píxel una de las 21 clases de PASCAL VOC con DeepLabV3 | *Segmentación semántica y de instancias* |
 | [18_04](#18_04) | Estima la profundidad a partir de una sola imagen con MiDaS y la compara con la disparidad medida | *Profundidad a partir de una sola imagen* |
 
-<a name="18_01"></a>
+<a id="18_01"></a>
 ## 18_01 · Detección con YOLOv4-tiny
 
 Código: [`18_01_yolov4_darknet`](../../18_deep_learning/18_01_yolov4_darknet/main.cpp)
@@ -90,7 +90,7 @@ La supresión se aplica a todas las cajas juntas, sin mirar la clase: una caja d
 3. Cambia la entrada a 320 × 320 y a 608 × 608 (múltiplos de 32). ¿Cómo cambian el tiempo y las detecciones de las personas pequeñas del fondo?
 4. Haz que el bucle espere una tecla cuando la entrada tiene un solo fotograma, como hace [18_03](#18_03) con `cap.get(cv::CAP_PROP_FRAME_COUNT)`. ¿Qué detecta entonces en `fruits.jpg`?
 
-<a name="18_02"></a>
+<a id="18_02"></a>
 ## 18_02 · Detección con YOLO11
 
 Código: [`18_02_yolo_ultralytics`](../../18_deep_learning/18_02_yolo_ultralytics/main.cpp)
@@ -151,7 +151,7 @@ La salida es un solo tensor de [1, 84, 8400]: 8400 predicciones, una por celda d
 3. Sustituye el estiramiento por un *letterbox*: reescala conservando la proporción, rellena hasta 640 × 640 y corrige las cajas. ¿Cambian las confianzas?
 4. Exporta `yolo11s.pt` en lugar de `yolo11n.pt` (en `export_model.py`, y la ruta en `main.cpp`). ¿Cuánto más tarda, y qué detecta que antes no?
 
-<a name="18_03"></a>
+<a id="18_03"></a>
 ## 18_03 · Segmentación semántica
 
 Código: [`18_03_semantic_segmentation`](../../18_deep_learning/18_03_semantic_segmentation/main.cpp)
@@ -220,7 +220,7 @@ El mapa de etiquetas se devuelve al tamaño de la imagen con `cv::resize` e inte
 3. Cambia `cv::INTER_NEAREST` por `cv::INTER_LINEAR` al reescalar las etiquetas. ¿Qué clases aparecen en los bordes de las personas?
 4. Cuenta las componentes conexas de la máscara de `person` con `cv::connectedComponents`. ¿Cuántas salen en `futbol.png`, y bastaría eso para contar personas?
 
-<a name="18_04"></a>
+<a id="18_04"></a>
 ## 18_04 · Profundidad monocular con MiDaS
 
 Código: [`18_04_monocular_depth`](../../18_deep_learning/18_04_monocular_depth/main.cpp)

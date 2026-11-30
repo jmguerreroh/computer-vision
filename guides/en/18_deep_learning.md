@@ -13,7 +13,7 @@ The four examples run an already trained network on the CPU, with OpenCV's `dnn`
 | [18_03](#18_03) | Gives every pixel one of the 21 PASCAL VOC classes with DeepLabV3 | *Semantic and instance segmentation* |
 | [18_04](#18_04) | Estimates depth from a single image with MiDaS and compares it with the measured disparity | *Depth from a single image* |
 
-<a name="18_01"></a>
+<a id="18_01"></a>
 ## 18_01 · Detection with YOLOv4-tiny
 
 Code: [`18_01_yolov4_darknet`](../../18_deep_learning/18_01_yolov4_darknet/main.cpp)
@@ -90,7 +90,7 @@ The suppression runs over all the boxes together, regardless of class: a box of 
 3. Change the input to 320 × 320 and to 608 × 608 (multiples of 32). How do the time and the detections of the small people in the background change?
 4. Make the loop wait for a key when the input has a single frame, as [18_03](#18_03) does with `cap.get(cv::CAP_PROP_FRAME_COUNT)`. What does it detect in `fruits.jpg` then?
 
-<a name="18_02"></a>
+<a id="18_02"></a>
 ## 18_02 · Detection with YOLO11
 
 Code: [`18_02_yolo_ultralytics`](../../18_deep_learning/18_02_yolo_ultralytics/main.cpp)
@@ -151,7 +151,7 @@ The output is a single tensor of [1, 84, 8400]: 8400 predictions, one per cell o
 3. Replace the stretching with letterboxing: resize keeping the aspect ratio, pad up to 640 × 640 and correct the boxes. Do the confidences change?
 4. Export `yolo11s.pt` instead of `yolo11n.pt` (in `export_model.py`, and the path in `main.cpp`). How much longer does it take, and what does it detect that it did not before?
 
-<a name="18_03"></a>
+<a id="18_03"></a>
 ## 18_03 · Semantic segmentation
 
 Code: [`18_03_semantic_segmentation`](../../18_deep_learning/18_03_semantic_segmentation/main.cpp)
@@ -220,7 +220,7 @@ The label map is taken back to the size of the image with `cv::resize` and `cv::
 3. Replace `cv::INTER_NEAREST` with `cv::INTER_LINEAR` when resizing the labels. Which classes appear on the borders of the people?
 4. Count the connected components of the `person` mask with `cv::connectedComponents`. How many come out on `futbol.png`, and would that be enough to count people?
 
-<a name="18_04"></a>
+<a id="18_04"></a>
 ## 18_04 · Monocular depth with MiDaS
 
 Code: [`18_04_monocular_depth`](../../18_deep_learning/18_04_monocular_depth/main.cpp)

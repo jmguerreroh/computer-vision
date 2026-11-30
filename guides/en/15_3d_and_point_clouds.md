@@ -21,7 +21,7 @@ Lab guide for chapter 15 of the book. Each section covers one example of the [`1
 | [15_13](#15_13) | Downsamples a real capture, removes the table plane and clusters the objects | *The 3D perception pipeline* |
 | [15_14](#15_14) | Estimates the trajectory of an RGB-D camera on a TUM sequence and compares it with the real one | *The visual odometry pipeline* |
 
-<a name="15_01"></a>
+<a id="15_01"></a>
 ## 15_01 · Epipolar geometry
 
 Code: [`15_01_epipolar_geometry`](../../15_3d_and_point_clouds/15_01_epipolar_geometry/main.cpp)
@@ -121,7 +121,7 @@ The epipole is the null vector of F (the left one) or of Fᵀ (the right one), a
 3. Take a pair of your own photos turning the camera towards an object between them. Where do the epipoles fall now?
 4. Lower `NUM_FEATURES` to 500. How many correspondences are left, and does the mean tilt change much?
 
-<a name="15_02"></a>
+<a id="15_02"></a>
 ## 15_02 · Stereo disparity
 
 Code: [`15_02_stereo_disparity`](../../15_3d_and_point_clouds/15_02_stereo_disparity/main.cpp)
@@ -227,7 +227,7 @@ The numbers come from `cv::ximgproc::computeMSE` and `cv::ximgproc::computeBadPi
 3. Save the confidence map with `--dst_conf_path=conf.png`. Where is the confidence lowest, and does it match the edges of the leaves?
 4. Lower `--max_disparity` to 32. Which part of the scene is no longer measured?
 
-<a name="15_03"></a>
+<a id="15_03"></a>
 ## 15_03 · From disparity to point cloud
 
 Code: [`15_03_stereo_to_pointcloud`](../../15_3d_and_point_clouds/15_03_stereo_to_pointcloud/main.cpp)
@@ -312,7 +312,7 @@ The SGBM is minimal: window of 5, 160 disparities, P1 and P2 as recommended for 
 3. Run the Aloe pair with `--maxz=1`. Which part of the scene disappears?
 4. Set `handleMissingValues` to `false` and remove the `valid_mask` filter. Which Z values show up in the PLY?
 
-<a name="15_04"></a>
+<a id="15_04"></a>
 ## 15_04 · ICP with OpenCV
 
 Code: [`15_04_opencv_icp`](../../15_3d_and_point_clouds/15_04_opencv_icp/main.cpp)
@@ -390,7 +390,7 @@ The example applies the pose with `cv::ppf_match_3d::transformPCPose` and saves 
 3. Pass the same cloud as source and target. Which pose and residual does it return?
 4. Lower `rejectionScale` to 1. What happens to the residual with the default clouds?
 
-<a name="15_05"></a>
+<a id="15_05"></a>
 ## 15_05 · Writing clouds as PCD
 
 Code: [`15_05_pcl_write`](../../15_3d_and_point_clouds/15_05_pcl_write/main.cpp)
@@ -469,7 +469,7 @@ The cloud is set up before filling it: `width` = 5 and `height` = 1 declare it u
 3. Make the cloud organized, with ten points in `width` = 5 and `height` = 2. What changes in the header?
 4. Set one point to `NaN`. What does the file write on that line?
 
-<a name="15_06"></a>
+<a id="15_06"></a>
 ## 15_06 · Reading clouds from PCD
 
 Code: [`15_06_pcl_read`](../../15_3d_and_point_clouds/15_06_pcl_read/main.cpp)
@@ -539,7 +539,7 @@ The cloud is handled through `pcl::PointCloud<pcl::PointXYZ>::Ptr`, a shared poi
 3. Copy `test_pcd.pcd`, change `POINTS 5` into `POINTS 6` and read it. What does `loadPCDFile` return?
 4. Time the three loops with `std::chrono` on `head.pcd` (100 000 points) without printing anything. Is there a difference?
 
-<a name="15_07"></a>
+<a id="15_07"></a>
 ## 15_07 · Simple cloud viewer
 
 Code: [`15_07_pcl_simple_visualizer`](../../15_3d_and_point_clouds/15_07_pcl_simple_visualizer/main.cpp)
@@ -604,7 +604,7 @@ The viewer is created with a title, `showCloud` hands it the cloud and `runOnVis
 3. Compare the bounding-box center and the centroid of `milk.pcd`. In which axis do they differ most?
 4. Press `j` in the viewer. Where is the screenshot saved, and under what name?
 
-<a name="15_08"></a>
+<a id="15_08"></a>
 ## 15_08 · Advanced cloud viewer
 
 Code: [`15_08_pcl_advanced_visualizer`](../../15_3d_and_point_clouds/15_08_pcl_advanced_visualizer/main.cpp)
@@ -689,7 +689,7 @@ The normals are computed with `pcl::NormalEstimation`, a `pcl::search::KdTree` t
 3. Change the level of `addPointCloudNormals` from 10 to 1. Can you still make out the shape?
 4. In `-a` mode, change the seven coefficients of the cone one by one. What does each one control?
 
-<a name="15_09"></a>
+<a id="15_09"></a>
 ## 15_09 · ICP with PCL
 
 Code: [`15_09_pcl_icp`](../../15_3d_and_point_clouds/15_09_pcl_icp/main.cpp)
@@ -770,7 +770,7 @@ icp.align(pcl::PointCloud<PointSource> & output);
 3. Lower `setMaxCorrespondenceDistance` to 0.1. Does it converge? What fitness does it give?
 4. Generate 500 points and add 50 outliers to the target only. What happens to the error of the transformation?
 
-<a name="15_10"></a>
+<a id="15_10"></a>
 ## 15_10 · Model fitting with RANSAC
 
 Code: [`15_10_pcl_ransac_model_fitting`](../../15_3d_and_point_clouds/15_10_pcl_ransac_model_fitting/main.cpp)
@@ -821,7 +821,7 @@ ransac.getInliers(std::vector<int> & inliers);
 3. Print the coefficients with `ransac.getModelCoefficients()`. Do they look like those of x + y + z = 0?
 4. Fit a sphere to the points of the plane. What does RANSAC find?
 
-<a name="15_11"></a>
+<a id="15_11"></a>
 ## 15_11 · Incremental registration of several clouds
 
 Code: [`15_11_pcl_registration`](../../15_3d_and_point_clouds/15_11_pcl_registration/main.cpp)
@@ -894,7 +894,7 @@ ICP aligns cloud i − 1 with cloud i, so bringing cloud i into the frame of i �
 3. Raise the voxel side to 0.1. How many points are left, and is the alignment still right?
 4. Pass the captures in reverse order. In the frame of which one does the model end up?
 
-<a name="15_12"></a>
+<a id="15_12"></a>
 ## 15_12 · Object recognition by correspondences
 
 Code: [`15_12_pcl_correspondence`](../../15_3d_and_point_clouds/15_12_pcl_correspondence/main.cpp)
@@ -986,7 +986,7 @@ The steps and their parameters:
 3. Run with `-r`. What resolution does the model have and which radii result?
 4. Lower the matching threshold from 0.25 to 0.1. What happens to the number of correspondences and of instances?
 
-<a name="15_13"></a>
+<a id="15_13"></a>
 ## 15_13 · Plane segmentation and clustering
 
 Code: [`15_13_pcl_plane_clustering`](../../15_3d_and_point_clouds/15_13_pcl_plane_clustering/main.cpp)
@@ -1064,7 +1064,7 @@ ec.extract(std::vector<pcl::PointIndices> & clusters);
 3. Change `LEAF_SIZE` to 0.005 and to 0.02. What happens to the percentage of the plane and to the objects?
 4. Call `seg.segment` again on what is left after removing the table. Which second plane does it find?
 
-<a name="15_14"></a>
+<a id="15_14"></a>
 ## 15_14 · RGB-D visual odometry
 
 Code: [`15_14_visual_odometry`](../../15_3d_and_point_clouds/15_14_visual_odometry/main.cpp)

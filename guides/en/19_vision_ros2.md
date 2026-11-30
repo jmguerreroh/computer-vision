@@ -2,7 +2,7 @@
 
 [Versión en español](../es/19_vision_ros2.md) · [Guide index](README.md)
 
-Lab guide for chapter 19 of the book. Each section covers one package of the [`19_vision_ros2`](../../19_vision_ros2/) folder: what it does, how to run it, what output to expect, how it works and what to try next. Unlike the other chapters, there are no standalone programs here but ROS 2 packages: they are built with `colcon`, not with CMake, and started with `ros2 run` or `ros2 launch`, as the [main README](../../README.md#ros-2-examples-chapter-19) explains. The commands are written from the root of the repository.
+Lab guide for chapter 19 of the book. Each section covers one package of the [`19_vision_ros2`](../../19_vision_ros2/) folder: what it does, how to run it, what output to expect, how it works and what to try next. Unlike the other chapters, there are no standalone programs here but ROS 2 packages: they are built with `colcon`, not with CMake, and started with `ros2 run` or `ros2 launch`, as the [main README](../../README.md#ros-2-examples-chapter-19) explains. The commands are written from the root of the repository (see *Before you start*).
 
 | Package | What it does | Book section |
 |---------|--------------|--------------|
@@ -13,17 +13,25 @@ Lab guide for chapter 19 of the book. Each section covers one package of the [`1
 | [launch_demo](#launch_demo) | Chains the `depth_image_proc` nodes that produce the cloud `pcl_demo` consumes | *Combining nodes with a launch file* |
 | [slam_demo](#slam_demo) | Maps a simulated robot with StrataSLAM and compares what helps the camera: nothing, the wheels or an EKF | *Localization, mapping and sensor fusion* |
 
-**Before you start.** The packages are built all at once, or one by one with `--packages-select`, and every terminal that runs a node must source the workspace first:
+**Before you start.** The `colcon` workspace is the root of the repository: the folder `git clone` creates (`computer-vision`, unless you give it another name), the one that holds `README.md`, `data/` and `19_vision_ros2/`. It is not `19_vision_ros2`, and no separate `src/` folder is needed. Every command in this guide is typed from there, and `colcon` leaves its `build/`, `install/` and `log/` folders there, which git ignores. The packages are built all at once, or one by one with `--packages-select`:
 
 ```bash
+cd ~/computer-vision                  # the repository root, wherever you cloned it
+source /opt/ros/jazzy/setup.bash      # or /opt/ros/lyrical/setup.bash
 rosdep install --from-paths 19_vision_ros2 --ignore-src -r -y
 colcon build --base-paths 19_vision_ros2 --symlink-install
 source install/setup.bash
 ```
 
-`--base-paths` keeps `colcon` from descending into the rest of the repository. Every node works the same against a live camera or against a recording (`ros2 bag play`). With neither, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publishes a still image from `data/` on the topic you ask for, which is how the outputs of this guide were obtained (ROS 2 Jazzy).
+`rosdep` warns that it does not know `strataslam_ros`. That is expected until StrataSLAM has been prepared (section [slam_demo](#slam_demo)), and `-r` makes it carry on with the rest.
 
-<a name="opencv_demo"></a>
+`--base-paths` keeps `colcon` from descending into the rest of the repository, but it is a relative path. Run from any other folder, including from inside `19_vision_ros2`, `colcon` finds no package, builds nothing and exits without an error, with `Summary: 0 packages finished`. The failure shows up later, as `Package 'opencv_demo' not found`. The check is the final summary of `colcon build`, which must say `Summary: 6 packages finished`, or 11 once StrataSLAM is inside `19_vision_ros2` (section [slam_demo](#slam_demo)), or as many as you asked for with `--packages-select`.
+
+`source install/setup.bash` also sources ROS 2, but it only holds for the terminal it is typed in. Every new terminal that runs a node needs it again, from the root or with the full path: `source ~/computer-vision/install/setup.bash`.
+
+Every node works the same against a live camera or against a recording (`ros2 bag play`). With neither, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publishes a still image from `data/` on the topic you ask for, which is how the outputs of this guide were obtained (ROS 2 Jazzy).
+
+<a id="opencv_demo"></a>
 ## opencv_demo · The bridge to OpenCV
 
 Code: [`opencv_demo`](../../19_vision_ros2/opencv_demo/src/opencv_processing.cpp)
@@ -116,7 +124,7 @@ sensor_msgs::msg::Image::SharedPtr cv_bridge::CvImage::toImageMsg() const;
 3. Publish the result with a new header (`this->now()`) instead of the original one. What changes in `ros2 topic echo --field header`, and what would happen to a node that had to pair that image with the depth one?
 4. Replace `toCvCopy` with `toCvShare`. Why does it work the same here, and what would happen if the code modified `frame` in place?
 
-<a name="transport_demo"></a>
+<a id="transport_demo"></a>
 ## transport_demo · The same node, with transport
 
 Code: [`transport_demo`](../../19_vision_ros2/transport_demo/src/transport_processing.cpp)
@@ -210,7 +218,7 @@ The callback uses `cv_bridge::toCvShare` instead of `toCvCopy`: it shares the pi
 3. Find the parameters of the `compressed` plugin with `ros2 param list /transport_processing` and lower the JPEG quality. How much does the size drop, and from what quality is it visible in `rqt_image_view`?
 4. Look at the `compressedDepth` sub-topic. What should happen when a `mono8` image is published on it, and what kind of image is it meant for?
 
-<a name="sync_demo"></a>
+<a id="sync_demo"></a>
 ## sync_demo · Two cameras at once
 
 Code: [`sync_demo`](../../19_vision_ros2/sync_demo/src/sync_processing.cpp)
@@ -277,7 +285,7 @@ message_filters::Synchronizer<SyncPolicy>(const SyncPolicy & policy, F0 & f0, F1
 3. Publish the left image at 10 Hz and the right one at 3 Hz. At what rate does the callback run, and which left images are discarded?
 4. Limit the maximum gap of a pair with the policy's `setMaxIntervalDuration`. What value stops pairing the images of the previous point?
 
-<a name="pcl_demo"></a>
+<a id="pcl_demo"></a>
 ## pcl_demo · From the cloud to processing
 
 Code: [`pcl_demo`](../../19_vision_ros2/pcl_demo/src/pcl_processing.cpp)
@@ -350,7 +358,7 @@ After `toROSMsg`, the node copies the original header into the output (`output.h
 3. Change the point type to `pcl::PointXYZ`. What does `fromROSMsg` do with the `rgb` field, and how much does each point take now?
 4. Remove the line that copies the header. What changes in `ros2 topic echo --once /pcl_processed --field header`?
 
-<a name="launch_demo"></a>
+<a id="launch_demo"></a>
 ## launch_demo · A launch file for the depth chain
 
 Code: [`launch_demo`](../../19_vision_ros2/launch_demo/launch/depth_processing.launch.py)
@@ -418,7 +426,7 @@ The actual topic names are arguments (`DeclareLaunchArgument`), read with `Launc
 3. If the camera already gave depth in meters (`32FC1`), which node would be left over and what would have to change in the file?
 4. Put both nodes in a `ComposableNodeContainer`. What would that gain for a cloud of almost 10 MB per message?
 
-<a name="slam_demo"></a>
+<a id="slam_demo"></a>
 ## slam_demo · robot_localization and StrataSLAM on a simulated robot
 
 Code: [`slam_demo`](../../19_vision_ros2/slam_demo/src/sensor_prep.cpp)
@@ -437,50 +445,115 @@ It can also blind the camera for a while (`blackout_duration:=`) and switch loop
 
 Requirements:
 
-- `robot_localization`: `sudo apt install ros-${ROS_DISTRO}-robot-localization`
-- StrataSLAM (Apache-2.0), which is not in the ROS 2 distributions: build it from `github.com/EasyNavigation/StrataSLAM` and source its workspace before this one. `rosdep` cannot install it. The package starts it through StrataSLAM's own launch file with `use_sim_time:=true`, an argument added after v0.2.0: use a later version or the `main` branch.
+- `robot_localization`, which the `rosdep install` of *Before you start* installs (or `sudo apt install ros-${ROS_DISTRO}-robot-localization`).
+- StrataSLAM (Apache-2.0), version 0.3.0 or later: the package starts it with StrataSLAM's own launch file and its `use_sim_time` argument, which arrived in that version. It is not in the ROS 2 distributions, so it is built from its sources.
+- The simulated recording, which StrataSLAM itself exports.
+
+The last two are prepared, once, by the script `19_vision_ros2/slam_demo/get_strataslam.sh`, which leaves everything inside this repository, next to the package:
+
+| Folder | What it holds | Who fills it |
+|---|---|---|
+| `19_vision_ros2/strataslam/` | StrataSLAM v0.3.0's sources (about 6 MB; built, about 90 MB more, in `build/` and `install/`) | the script |
+| `19_vision_ros2/slam_demo/data/` | the recording (`bag/`, about 570 MB), the robot's true trajectory (`trajectory.tum`) and the simulator's visual vocabulary (`vocab.bin`) | the script |
+| `19_vision_ros2/slam_demo/maps/` | one map per run, in a folder named after the date and time (about 18 MB each) | `slam_demo.launch.py`, at the end of each run |
+
+git ignores all three. `git clean -xfd` deletes them, recording and maps included.
 
 ```bash
-cd <repository root>
-colcon build --base-paths 19_vision_ros2 --packages-select slam_demo --symlink-install
+cd ~/computer-vision                          # the repository root
+source /opt/ros/jazzy/setup.bash              # or /opt/ros/lyrical/setup.bash
+19_vision_ros2/slam_demo/get_strataslam.sh    # once: a few minutes
 source install/setup.bash
 
-# Once: the recording (scenario S14, 97 s), its true trajectory and a vocabulary
-P=$(ros2 pkg prefix slam_demo)/share/slam_demo/profiles/record.yaml
-ros2 run strataslam_ros strataslam_sim_export_bag S14 ~/slam_demo_data --profile $P
-
-# One run (rate:=4 plays it four times faster; the result is the same)
-ros2 launch slam_demo slam_demo.launch.py data:=$HOME/slam_demo_data odometry:=wheels rate:=4
-strataslam eval $(ls -dt ~/strataslam_maps/*/ | head -1) --gt ~/slam_demo_data
+# One run (rate:=4 plays it four times faster, with the same result)
+ros2 launch slam_demo slam_demo.launch.py odometry:=wheels rate:=4
+strataslam eval $(ls -dt 19_vision_ros2/slam_demo/maps/*/ | head -1) --gt 19_vision_ros2/slam_demo/data
 ```
 
-The launch ends by itself when the recording does. StrataSLAM saves the map then and prints its folder. `ros2 launch slam_demo slam_demo.launch.py --show-args` lists all the arguments, with their defaults (`odometry:=wheels`, `blackout_start:=30.0`, `wheel_sigma_v:=0.02`, `wheel_sigma_w:=0.02`, `gyro_sigma:=0.005`...).
+The script takes four steps and skips those already done, so it is safe to run again:
 
-**See it.** While the map is built, add `rviz:=true`:
+1. Clones StrataSLAM v0.3.0 into `19_vision_ros2/strataslam`.
+2. Installs its dependencies: first StrataSLAM's, with the `scripts/install_deps.sh ros` that StrataSLAM itself ships (`rosdep` does not know all of them), and then the chapter's, with the same `rosdep install` as *Before you start*. It asks for the `sudo` password.
+3. Builds StrataSLAM and `slam_demo` with `colcon`.
+4. Exports the simulated recording (scenario S14, 97 s) to `19_vision_ros2/slam_demo/data`.
+
+Since StrataSLAM is inside `19_vision_ros2`, it is part of the same workspace as the rest of the chapter. The `colcon build` and the `source install/setup.bash` of *Before you start* already include it, and there is no second workspace to load. It is always built in `Release` and without its tests, even when the `colcon build` does not ask for it, because of the `colcon.meta` file at the repository root, which `colcon` reads from the folder it is started in. Without optimization, the mapping cannot keep up with the recording, and the example does not need the tests, which make the first build much longer.
+
+If `ros2 pkg prefix strataslam_ros` answers `Package not found`, that terminal is missing the `source install/setup.bash`, or the script did not finish.
+
+The launch file looks for the recording and the maps folder in the package, in `19_vision_ros2/slam_demo`, wherever it is started from, and prints both paths when it starts. `data:=` and `maps:=` give it others, for instance a recording already exported somewhere else.
+
+The launch file ends on its own when the recording ends. StrataSLAM then saves the map in `19_vision_ros2/slam_demo/maps/<date>_<time>/` and prints that folder, on a line that starts with `save_map:`. With StrataSLAM 0.3.0, that line is followed by `[ERROR] [launch]: Caught exception in launch (...): Cannot shutdown a ROS adapter that is not running`, and `ros2 launch` exits with code 1. It is a bug in the shutdown of StrataSLAM's launch file, which tries to stop twice, not in the mapping: the map is already saved and `strataslam eval` works the same.
+
+**Seeing it.** While the map is being built, add `rviz:=true`:
 
 ```bash
-ros2 launch slam_demo slam_demo.launch.py data:=$HOME/slam_demo_data \
-    odometry:=none blackout_duration:=10 rate:=2 rviz:=true
+ros2 launch slam_demo slam_demo.launch.py odometry:=none blackout_duration:=10 rate:=2 rviz:=true
 ```
 
-RViz2 opens with `config/slam_demo.rviz`: the cloud of the current floor colored by height, the path of that floor in blue, the robot as an orange arrow and, in magenta, what the camera sees at that moment (it stops changing during the blackout). With `rviz:=true` the launch does not stop when the recording ends: it saves the map (`~/save_map`) and leaves RViz2 open to look at it. Closing RViz2 stops everything.
+RViz2 opens with `config/slam_demo.rviz`: the cloud of the current floor colored by height, that floor's trajectory in blue, the robot as an orange arrow and, in magenta, what the camera sees at each moment (it stops changing during the blackout). With `rviz:=true` the launch file does not stop when the recording ends: it saves the map (`~/save_map`) and leaves RViz2 open to look at it. Closing RViz2 stops everything.
 
 A saved map, with all its floors:
 
 ```bash
-ros2 launch slam_demo view_map.launch.py                     # the latest map
-ros2 launch slam_demo view_map.launch.py map:=~/strataslam_maps/<folder>
+ros2 launch slam_demo view_map.launch.py                     # the latest in 19_vision_ros2/slam_demo/maps
+ros2 launch slam_demo view_map.launch.py map:=19_vision_ros2/slam_demo/maps/<folder>
 ```
 
-`pcd_to_pointcloud` (from `pcl_ros`) publishes the map's `global_cloud.pcd` on `/cloud_pcd`, and RViz2 shows it with `config/saved_map.rviz`. After a ten-second blackout without odometry, the second piece of the map lies on the first one, turned and shifted: the walls appear twice.
+`pcd_to_pointcloud` (from `pcl_ros`) publishes the map's `global_cloud.pcd` on `/cloud_pcd`, and RViz2 shows it with `config/saved_map.rviz`. After a ten-second blackout with no odometry, the second piece of the map lies on top of the first, rotated and shifted: the walls appear twice.
 
 Without a screen (a remote machine), RViz2 cannot open, but the numbers of `strataslam eval` are the same.
 
+### What can be changed, and where
+
+Everything this package lets you try is changed in one of these three ways. Paths are from the repository root, and edits always go in `19_vision_ros2/slam_demo`, never in `install/`: what is there are links to these files, or copies that the next `colcon build` overwrites.
+
+**1. Launch arguments.** They go on the `ros2 launch` line itself, for instance `ros2 launch slam_demo slam_demo.launch.py odometry:=none blackout_duration:=10`, and apply to that run only: nothing is edited or rebuilt. Their defaults are in `19_vision_ros2/slam_demo/launch/slam_demo.launch.py`, in the function `generate_launch_description()`, and `ros2 launch slam_demo slam_demo.launch.py --show-args` lists them.
+
+| Argument | Default | What it changes |
+|---|---|---|
+| `odometry:=` | `wheels` | StrataSLAM's motion prior: `none`, `wheels` or `ekf`. It picks the profile (see below) |
+| `blackout_start:=` | `30.0` | Second, counted from the first image, at which the camera goes blind |
+| `blackout_duration:=` | `0.0` | How many seconds the blackout lasts. With `0` there is none |
+| `loop_closure:=` | `true` | With `false`, StrataSLAM gets no visual vocabulary and closes no loops |
+| `wheel_sigma_v:=` | `0.02` | Declared error of the wheel speed, in m/s |
+| `wheel_sigma_w:=` | `0.02` | Declared error of the wheel turn rate, in rad/s |
+| `gyro_sigma:=` | `0.005` | Declared error of the gyroscope, in rad/s |
+| `rate:=` | `1.0` | Playback rate of the recording. It does not change the result |
+| `rviz:=` | `false` | With `true`, shows the map in RViz2 while it is built |
+| `viewer:=` | `false` | With `true`, also opens StrataSLAM's live view, in Rerun |
+| `data:=` | `19_vision_ros2/slam_demo/data` | Where to read the recording from |
+| `maps:=` | `19_vision_ros2/slam_demo/maps` | Where to save each map |
+
+The blackout and the three sigmas are applied by the `sensor_prep` node: the launch file passes them as parameters, and the node declares them at the start of its constructor, in `19_vision_ros2/slam_demo/src/sensor_prep.cpp`.
+
+**2. Configuration files (YAML).** They are edited and saved. With `--symlink-install`, as in *Before you start*, the change applies from the next run, without rebuilding.
+
+| File | What it controls |
+|---|---|
+| `19_vision_ros2/slam_demo/profiles/camera.yaml` | StrataSLAM's profile with `odometry:=none` |
+| `19_vision_ros2/slam_demo/profiles/camera_wheels.yaml` | The profile with `odometry:=wheels` |
+| `19_vision_ros2/slam_demo/profiles/camera_ekf.yaml` | The profile with `odometry:=ekf` |
+| `19_vision_ros2/slam_demo/profiles/record.yaml` | Only to export the recording: not used when mapping |
+| `19_vision_ros2/slam_demo/config/ekf.yaml` | The `robot_localization` filter with `odometry:=ekf`: which sensors go in and which variables of each are fused |
+| `19_vision_ros2/slam_demo/config/slam_demo.rviz` | What RViz2 shows with `rviz:=true` |
+| `19_vision_ros2/slam_demo/config/saved_map.rviz` | What RViz2 shows with `view_map.launch.py` |
+
+Each profile writes only the options that differ from StrataSLAM's defaults. To change another one, add it to its section. For instance, the time without images after which StrataSLAM opens a new session is `tracking_loss_timeout`, under `multifloor:` (2.0 s by default). The full list, with the defaults, is in StrataSLAM's profile documentation, which the script leaves in `19_vision_ros2/strataslam/docs/user/profiles.md`. `output.map_dir` needs no editing: the launch file replaces it with `maps:=` on every run.
+
+**3. The node's code.** `19_vision_ros2/slam_demo/src/sensor_prep.cpp` derives the wheel speed, fills in the covariances and drops the images during the blackout. After editing it, rebuild the package:
+
+```bash
+colcon build --base-paths 19_vision_ros2 --packages-select slam_demo --symlink-install
+```
+
 ### What to look at
 
-On start-up, `sensor_prep` prints the sigmas it will declare and, if one was asked for, when the blackout will be:
+On start-up, the launch file prints where it reads the recording from and where it will save the map, and `sensor_prep` the sigmas it will declare and, if one was asked for, when the blackout will be:
 
 ```
+[INFO] [launch.user]: recording: /home/<user>/computer-vision/19_vision_ros2/slam_demo/data
+[INFO] [launch.user]: maps: /home/<user>/computer-vision/19_vision_ros2/slam_demo/maps
 [INFO] [...] [sensor_prep]: wheels: sigma_v 0.020 m/s, sigma_w 0.020 rad/s; gyro 0.0050 rad/s
 [INFO] [...] [sensor_prep]: camera blackout from 30.0 s to 40.0 s
 ```
@@ -515,10 +588,10 @@ Measured with the commands above (`rate:=4`):
 
 ### Things to try
 
-1. Try other blackout lengths (`blackout_duration:=1`, `3`, `5`, `7`) with `odometry:=none`. From what length does a new session open (look for `tracking_loss_timeout` in the StrataSLAM profile documentation), and from what length are the two pieces no longer joined?
-2. Change `multifloor.mode` to `floors` in `profiles/camera.yaml` and repeat the ten-second blackout. Open the map with `view_map.launch.py`: where is the second piece, and why?
+1. Try other blackout lengths (`blackout_duration:=1`, `3`, `5`, `7`) with `odometry:=none`. From what length does a new session open (`multifloor.tracking_loss_timeout`, see *What can be changed, and where*), and from what length are the two pieces no longer joined?
+2. Change `multifloor.mode` to `floors` in `19_vision_ros2/slam_demo/profiles/camera.yaml` and repeat the ten-second blackout. Open the map with `view_map.launch.py`: where is the second piece, and why?
 3. With `odometry:=ekf` and the blackout, declare the gyroscope perfect (`gyro_sigma:=0.0001`) or useless (`gyro_sigma:=1.0`), and do the same with `wheel_sigma_w`. Does the ATE change by more than the run-to-run noise? Why might ten seconds be too short for it to show?
-4. Record `/odometry/filtered` during a blackout run (`ros2 bag record`) and plot it against `trajectory.tum`, with honest and with wrong sigmas.
+4. Record `/odometry/filtered` during a blackout run (`ros2 bag record`) and plot it against `19_vision_ros2/slam_demo/data/trajectory.tum`, with honest and with wrong sigmas.
 5. Move the blackout to another moment (`blackout_start:=`), on a straight stretch and in a turn. Does it matter whether the robot is turning when the camera goes blind?
 
 ---

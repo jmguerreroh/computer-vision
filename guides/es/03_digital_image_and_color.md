@@ -12,7 +12,7 @@ Guion de prácticas del capítulo 3 del libro. Cada apartado corresponde a un ej
 | [03_04](#03_04) | Lee píxeles con `at<>`, con `cv::split` y con punteros de fila, y cronometra un recorrido completo | *Acceso a píxeles* |
 | [03_05](#03_05) | Lee un vídeo o la cámara fotograma a fotograma, lo pasa a HSV y lo guarda | *Ejemplos* |
 
-<a name="03_01"></a>
+<a id="03_01"></a>
 ## 03_01 · Lectura y visualización
 
 Código: [`03_01_read_image`](../../03_digital_image_and_color/03_01_read_image/main.cpp)
@@ -87,7 +87,7 @@ La ventana no recibe la imagen original, sino la copia reducida de `fitToScreen`
 3. Quita el `cv::waitKey(0)` del final. ¿Llega a verse la ventana?
 4. Convierte la imagen a `CV_32F` con `image.convertTo(f, CV_32F)` y muestra `f`. ¿Qué se ve? ¿Y si pasas un factor de escala `1.0 / 255`?
 
-<a name="03_02"></a>
+<a id="03_02"></a>
 ## 03_02 · Conversión de espacios de color
 
 Código: [`03_02_color_spaces`](../../03_digital_image_and_color/03_02_color_spaces/main.cpp)
@@ -158,7 +158,7 @@ cv::cvtColor(hsv, bgr_from_hsv, cv::COLOR_HSV2BGR);
 4. Convierte con `cv::COLOR_RGB2HSV` en lugar de `cv::COLOR_BGR2HSV`, como si la imagen estuviera en RGB. ¿Qué matiz recibe ahora el círculo rojo?
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira canal a canal la rueda HSV (fila 1, columna 3 de la carta) y la carta de color (fila 2, columna 3). ¿En qué canal se separan los cuatro tonos de piel de la tercera fila de la carta de color, y en cuál se confunden con los grises de la última?
 
-<a name="03_03"></a>
+<a id="03_03"></a>
 ## 03_03 · Copia superficial y ROI
 
 Código: [`03_03_mat_copy_roi`](../../03_digital_image_and_color/03_03_mat_copy_roi/main.cpp)
@@ -227,7 +227,7 @@ La segunda llamada funciona porque `roi` ya tiene el tamaño y el tipo que pide 
 3. Escribe `original.step`, `roi.step` y `roi.cols * roi.elemSize()`. ¿Cuál de las dos primeras coincide con la tercera, y qué tiene que ver con `isContinuous()`?
 4. Toma una ROI de filas completas, `cv::Rect(0, rows / 4, cols, rows / 2)`. ¿Es continua?
 
-<a name="03_04"></a>
+<a id="03_04"></a>
 ## 03_04 · Acceso a píxeles
 
 Código: [`03_04_pixel_access`](../../03_digital_image_and_color/03_04_pixel_access/main.cpp)
@@ -298,7 +298,7 @@ _Tp * cv::Mat::ptr<_Tp>(int row);
 3. Pon a cero `channels[2]` antes de `cv::merge`. ¿De qué color queda el cielo, y de qué color las estrellas?
 4. Cambia `at<cv::Vec3b>` por `at<uchar>` en el primer método, sin tocar nada más. ¿Qué valores escribe ahora para los cinco píxeles?
 
-<a name="03_05"></a>
+<a id="03_05"></a>
 ## 03_05 · Captura y procesado de vídeo
 
 Código: [`03_05_video_capture`](../../03_digital_image_and_color/03_05_video_capture/main.cpp)

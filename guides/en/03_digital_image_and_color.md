@@ -12,7 +12,7 @@ Lab guide for chapter 3 of the book. Each section covers one example of the [`03
 | [03_04](#03_04) | Reads pixels with `at<>`, with `cv::split` and with row pointers, and times a full traversal | *Pixel access* |
 | [03_05](#03_05) | Reads a video or the camera frame by frame, converts it to HSV and saves it | *Examples* |
 
-<a name="03_01"></a>
+<a id="03_01"></a>
 ## 03_01 · Reading and displaying an image
 
 Code: [`03_01_read_image`](../../03_digital_image_and_color/03_01_read_image/main.cpp)
@@ -87,7 +87,7 @@ The window does not receive the original image but the reduced copy made by `fit
 3. Remove the final `cv::waitKey(0)`. Does the window show up at all?
 4. Convert the image to `CV_32F` with `image.convertTo(f, CV_32F)` and show `f`. What do you see? And if you pass a scale factor of `1.0 / 255`?
 
-<a name="03_02"></a>
+<a id="03_02"></a>
 ## 03_02 · Color space conversion
 
 Code: [`03_02_color_spaces`](../../03_digital_image_and_color/03_02_color_spaces/main.cpp)
@@ -158,7 +158,7 @@ cv::cvtColor(hsv, bgr_from_hsv, cv::COLOR_HSV2BGR);
 4. Convert with `cv::COLOR_RGB2HSV` instead of `cv::COLOR_BGR2HSV`, as if the image were RGB. What hue does the red circle get now?
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look channel by channel at the HSV wheel (row 1, column 3 of the chart) and the color chart (row 2, column 3). In which channel do the four skin tones of the third row of the color chart stand apart, and in which do they merge with the grays of the last row?
 
-<a name="03_03"></a>
+<a id="03_03"></a>
 ## 03_03 · Shallow copy and ROI
 
 Code: [`03_03_mat_copy_roi`](../../03_digital_image_and_color/03_03_mat_copy_roi/main.cpp)
@@ -227,7 +227,7 @@ The second call works because `roi` already has the size and type the output nee
 3. Print `original.step`, `roi.step` and `roi.cols * roi.elemSize()`. Which of the first two matches the third, and what does that have to do with `isContinuous()`?
 4. Take an ROI of full rows, `cv::Rect(0, rows / 4, cols, rows / 2)`. Is it continuous?
 
-<a name="03_04"></a>
+<a id="03_04"></a>
 ## 03_04 · Pixel access
 
 Code: [`03_04_pixel_access`](../../03_digital_image_and_color/03_04_pixel_access/main.cpp)
@@ -298,7 +298,7 @@ _Tp * cv::Mat::ptr<_Tp>(int row);
 3. Set `channels[2]` to zero before `cv::merge`. What color is the sky, and what color are the stars?
 4. Replace `at<cv::Vec3b>` with `at<uchar>` in the first method, changing nothing else. What values does it print now for the five pixels?
 
-<a name="03_05"></a>
+<a id="03_05"></a>
 ## 03_05 · Video capture and processing
 
 Code: [`03_05_video_capture`](../../03_digital_image_and_color/03_05_video_capture/main.cpp)

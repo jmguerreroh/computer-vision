@@ -12,7 +12,7 @@ Lab guide for chapter 13 of the book. Each section covers one example of the [`1
 | [13_04](#13_04) | Detects and describes ORB keypoints and shows their scale, orientation and spread over levels | *ORB* |
 | [13_05](#13_05) | Matches ORB keypoints of two images and estimates with RANSAC the homography that aligns them | *Feature-based registration* |
 
-<a name="13_01"></a>
+<a id="13_01"></a>
 ## 13_01 · Harris detector
 
 Code: [`13_01_harris_corners`](../../13_keypoints/13_01_harris_corners/main.cpp)
@@ -84,7 +84,7 @@ Then `cv::normalize` with `cv::NORM_MINMAX` takes R to [0, 255] in floating poin
 4. `cv::cornerHarris` is recomputed every time the trackbar moves, although it does not depend on the threshold. How would you take it out of the callback?
 5. Run it on `../../data/test_chart.png`, the book's test chart, and compare the corners it finds on the chessboard (row 1, column 4 of the chart) with those of the rotated rectangles (row 3, column 4). Are the corners of the rectangles detected equally whatever their rotation?
 
-<a name="13_02"></a>
+<a id="13_02"></a>
 ## 13_02 · Shi-Tomasi detector
 
 Code: [`13_02_shi_tomasi_corners`](../../13_keypoints/13_02_shi_tomasi_corners/main.cpp)
@@ -169,7 +169,7 @@ Each trackbar has its callback, which stores the new value in the example's stat
 3. Raise *Min Distance* to 50. Which corners of the board are left unmarked, and why those?
 4. Run it on `../../data/building_facade.png`. Where do the 100 best corners of a facade concentrate?
 
-<a name="13_03"></a>
+<a id="13_03"></a>
 ## 13_03 · SIFT keypoints and scale
 
 Code: [`13_03_sift_features`](../../13_keypoints/13_03_sift_features/main.cpp)
@@ -247,7 +247,7 @@ The repeatability test, in the `update` function:
 3. Create the detector with `cv::SIFT::create(0, 3, 0.08)`. How many keypoints are lost, and what size are they?
 4. Replace the reduction with a rotation (angle 30 and factor 1 in `cv::getRotationMatrix2D`). Do the keypoints repeat better or worse than when shrinking?
 
-<a name="13_04"></a>
+<a id="13_04"></a>
 ## 13_04 · Detection and description with ORB
 
 Code: [`13_04_orb_features`](../../13_keypoints/13_04_orb_features/main.cpp)
@@ -327,7 +327,7 @@ Detecting and describing in a single call is more efficient than doing it separa
 4. Run it on `../../data/chess.png` and compare the keypoints with the SIFT ones of [13_03](#13_03). Do they fall on the corners or on the squares?
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look at the rotated rectangles (row 3, column 4 of the chart). How many keypoints does ORB put on each one, and does the orientation it assigns change with the rotation of the rectangle?
 
-<a name="13_05"></a>
+<a id="13_05"></a>
 ## 13_05 · Matching and RANSAC
 
 Code: [`13_05_ransac_matching`](../../13_keypoints/13_05_ransac_matching/main.cpp)

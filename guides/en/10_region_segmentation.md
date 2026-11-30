@@ -10,7 +10,7 @@ Lab guide for chapter 10 of the book. Each section covers one example of the [`1
 | [10_02](#10_02) | Binarizes with Otsu, labels the connected components and discards the noise by area | *Connected component labeling* |
 | [10_03](#10_03) | Segments colors by hue with `cv::inRange`, using two ranges for red | *Color segmentation* |
 
-<a name="10_01"></a>
+<a id="10_01"></a>
 ## 10_01 · Thresholding
 
 Code: [`10_01_threshold`](../../10_region_segmentation/10_01_threshold/main.cpp)
@@ -81,7 +81,7 @@ The panels are joined with `cv::hconcat` (in a row) and `cv::vconcat` (one row o
 3. Make a version of `coins.png` with uneven lighting (multiply it by a left-to-right ramp) and run the example on it. Does any global threshold keep all the coins? And the adaptive one?
 4. Run it on `../../data/building_facade.png`, whose histogram has no two clear modes. Which threshold does Otsu choose, and what does it separate?
 
-<a name="10_02"></a>
+<a id="10_02"></a>
 ## 10_02 · Connected components
 
 Code: [`10_02_connected_components`](../../10_region_segmentation/10_02_connected_components/main.cpp)
@@ -172,7 +172,7 @@ The loop goes through the labels from 1, prints the statistics of each one and s
 3. Pass a minimum area of 20000: `./10_02_connected_components ../../data/coins.png 20000`. Which coins are lost? Why is it risky to filter so close to the size of the objects?
 4. Use `cv::THRESH_BINARY` instead of `cv::THRESH_BINARY_INV`. Which component becomes the largest?
 
-<a name="10_03"></a>
+<a id="10_03"></a>
 ## 10_03 · Color segmentation
 
 Code: [`10_03_color_segmentation`](../../10_region_segmentation/10_03_color_segmentation/main.cpp)

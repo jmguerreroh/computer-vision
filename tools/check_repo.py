@@ -518,19 +518,26 @@ def main():
     # in step with it: an example renamed, removed or added leaves its guide
     # pointing nowhere, or leaves it without a guide. Every relative link of a
     # guide and of an example README must lead to a file that exists, and an
-    # #anchor into a guide to an <a name> that exists in it. The two languages
+    # #anchor into a guide to an <a id> that exists in it. The two languages
     # must have the same pages with the same anchors, a chapter page must have
     # one section per example of its folder, and the README of each of those
     # examples must link to its section in both languages.
     guides = os.path.join(ROOT, 'guides')
     if os.path.isdir(guides):
-        anchor_re = re.compile(r'<a name="([^"]+)"></a>')
+        anchor_re = re.compile(r'<a id="([^"]+)"></a>')
+        # An <a name> anchor reads the same but does not work: GitHub renames it
+        # user-content-<name>, and only an id is found again from the #<name>
+        # of a link, the same as the VS Code preview.
+        name_re = re.compile(r'<a name="')
         link_re = re.compile(r'\]\(([^)\s]+)\)')
         pages = sorted(glob.glob(os.path.join(guides, '**', '*.md'), recursive=True))
         ex_readmes = [os.path.join(ROOT, chap, ex, 'README.md') for chap, ex in ex_list]
         for f in pages + [r for r in ex_readmes if os.path.isfile(r)]:
             rel = os.path.relpath(f, ROOT)
             for n_line, line in enumerate(read(f).split('\n'), 1):
+                if name_re.search(line):
+                    failures.append('%s:%d anchors with <a name>, which links cannot reach;'
+                                    ' use <a id>' % (rel, n_line))
                 for m in link_re.finditer(line):
                     target = m.group(1)
                     if re.match(r'^[a-z]+:', target):

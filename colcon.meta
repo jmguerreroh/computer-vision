@@ -1,0 +1,8 @@
+{
+  "names": {
+    "strataslam_core": {"cmake-args": ["-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF", "-DSTRATASLAM_BUILD_TESTS=OFF"]},
+    "strataslam_msgs": {"cmake-args": ["-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF"]},
+    "strataslam_ros": {"cmake-args": ["-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF"]},
+    "strataslam_sim": {"cmake-args": ["-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF"]}
+  }
+}

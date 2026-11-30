@@ -10,7 +10,7 @@ Guion de prácticas del capítulo 5 del libro. Cada apartado corresponde a un ej
 | [05_02](#05_02) | Hace corresponder el histograma de una imagen con el de otra y mide si se acercan | *Correspondencia de histogramas* |
 | [05_03](#05_03) | Compara histogramas de color con las cuatro métricas del libro | *Comparación de histogramas* |
 
-<a name="05_01"></a>
+<a id="05_01"></a>
 ## 05_01 · Ecualización de histograma
 
 Código: [`05_01_histogram_equalization`](../../05_histogram/05_01_histogram_equalization/main.cpp)
@@ -87,7 +87,7 @@ clahe->apply(v_channel, v_channel);
 4. Pasa a `cv::calcHist` una máscara que deje solo la mitad superior de la imagen y compara los dos histogramas.
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira las cuñas de gris (fila 2, columna 1 de la carta): dieciséis escalones arriba y una rampa continua abajo. ¿Qué le hace la ecualización global a cada mitad, y qué hace CLAHE?
 
-<a name="05_02"></a>
+<a id="05_02"></a>
 ## 05_02 · Correspondencia de histogramas
 
 Código: [`05_02_histogram_matching`](../../05_histogram/05_02_histogram_matching/main.cpp)
@@ -149,7 +149,7 @@ La comparación usa `cv::compareHist` con los cuatro métodos (`cv::HISTCMP_CORR
 3. Haz corresponder una imagen consigo misma. ¿Qué tabla sale, y por qué?
 4. Sustituye el «nivel más cercano» del paso 2 por el primer nivel de la referencia cuyo valor acumulado no sea menor (`>=`). ¿Cambia el resultado?
 
-<a name="05_03"></a>
+<a id="05_03"></a>
 ## 05_03 · Comparación de histogramas
 
 Código: [`05_03_histogram_comparison`](../../05_histogram/05_03_histogram_comparison/main.cpp)

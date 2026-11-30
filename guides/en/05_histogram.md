@@ -10,7 +10,7 @@ Lab guide for chapter 5 of the book. Each section covers one example of the [`05
 | [05_02](#05_02) | Matches the histogram of an image to that of another and measures whether they get closer | *Histogram matching* |
 | [05_03](#05_03) | Compares color histograms with the four metrics of the book | *Histogram comparison* |
 
-<a name="05_01"></a>
+<a id="05_01"></a>
 ## 05_01 · Histogram equalization
 
 Code: [`05_01_histogram_equalization`](../../05_histogram/05_01_histogram_equalization/main.cpp)
@@ -87,7 +87,7 @@ clahe->apply(v_channel, v_channel);
 4. Pass `cv::calcHist` a mask that keeps only the upper half of the image and compare the two histograms.
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look at the gray wedges (row 2, column 1 of the chart): sixteen steps on top and a continuous ramp below. What does global equalization do to each half, and what does CLAHE do?
 
-<a name="05_02"></a>
+<a id="05_02"></a>
 ## 05_02 · Histogram matching
 
 Code: [`05_02_histogram_matching`](../../05_histogram/05_02_histogram_matching/main.cpp)
@@ -149,7 +149,7 @@ The comparison uses `cv::compareHist` with the four methods (`cv::HISTCMP_CORREL
 3. Match an image to itself. What table comes out, and why?
 4. Replace the "closest level" of step 2 by the first reference level whose cumulative value is not smaller (`>=`). Does the result change?
 
-<a name="05_03"></a>
+<a id="05_03"></a>
 ## 05_03 · Histogram comparison
 
 Code: [`05_03_histogram_comparison`](../../05_histogram/05_03_histogram_comparison/main.cpp)

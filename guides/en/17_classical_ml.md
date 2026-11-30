@@ -13,7 +13,7 @@ Lab guide for chapter 17 of the book. Each section covers one example of the [`1
 | [17_05](#17_05) | Compares the boundaries of ten classifiers of the `ml` module on the same points | *Supervised learning* |
 | [17_06](#17_06) | Implements by hand a 12 × 12 self-organizing map over the digits | *Self-organizing maps* |
 
-<a name="17_01"></a>
+<a id="17_01"></a>
 ## 17_01 · Classification with k-NN
 
 Code: [`17_01_knn_classification`](../../17_classical_ml/17_01_knn_classification/main.cpp)
@@ -100,7 +100,7 @@ float cv::ml::KNearest::findNearest(cv::InputArray samples, int k,
 3. Replace `predict()` with `findNearest()` with `neighborResponses` and `dist`, and make each neighbor vote with weight 1/d². Does the boundary of *kNN 15* change?
 4. Multiply the y coordinate by 100 before training and classifying. What shape do the regions take?
 
-<a name="17_02"></a>
+<a id="17_02"></a>
 ## 17_02 · Classification with SVM
 
 Code: [`17_02_svm_classification`](../../17_classical_ml/17_02_svm_classification/main.cpp)
@@ -174,7 +174,7 @@ Then each pixel (x, y) is classified with `svm->predict()` and painted green or 
 3. Lower the iteration cap to 100. How long does it take now, and where does the line end up?
 4. Set `FRAC_LINEAR_SEP` to 1 so that there is no central band. How many support vectors are left?
 
-<a name="17_03"></a>
+<a id="17_03"></a>
 ## 17_03 · Digit classification
 
 Code: [`17_03_digits_classification`](../../17_classical_ml/17_03_digits_classification/main.cpp)
@@ -276,7 +276,7 @@ float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results
 3. Switch the SVM to an `RBF` kernel and train it with `trainAuto()`. How long does it take, and how much does it gain?
 4. Compute the κ index of each confusion matrix with the equation of the book. Does it rank the two classifiers the same way as accuracy?
 
-<a name="17_04"></a>
+<a id="17_04"></a>
 ## 17_04 · Clustering with k-means
 
 Code: [`17_04_kmeans_clustering`](../../17_classical_ml/17_04_kmeans_clustering/main.cpp)
@@ -338,7 +338,7 @@ double cv::kmeans(cv::InputArray data, int K, cv::InputOutputArray bestLabels,
 3. Print the compactness divided by the number of points. Are the values of different screens more alike?
 4. Raise the standard deviation of the clouds to 15 % of the canvas. When do the clusters stop matching the clouds?
 
-<a name="17_05"></a>
+<a id="17_05"></a>
 ## 17_05 · Classifier comparison
 
 Code: [`17_05_classifier_comparison`](../../17_classical_ml/17_05_classifier_comparison/main.cpp)
@@ -410,7 +410,7 @@ The `USE_NBC`, `USE_KNN`, etc. macros at the top of the file enable or disable e
 3. Raise the number of trees of the random forest from 5 to 100. Does its boundary become smoother?
 4. Change the SVM kernel to `RBF`. Which value of gamma do you need, knowing that the coordinates are in pixels?
 
-<a name="17_06"></a>
+<a id="17_06"></a>
 ## 17_06 · Self-organizing map
 
 Code: [`17_06_som_digits`](../../17_classical_ml/17_06_som_digits/main.cpp)

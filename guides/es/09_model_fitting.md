@@ -11,7 +11,7 @@ Guion de prácticas del capítulo 9 del libro. Cada apartado corresponde a un ej
 | [09_03](#09_03) | Ajusta una recta a los bordes de una cornisa por mínimos cuadrados y por RANSAC, con un pájaro que estorba | *Mínimos cuadrados* y *RANSAC* |
 | [09_04](#09_04) | Ajusta un contorno deformable con el algoritmo voraz, sin y con esquinas | *Contornos deformables* |
 
-<a name="09_01"></a>
+<a id="09_01"></a>
 ## 09_01 · Transformada de Hough para rectas
 
 Código: [`09_01_hough_lines`](../../09_model_fitting/09_01_hough_lines/main.cpp)
@@ -75,7 +75,7 @@ La diferencia práctica está en la salida. `cv::HoughLines` devuelve pares `(ρ
 3. Cambia `maxLineGap` a 0 y a 50. ¿Qué les pasa a los segmentos que cruzan varias casillas del tablero?
 4. Ejecútalo sobre `../../data/test_chart.png`. ¿Cuántas rectas encuentra cada variante con los mismos umbrales?
 
-<a name="09_02"></a>
+<a id="09_02"></a>
 ## 09_02 · Transformada de Hough para círculos
 
 Código: [`09_02_hough_circles`](../../09_model_fitting/09_02_hough_circles/main.cpp)
@@ -133,7 +133,7 @@ Cada círculo sale como un `cv::Vec3f` con el centro y el radio, `(x, y, r)`.
 3. Pon `minDist` a `rows/64`. ¿Aparecen varios círculos sobre el mismo caramelo?
 4. Cambia a `cv::HOUGH_GRADIENT_ALT` con `dp = 1.5` y `param2 = 0.9`. ¿Cambian los círculos o sus radios?
 
-<a name="09_03"></a>
+<a id="09_03"></a>
 ## 09_03 · Mínimos cuadrados frente a RANSAC
 
 Código: [`09_03_least_squares_ransac`](../../09_model_fitting/09_03_least_squares_ransac/main.cpp)
@@ -197,7 +197,7 @@ El número de iteraciones sale de las opciones: la parte entera de `log(1 - p) /
 3. Ejecútalo con `--outliers=0.8`. ¿Cuántas iteraciones pide ahora? Compáralo con el cuarto ejercicio del capítulo.
 4. Sustituye el residuo vertical por la distancia perpendicular, por ejemplo con `cv::fitLine` y `cv::DIST_L2`. ¿Cambia la recta de la cornisa? ¿Y la que arrastra el pájaro?
 
-<a name="09_04"></a>
+<a id="09_04"></a>
 ## 09_04 · Contornos deformables
 
 Código: [`09_04_active_contours`](../../09_model_fitting/09_04_active_contours/main.cpp)

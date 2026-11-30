@@ -16,7 +16,7 @@ Los cuatro primeros procesan por omisión el vídeo de la plaza con el que está
 | [16_06](#16_06) | Enfrenta CamShift y CSRT sobre el mismo objeto, y los cronometra | *Otros métodos de seguimiento* |
 | [16_07](#16_07) | Fusiona ruedas, giróscopo y odometría visual con un filtro de Kalman extendido | *Ruedas, giróscopo y odometría visual* |
 
-<a name="16_01"></a>
+<a id="16_01"></a>
 ## 16_01 · Diferencia acumulada de fotogramas
 
 Código: [`16_01_frame_difference`](../../16_optical_flow_and_tracking/16_01_frame_difference/main.cpp)
@@ -89,7 +89,7 @@ void cv::applyColorMap(cv::InputArray src, cv::OutputArray dst, int colormap);
 3. Haz que los bloques se solapen: guarda los n últimos fotogramas en una cola y saca un resultado por cada fotograma leído. ¿Cómo cambia la velocidad de reproducción?
 4. Sustituye `cv::NORM_MINMAX` por una escala fija, la misma para todos los resultados. ¿Qué se ve ahora cuando la escena apenas se mueve?
 
-<a name="16_02"></a>
+<a id="16_02"></a>
 ## 16_02 · Flujo disperso con Lucas-Kanade
 
 Código: [`16_02_sparse_flow`](../../16_optical_flow_and_tracking/16_02_sparse_flow/main.cpp)
@@ -148,7 +148,7 @@ Al final de cada vuelta, el fotograma actual pasa a ser el anterior y los puntos
 3. Añade la comprobación adelante-atrás: rastrea también del fotograma nuevo al anterior y descarta los puntos que no vuelvan a menos de un píxel de donde salieron. ¿Cuántos descarta que `status` daba por buenos?
 4. Pon `maxLevel` a 0. ¿Qué puntos se pierden primero?
 
-<a name="16_03"></a>
+<a id="16_03"></a>
 ## 16_03 · Flujo denso con Farnebäck
 
 Código: [`16_03_dense_flow`](../../16_optical_flow_and_tracking/16_03_dense_flow/main.cpp)
@@ -216,7 +216,7 @@ El ángulo va al canal de matiz, que en 8 bits vive en [0, 180), así que se div
 3. Fija el máximo del brillo a mano (por ejemplo, 10 píxeles) en lugar de normalizar cada par. ¿Qué se ve ahora en los fotogramas con poco movimiento?
 4. Dibuja encima los vectores de una rejilla, uno cada 16 píxeles, con `cv::arrowedLine`. ¿Coinciden con lo que dicen los colores?
 
-<a name="16_04"></a>
+<a id="16_04"></a>
 ## 16_04 · Sustracción de fondo con MOG2
 
 Código: [`16_04_background_subtraction`](../../16_optical_flow_and_tracking/16_04_background_subtraction/main.cpp)
@@ -289,7 +289,7 @@ Después, `cv::threshold` en 200 se queda con el primer plano, una apertura elim
 3. Pon `DETECT_SHADOWS` a `false`. ¿Cuántas cajas salen ahora, y de qué tamaño?
 4. Cambia MOG2 por `cv::createBackgroundSubtractorKNN()`. ¿Qué máscara es más limpia en esta escena?
 
-<a name="16_05"></a>
+<a id="16_05"></a>
 ## 16_05 · Seguimiento con filtro de Kalman
 
 Código: [`16_05_kalman_tracking`](../../16_optical_flow_and_tracking/16_05_kalman_tracking/main.cpp)
@@ -349,7 +349,7 @@ El detalle de implementación que decide el comportamiento del filtro es este: `
 3. Durante la ocultación, llama a `correct()` con la última medida en lugar de no llamarla. ¿Qué hace la estimación?
 4. Dibuja una elipse con la incertidumbre de la posición (las dos primeras componentes de la diagonal de `errorCovPre`). ¿Cómo crece mientras el objetivo está oculto?
 
-<a name="16_06"></a>
+<a id="16_06"></a>
 ## 16_06 · Seguimiento por color y por filtro
 
 Código: [`16_06_object_tracking`](../../16_optical_flow_and_tracking/16_06_object_tracking/main.cpp)
@@ -439,7 +439,7 @@ CSRT tiene la interfaz común de los seguidores de `opencv_contrib`: `cv::Tracke
 3. Cambia `cv::CamShift` por `cv::meanShift`, que no cambia el tamaño de la ventana. ¿Cuál es ahora la distancia media entre los dos centros?
 4. Sube `LAST_FRAME` por encima del corte de plano del fotograma 98. ¿Qué hacen las dos cajas después del corte? ¿Lo detecta CSRT?
 
-<a name="16_07"></a>
+<a id="16_07"></a>
 ## 16_07 · Fusión de sensores con un EKF
 
 Código: [`16_07_ekf_fusion`](../../16_optical_flow_and_tracking/16_07_ekf_fusion/main.cpp)

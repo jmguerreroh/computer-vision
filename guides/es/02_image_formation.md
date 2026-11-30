@@ -8,7 +8,7 @@ Guion de prácticas del capítulo 2 del libro. El apartado corresponde al único
 |---------|----------|-------------------|
 | [02_01](#02_01) | Resuelve la lente delgada y calcula la profundidad de campo con dos criterios | *El modelo de lente delgada* |
 
-<a name="02_01"></a>
+<a id="02_01"></a>
 ## 02_01 · Lente delgada y profundidad de campo
 
 Código: [`02_01_thin_lens_dof`](../../02_image_formation/02_01_thin_lens_dof/main.cpp)

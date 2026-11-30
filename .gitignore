@@ -10,6 +10,14 @@ build/
 install/
 log/
 
+# What slam_demo/get_strataslam.sh downloads and generates, kept next to the
+# package so that a student has it all in one place: StrataSLAM's sources (a
+# clone, built in the same colcon workspace), the simulated recording and the
+# maps of each run.
+19_vision_ros2/strataslam/
+19_vision_ros2/slam_demo/data/
+19_vision_ros2/slam_demo/maps/
+
 # ---------------------------------------------------------------------------
 # Python environments and caches
 # ---------------------------------------------------------------------------

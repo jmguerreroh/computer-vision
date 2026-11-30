@@ -12,7 +12,7 @@ Guion de prácticas del capítulo 6 del libro. Cada apartado corresponde a un ej
 | [06_04](#06_04) | Filtra una imagen con un banco de cuatro filtros de Gabor y muestra cada kernel junto a su respuesta | *Filtros de Gabor* |
 | [06_05](#06_05) | Oscurece una fotografía con un foco de luz sintético y lo corrige con el filtro homomórfico | *Filtrado homomórfico* |
 
-<a name="06_01"></a>
+<a id="06_01"></a>
 ## 06_01 · Transformada de Fourier
 
 Código: [`06_01_dft`](../../06_frequency/06_01_dft/main.cpp) y [`frequencies.cpp`](../../06_frequency/06_01_dft/frequencies.cpp)
@@ -115,7 +115,7 @@ Si se quisiera filtrar en frecuencia, el producto por una máscara `H` se haría
 3. Quita de `computeDFT` el ajuste a tamaño par. `fftShift` recortará entonces la última fila del espectro de `starry_night.png` (1125 filas). ¿Cómo queda la reconstrucción, y por qué?
 4. Con `./06_01_dft_frequencies --size=64`, pausa con la barra espaciadora en cuanto la reconstrucción se reconozca. ¿Cuántas frecuencias lleva sumadas según el título?
 
-<a name="06_02"></a>
+<a id="06_02"></a>
 ## 06_02 · Transformada del coseno
 
 Código: [`06_02_dct`](../../06_frequency/06_02_dct/main.cpp)
@@ -192,7 +192,7 @@ double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
 3. Aplica la DCT por bloques de 8 × 8, como JPEG, y conserva en cada bloque solo la esquina de 2 × 2. ¿Qué artefacto aparece?
 4. Ejecútalo sobre `../../data/test_chart.png`. ¿Qué zonas de la carta sufren más con el recorte?
 
-<a name="06_03"></a>
+<a id="06_03"></a>
 ## 06_03 · Transformada de wavelets
 
 Código: [`06_03_wavelet_denoising`](../../06_frequency/06_03_wavelet_denoising/main.cpp)
@@ -268,7 +268,7 @@ El umbral marca el compromiso: demasiado bajo no elimina el ruido y demasiado al
 3. Sube el umbral a 60 y a 100. ¿A partir de qué valor desaparece la textura de las pinceladas?
 4. Con `SHRINK_NONE`, mide con `cv::norm` la diferencia entre la imagen rellenada y la reconstruida. ¿Es exactamente cero?
 
-<a name="06_04"></a>
+<a id="06_04"></a>
 ## 06_04 · Banco de filtros de Gabor
 
 Código: [`06_04_gabor_bank`](../../06_frequency/06_04_gabor_bank/main.cpp)
@@ -329,7 +329,7 @@ El filtrado es `cv::filter2D(src, response, CV_32F, kernel)`, la misma convoluci
 4. Ejecútalo sobre `../../data/test_chart.png` con `LAMBDA` a 5 y a 20. ¿Qué zonas de la carta se encienden en cada caso?
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira las texturas orientadas (fila 2, columna 4 de la carta): cuatro rejillas a 0°, 45°, 90° y 135°, cada una con su frecuencia. ¿Qué filtro del banco responde a cada rejilla, y alguna responde a más de uno?
 
-<a name="06_05"></a>
+<a id="06_05"></a>
 ## 06_05 · Filtrado homomórfico
 
 Código: [`06_05_homomorphic_filter`](../../06_frequency/06_05_homomorphic_filter/main.cpp)

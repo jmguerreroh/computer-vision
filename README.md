@@ -330,19 +330,19 @@ The one exception to processing at full resolution is `16_03_dense_flow`: Farneb
 
 ## ROS 2 examples (Chapter 19)
 
-The Chapter 19 examples live here like every other chapter, under `19_vision_ros2/`, but they are not built with the rest. They are ROS 2 packages, not standalone programs: they need a workspace, they are built with `colcon` and they are run with `ros2 run`. The top-level `CMakeLists.txt` ignores that folder on purpose, so the repository still builds for anyone who only wants the OpenCV examples and has no ROS 2 installed.
+The Chapter 19 examples live here like every other chapter, under `19_vision_ros2/`, but they are not built with the rest. They are ROS 2 packages, not standalone programs: they need a workspace, they are built with `colcon` and they are run with `ros2 run`. The workspace is the root of this repository itself, the folder `git clone` created: not `19_vision_ros2`, and no separate `src/` folder. The top-level `CMakeLists.txt` ignores that folder on purpose, so the repository still builds for anyone who only wants the OpenCV examples and has no ROS 2 installed.
 
 There are six packages. `opencv_demo`, `transport_demo`, `sync_demo` and `pcl_demo` are one per piece developed in the chapter. `launch_demo` holds the launch file that chains the `depth_image_proc` nodes to produce the cloud `pcl_demo` consumes. `slam_demo` maps a recording of the StrataSLAM simulator with `robot_localization` and compares sensor combinations by their trajectory error. The [lab guide of chapter 19](guides/en/19_vision_ros2.md) covers the six of them.
 
 ```bash
-cd <repository root>
+cd computer-vision                     # the repository root, not 19_vision_ros2
 sudo rosdep init && rosdep update      # only once per machine, if never done
 rosdep install --from-paths 19_vision_ros2 --ignore-src -r -y
 colcon build --base-paths 19_vision_ros2 --symlink-install
 source install/setup.bash
 ```
 
-`--base-paths` is what keeps `colcon` from descending into the rest of the repository, where it would find the OpenCV/PCL project of the other chapters.
+`--base-paths` is what keeps `colcon` from descending into the rest of the repository, where it would find the OpenCV/PCL project of the other chapters. It is a relative path: run from any other folder, `colcon` builds nothing and exits without an error, reporting `Summary: 0 packages finished`. `rosdep` warns that it cannot resolve `strataslam_ros`; that is expected until StrataSLAM has been prepared (below).
 
 The packages are tested with **ROS 2 Jazzy** (Ubuntu 24.04) and **ROS 2 Lyrical** (Ubuntu 26.04). Where the ROS API changed between them (the removal of `ament_target_dependencies`, the `.hpp` headers of `message_filters`, and QoS passed as `rclcpp::QoS`), the code builds on both without warnings.
 
@@ -366,7 +366,7 @@ sudo apt install ros-${ROS_DISTRO}-cv-bridge \
                  ros-${ROS_DISTRO}-robot-localization
 ```
 
-`slam_demo` also needs StrataSLAM, which is not in the ROS 2 distributions: build it from `github.com/EasyNavigation/StrataSLAM` (v0.3.0 or later, which adds the launch argument `use_sim_time`) and source its workspace before this one. Without it, `colcon` still builds `slam_demo`, but its launch file cannot start the mapping.
+`slam_demo` also needs StrataSLAM (v0.3.0 or later, which adds the launch argument `use_sim_time`), which is not in the ROS 2 distributions, and a recording of its simulator. `19_vision_ros2/slam_demo/get_strataslam.sh` prepares both once, inside this repository: it clones StrataSLAM into `19_vision_ros2/strataslam`, where the same `rosdep` and `colcon` build it with the rest of the chapter (in `Release`, through the `colcon.meta` at the root), and exports the recording to `19_vision_ros2/slam_demo/data`. Each run saves its map in `19_vision_ros2/slam_demo/maps`. git ignores the three folders. The [lab guide](guides/en/19_vision_ros2.md#slam_demo) has the commands, and what can be changed and where. Without StrataSLAM, `colcon` still builds `slam_demo`, but its launch file cannot start the mapping.
 
 | Package | Executable | Subscribes to | Publishes | What it shows |
 |---|---|---|---|---|

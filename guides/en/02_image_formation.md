@@ -8,7 +8,7 @@ Lab guide for chapter 2 of the book. The section covers the only example of the 
 |---------|--------------|--------------|
 | [02_01](#02_01) | Solves the thin lens and computes the depth of field with two criteria | *The thin lens model* |
 
-<a name="02_01"></a>
+<a id="02_01"></a>
 ## 02_01 · Thin lens and depth of field
 
 Code: [`02_01_thin_lens_dof`](../../02_image_formation/02_01_thin_lens_dof/main.cpp)

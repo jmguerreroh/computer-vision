@@ -10,7 +10,7 @@ Guion de prácticas del capítulo 14 del libro. Cada apartado corresponde a un e
 | [14_02](#14_02) | Estima con PnP la pose de un tablero ChArUco a partir de una calibración guardada y la valida reproyectando | *Estimación de pose: el problema PnP* |
 | [14_03](#14_03) | Calibra un par estéreo, rectifica las dos imágenes y mide cuánto se alinean sus filas | *Calibración estéreo y rectificación* |
 
-<a name="14_01"></a>
+<a id="14_01"></a>
 ## 14_01 · Calibración de la cámara
 
 Código: [`14_01_camera_calibration`](../../14_camera_calibration/14_01_camera_calibration/main.cpp)
@@ -175,7 +175,7 @@ void cv::initUndistortRectifyMap(cv::InputArray cameraMatrix,
 3. Pon `patternSize` a 25 × 18, el número de casillas. ¿Qué mensajes da el programa?
 4. Calcula la nueva matriz con `cv::getOptimalNewCameraMatrix` y `alpha` igual a 0 y a 1, y pásala como `newCameraMatrix`. ¿Qué cambia en *Comparison RT*?
 
-<a name="14_02"></a>
+<a id="14_02"></a>
 ## 14_02 · Estimación de pose con ChArUco
 
 Código: [`14_02_pose_estimation`](../../14_camera_calibration/14_02_pose_estimation/main.cpp)
@@ -270,7 +270,7 @@ void cv::drawFrameAxes(cv::InputOutputArray image,
 3. Resuelve el PnP con `cv::SOLVEPNP_EPNP` y con `cv::SOLVEPNP_IPPE`. ¿Cuánto se separan las poses de la que da el método por defecto?
 4. Invierte la pose para obtener la posición de la cámara en el sistema del tablero (`-Rᵀ · tvec`). ¿Coincide su norma con la distancia que imprime el ejemplo?
 
-<a name="14_03"></a>
+<a id="14_03"></a>
 ## 14_03 · Calibración estéreo y rectificación
 
 Código: [`14_03_stereo_calibration`](../../14_camera_calibration/14_03_stereo_calibration/main.cpp)

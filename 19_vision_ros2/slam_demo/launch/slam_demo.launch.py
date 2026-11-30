@@ -3,12 +3,21 @@
 # the effect of each sensor shows in the ATE (chapter 19, section "Mapping
 # with StrataSLAM"; robot_localization runs the EKF fusion of chapter 16).
 #
-#   ros2 bag play --clock --+-- /raw/wheel/odometry, /raw/imu --> sensor_prep --> /wheel/odometry, /imu/data
-#                           +-- /raw/camera/..., /raw/strataslam/features --> sensor_prep --> (blackout) --+
-#   /wheel/odometry, /imu/data --> robot_localization --> /odometry/filtered          (odometry:=ekf)    |
-#   camera + /wheel/odometry or /odometry/filtered --> StrataSLAM --> map, saved when the bag ends <-----+
+#   ros2 bag play --clock
+#     +-- /raw/wheel/odometry, /raw/imu --> sensor_prep --> /wheel/odometry, /imu/data
+#     +-- /raw/camera/..., /raw/strataslam/features --> sensor_prep --> (blackout) ------------+
+#   /wheel/odometry, /imu/data --> robot_localization --> /odometry/filtered  (odometry:=ekf)  |
+#   camera + /wheel/odometry or /odometry/filtered --> StrataSLAM --> map <--------------------+
+#                                                                     (saved when the bag ends)
 #
-#   ros2 launch slam_demo slam_demo.launch.py data:=$HOME/slam_demo_data odometry:=ekf
+#   ros2 launch slam_demo slam_demo.launch.py odometry:=ekf blackout_duration:=10
+#
+# By default the recording is read from 19_vision_ros2/slam_demo/data and each
+# map is saved under 19_vision_ros2/slam_demo/maps, both in the source tree of
+# this repository (get_strataslam.sh fills data/). data:= and maps:= point
+# elsewhere. StrataSLAM takes the map folder from its profile, not from a launch
+# argument, so the profile it receives is a copy of the one in profiles/ with
+# output.map_dir set to maps/.
 #
 # StrataSLAM starts through its own launch file (strataslam_ros), with
 # use_sim_time:=true. Every node runs on the clock of the recording, so rate:=4
@@ -17,17 +26,19 @@
 # and everything stops when RViz2 is closed.
 
 import os
+import tempfile
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_prefix, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, EmitEvent, ExecuteProcess,
-                            IncludeLaunchDescription, OpaqueFunction, RegisterEventHandler,
-                            TimerAction)
+                            IncludeLaunchDescription, LogInfo, OpaqueFunction,
+                            RegisterEventHandler, TimerAction)
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+import yaml
 
 # Topics of the recording that go through sensor_prep (it publishes them
 # without the /raw prefix)
@@ -38,15 +49,43 @@ RELAYED = ['/wheel/odometry', '/imu', '/camera/color/image_raw',
 PROFILES = {'none': 'camera.yaml', 'wheels': 'camera_wheels.yaml', 'ekf': 'camera_ekf.yaml'}
 
 
+def package_dir():
+    """
+    Return 19_vision_ros2/slam_demo in the source tree, or None.
+
+    colcon leaves install/ at the root of the workspace, which is the root of
+    this repository, so the source is found from where the package is
+    installed, wherever the launch is started from.
+    """
+    prefix = get_package_prefix('slam_demo')
+    for root in (os.path.dirname(prefix), os.path.dirname(os.path.dirname(prefix))):
+        candidate = os.path.join(root, '19_vision_ros2', 'slam_demo')
+        if os.path.isfile(os.path.join(candidate, 'package.xml')):
+            return candidate
+    return None
+
+
+def folder(value, default, name):
+    """Return the folder of a launch argument, or its default inside the package."""
+    if value:
+        return os.path.abspath(os.path.expanduser(value))
+    if default is None:
+        raise RuntimeError(f'cannot find 19_vision_ros2/slam_demo: give {name}:=')
+    return default
+
+
 def _setup(context):
     share = get_package_share_directory('slam_demo')
     arg = lambda name: LaunchConfiguration(name).perform(context)  # noqa: E731
-    data = os.path.expanduser(arg('data'))
+    here = package_dir()
+    data = folder(arg('data'), here and os.path.join(here, 'data'), 'data')
+    maps = folder(arg('maps'), here and os.path.join(here, 'maps'), 'maps')
     odometry = arg('odometry')
     if odometry not in PROFILES:
         raise RuntimeError(f'odometry:={odometry}: use none, wheels or ekf')
     if not os.path.isdir(os.path.join(data, 'bag')):
-        raise RuntimeError(f'no recording in {data}/bag: export it first (README.md)')
+        raise RuntimeError(f'no recording in {data}/bag: run '
+                           '19_vision_ros2/slam_demo/get_strataslam.sh first')
     loop_closure = arg('loop_closure').lower() in ('true', '1', 'yes')
     sim_time = {'use_sim_time': True}
 
@@ -60,19 +99,30 @@ def _setup(context):
             'blackout_duration': float(arg('blackout_duration')),
         }])
 
+    # The profile of this odometry, with the map folder set to maps/. Written to
+    # a temporary file: profiles/ keeps the version a student edits, and
+    # StrataSLAM copies the one it used into each map folder anyway.
+    with open(os.path.join(share, 'profiles', PROFILES[odometry])) as f:
+        profile = yaml.safe_load(f)
+    profile.setdefault('output', {})['map_dir'] = os.path.join(maps, '{date}_{time}')
+    os.makedirs(maps, exist_ok=True)
+    fd, profile_path = tempfile.mkstemp(prefix=f'slam_demo_{odometry}_', suffix='.yaml')
+    with os.fdopen(fd, 'w') as f:
+        yaml.safe_dump(profile, f, sort_keys=False)
+
     # StrataSLAM through its own launch file, on the recording's clock
     slam = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('strataslam_ros'), 'launch', 'strataslam.launch.py')),
         launch_arguments={
-            'profile': os.path.join(share, 'profiles', PROFILES[odometry]),
+            'profile': profile_path,
             'vocabulary': os.path.join(data, 'vocab.bin') if loop_closure else '',
             'features_topic': '/strataslam/features',
             'viewer': arg('viewer'),
             'use_sim_time': 'true',
         }.items())
 
-    actions = [prep, slam]
+    actions = [LogInfo(msg=f'recording: {data}'), LogInfo(msg=f'maps: {maps}'), prep, slam]
     if odometry == 'ekf':
         actions.append(Node(
             package='robot_localization', executable='ekf_node', name='ekf_filter_node',
@@ -107,7 +157,12 @@ def _setup(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument('data', description='Folder written by strataslam_sim_export_bag'),
+        DeclareLaunchArgument('data', default_value='',
+                              description='Recording folder (default: '
+                                          '19_vision_ros2/slam_demo/data)'),
+        DeclareLaunchArgument('maps', default_value='',
+                              description='Where each map is saved (default: '
+                                          '19_vision_ros2/slam_demo/maps)'),
         DeclareLaunchArgument('odometry', default_value='wheels',
                               description='Motion prior of StrataSLAM: none, wheels or ekf'),
         DeclareLaunchArgument('loop_closure', default_value='true',
@@ -127,6 +182,6 @@ def generate_launch_description():
         DeclareLaunchArgument('rviz', default_value='false',
                               description='true: show the map in RViz2 while it is built'),
         DeclareLaunchArgument('viewer', default_value='false',
-                              description='true: StrataSLAM\'s own live view, in Rerun'),
+                              description="true: StrataSLAM's own live view, in Rerun"),
         OpaqueFunction(function=_setup),
     ])

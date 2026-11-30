@@ -12,7 +12,7 @@ When the same symbol appears with different meanings in separate domains, this i
 
 ## Digital image
 
-<a name="digital_image"></a>
+<a id="digital_image"></a>
 
 - **$W \times H$ (px)**: Image dimensions: **width** $W$ (columns) by **height** $H$ (rows). Matches `cv::Size(width, height)`. With a subscript or as a set, $W$ has two more local uses: the window swept by the Harris detector, $(x,y) \in W$ (ch. 13), and the weight vector $W_j$ of each neuron in a self-organizing map (ch. 17).
 
@@ -34,7 +34,7 @@ When the same symbol appears with different meanings in separate domains, this i
 
 ## Histogram
 
-<a name="histogram"></a>
+<a id="histogram"></a>
 
 - **$r_k$**: The $k$-th **intensity level**, with $k = 0, 1, \ldots, L-1$. It is the symbol for the level throughout the book, both in the histogram (ch. 5) and in the texture descriptors (ch. 12).
 
@@ -54,7 +54,7 @@ When the same symbol appears with different meanings in separate domains, this i
 
 ## Frequency and filtering
 
-<a name="frequency_and_filtering"></a>
+<a id="frequency_and_filtering"></a>
 
 - **$F(u,v)$**: Fourier transform of the image, with $u$ and $v$ the frequency indices associated with $x$ (columns) and $y$ (rows). The physical frequency is expressed in cycles per pixel and must not be confused with the integer index of the DFT.
 
@@ -64,7 +64,7 @@ When the same symbol appears with different meanings in separate domains, this i
 
 ## Optics and camera geometry
 
-<a name="optics_and_camera_geometry"></a>
+<a id="optics_and_camera_geometry"></a>
 
 - **$f$ (mm)**: Focal length (thin lens and pinhole model).
 
@@ -94,13 +94,13 @@ When the same symbol appears with different meanings in separate domains, this i
 
 ## Conventions worth remembering
 
-<a name="conventions"></a>
+<a id="conventions"></a>
 
 Image dimensions are always written as $W \times H$ (width by height), as in OpenCV. The focal length is $f$ (and $f_x$, $f_y$ in pixels). The skew of the intrinsic matrix is $s$. The symbol $\gamma$ is reserved for gamma correction and for the Gabor aspect ratio, which never appear in the same context. Six more letters change meaning between chapters, always in domains that do not touch: $M$ is the inertia matrix of a region (ch. 12), the Harris second-moment matrix (ch. 13), and the 3D scene point (chs. 2, 14, 15, and 16). The three uses live in different chapters, so the context is enough. Even so, the inertia matrix carries coordinate subscripts ($M_{xx}$, $M_{yy}$, $M_{xy}$) and is computed over an already segmented region, whereas the Harris matrix carries none and is computed over a sliding window. Also: $R$, the red channel (ch. 10) and the Harris response (ch. 13) as opposed to the rotation matrix (ch. 14); $T$, with three meanings: the **tonal transformation** that maps one level to another, $s_k = T(r_k)$ (ch. 5), the **translation matrix** (ch. 7), and the **binarization threshold** (ch. 10). The first two do not touch, but the first and third both operate on intensities: the transformation takes an argument and returns a level, whereas the threshold is a bare scalar against which values are compared; $S$, the saturation (ch. 3) as opposed to the scaling matrix (ch. 7); $E$, the **Euler number** of a region (ch. 12) as opposed to the essential matrix (ch. 15); and $Q$, the homogeneity predicate (ch. 10) and the position operator of the co-occurrence matrix (ch. 12) as opposed to the stereo reprojection matrix (chs. 14 and 15). The area of a region is written $\mathcal{A}$ and not $A$ (ch. 12), so as not to clash with the object set of morphology, which is $A$ in chapter 11, or with the co-occurrence matrix of chapter 12 itself: the calligraphic one is a scalar, the upright one is a set or a matrix. The position of a pixel is always written $(x, y)$, and $(i, j)$ when what matters is the matrix index, that is, the row and the column. The symbol $f$ is the focal length in the optics and geometry chapters, and the image $f(x,y)$ in the processing ones. The context and the argument $(x,y)$ always keep them apart. The pair $(u, v)$ is never a position: it is the frequencies of the Fourier transform (ch. 6), the displacement of the Harris window (ch. 13), the optical flow vector (ch. 16), or the distances of the thin lens (ch. 2).
 
 ## The remaining letters
 
-<a name="other_letters"></a>
+<a id="other_letters"></a>
 
 The previous box collects the letters whose double meaning is obvious. Seven others remain, and the criterion for including them here is the same as there: they are declared when two of their meanings could meet in the reader's mind, that is, when they live in the same chapter, in adjacent chapters, or in the same domain. Purely local and conventional uses, such as $C$ for the centroid of a patch (ch. 13) or for an arbitrary set in the associative properties of morphology (ch. 11), are not listed.
 
@@ -124,7 +124,7 @@ It is worth adding that the "From CMY to CMYK" box in chapter 3 puts four letter
 
 ## Words with more than one meaning
 
-<a name="words_with_several_meanings"></a>
+<a id="words_with_several_meanings"></a>
 
 Besides the symbols, there are *words* that denote different things in different chapters. All of them are the standard term in their respective field, so replacing one with another would distance the reader from the literature and from the OpenCV documentation. They are kept, and the chapter always fixes the meaning.
 

@@ -10,7 +10,7 @@ Guion de prácticas del capítulo 10 del libro. Cada apartado corresponde a un e
 | [10_02](#10_02) | Binariza con Otsu, etiqueta las componentes conexas y descarta por área las que son ruido | *Etiquetado de componentes conexas* |
 | [10_03](#10_03) | Segmenta colores por su matiz con `cv::inRange`, con dos rangos para el rojo | *Segmentación por color* |
 
-<a name="10_01"></a>
+<a id="10_01"></a>
 ## 10_01 · Umbralización
 
 Código: [`10_01_threshold`](../../10_region_segmentation/10_01_threshold/main.cpp)
@@ -80,7 +80,7 @@ Los paneles se juntan con `cv::hconcat` (en fila) y `cv::vconcat` (una fila sobr
 3. Fabrica una versión de `coins.png` con iluminación desigual (multiplícala por un degradado de izquierda a derecha) y ejecuta el ejemplo sobre ella. ¿Conserva algún umbral global todas las monedas? ¿Y el adaptativo?
 4. Ejecútalo sobre `../../data/building_facade.png`, cuyo histograma no tiene dos modas claras. ¿Qué umbral elige Otsu, y qué separa?
 
-<a name="10_02"></a>
+<a id="10_02"></a>
 ## 10_02 · Componentes conexas
 
 Código: [`10_02_connected_components`](../../10_region_segmentation/10_02_connected_components/main.cpp)
@@ -171,7 +171,7 @@ El bucle recorre las etiquetas desde la 1, imprime las estadísticas de cada una
 3. Pasa un área mínima de 20 000: `./10_02_connected_components ../../data/coins.png 20000`. ¿Qué monedas se pierden? ¿Por qué es arriesgado filtrar tan cerca del tamaño de los objetos?
 4. Usa `cv::THRESH_BINARY` en lugar de `cv::THRESH_BINARY_INV`. ¿Qué componente pasa a ser la más grande?
 
-<a name="10_03"></a>
+<a id="10_03"></a>
 ## 10_03 · Segmentación por color
 
 Código: [`10_03_color_segmentation`](../../10_region_segmentation/10_03_color_segmentation/main.cpp)

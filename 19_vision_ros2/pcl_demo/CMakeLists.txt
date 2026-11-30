@@ -3,6 +3,12 @@
 cmake_minimum_required(VERSION 3.12)
 project(pcl_demo)
 
+# The FindFLANN that PCL ships reads FLANN_ROOT, and from CMake 3.27 (policy
+# CMP0144) every configure warns about it. cmake_policy(SET) here would not
+# reach it, because PCLConfig.cmake resets the policies to its own version; a
+# default for the unset policy does. NEW is the behaviour PCL expects.
+set(CMAKE_POLICY_DEFAULT_CMP0144 NEW)
+
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()

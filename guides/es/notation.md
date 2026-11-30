@@ -12,7 +12,7 @@ Cuando un mismo símbolo aparece con significados distintos en dominios separado
 
 ## Imagen digital
 
-<a name="digital_image"></a>
+<a id="digital_image"></a>
 
 - **$W \times H$ (px)**: Dimensiones de la imagen: **ancho** $W$ (columnas) por **alto** $H$ (filas). Coincide con `cv::Size(width, height)`. Con subíndice o como conjunto, $W$ tiene dos usos locales más: la ventana que recorre el detector de Harris, $(x,y) \in W$ (cap. 13), y el vector de pesos $W_j$ de cada neurona de un mapa auto-organizado (cap. 17).
 
@@ -34,7 +34,7 @@ Cuando un mismo símbolo aparece con significados distintos en dominios separado
 
 ## Histograma
 
-<a name="histogram"></a>
+<a id="histogram"></a>
 
 - **$r_k$**: El $k$-ésimo **nivel de intensidad**, con $k = 0, 1, \ldots, L-1$. Es el símbolo del nivel en todo el libro, tanto en el histograma (cap. 5) como en los descriptores de textura (cap. 12).
 
@@ -54,7 +54,7 @@ Cuando un mismo símbolo aparece con significados distintos en dominios separado
 
 ## Frecuencia y filtrado
 
-<a name="frequency_and_filtering"></a>
+<a id="frequency_and_filtering"></a>
 
 - **$F(u,v)$**: Transformada de Fourier de la imagen, con $u$ y $v$ los índices de frecuencia asociados a $x$ (columnas) e $y$ (filas). La frecuencia física se expresa en ciclos por píxel y no debe confundirse con el índice entero de la DFT.
 
@@ -64,7 +64,7 @@ Cuando un mismo símbolo aparece con significados distintos en dominios separado
 
 ## Óptica y geometría de la cámara
 
-<a name="optics_and_camera_geometry"></a>
+<a id="optics_and_camera_geometry"></a>
 
 - **$f$ (mm)**: Distancia focal (lente delgada y modelo estenopeico).
 
@@ -94,13 +94,13 @@ Cuando un mismo símbolo aparece con significados distintos en dominios separado
 
 ## Convenios que conviene recordar
 
-<a name="conventions"></a>
+<a id="conventions"></a>
 
 Las dimensiones de una imagen se escriben siempre como $W \times H$ (ancho por alto), igual que en OpenCV. La distancia focal es $f$ (y $f_x$, $f_y$ en píxeles). El sesgo de la matriz intrínseca es $s$. El símbolo $\gamma$ queda reservado a la corrección gamma y a la relación de aspecto de Gabor, que nunca aparecen en el mismo contexto. Seis letras más cambian de sentido entre capítulos, siempre en dominios que no se tocan: $M$ es la matriz de inercia de una región (cap. 12), la matriz de segundo momento de Harris (cap. 13) y el punto 3D de la escena (caps. 2, 14, 15 y 16). Los tres usos viven en capítulos distintos, de modo que el contexto basta. Aun así, la de inercia lleva subíndices de coordenada ($M_{xx}$, $M_{yy}$, $M_{xy}$) y se calcula sobre una región ya segmentada, mientras que la de Harris no los lleva y se calcula sobre una ventana que se desplaza. Además: $R$, el canal rojo (cap. 10) y la respuesta de Harris (cap. 13) frente a la matriz de rotación (cap. 14); $T$, con tres acepciones: la **transformación tonal** que lleva un nivel a otro, $s_k = T(r_k)$ (cap. 5), la **matriz de traslación** (cap. 7) y el **umbral de binarización** (cap. 10). Las dos primeras no se tocan, pero la primera y la tercera operan las dos sobre intensidades: la transformación lleva argumento y devuelve un nivel, mientras que el umbral es un escalar suelto contra el que se compara; $S$, la saturación (cap. 3) frente a la matriz de escalado (cap. 7); $E$, el **número de Euler** de una región (cap. 12) frente a la matriz esencial (cap. 15); y $Q$, el predicado de homogeneidad (cap. 10) y el operador de posición de la matriz de co-ocurrencia (cap. 12) frente a la matriz de reproyección estéreo (caps. 14 y 15). El área de una región se escribe $\mathcal{A}$ y no $A$ (cap. 12), para no chocar con el conjunto objeto de la morfología, que es $A$ en el capítulo 11, ni con la matriz de co-ocurrencia del propio capítulo 12: la caligráfica es un escalar, la redonda es un conjunto o una matriz. La posición de un píxel se escribe siempre $(x, y)$, y $(i, j)$ cuando lo que importa es el índice de la matriz, es decir la fila y la columna. El símbolo $f$ es la distancia focal en los capítulos de óptica y geometría, y la imagen $f(x,y)$ en los de procesamiento. El contexto y el argumento $(x,y)$ los separan siempre. El par $(u, v)$ nunca es una posición: son las frecuencias de la transformada de Fourier (cap. 6), el desplazamiento de la ventana de Harris (cap. 13), el vector de flujo óptico (cap. 16) o las distancias de la lente delgada (cap. 2).
 
 ## Las letras que faltaban
 
-<a name="other_letters"></a>
+<a id="other_letters"></a>
 
 La caja anterior recoge las letras cuyo doble sentido salta a la vista. Quedan otras siete, y el criterio para incluirlas aquí es el mismo que allí: se declaran cuando dos de sus sentidos podrían encontrarse en la cabeza del lector, es decir, cuando viven en el mismo capítulo, en capítulos contiguos o en el mismo dominio. Los usos puramente locales y convencionales, como $C$ para el centroide de un parche (cap. 13) o para un conjunto cualquiera en las propiedades asociativas de la morfología (cap. 11), no se listan.
 
@@ -124,7 +124,7 @@ Conviene añadir que la caja «de CMY a CMYK» del capítulo 3 pone en una sola
 
 ## Las palabras con más de un sentido
 
-<a name="words_with_several_meanings"></a>
+<a id="words_with_several_meanings"></a>
 
 Además de los símbolos hay *palabras* que designan cosas distintas en capítulos distintos. Todas son el término estándar en su respectivo campo, de modo que sustituir una por otra alejaría al lector de la bibliografía y de la documentación de OpenCV. Se mantienen, y el sentido lo fija siempre el capítulo.
 

@@ -10,7 +10,7 @@ Lab guide for chapter 14 of the book. Each section covers one example of the [`1
 | [14_02](#14_02) | Estimates with PnP the pose of a ChArUco board from a saved calibration and validates it by reprojecting | *Pose estimation: the PnP problem* |
 | [14_03](#14_03) | Calibrates a stereo pair, rectifies both images and measures how well their rows line up | *Stereo calibration and rectification* |
 
-<a name="14_01"></a>
+<a id="14_01"></a>
 ## 14_01 · Camera calibration
 
 Code: [`14_01_camera_calibration`](../../14_camera_calibration/14_01_camera_calibration/main.cpp)
@@ -175,7 +175,7 @@ void cv::initUndistortRectifyMap(cv::InputArray cameraMatrix,
 3. Set `patternSize` to 25 × 18, the number of squares. What messages does the program give?
 4. Compute the new matrix with `cv::getOptimalNewCameraMatrix` and `alpha` equal to 0 and to 1, and pass it as `newCameraMatrix`. What changes in *Comparison RT*?
 
-<a name="14_02"></a>
+<a id="14_02"></a>
 ## 14_02 · Pose estimation with ChArUco
 
 Code: [`14_02_pose_estimation`](../../14_camera_calibration/14_02_pose_estimation/main.cpp)
@@ -270,7 +270,7 @@ void cv::drawFrameAxes(cv::InputOutputArray image,
 3. Solve PnP with `cv::SOLVEPNP_EPNP` and with `cv::SOLVEPNP_IPPE`. How far are the poses from the one the default method gives?
 4. Invert the pose to get the position of the camera in the board frame (`-Rᵀ · tvec`). Does its norm match the distance the example prints?
 
-<a name="14_03"></a>
+<a id="14_03"></a>
 ## 14_03 · Stereo calibration and rectification
 
 Code: [`14_03_stereo_calibration`](../../14_camera_calibration/14_03_stereo_calibration/main.cpp)

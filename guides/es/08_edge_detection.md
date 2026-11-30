@@ -12,7 +12,7 @@ Guion de prácticas del capítulo 8 del libro. Cada apartado corresponde a un ej
 | [08_04](#08_04) | Extrae con `cv::findContours` los contornos de un mapa de Canny y cuenta cuántos salen | *Códigos de cadena* |
 | [08_05](#08_05) | Construye el código de Freeman de cada contorno de una imagen binaria y su primera diferencia | *Códigos de cadena* |
 
-<a name="08_01"></a>
+<a id="08_01"></a>
 ## 08_01 · Operador Sobel
 
 Código: [`08_01_sobel_edges`](../../08_edge_detection/08_01_sobel_edges/main.cpp)
@@ -70,7 +70,7 @@ cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
 3. Pasa `ksize = -1` para usar Scharr. ¿Se nota en los bordes inclinados?
 4. Sustituye las máscaras de Sobel por las de Prewitt del libro en el método manual. ¿Qué cambia en las zonas con textura?
 
-<a name="08_02"></a>
+<a id="08_02"></a>
 ## 08_02 · Detector de Canny
 
 Código: [`08_02_canny_edges`](../../08_edge_detection/08_02_canny_edges/main.cpp)
@@ -125,7 +125,7 @@ Sin ese paso el ruido genera bordes espurios que la histéresis ya no puede dist
 3. Sube la σ del gaussiano a 3. ¿Qué detalles desaparecen y cuánto se desplazan los bordes que quedan?
 4. Pasa `L2gradient = true`. ¿Cambia el mapa en los bordes inclinados?
 
-<a name="08_03"></a>
+<a id="08_03"></a>
 ## 08_03 · Operador Laplaciano
 
 Código: [`08_03_laplacian_edges`](../../08_edge_detection/08_03_laplacian_edges/main.cpp)
@@ -182,7 +182,7 @@ El signo es un convenio: con el centro positivo se calcula −∇²f, y el cruce
 3. Marca los cruces por cero: píxeles con un vecino de signo contrario y una diferencia mayor que un umbral. ¿Cómo cambia el mapa con ese umbral?
 4. Prueba `ksize = 3` y `ksize = 5`. ¿Se parece el resultado a haber suavizado antes?
 
-<a name="08_04"></a>
+<a id="08_04"></a>
 ## 08_04 · Extracción de contornos
 
 Código: [`08_04_contour_extraction`](../../08_edge_detection/08_04_contour_extraction/main.cpp)
@@ -243,7 +243,7 @@ El índice −1 pide todos los contornos, y `maxLevel = 1` con la jerarquía dib
 3. Recorre `hierarchy` y cuenta los contornos sin padre y los que sí lo tienen. ¿Cuadra con la idea de que cada trazo cerrado da dos?
 4. Cambia `cv::CHAIN_APPROX_SIMPLE` por `cv::CHAIN_APPROX_NONE` y suma los puntos de todos los contornos en los dos casos. ¿Cuánto ahorra la compresión?
 
-<a name="08_05"></a>
+<a id="08_05"></a>
 ## 08_05 · Código de cadena
 
 Código: [`08_05_chain_code`](../../08_edge_detection/08_05_chain_code/main.cpp)

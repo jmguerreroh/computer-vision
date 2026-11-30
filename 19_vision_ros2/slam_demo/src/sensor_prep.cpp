@@ -66,11 +66,11 @@ SensorPrep::SensorPrep()
   blackout_duration_ = declare_parameter("blackout_duration", 0.0);  // s; 0: no blackout
 
   const auto topics = declare_parameter<std::vector<std::string>>("camera_topics", {
-    "/camera/color/image_raw", "/camera/aligned_depth_to_color/image_raw",
-    "/camera/color/camera_info", "/strataslam/features"});
+      "/camera/color/image_raw", "/camera/aligned_depth_to_color/image_raw",
+      "/camera/color/camera_info", "/strataslam/features"});
   const auto types = declare_parameter<std::vector<std::string>>("camera_types", {
-    "sensor_msgs/msg/Image", "sensor_msgs/msg/Image",
-    "sensor_msgs/msg/CameraInfo", "strataslam_msgs/msg/FeatureFrame"});
+      "sensor_msgs/msg/Image", "sensor_msgs/msg/Image",
+      "sensor_msgs/msg/CameraInfo", "strataslam_msgs/msg/FeatureFrame"});
   if (topics.size() != types.size()) {
     throw std::invalid_argument("camera_topics and camera_types must have the same length");
   }
@@ -88,8 +88,8 @@ SensorPrep::SensorPrep()
   for (size_t i = 0; i < topics.size(); ++i) {
     camera_pubs_.push_back(create_generic_publisher(topics[i], types[i], qos));
     camera_subs_.push_back(create_generic_subscription("/raw" + topics[i], types[i], qos,
-        [this, i](std::shared_ptr<const rclcpp::SerializedMessage> msg) {
-          camera_callback(i, msg);
+      [this, i](std::shared_ptr<const rclcpp::SerializedMessage> msg) {
+        camera_callback(i, msg);
         }));
   }
 

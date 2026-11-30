@@ -12,7 +12,7 @@ Lab guide for chapter 8 of the book. Each section covers one example of the [`08
 | [08_04](#08_04) | Extracts with `cv::findContours` the contours of a Canny map and counts how many come out | *Chain codes* |
 | [08_05](#08_05) | Builds the Freeman code of each contour of a binary image and its first difference | *Chain codes* |
 
-<a name="08_01"></a>
+<a id="08_01"></a>
 ## 08_01 · Sobel operator
 
 Code: [`08_01_sobel_edges`](../../08_edge_detection/08_01_sobel_edges/main.cpp)
@@ -70,7 +70,7 @@ cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
 3. Pass `ksize = -1` to use Scharr. Can you tell the difference on slanted edges?
 4. Replace the Sobel masks with the Prewitt masks of the book in the manual method. What changes in the textured areas?
 
-<a name="08_02"></a>
+<a id="08_02"></a>
 ## 08_02 · Canny detector
 
 Code: [`08_02_canny_edges`](../../08_edge_detection/08_02_canny_edges/main.cpp)
@@ -125,7 +125,7 @@ Without that step, noise produces spurious edges that hysteresis can no longer t
 3. Raise the σ of the Gaussian to 3. Which details disappear, and how far do the remaining edges move?
 4. Pass `L2gradient = true`. Does the map change on slanted edges?
 
-<a name="08_03"></a>
+<a id="08_03"></a>
 ## 08_03 · Laplacian operator
 
 Code: [`08_03_laplacian_edges`](../../08_edge_detection/08_03_laplacian_edges/main.cpp)
@@ -182,7 +182,7 @@ The sign is a convention: with a positive center you compute −∇²f, and the 
 3. Mark the zero crossings: pixels with a neighbor of opposite sign and a difference larger than a threshold. How does the map change with that threshold?
 4. Try `ksize = 3` and `ksize = 5`. Does the result look like smoothing first?
 
-<a name="08_04"></a>
+<a id="08_04"></a>
 ## 08_04 · Contour extraction
 
 Code: [`08_04_contour_extraction`](../../08_edge_detection/08_04_contour_extraction/main.cpp)
@@ -244,7 +244,7 @@ Index −1 asks for all contours, and `maxLevel = 1` together with the hierarchy
 3. Walk through `hierarchy` and count the contours with and without a parent. Does it fit the idea that each closed stroke gives two?
 4. Replace `cv::CHAIN_APPROX_SIMPLE` with `cv::CHAIN_APPROX_NONE` and add up the points of all contours in both cases. How much does the compression save?
 
-<a name="08_05"></a>
+<a id="08_05"></a>
 ## 08_05 · Chain code
 
 Code: [`08_05_chain_code`](../../08_edge_detection/08_05_chain_code/main.cpp)

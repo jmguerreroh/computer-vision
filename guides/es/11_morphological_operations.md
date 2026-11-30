@@ -17,7 +17,7 @@ Casi todos los ejemplos son interactivos: abren una ventana con barras deslizant
 | [11_07](#11_07) | Quita con un black-hat la iluminación desigual de una página antes de umbralizarla | *Top-hat: separar el objeto de su iluminación* |
 | [11_08](#11_08) | Separa monedas que se tocan con la transformada de distancia y el watershed | *Segmentación watershed* |
 
-<a name="11_01"></a>
+<a id="11_01"></a>
 ## 11_01 · Dilatación y erosión
 
 Código: [`11_01_erode_dilate`](../../11_morphological_operations/11_01_erode_dilate/main.cpp)
@@ -89,7 +89,7 @@ if (morph_operator == 0) {
 3. Ejecútalo sobre `../../data/fruits.jpg` con una dilatación grande. ¿Aparecen en los bordes de las frutas colores que no estaban en la imagen?
 4. Pasa a la erosión `cv::BORDER_CONSTANT` con `cv::Scalar(0)` como borde. ¿Qué le pasa al marco de la imagen a medida que crece el EE?
 
-<a name="11_02"></a>
+<a id="11_02"></a>
 ## 11_02 · Operaciones compuestas
 
 Código: [`11_02_morphology_ex`](../../11_morphological_operations/11_02_morphology_ex/main.cpp)
@@ -151,7 +151,7 @@ cv::morphologyEx(app.src, app.dst, OPERATIONS[morph_operator], element);
 3. Ejecútalo sobre `../../data/page_uneven.png` con el black-hat y un EE grande. ¿Qué queda del texto? ¿Y de la sombra?
 4. Aplica una apertura y después un cierre con el mismo EE, y compáralo con hacerlo en el orden inverso. ¿Dan lo mismo?
 
-<a name="11_03"></a>
+<a id="11_03"></a>
 ## 11_03 · Contornos morfológicos
 
 Código: [`11_03_morphological_contours`](../../11_morphological_operations/11_03_morphological_contours/main.cpp)
@@ -209,7 +209,7 @@ Aquí ninguna resta satura, porque la dilatación nunca es menor que el original
 3. Binariza la imagen con `cv::threshold` antes de operar y repite la cuenta anterior. ¿Cambia la respuesta?
 4. Ejecútalo sobre `../../data/building_facade.png` con el gradiente y compáralo con el módulo del gradiente de Sobel del capítulo 8. ¿En qué se parecen?
 
-<a name="11_04"></a>
+<a id="11_04"></a>
 ## 11_04 · Transformada Hit-or-Miss
 
 Código: [`11_04_hit_or_miss`](../../11_morphological_operations/11_04_hit_or_miss/main.cpp)
@@ -285,7 +285,7 @@ El giro lo hace `cv::warpAffine` con `cv::INTER_NEAREST` (capítulo 7). Cualquie
 3. Cambia el centro de la máscara por un 0 (indiferente). ¿Qué coincidencias nuevas aparecen?
 4. Diseña una máscara que detecte los extremos de una línea de un píxel de grosor y pruébala sobre el esqueleto de [11_05](#11_05).
 
-<a name="11_05"></a>
+<a id="11_05"></a>
 ## 11_05 · Esqueleto por adelgazamiento
 
 Código: [`11_05_skeletonization`](../../11_morphological_operations/11_05_skeletonization/main.cpp)
@@ -341,7 +341,7 @@ La comparación es `cv::absdiff` entre los dos esqueletos seguida de `cv::countN
 3. Llama a `zhangSuenThinning(skeleton_manual, true)` para ver el esqueleto formándose iteración a iteración. ¿Desde dónde empieza a adelgazar?
 4. Ejecuta el programa varias veces y anota los tiempos. ¿Cuánto varían? ¿Qué harías para medirlos de forma más fiable?
 
-<a name="11_06"></a>
+<a id="11_06"></a>
 ## 11_06 · Rellenado con `cv::floodFill`
 
 Código: [`11_06_flood_fill`](../../11_morphological_operations/11_06_flood_fill/main.cpp)
@@ -432,7 +432,7 @@ Con la máscara activada, antes de cada llamada el ejemplo rebaja a 128 lo que y
 3. Activa la máscara con `m`, rellena una región y haz clic al lado. ¿Dónde se detiene el segundo relleno?
 4. Cambia el ejemplo para que use `cv::FLOODFILL_MASK_ONLY` y cuente regiones sin pintar la imagen. ¿Qué tendrías que hacer para etiquetar así todas las regiones de la imagen, como `cv::connectedComponents`?
 
-<a name="11_07"></a>
+<a id="11_07"></a>
 ## 11_07 · Top-hat e iluminación desigual
 
 Código: [`11_07_tophat_illumination`](../../11_morphological_operations/11_07_tophat_illumination/main.cpp)
@@ -498,7 +498,7 @@ El porcentaje marcado es `cv::countNonZero` de la binaria dividido por el númer
 3. Pon *Op* en 1 (top-hat). ¿Qué marca Otsu ahora? ¿Qué hay de claro sobre fondo oscuro en esta página?
 4. Ejecútalo sobre `../../data/coins.png`, que tiene una iluminación uniforme. ¿Mejora el black-hat el umbral directo, o lo empeora?
 
-<a name="11_08"></a>
+<a id="11_08"></a>
 ## 11_08 · Distancia y watershed
 
 Código: [`11_08_distance_watershed`](../../11_morphological_operations/11_08_distance_watershed/main.cpp)
