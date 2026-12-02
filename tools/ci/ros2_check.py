@@ -112,15 +112,14 @@ def step_slam(root, report, args):
         return
     report.add('slam', 'get_strataslam.sh', 'PASS', '%.0f s' % secs)
 
-    # 2. One run. StrataSLAM 0.3.0 ends its launch with exit code 1 after the
-    # map is saved (a second Shutdown, see the guide), so the exit code alone
-    # does not tell; the saved map does.
+    # 2. One run: since StrataSLAM 0.4.0 the launch ends with exit code 0, and
+    # the saved map has to be there.
     env = ros_env(root)
     env['ROS_DOMAIN_ID'] = str(args.domain)
     code, out, secs = run(['ros2', 'launch', 'slam_demo', 'slam_demo.launch.py',
                            'odometry:=wheels', 'rate:=4'], cwd=root, env=env, timeout=900)
     maps = sorted(glob.glob(os.path.join(root, SLAM_DIR, 'maps', '*', 'global_cloud.pcd')))
-    if code not in (0, 1) or 'save_map:' not in out or not maps:
+    if code != 0 or 'save_map:' not in out or not maps:
         report.add('slam', 'slam_demo.launch.py odometry:=wheels rate:=4', 'FAIL', out)
         return
     report.add('slam', 'slam_demo.launch.py odometry:=wheels rate:=4', 'PASS', '%.0f s' % secs)

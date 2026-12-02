@@ -446,14 +446,14 @@ It can also blind the camera for a while (`blackout_duration:=`) and switch loop
 Requirements:
 
 - `robot_localization`, which the `rosdep install` of *Before you start* installs (or `sudo apt install ros-${ROS_DISTRO}-robot-localization`).
-- StrataSLAM (Apache-2.0), version 0.3.0 or later: the package starts it with StrataSLAM's own launch file and its `use_sim_time` argument, which arrived in that version. It is not in the ROS 2 distributions, so it is built from its sources.
+- StrataSLAM (Apache-2.0), version 0.4.0 or later: the package starts it with StrataSLAM's own launch file and its `use_sim_time` argument, which arrived in 0.3.0, and 0.4.0 is the first whose launch file shuts down cleanly when another one includes it, as here. It is not in the ROS 2 distributions, so it is built from its sources.
 - The simulated recording, which StrataSLAM itself exports.
 
 The last two are prepared, once, by the script `19_vision_ros2/slam_demo/get_strataslam.sh`, which leaves everything inside this repository, next to the package:
 
 | Folder | What it holds | Who fills it |
 |---|---|---|
-| `19_vision_ros2/strataslam/` | StrataSLAM v0.3.0's sources (about 6 MB; built, about 90 MB more, in `build/` and `install/`) | the script |
+| `19_vision_ros2/strataslam/` | StrataSLAM v0.4.0's sources (about 6 MB; built, about 90 MB more, in `build/` and `install/`) | the script |
 | `19_vision_ros2/slam_demo/data/` | the recording (`bag/`, about 570 MB), the robot's true trajectory (`trajectory.tum`) and the simulator's visual vocabulary (`vocab.bin`) | the script |
 | `19_vision_ros2/slam_demo/maps/` | one map per run, in a folder named after the date and time (about 18 MB each) | `slam_demo.launch.py`, at the end of each run |
 
@@ -472,7 +472,7 @@ strataslam eval $(ls -dt 19_vision_ros2/slam_demo/maps/*/ | head -1) --gt 19_vis
 
 The script takes four steps and skips those already done, so it is safe to run again:
 
-1. Clones StrataSLAM v0.3.0 into `19_vision_ros2/strataslam`.
+1. Clones StrataSLAM v0.4.0 into `19_vision_ros2/strataslam`.
 2. Installs its dependencies: first StrataSLAM's, with the `scripts/install_deps.sh ros` that StrataSLAM itself ships (`rosdep` does not know all of them), and then the chapter's, with the same `rosdep install` as *Before you start*. It asks for the `sudo` password.
 3. Builds StrataSLAM and `slam_demo` with `colcon`.
 4. Exports the simulated recording (scenario S14, 97 s) to `19_vision_ros2/slam_demo/data`.
@@ -483,7 +483,7 @@ If `ros2 pkg prefix strataslam_ros` answers `Package not found`, that terminal i
 
 The launch file looks for the recording and the maps folder in the package, in `19_vision_ros2/slam_demo`, wherever it is started from, and prints both paths when it starts. `data:=` and `maps:=` give it others, for instance a recording already exported somewhere else.
 
-The launch file ends on its own when the recording ends. StrataSLAM then saves the map in `19_vision_ros2/slam_demo/maps/<date>_<time>/` and prints that folder, on a line that starts with `save_map:`. With StrataSLAM 0.3.0, that line is followed by `[ERROR] [launch]: Caught exception in launch (...): Cannot shutdown a ROS adapter that is not running`, and `ros2 launch` exits with code 1. It is a bug in the shutdown of StrataSLAM's launch file, which tries to stop twice, not in the mapping: the map is already saved and `strataslam eval` works the same.
+The launch file ends on its own when the recording ends. StrataSLAM then saves the map in `19_vision_ros2/slam_demo/maps/<date>_<time>/` and prints that folder, on a line that starts with `save_map:`.
 
 **Seeing it.** While the map is being built, add `rviz:=true`:
 
@@ -565,16 +565,16 @@ Measured with the commands above (`rate:=4`):
 | any `odometry:=`, no blackout | 0.018 m | 1 |
 | any `odometry:=`, no blackout, `loop_closure:=false` | 0.038 m | 1 |
 | `odometry:=none blackout_duration:=1.9` | 0.018 m | 1 |
-| `odometry:=none blackout_duration:=3` | 0.090 m | 2, joined by loop closures |
-| `odometry:=none blackout_duration:=10` | 0.067 m | 2, joined by loop closures |
+| `odometry:=none blackout_duration:=3` | 0.098 m | 2, joined by loop closures |
+| `odometry:=none blackout_duration:=10` | 0.061 m | 2, joined by loop closures |
 | `odometry:=none blackout_duration:=10 loop_closure:=false` | 4.7 m | 2, never joined |
-| `odometry:=wheels blackout_duration:=10` | 0.023 m | 1 |
-| `odometry:=ekf blackout_duration:=10` | 0.021 m | 1 |
+| `odometry:=wheels blackout_duration:=10` | 0.019 m | 1 |
+| `odometry:=ekf blackout_duration:=10` | 0.019 m | 1 |
 
 - **While the camera sees, the prior does not matter.** The wheels only predict where the next frame will be, and the camera corrects it at once. The difference with and without loop closure is that of figure *vo_bucle* in chapter 15.
-- **During a blackout, it is all that matters.** With the camera alone, a blackout of two seconds or more (`multifloor.tracking_loss_timeout`) makes the log say `tracking lost: new session` when the images come back, and the map goes on in a second piece that starts from scratch, tied to the first only by a "bridge" whose uncertainty grows with the blind time. What joins the two pieces are the loop closures at the end of the loop, when the robot comes back to the starting area: with a 3 or a 10 second blackout the map ends up whole and the ATE stays in centimeters. Without the vocabulary (`loop_closure:=false`) nothing joins them, the second piece stays where the bridge left it, and the ATE jumps to meters. With the wheels, or the filter, the pose is carried through the ten seconds, no session is opened, and the map stays whole without needing any closure. It is the blind stretch of figure *flow_fusion* in chapter 16, on a complete system.
+- **During a blackout, it is all that matters.** With the camera alone, a blackout of more than two seconds (`multifloor.tracking_loss_timeout`) makes the log say `tracking lost: new session` when the images come back, and the map goes on in a second piece that starts from scratch, tied to the first only by a "bridge" whose uncertainty grows with the blind time. What joins the two pieces are the loop closures at the end of the loop, when the robot comes back to the starting area: with a 3 or a 10 second blackout the map ends up whole and the ATE stays in centimeters. Without the vocabulary (`loop_closure:=false`) nothing joins them, the second piece stays where the bridge left it, and the ATE jumps to meters. With the wheels, or the filter, the pose is carried through the ten seconds, no session is opened, and the map stays whole without needing any closure. It is the blind stretch of figure *flow_fusion* in chapter 16, on a complete system.
 - **One level.** The profiles use `multifloor.mode: planar`: without an IMU or a barometer, StrataSLAM cannot tell a lost camera from a ride in a lift, and in its default mode it would file the second piece as a new floor 3 m above.
-- Playback is live, so two identical runs are not identical: now and then a run accepts a loop closure or two fewer (0.023 m instead of 0.018 m). Compare differences larger than that.
+- Playback is live, so two identical runs are not identical: now and then a run accepts a loop closure or two fewer (0.023 m instead of 0.018 m). Compare differences larger than that. After a blackout without wheels the difference can be larger: if StrataSLAM takes a while to declare tracking lost, the new session starts already past the next corner and the ATE rises (0.41 m with the vocabulary and 8.1 m without it, in 3 of 12 runs of the ten-second blackout).
 
 ### How it works
 
@@ -590,7 +590,7 @@ Measured with the commands above (`rate:=4`):
 
 ### Things to try
 
-1. Try other blackout lengths (`blackout_duration:=1`, `1.9`, `2`, `3`, `10`) with `odometry:=none`. From what length does a new session open (`multifloor.tracking_loss_timeout`, see *What can be changed, and where*)? Repeat the ten-second blackout with `loop_closure:=false`: what was joining the two pieces before?
+1. Try other blackout lengths (`blackout_duration:=1`, `2`, `2.1`, `3`, `10`) with `odometry:=none`. From what length does a new session open (`multifloor.tracking_loss_timeout`, see *What can be changed, and where*)? Repeat the ten-second blackout with `loop_closure:=false`: what was joining the two pieces before?
 2. Change `multifloor.mode` to `floors` in `19_vision_ros2/slam_demo/profiles/camera.yaml` and repeat the ten-second blackout. Open the map with `view_map.launch.py`: where is the second piece, and why?
 3. With `odometry:=ekf` and the blackout, declare the gyroscope perfect (`gyro_sigma:=0.0001`) or useless (`gyro_sigma:=1.0`), and do the same with `wheel_sigma_w`. Does the ATE change by more than the run-to-run noise? Why might ten seconds be too short for it to show?
 4. Record `/odometry/filtered` during a blackout run (`ros2 bag record`) and plot it against `19_vision_ros2/slam_demo/data/trajectory.tum`, with honest and with wrong sigmas.

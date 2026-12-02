@@ -1,7 +1,7 @@
 #!/bin/bash
 # Prepares everything slam_demo needs, inside this repository and only once:
 #
-#   19_vision_ros2/strataslam/       StrataSLAM v0.3.0, cloned from GitHub
+#   19_vision_ros2/strataslam/       StrataSLAM v0.4.0, cloned from GitHub
 #   19_vision_ros2/slam_demo/data/   the simulated recording (scenario S14, 97 s,
 #                                    about 570 MB), its true trajectory and the
 #                                    visual vocabulary of the simulator
@@ -24,7 +24,7 @@
 
 set -e
 
-STRATASLAM_VERSION=v0.3.0
+STRATASLAM_VERSION=v0.4.0
 SCENARIO=S14
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)

@@ -446,14 +446,14 @@ También puede dejar ciega la cámara durante un rato (`blackout_duration:=`) y 
 Requisitos:
 
 - `robot_localization`, que instala el `rosdep install` de *Antes de empezar* (o `sudo apt install ros-${ROS_DISTRO}-robot-localization`).
-- StrataSLAM (Apache-2.0), versión 0.3.0 o posterior: el paquete lo arranca con el lanzador del propio StrataSLAM y su argumento `use_sim_time`, que llegó en esa versión. No está en las distribuciones de ROS 2, así que se compila a partir de sus fuentes.
+- StrataSLAM (Apache-2.0), versión 0.4.0 o posterior: el paquete lo arranca con el lanzador del propio StrataSLAM y su argumento `use_sim_time`, que llegó en la 0.3.0, y la 0.4.0 es la primera cuyo lanzador se cierra limpiamente cuando lo incluye otro, como aquí. No está en las distribuciones de ROS 2, así que se compila a partir de sus fuentes.
 - La grabación del simulador, que exporta el propio StrataSLAM.
 
 Las dos últimas las prepara, una sola vez, el script `19_vision_ros2/slam_demo/get_strataslam.sh`, y lo deja todo dentro de este repositorio, junto al paquete:
 
 | Carpeta | Qué contiene | Quién la llena |
 |---|---|---|
-| `19_vision_ros2/strataslam/` | las fuentes de StrataSLAM v0.3.0 (unos 6 MB; compiladas ocupan unos 90 MB más, en `build/` e `install/`) | el script |
+| `19_vision_ros2/strataslam/` | las fuentes de StrataSLAM v0.4.0 (unos 6 MB; compiladas ocupan unos 90 MB más, en `build/` e `install/`) | el script |
 | `19_vision_ros2/slam_demo/data/` | la grabación (`bag/`, unos 570 MB), la trayectoria real del robot (`trajectory.tum`) y el vocabulario visual del simulador (`vocab.bin`) | el script |
 | `19_vision_ros2/slam_demo/maps/` | un mapa por ejecución, en una carpeta con la fecha y la hora (unos 18 MB cada una) | `slam_demo.launch.py`, al acabar cada ejecución |
 
@@ -472,7 +472,7 @@ strataslam eval $(ls -dt 19_vision_ros2/slam_demo/maps/*/ | head -1) --gt 19_vis
 
 El script da cuatro pasos y se salta los que ya estén hechos, así que se puede repetir sin miedo:
 
-1. Clona StrataSLAM v0.3.0 en `19_vision_ros2/strataslam`.
+1. Clona StrataSLAM v0.4.0 en `19_vision_ros2/strataslam`.
 2. Instala sus dependencias: primero las de StrataSLAM, con el `scripts/install_deps.sh ros` que trae el propio StrataSLAM (`rosdep` no las conoce todas), y después las del capítulo, con el mismo `rosdep install` de *Antes de empezar*. Pide la contraseña de `sudo`.
 3. Compila StrataSLAM y `slam_demo` con `colcon`.
 4. Exporta la grabación del simulador (escenario S14, 97 s) a `19_vision_ros2/slam_demo/data`.
@@ -483,7 +483,7 @@ Si `ros2 pkg prefix strataslam_ros` responde `Package not found`, a esa terminal
 
 El lanzador busca la grabación y la carpeta de los mapas en el paquete, en `19_vision_ros2/slam_demo`, se arranque desde donde se arranque, y escribe las dos rutas al empezar. Con `data:=` y `maps:=` se le dan otras, por ejemplo una grabación ya exportada en otro sitio.
 
-El lanzador termina solo cuando acaba la grabación. StrataSLAM guarda entonces el mapa en `19_vision_ros2/slam_demo/maps/<fecha>_<hora>/` e imprime esa carpeta, en una línea que empieza por `save_map:`. Con StrataSLAM 0.3.0, después de esa línea aparece `[ERROR] [launch]: Caught exception in launch (...): Cannot shutdown a ROS adapter that is not running`, y `ros2 launch` sale con código 1. Es un fallo del cierre del lanzador de StrataSLAM, que intenta pararse dos veces, no del mapeado: el mapa ya está guardado y `strataslam eval` funciona igual.
+El lanzador termina solo cuando acaba la grabación. StrataSLAM guarda entonces el mapa en `19_vision_ros2/slam_demo/maps/<fecha>_<hora>/` e imprime esa carpeta, en una línea que empieza por `save_map:`.
 
 **Verlo.** Mientras se construye el mapa, se añade `rviz:=true`:
 
@@ -565,16 +565,16 @@ Medido con los comandos anteriores (`rate:=4`):
 | cualquier `odometry:=`, sin apagón | 0,018 m | 1 |
 | cualquier `odometry:=`, sin apagón, `loop_closure:=false` | 0,038 m | 1 |
 | `odometry:=none blackout_duration:=1.9` | 0,018 m | 1 |
-| `odometry:=none blackout_duration:=3` | 0,090 m | 2, unidas por cierres de bucle |
-| `odometry:=none blackout_duration:=10` | 0,067 m | 2, unidas por cierres de bucle |
+| `odometry:=none blackout_duration:=3` | 0,098 m | 2, unidas por cierres de bucle |
+| `odometry:=none blackout_duration:=10` | 0,061 m | 2, unidas por cierres de bucle |
 | `odometry:=none blackout_duration:=10 loop_closure:=false` | 4,7 m | 2, nunca unidas |
-| `odometry:=wheels blackout_duration:=10` | 0,023 m | 1 |
-| `odometry:=ekf blackout_duration:=10` | 0,021 m | 1 |
+| `odometry:=wheels blackout_duration:=10` | 0,019 m | 1 |
+| `odometry:=ekf blackout_duration:=10` | 0,019 m | 1 |
 
 - **Mientras la cámara ve, la predicción da igual.** Las ruedas solo predicen dónde estará el siguiente fotograma, y la cámara lo corrige enseguida. La diferencia con y sin cierre de bucle es la de la figura *vo_bucle* del capítulo 15.
-- **Durante un apagón, es lo único que importa.** Con la cámara sola, un apagón de dos segundos o más (`multifloor.tracking_loss_timeout`) hace que el registro diga `tracking lost: new session` cuando vuelven las imágenes, y el mapa sigue en un segundo trozo que empieza de cero, atado al primero solo por un «puente» cuya incertidumbre crece con el tiempo a ciegas. Lo que une los dos trozos son los cierres de bucle del final de la vuelta, cuando el robot vuelve a la zona de salida: con 3 o con 10 segundos de apagón el mapa acaba entero y el ATE se queda en centímetros. Sin el vocabulario (`loop_closure:=false`) nada los une, el segundo trozo se queda donde lo dejó el puente y el ATE salta a metros. Con las ruedas, o con el filtro, la pose atraviesa los diez segundos, no se abre ninguna sesión y el mapa queda entero sin necesidad de cierres. Es el tramo a ciegas de la figura *flow_fusion* del capítulo 16, sobre un sistema completo.
+- **Durante un apagón, es lo único que importa.** Con la cámara sola, un apagón de más de dos segundos (`multifloor.tracking_loss_timeout`) hace que el registro diga `tracking lost: new session` cuando vuelven las imágenes, y el mapa sigue en un segundo trozo que empieza de cero, atado al primero solo por un «puente» cuya incertidumbre crece con el tiempo a ciegas. Lo que une los dos trozos son los cierres de bucle del final de la vuelta, cuando el robot vuelve a la zona de salida: con 3 o con 10 segundos de apagón el mapa acaba entero y el ATE se queda en centímetros. Sin el vocabulario (`loop_closure:=false`) nada los une, el segundo trozo se queda donde lo dejó el puente y el ATE salta a metros. Con las ruedas, o con el filtro, la pose atraviesa los diez segundos, no se abre ninguna sesión y el mapa queda entero sin necesidad de cierres. Es el tramo a ciegas de la figura *flow_fusion* del capítulo 16, sobre un sistema completo.
 - **Un solo nivel.** Los perfiles usan `multifloor.mode: planar`: sin IMU ni barómetro, StrataSLAM no puede distinguir una cámara perdida de un viaje en ascensor, y en su modo por defecto archivaría el segundo trozo como una planta nueva, 3 m más arriba.
-- La reproducción es en vivo, así que dos ejecuciones idénticas no son idénticas: de vez en cuando una acepta un cierre de bucle o dos menos (0,023 m en lugar de 0,018 m). Compara diferencias mayores que esa.
+- La reproducción es en vivo, así que dos ejecuciones idénticas no son idénticas: de vez en cuando una acepta un cierre de bucle o dos menos (0,023 m en lugar de 0,018 m). Compara diferencias mayores que esa. Tras un apagón sin ruedas la diferencia puede ser mayor: si StrataSLAM tarda en dar el seguimiento por perdido, la sesión nueva empieza ya pasada la esquina siguiente y el ATE sube (0,41 m con el vocabulario y 8,1 m sin él, en 3 de 12 ejecuciones del apagón de diez segundos).
 
 ### Cómo funciona
 
@@ -590,7 +590,7 @@ Medido con los comandos anteriores (`rate:=4`):
 
 ### Para probar
 
-1. Prueba otras duraciones del apagón (`blackout_duration:=1`, `1.9`, `2`, `3`, `10`) con `odometry:=none`. ¿A partir de qué duración se abre una sesión nueva (`multifloor.tracking_loss_timeout`, ver *Qué se puede cambiar y dónde*)? Repite el apagón de diez segundos con `loop_closure:=false`: ¿qué unía antes los dos trozos?
+1. Prueba otras duraciones del apagón (`blackout_duration:=1`, `2`, `2.1`, `3`, `10`) con `odometry:=none`. ¿A partir de qué duración se abre una sesión nueva (`multifloor.tracking_loss_timeout`, ver *Qué se puede cambiar y dónde*)? Repite el apagón de diez segundos con `loop_closure:=false`: ¿qué unía antes los dos trozos?
 2. Cambia `multifloor.mode` a `floors` en `19_vision_ros2/slam_demo/profiles/camera.yaml` y repite el apagón de diez segundos. Abre el mapa con `view_map.launch.py`: ¿dónde está el segundo trozo, y por qué?
 3. Con `odometry:=ekf` y el apagón, declara el giróscopo perfecto (`gyro_sigma:=0.0001`) o inútil (`gyro_sigma:=1.0`), y haz lo mismo con `wheel_sigma_w`. ¿Cambia el ATE más que el ruido entre ejecuciones? ¿Por qué podrían ser diez segundos demasiado poco para que se note?
 4. Graba `/odometry/filtered` durante una ejecución con apagón (`ros2 bag record`) y dibújala frente a `19_vision_ros2/slam_demo/data/trajectory.tum`, con sigmas honestas y con sigmas equivocadas.
