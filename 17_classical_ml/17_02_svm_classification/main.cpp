@@ -210,9 +210,10 @@ int main(int argc, char ** argv)
   // samples as a matrix (one row per support vector, one column per feature).
   // They are drawn as gray rings to distinguish them from regular points.
   //
-  // With C=0.1 (soft margin) many points in the overlap zone will become
-  // support vectors because the solver needs them to describe the boundary
-  // under the relaxed constraints.
+  // With C=0.1 (soft margin) only 11 of the 200 samples end up as support
+  // vectors, 9 of them in the overlap zone: the ones that lie on the margin
+  // or violate it. Every other sample could be moved without changing the
+  // boundary.
   //-------------------------------------------------------------------------
   thickness = 2;  // Hollow circle (outline only) to overlay on top of points
   cv::Mat sv = svm->getUncompressedSupportVectors();

@@ -18,10 +18,11 @@
  *    untouched, except during blackout_duration seconds from blackout_start
  *    (counted from the first image), when it drops them all.
  *
- * The simulator publishes every covariance as zero, which a filter reads as
- * "this sensor never makes a mistake". The covariance is the R of the Kalman
- * filter, so here it is a parameter: setting it wrong on purpose is one of the
- * exercises.
+ * The simulator publishes the wheel pose with a zero covariance, which a filter
+ * reads as "this sensor never makes a mistake", and the gyroscope with the
+ * covariance of its noise only, not of its bias. The covariance is the R of the
+ * Kalman filter, so here it is a parameter: setting it wrong on purpose is one
+ * of the exercises.
  */
 
 #ifndef SLAM_DEMO__SENSOR_PREP_HPP_

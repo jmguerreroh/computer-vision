@@ -176,6 +176,7 @@ Percent of bad pixels after filtering:  16.6
 Y con `--algorithm=sgbm --no-downscale`, un MSE de 14,066 antes y 8,5091 después, un 14,2 % y un 14,5 % de píxeles malos, y 0,51 s de emparejamiento.
 
 - **SGBM es mejor que BM y más lento.** Su mapa crudo tiene un MSE de 15,5 frente a 21,3, a cambio de unas tres veces más tiempo de emparejamiento. Los tiempos dependen de la máquina.
+- **El mapa «crudo» no lleva comprobación izquierda-derecha.** `cv::ximgproc::createDisparityWLSFilter` desactiva en el emparejador que recibe la comprobación izquierda-derecha y el filtro de motas (pone `disp12MaxDiff` a 1000000 y `speckleWindowSize` a 0), porque el filtro construye su propia confianza a partir de los dos mapas; las ramas sin confianza los desactivan a mano. Por eso el mapa crudo de este ejemplo cubre más y tiene más errores grandes que los del libro, que sí hacen la comprobación.
 - **El WLS baja el MSE, pero no el porcentaje de píxeles malos.** El MSE lo dominan los errores grandes, que el filtro corrige al propagar la disparidad de las zonas fiables a las dudosas. El porcentaje cuenta cuántos píxeles pasan de un umbral, y ese no mejora: incluso sube unas décimas.
 - **La resolución completa mejora algo más**, con siete veces más tiempo de emparejamiento. Por eso el ejemplo reduce las vistas a la mitad por defecto.
 

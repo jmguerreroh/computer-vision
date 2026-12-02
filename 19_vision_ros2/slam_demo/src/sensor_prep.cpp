@@ -55,9 +55,13 @@ void set_diagonal(std::array<double, 9> & cov, double a)
 SensorPrep::SensorPrep()
 : Node("sensor_prep")
 {
-  // Defaults: the error to expect from each sensor of the simulator, not the
-  // noise of a single reading (the wheels also have a 1 % scale error, the
-  // gyroscope a bias of about 0.002 rad/s).
+  // Defaults: somewhat above the noise the simulator puts on each reading, to
+  // leave room for what the filter does not model. The simulated wheels scale
+  // each 50 ms step by a random factor (1 % sigma, so it averages out over a
+  // run) and turn it by a random 0.0005 rad (0.01 rad/s of noise on the turn
+  // rate); the gyroscope has 0.0024 rad/s of noise and a constant bias drawn
+  // with a 0.002 rad/s sigma (-0.0005 rad/s about z in the S14 recording that
+  // get_strataslam.sh exports), which the filter does not model.
   wheel_sigma_v_ = declare_parameter("wheel_sigma_v", 0.02);   // m/s
   wheel_sigma_w_ = declare_parameter("wheel_sigma_w", 0.02);   // rad/s
   gyro_sigma_ = declare_parameter("gyro_sigma", 0.005);        // rad/s

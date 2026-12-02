@@ -176,6 +176,7 @@ Percent of bad pixels after filtering:  16.6
 And with `--algorithm=sgbm --no-downscale`, an MSE of 14.066 before and 8.5091 after, 14.2 % and 14.5 % of bad pixels, and 0.51 s of matching.
 
 - **SGBM is better than BM, and slower.** Its raw map has an MSE of 15.5 against 21.3, for about three times the matching time. The times depend on the machine.
+- **The "raw" map has no left-right check.** `cv::ximgproc::createDisparityWLSFilter` turns off the left-right check and the speckle filter in the matcher it receives (it sets `disp12MaxDiff` to 1000000 and `speckleWindowSize` to 0), because the filter builds its own confidence from the two maps; the branches without confidence turn them off by hand. That is why the raw map of this example covers more and has more large errors than the maps in the book, which do run the check.
 - **WLS lowers the MSE, but not the percentage of bad pixels.** The MSE is dominated by the large errors, which the filter corrects by spreading the disparity of the reliable areas into the doubtful ones. The percentage counts how many pixels exceed a threshold, and that one does not improve: it even goes up a few tenths.
 - **Full resolution improves a little more**, with seven times the matching time. That is why the example halves the views by default.
 

@@ -500,7 +500,7 @@ ros2 launch slam_demo view_map.launch.py                     # el último de 19_
 ros2 launch slam_demo view_map.launch.py map:=19_vision_ros2/slam_demo/maps/<carpeta>
 ```
 
-`pcd_to_pointcloud` (de `pcl_ros`) publica el `global_cloud.pcd` del mapa en `/cloud_pcd`, y RViz2 lo muestra con `config/saved_map.rviz`. Tras un apagón de diez segundos sin odometría, el segundo trozo del mapa queda sobre el primero, girado y desplazado: las paredes salen dos veces.
+`pcd_to_pointcloud` (de `pcl_ros`) publica el `global_cloud.pcd` del mapa en `/cloud_pcd`, y RViz2 lo muestra con `config/saved_map.rviz`. Tras un apagón de diez segundos sin odometría y con `loop_closure:=false`, el segundo trozo del mapa empieza donde acabó el primero, unos 10 m por detrás de donde está de verdad el robot (lo que anduvo a ciegas), y las paredes que cruzan esa dirección salen dos veces. Con el cierre de bucle, los dos trozos acaban unidos y el mapa sale bien.
 
 Sin pantalla (una máquina remota), RViz2 no puede abrirse, pero los números de `strataslam eval` son los mismos.
 
@@ -564,13 +564,15 @@ Medido con los comandos anteriores (`rate:=4`):
 |---|---|---|
 | cualquier `odometry:=`, sin apagón | 0,018 m | 1 |
 | cualquier `odometry:=`, sin apagón, `loop_closure:=false` | 0,038 m | 1 |
-| `odometry:=none blackout_duration:=3` | 0,47 m | 2, unidas por cierres de bucle |
-| `odometry:=none blackout_duration:=10` | 4,7 m | 2, nunca unidas |
-| `odometry:=wheels blackout_duration:=10` | 0,019 m | 1 |
-| `odometry:=ekf blackout_duration:=10` | 0,020 m | 1 |
+| `odometry:=none blackout_duration:=1.9` | 0,018 m | 1 |
+| `odometry:=none blackout_duration:=3` | 0,090 m | 2, unidas por cierres de bucle |
+| `odometry:=none blackout_duration:=10` | 0,067 m | 2, unidas por cierres de bucle |
+| `odometry:=none blackout_duration:=10 loop_closure:=false` | 4,7 m | 2, nunca unidas |
+| `odometry:=wheels blackout_duration:=10` | 0,023 m | 1 |
+| `odometry:=ekf blackout_duration:=10` | 0,021 m | 1 |
 
 - **Mientras la cámara ve, la predicción da igual.** Las ruedas solo predicen dónde estará el siguiente fotograma, y la cámara lo corrige enseguida. La diferencia con y sin cierre de bucle es la de la figura *vo_bucle* del capítulo 15.
-- **Durante un apagón, es lo único que importa.** Con la cámara sola, el registro dice `tracking lost: new session` cuando vuelven las imágenes, y el mapa sigue en un segundo trozo que empieza de cero. Tras tres segundos, los cierres de bucle del final de la vuelta encuentran de nuevo el primer trozo y atan los dos (0,47 m: lo que se anduvo a ciegas se pierde). Tras diez, no se acepta ninguno, los dos trozos siguen separados y el ATE salta a metros. Con las ruedas, o con el filtro, la pose atraviesa los diez segundos y el mapa queda entero. Es el tramo a ciegas de la figura *flow_fusion* del capítulo 16, sobre un sistema completo.
+- **Durante un apagón, es lo único que importa.** Con la cámara sola, un apagón de dos segundos o más (`multifloor.tracking_loss_timeout`) hace que el registro diga `tracking lost: new session` cuando vuelven las imágenes, y el mapa sigue en un segundo trozo que empieza de cero, atado al primero solo por un «puente» cuya incertidumbre crece con el tiempo a ciegas. Lo que une los dos trozos son los cierres de bucle del final de la vuelta, cuando el robot vuelve a la zona de salida: con 3 o con 10 segundos de apagón el mapa acaba entero y el ATE se queda en centímetros. Sin el vocabulario (`loop_closure:=false`) nada los une, el segundo trozo se queda donde lo dejó el puente y el ATE salta a metros. Con las ruedas, o con el filtro, la pose atraviesa los diez segundos, no se abre ninguna sesión y el mapa queda entero sin necesidad de cierres. Es el tramo a ciegas de la figura *flow_fusion* del capítulo 16, sobre un sistema completo.
 - **Un solo nivel.** Los perfiles usan `multifloor.mode: planar`: sin IMU ni barómetro, StrataSLAM no puede distinguir una cámara perdida de un viaje en ascensor, y en su modo por defecto archivaría el segundo trozo como una planta nueva, 3 m más arriba.
 - La reproducción es en vivo, así que dos ejecuciones idénticas no son idénticas: de vez en cuando una acepta un cierre de bucle o dos menos (0,023 m en lugar de 0,018 m). Compara diferencias mayores que esa.
 
@@ -578,7 +580,7 @@ Medido con los comandos anteriores (`rate:=4`):
 
 - `sensor_prep` se coloca entre la grabación y los demás nodos (el lanzador reproduce la grabación con sus tópicos bajo `/raw`):
   - El simulador da las ruedas solo como pose. Un controlador real de la base da también la velocidad, que es lo que fusiona `robot_localization`, así que el nodo deriva la pose para obtener `v` y `ω`.
-  - El simulador declara todas las covarianzas como cero, lo que un filtro de Kalman lee como «este sensor no se equivoca nunca». El nodo rellena la covarianza de las ruedas y del giróscopo a partir de los parámetros `wheel_sigma_v`, `wheel_sigma_w` y `gyro_sigma`: es la `R` de cada sensor.
+  - El simulador declara la covarianza de la pose de las ruedas como cero, lo que un filtro de Kalman lee como «este sensor no se equivoca nunca», y en el giróscopo declara solo su ruido (0,0024 rad/s), no su sesgo. El nodo rellena la covarianza de las ruedas y del giróscopo a partir de los parámetros `wheel_sigma_v`, `wheel_sigma_w` y `gyro_sigma`: es la `R` de cada sensor.
   - Los tópicos de la cámara pasan por suscripciones genéricas, sin deserializarlos, y se descartan durante el apagón.
 - `config/ekf.yaml` es el listado del libro con dos sensores. No hay `odom1`: la cámara va a StrataSLAM, que recibe la salida del filtro. Volver a meter su odometría visual en el filtro contaría la cámara dos veces.
 - `config/slam_demo.rviz` y `config/saved_map.rviz` son las dos vistas de RViz2, y `launch/view_map.launch.py` muestra un mapa guardado.
@@ -588,7 +590,7 @@ Medido con los comandos anteriores (`rate:=4`):
 
 ### Para probar
 
-1. Prueba otras duraciones del apagón (`blackout_duration:=1`, `3`, `5`, `7`) con `odometry:=none`. ¿A partir de qué duración se abre una sesión nueva (`multifloor.tracking_loss_timeout`, ver *Qué se puede cambiar y dónde*), y a partir de cuál ya no se unen los dos trozos?
+1. Prueba otras duraciones del apagón (`blackout_duration:=1`, `1.9`, `2`, `3`, `10`) con `odometry:=none`. ¿A partir de qué duración se abre una sesión nueva (`multifloor.tracking_loss_timeout`, ver *Qué se puede cambiar y dónde*)? Repite el apagón de diez segundos con `loop_closure:=false`: ¿qué unía antes los dos trozos?
 2. Cambia `multifloor.mode` a `floors` en `19_vision_ros2/slam_demo/profiles/camera.yaml` y repite el apagón de diez segundos. Abre el mapa con `view_map.launch.py`: ¿dónde está el segundo trozo, y por qué?
 3. Con `odometry:=ekf` y el apagón, declara el giróscopo perfecto (`gyro_sigma:=0.0001`) o inútil (`gyro_sigma:=1.0`), y haz lo mismo con `wheel_sigma_w`. ¿Cambia el ATE más que el ruido entre ejecuciones? ¿Por qué podrían ser diez segundos demasiado poco para que se note?
 4. Graba `/odometry/filtered` durante una ejecución con apagón (`ros2 bag record`) y dibújala frente a `19_vision_ros2/slam_demo/data/trajectory.tum`, con sigmas honestas y con sigmas equivocadas.
