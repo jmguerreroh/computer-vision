@@ -39,11 +39,12 @@ COPY autopilot.cpp /opt/autopilot/
 RUN cd /opt/autopilot && \
     CXX="g++ -std=c++17 -O2 -Wall -Wextra -shared -fPIC" && \
     LIB=/usr/lib/x86_64-linux-gnu && \
-    $CXX -o libautopilot.so autopilot.cpp $(pkg-config --cflags opencv4) -lX11 -ldl && \
+    $CXX -o libautopilot.so autopilot.cpp $(pkg-config --cflags opencv4) \
+      -lopencv_imgcodecs -lopencv_core -lX11 -ldl && \
     $CXX -DAUTOPILOT_PCL -o libautopilot_pcl.so autopilot.cpp \
       $(pkg-config --cflags opencv4) -I/usr/include/eigen3 \
       -I$(ls -d /usr/include/pcl-* | head -1) -I$(ls -d /usr/include/vtk-* | head -1) \
-      -lpcl_visualization -lpcl_common \
-      $(ls $LIB/libvtkCommonCore-*.so $LIB/libvtkRenderingCore-*.so) -lX11 -ldl
+      -lpcl_visualization -lpcl_common -lopencv_imgcodecs -lopencv_core \
+      $(ls $LIB/libvtkCommonCore-*.so $LIB/libvtkCommonDataModel-*.so $LIB/libvtkCommonMath-*.so $LIB/libvtkRenderingCore-*.so) -lX11 -ldl
 
 RUN git config --global --add safe.directory '*'

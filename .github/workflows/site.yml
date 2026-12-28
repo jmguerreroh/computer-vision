@@ -1,7 +1,13 @@
 # Builds the website from the lab guides and publishes it on GitHub Pages,
-# https://jmguerreroh.github.io/computer-vision/. It runs whenever the guides or
-# the site's own files change, so the site always shows the guides as they are
-# on master. tools/site/build_site.py builds the same site locally.
+# https://jmguerreroh.github.io/computer-vision/, whenever something it shows
+# changes: the guides, the examples, their data or the site itself.
+#
+#   captures  runs the examples and saves what each one shows, on Ubuntu 24.04,
+#             the release whose results the book and the guides give. Kept in the
+#             cache until an example, its data or the autopilot changes, so
+#             editing a guide does not run them again.
+#   build     builds the site and checks that every demo gives, pixel by
+#             pixel, what its C++ example gives; if not, nothing is published.
 #
 # Needs Pages enabled with "GitHub Actions" as its source (Settings -> Pages).
 
@@ -13,6 +19,10 @@ on:
     paths:
       - 'guides/**'
       - 'tools/site/**'
+      - 'tools/ci/**'
+      - '[01][0-9]_*/**'
+      - 'data/**'
+      - 'CMakeLists.txt'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 
@@ -26,19 +36,72 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  captures:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: captures
+          key: captures-${{ hashFiles('[01][0-9]_*/**', 'data/**', 'CMakeLists.txt', 'tools/ci/Dockerfile', 'tools/ci/autopilot.cpp', 'tools/ci/run_examples.py') }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: tools/ci
+          file: tools/ci/Dockerfile
+          build-args: UBUNTU=24.04
+          tags: vision-ci:24.04
+          load: true
+          cache-from: type=gha,scope=ubuntu-24.04
+
+      - name: Run the examples and save what they show
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p captures
+          docker run --rm --init -v "$PWD":/src:ro -v "$PWD/captures":/captures \
+            vision-ci:24.04 xvfb-run -a -s "-screen 0 1920x1080x24" \
+            python3 /src/tools/ci/run_examples.py --src /src --work /work \
+              --steps build,run --cwd bin --capture /captures
+          sudo chown -R "$(id -u):$(id -g)" captures
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: captures
+          retention-days: 7
+
+  build:
+    needs: captures
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: captures
+          path: captures
       - name: Install the site generator
-        run: pip install -r tools/site/requirements.txt
+        run: pip install -r tools/site/requirements.txt playwright==1.66.1
       - name: Build the site from the guides
         env:
           NO_MKDOCS_2_WARNING: '1'
-        run: python tools/site/build_site.py
+        run: python tools/site/build_site.py --captures captures
+      - name: Check the demos against the C++ examples
+        run: |
+          python -m http.server 8931 --bind 127.0.0.1 -d tools/site/_build/site > /dev/null 2>&1 &
+          sleep 2
+          python tools/site/check_demos.py --captures captures
       - uses: actions/upload-pages-artifact@v3
         with:
           path: tools/site/_build/site

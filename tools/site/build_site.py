@@ -31,6 +31,10 @@ chosen among its concepts.
 """
 
 import argparse
+import concurrent.futures
+import glob
+import html
+import json
 import os
 import re
 import shutil
@@ -38,7 +42,8 @@ import struct
 import subprocess
 import sys
 
-from PIL import Image
+import cv2
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -62,6 +67,8 @@ TEXT = {
                 'every example, what output to expect, how it works and what to try next.',
         'guides': 'Lab guides', 'code': 'Code', 'github': 'See the code on GitHub',
         'start': 'Start with chapter 2', 'demo': 'Try it here',
+        'windows': 'What it shows', 'ros2_windows': 'What goes in and what comes out', 'scene': 'Its clouds in 3D',
+        'ros2_scene': 'Its result in 3D',
     },
     'es': {
         'chapter': 'Capítulo', 'example': 'ejemplo', 'examples': 'ejemplos',
@@ -72,12 +79,41 @@ TEXT = {
                 'probar después.',
         'guides': 'Guiones de prácticas', 'code': 'Código', 'github': 'Ver el código en GitHub',
         'start': 'Empezar por el capítulo 2', 'demo': 'Pruébalo aquí',
+        'windows': 'Lo que muestra',
+        'ros2_windows': 'Lo que entra y lo que sale', 'scene': 'Sus nubes en 3D',
+        'ros2_scene': 'Su resultado en 3D',
     },
 }
 
 # The examples with an interactive demo, drawn by theme/demos.js
-DEMOS = {'08_02': 'canny', '10_01': 'threshold', '11_01': 'morphology',
-         '15_04': 'icp', '15_07': 'head'}
+DEMOS = {
+    '02_01': 'lens',
+    '04_01': 'points', '04_04': 'gamma', '04_05': 'smoothing', '05_01': 'equalization',
+    '07_01': 'affine', '07_02': 'perspective', '08_01': 'sobel', '08_02': 'canny',
+    '08_03': 'laplacian', '08_04': 'contours', '09_01': 'lines', '09_02': 'circles',
+    '10_01': 'threshold', '10_02': 'components', '10_03': 'color', '11_01': 'morphology',
+    '11_02': 'compound', '11_03': 'outline', '11_07': 'illumination', '12_03': 'hull',
+    '13_01': 'harris', '13_02': 'shitomasi', '13_04': 'orb', '15_04': 'icp', '15_07': 'head',
+    '17_01': 'knn',
+}
+
+# Windows captured once and versioned in tools/site/static/, in the format of
+# --capture: 15_14 needs a 350 MB sequence that is not in the repository.
+STATIC = os.path.join(HERE, 'static')
+
+# The packages of chapter 19, which do not run when the site is built: they show
+# the images of their guides and what make_ros2_data.py prepared.
+ROS2_WINDOWS = {
+    'opencv_demo': [('fruits', '/color/image'), ('fruits_grey', '/image_processed')],
+    'transport_demo': [('fruits', '/color/image'), ('fruits_grey', '/image_processed')],
+    'sync_demo': [('left', 'Left Image'), ('right', 'Right Image')],
+    'launch_demo': [('color', '/color/image · TUM RGB-D, CC BY 4.0'),
+                    ('depth', '/stereo/depth · TUM RGB-D, CC BY 4.0')],
+}
+ROS2_SCENES = {'launch_demo': 'ros2/frame.json', 'pcl_demo': 'ros2/frame.json',
+               'slam_demo': 'ros2/map.json'}
+
+CAPTURED = {}             # filled by write_captures(): what each example shows
 
 LINK = re.compile(r'\]\(([^)\s]+)\)')
 NAV_LINE = re.compile(r'^\s*(\[[^\]]+\]\((\.\./(en|es)/[^)]*|README\.md)\)\s*(·\s*)?)+$')
@@ -104,17 +140,40 @@ def repo_link(target, lang):
     return target
 
 
+def extras(example, lang):
+    """What the site adds to an example, between its summary and its first section."""
+    t, out = TEXT[lang], []
+    # Raw HTML is not rewritten by MkDocs: the way to the assets is spelled out
+    assets = '../' * ((lang != 'en') + (PAGE_SUFFIX == '/')) + 'assets/'
+    if example in DEMOS:
+        out += [f'### {t["demo"]}', f'<div class="cv-demo" data-demo="{DEMOS[example]}"></div>']
+    captured = CAPTURED.get(example, {'windows': [], 'views': []})
+    if captured['views'] and example not in DEMOS:
+        out += [f'### {t["scene"]}',
+                f'<div class="cv-demo" data-demo="scene" data-scene="scenes/{example}.json"></div>']
+    if example in ROS2_SCENES:
+        out += [f'### {t["ros2_scene"]}',
+                f'<div class="cv-demo" data-demo="scene" data-scene="{ROS2_SCENES[example]}"></div>']
+    if example in ROS2_WINDOWS:
+        windows = [(f'ros2/{name}.webp', title, 640, 480) for name, title in ROS2_WINDOWS[example]]
+        out += [f'### {t["ros2_windows"]}',
+                gallery(windows).replace('{assets}captures/', assets + 'demos/')]
+    if captured['windows']:
+        out += [f'### {t["windows"]}', gallery(captured['windows']).replace('{assets}', assets)]
+    return ''.join(part + '\n\n' for part in out)
+
+
 def adapt(text, lang, name):
     t = TEXT[lang]
     lines = text.split('\n')
     out = []
-    demo = None              # of the example being read, until its first section
+    example = None           # the one being read, until its first section
     i = 0
     while i < len(lines):
         line = lines[i]
-        if demo and line.startswith('### '):
-            out.append(f'### {t["demo"]}\n\n<div class="cv-demo" data-demo="{demo}"></div>\n')
-            demo = None
+        if example and line.startswith('### '):
+            out.append(extras(example, lang))
+            example = None
         # The line of links to the other language and to the index, and the rule
         # that announces the same line at the end of the page
         if NAV_LINE.match(line):
@@ -137,7 +196,7 @@ def adapt(text, lang, name):
         if a and i + 1 < len(lines) and lines[i + 1].startswith('## '):
             heading = lines[i + 1][3:]
             label, sep, title = heading.partition(' · ')
-            demo = DEMOS.get(label)
+            example = label
             if sep:
                 out.append(f'## {title} {{#{a.group(1)} .example data-ex="{label}"}}')
             else:
@@ -218,26 +277,188 @@ def pcd_points(path):
     return body[:12 * int(re.search(rb'\nPOINTS (\d+)', header).group(1))]
 
 
+def salt_and_pepper(image, amount):
+    """The noise of 04_05, with the generator cv::RNG(12345) of the example."""
+    noisy, state = image.copy(), 12345
+    rows, cols = image.shape[:2]
+
+    def uniform(limit):
+        nonlocal state
+        state = (state & 0xFFFFFFFF) * 4164903690 + (state >> 32) & 0xFFFFFFFFFFFFFFFF
+        return (state & 0xFFFFFFFF) % limit
+
+    for i in range(int(amount * rows * cols)):
+        y = uniform(rows)
+        noisy[y, uniform(cols)] = 255 if i % 2 == 0 else 0
+    return noisy
+
+
+def write_webp(path, image, quality=101):
+    """Lossless by default: a demo must start from the pixels the example reads."""
+    if not cv2.imwrite(path, image, [cv2.IMWRITE_WEBP_QUALITY, quality]):
+        raise SystemExit(f'cannot write {path}')
+
+
 def write_demo_data():
-    """What the demos load: the examples' own images and clouds, from data/."""
+    """What the demos load: the images and clouds of the examples, from data/."""
     data, out = os.path.join(ROOT, 'data'), os.path.join(DOCS, 'assets', 'demos')
     os.makedirs(out, exist_ok=True)
-    for name in ('building_facade.png', 'coins.png'):
-        image = Image.open(os.path.join(data, name)).convert('L')
-        image = image.resize((image.width // 2, image.height // 2), Image.Resampling.BOX)
-        image.save(os.path.join(out, name), optimize=True)
-    shutil.copy(os.path.join(data, 'horse.png'), out)
+    # NAME: in color; NAME_read: as cv::IMREAD_GRAYSCALE gives it; NAME_cvt:
+    # through cv::cvtColor. The last two differ by one level in many pixels,
+    # and each example uses one of them.
+    wanted = set(re.findall(r"image: '([\w]+)\.webp'", open(os.path.join(HERE, 'theme', 'demos.js')).read()))
+
+    def convert(name):
+        stem, _, kind = name.rpartition('_')
+        if kind not in ('read', 'cvt', 'noisy'):
+            stem, kind = name, ''
+        source = next(p for p in (os.path.join(data, stem + e) for e in ('.png', '.jpg'))
+                      if os.path.exists(p))
+        image = cv2.imread(source, cv2.IMREAD_GRAYSCALE if kind == 'read' else cv2.IMREAD_COLOR)
+        if kind == 'cvt':
+            image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        elif kind == 'noisy':
+            image = salt_and_pepper(image, 0.05)
+        write_webp(os.path.join(out, name + '.webp'), image)
+
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        list(pool.map(convert, sorted(wanted)))
     for name in ('parasaurolophus_source', 'parasaurolophus_target'):
         values = ply_points(os.path.join(data, name + '.ply'))
         with open(os.path.join(out, name + '.bin'), 'wb') as f:
             f.write(struct.pack(f'<{len(values)}f', *values))
     with open(os.path.join(out, 'head.bin'), 'wb') as f:
         f.write(pcd_points(os.path.join(data, 'pcl_data', 'head.pcd')))
+    ros2 = os.path.join(HERE, 'ros2')
+    shutil.copytree(ros2, os.path.join(out, 'ros2'))
+    # What the image nodes receive and publish with the commands of their guides
+    fruits = cv2.imread(os.path.join(data, 'fruits.jpg'))
+    for name, image in (('fruits', fruits), ('fruits_grey', cv2.cvtColor(fruits, cv2.COLOR_BGR2GRAY)),
+                        ('left', cv2.imread(os.path.join(data, 'aloeL.jpg'))),
+                        ('right', cv2.imread(os.path.join(data, 'aloeR.jpg')))):
+        write_webp(os.path.join(out, 'ros2', name + '.webp'), image, 88)
 
 
-def build_docs():
+# --- What the examples show, captured by tools/ci/run_examples.py --capture -------
+
+# The seven demos of 15_08, by the option that starts each one
+VIEWS_15_08 = {
+    's': ('-s · plain cloud', '-s · nube simple'),
+    'r': ('-r · colors of the points', '-r · colores de los puntos'),
+    'c': ('-c · one custom color', '-c · un color elegido'),
+    'n': ('-n · with normals', '-n · con normales'),
+    'a': ('-a · with shapes', '-a · con figuras'),
+    'v': ('-v · two viewports', '-v · dos ventanas'),
+    'i': ('-i · interactive', '-i · interactivo'),
+}
+MAX_POINTS = 120000       # of a 3D view; larger clouds are thinned at random
+
+
+def ply_cloud(path):
+    """The points and colors of an ASCII or binary PLY with x y z and red green blue."""
+    raw = open(path, 'rb').read()
+    header, _, body = raw.partition(b'end_header\n')
+    lines = header.decode().split('\n')
+    count = next(int(l.split()[2]) for l in lines if l.startswith('element vertex'))
+    kinds = {'float': '<f4', 'double': '<f8', 'uchar': 'u1', 'int': '<i4'}
+    fields = [(l.split()[2], kinds[l.split()[1]]) for l in lines if l.startswith('property')]
+    if 'format ascii 1.0' in lines:
+        table = np.fromstring(body, sep=' ', count=count * len(fields)).reshape(count, len(fields))
+        points = {name: table[:, i] for i, (name, _) in enumerate(fields)}
+    else:
+        points = np.frombuffer(body, np.dtype(fields), count)
+    return (np.stack([points[a] for a in 'xyz'], 1),
+            np.stack([points[c] for c in ('red', 'green', 'blue')], 1))
+
+
+def view_clouds(folder):
+    """[(name, points, colors)] of one captured run."""
+    clouds = []
+    listing = os.path.join(folder, 'clouds.tsv')
+    if os.path.exists(listing):
+        for line in open(listing).read().splitlines():
+            name, count, title = line.split('\t')
+            raw, n = open(os.path.join(folder, name), 'rb').read(), int(count)
+            clouds.append((title, np.frombuffer(raw, '<f4', 3 * n).reshape(-1, 3),
+                           np.frombuffer(raw, 'u1', 3 * n, 12 * n).reshape(-1, 3)))
+    if os.path.exists(os.path.join(folder, 'cloud.ply')):
+        clouds.append(('cloud.ply', *ply_cloud(os.path.join(folder, 'cloud.ply'))))
+    clean = []
+    for title, xyz, rgb in clouds:
+        good = np.isfinite(xyz).all(axis=1)
+        if good.any():
+            clean.append((title, xyz[good], rgb[good]))
+    return clean
+
+
+def write_captures(captures):
+    """Copies the captured windows and 3D views; {example: {'windows', 'scene'}}."""
+    out = os.path.join(DOCS, 'assets', 'captures')
+    scenes = os.path.join(DOCS, 'assets', 'demos', 'scenes')
+    os.makedirs(out)
+    os.makedirs(scenes)
+    found, rng = {}, np.random.default_rng(0)
+    for folder in sorted(glob.glob(os.path.join(captures, '*')) + glob.glob(os.path.join(STATIC, '*'))):
+        run = os.path.basename(folder)
+        example = run[:5]
+        entry = found.setdefault(example, {'windows': [], 'views': []})
+        listing = os.path.join(folder, 'windows.tsv')
+        for line in open(listing).read().splitlines() if os.path.exists(listing) else []:
+            number, title = line.split('\t', 1)
+            image = cv2.imread(os.path.join(folder, number + '.png'))
+            if image is None or min(image.shape[:2]) < 8 or image.max() == image.min():
+                continue                      # a window with only sliders, or empty
+            name = f'{run}_{number}.webp'
+            write_webp(os.path.join(out, name), image, 88)
+            entry['windows'].append((name, title, image.shape[1], image.shape[0]))
+        option = run.rpartition('_')[2] if example == '15_08' else ''
+        name, name_es = VIEWS_15_08.get(option, ('', ''))
+        view = {'name': name, 'name_es': name_es, 'clouds': []}
+        clouds = view_clouds(folder)
+        total = sum(len(c[1]) for c in clouds)
+        for i, (title, xyz, rgb) in enumerate(clouds):
+            if total > MAX_POINTS:
+                pick = rng.choice(len(xyz), max(1, len(xyz) * MAX_POINTS // total), replace=False)
+                xyz, rgb = xyz[pick], rgb[pick]
+            name = f'{run}_{i}.bin'
+            with open(os.path.join(scenes, name), 'wb') as f:
+                f.write(xyz.astype('<f4').tobytes() + rgb.astype('u1').tobytes())
+            view['clouds'].append({'file': 'scenes/' + name, 'count': len(xyz), 'name': title})
+        if clouds:
+            entry['views'].append(view)
+    # 15_05 and 15_06 have no visualizer: the cloud one writes and the other reads
+    lines = open(os.path.join(ROOT, 'data', 'pcl_data', 'test_pcd.pcd')).read().split('\n')
+    xyz = np.array([l.split() for l in lines[lines.index('DATA ascii') + 1:] if l], float)
+    with open(os.path.join(scenes, 'test_pcd.bin'), 'wb') as f:
+        f.write(xyz.astype('<f4').tobytes() + np.tile([255, 48, 71], (len(xyz), 1)).astype('u1').tobytes())
+    for example in ('15_05', '15_06'):
+        found.setdefault(example, {'windows': [], 'views': []})['views'] = [{'name': '', 'clouds': [
+            {'file': 'scenes/test_pcd.bin', 'count': len(xyz), 'name': 'test_pcd.pcd'}]}]
+    for example, entry in found.items():
+        if entry['views']:
+            with open(os.path.join(scenes, example + '.json'), 'w') as f:
+                json.dump({'up': [0, -1, 0], 'view': [0.3, -0.3, -1], 'views': entry['views']}, f)
+    return found
+
+
+def gallery(windows):
+    figures = ''.join(
+        f'<figure><a href="{{assets}}captures/{name}"><img src="{{assets}}captures/{name}" '
+        f'loading="lazy" alt="{html.escape(title)}"></a>'
+        f'<figcaption>{html.escape(title)}</figcaption></figure>'
+        for name, title, w, h in windows)
+    return f'<div class="cv-gallery{" one" if len(windows) == 1 else ""}">{figures}</div>'
+
+
+def build_docs(captures):
     if os.path.exists(DOCS):
         shutil.rmtree(DOCS)
+    write_assets()
+    write_demo_data()
+    if captures:
+        CAPTURED.update(write_captures(captures))
+    else:
+        print('No captures: the pages go without the windows of the examples (see --captures)')
     for lang in LANGS:
         src, dst = os.path.join(GUIDES, lang), os.path.join(DOCS, lang)
         os.makedirs(dst)
@@ -252,18 +473,18 @@ def build_docs():
                 out, page = adapt(text, lang, name), name
             with open(os.path.join(dst, page), 'w', encoding='utf-8') as f:
                 f.write(out)
-            placed += re.findall(r'data-demo="([^"]+)"', out)
+            placed += re.findall(r'data-demo="(?!scene)([^"]+)"', out)
         # An example renumbered in the guides would lose its demo in silence
         if sorted(placed) != sorted(DEMOS.values()):
             raise SystemExit(f'guides/{lang}: demos placed {sorted(placed)}, '
                              f'expected {sorted(DEMOS.values())}')
-    write_assets()
-    write_demo_data()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0].strip())
     parser.add_argument('--serve', action='store_true', help='serve the site on localhost:8000')
+    parser.add_argument('--captures', metavar='DIR',
+                        help='windows and clouds saved by tools/ci/run_examples.py --capture')
     parser.add_argument('--docs-only', action='store_true', help='write _build/docs and stop')
     parser.add_argument('--preview', metavar='DIR',
                         help='build into DIR with links to .html files, to open the site '
@@ -279,7 +500,7 @@ def main():
         with open(config, 'w') as f:
             f.write(f'INHERIT: mkdocs.yml\nuse_directory_urls: false\n'
                     f'site_dir: {os.path.abspath(args.preview)}\n')
-    build_docs()
+    build_docs(args.captures)
     if args.docs_only:
         return 0
     cmd = [sys.executable, '-m', 'mkdocs', 'serve' if args.serve else 'build', '-f', config]

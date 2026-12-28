@@ -170,3 +170,34 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .cv-controls :disabled { opacity: 0.35; }
 .md-typeset .cv-status { margin: 0.5rem 0 0; font-weight: 600; font-size: 0.8rem; }
 .md-typeset .cv-note { margin: 0.4rem 0 0; color: var(--cv-grey); font-size: 0.72rem; }
+
+.md-typeset .cv-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0.5rem 0 0; font-size: 0.74rem; }
+.md-typeset .cv-legend label { display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+.md-typeset .cv-legend input { accent-color: var(--cv-red); }
+.md-typeset .cv-legend i { width: 0.8em; height: 0.8em; border: 1px solid var(--cv-grey); }
+.cv-corners { position: relative; }
+.cv-corners svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.cv-corners polygon { fill: rgba(203, 0, 23, 0.12); stroke: var(--cv-red); stroke-width: 2; }
+.cv-corners circle { fill: var(--cv-red); stroke: #ffffff; stroke-width: 2; cursor: grab; }
+
+/* --- What each example shows: its own windows -------------------------------- */
+
+.md-typeset .cv-gallery { display: grid; gap: 0.8rem; margin: 1em 0 1.6em; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+.md-typeset .cv-gallery.one { grid-template-columns: minmax(0, 1fr); }
+.md-typeset .cv-gallery figure { margin: 0; width: auto; max-width: none; border: 1px solid var(--cv-grey-light); display: grid; grid-template-rows: 1fr auto; }
+.md-typeset .cv-gallery a { display: grid; place-items: center; background: var(--cv-black); }
+.md-typeset .cv-gallery img { display: block; max-height: 26rem; width: auto; max-width: 100%; }
+.md-typeset .cv-gallery figcaption { margin: 0; padding: 0.35em 0.6em; max-width: none; font-style: normal; font-size: 0.7rem; text-align: left; color: var(--cv-grey); }
+
+.md-typeset .cv-lens p { margin: 0.6rem 0 0.25rem; font-size: 0.78rem; }
+.cv-range { position: relative; height: 1rem; background: var(--cv-ground); border: 1px solid var(--cv-grey-light); }
+.cv-range b { position: absolute; top: 0; bottom: 0; background: var(--cv-red); }
+.cv-range i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--cv-black); }
+
+/* --- Phones: nothing wider than the screen ----------------------------------- */
+
+.md-typeset code, .md-typeset .cv-legend label { overflow-wrap: anywhere; }
+@media (max-width: 44.9em) {
+  .md-typeset h2.example { flex-wrap: wrap; gap: 0 1rem; overflow-wrap: anywhere; }
+  .md-typeset h2.example::after { margin-left: 0; }
+}

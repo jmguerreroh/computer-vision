@@ -57,6 +57,17 @@ RUN_ARGS = {
     '15_08_pcl_advanced_visualizer': [['-s'], ['-c'], ['-r'], ['-n'], ['-a'], ['-v'], ['-i']],
 }
 
+# With --capture, what the user of an interactive example does before leaving
+# (AUTOPILOT_SCRIPT, see autopilot.cpp): the four clicks of its guide in 11_06,
+# and two groups of points and a training in the classifiers.
+POINTS = ('0 120,110 170,180 90,240 210,130 150,300 250,210 300,120 '
+          '1 430,330 500,260 380,390 540,370 460,420 330,300 400,200 r')
+CAPTURE_SCRIPTS = {
+    '11_06_flood_fill': '256,240 100,100 400,350 50,450',
+    '17_01_knn_classification': POINTS,
+    '17_05_classifier_comparison': POINTS,
+}
+
 # Runs that need another example to have run first: they go in a second pass.
 # 15_03 with the calibration 14_03 writes, on a pair of the same rig.
 LINKED_RUNS = [
@@ -324,7 +335,23 @@ def run_example(root, binary, argv, cwd, args):
     env = dict(os.environ,
                LD_PRELOAD=AUTOPILOT_PCL if needs_pcl_autopilot(path) else AUTOPILOT,
                OPENCV_SAMPLES_DATA_PATH=os.path.join(root, 'data') + '/')
-    return run([path] + argv, cwd=cwd, timeout=args.timeout, env=env)
+    if args.capture:
+        # One folder per run: 15_08 has seven, told apart by their option
+        folder = os.path.join(args.capture, '_'.join([binary] + [a.strip('-') for a in argv
+                                                                 if a.startswith('-')]))
+        shutil.rmtree(folder, ignore_errors=True)
+        os.makedirs(folder)
+        env['AUTOPILOT_CAPTURE_DIR'] = folder
+        if binary in CAPTURE_SCRIPTS:
+            env['AUTOPILOT_SCRIPT'] = CAPTURE_SCRIPTS[binary]
+    result = run([path] + argv, cwd=cwd, timeout=args.timeout, env=env)
+    if args.capture:
+        with open(os.path.join(folder, 'output.txt'), 'w') as f:
+            f.write(result[1])
+    if args.capture and binary == '15_03_stereo_to_pointcloud':
+        # Its result is a file, not a window
+        shutil.copy(os.path.join(cwd, 'cloud.ply'), folder)
+    return result
 
 
 def verdict(binary, code, out, cv_version):
@@ -442,6 +469,8 @@ def main():
     parser.add_argument('--jobs', type=int, default=available_cpus(), help='parallel compilations')
     parser.add_argument('--run-jobs', type=int, default=max(1, available_cpus() // 2),
                         help='parallel example runs')
+    parser.add_argument('--capture', metavar='DIR',
+                        help='save the windows of each example in DIR, for the website')
     parser.add_argument('--require-models', action='store_true',
                         help='fail, instead of skip, when a chapter 18 model was not generated')
     parser.add_argument('--title', default='Examples', help='title of the summary')
