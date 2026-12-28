@@ -368,7 +368,7 @@ On every turn, `cv::waitKey(1000 / static_cast<int>(fps))` waits for as long as 
 ### Things to try
 
 1. Save `frame` instead of `hsv` to `output.avi`. Does the original video show now?
-2. Run it on `../../data/Megamind.avi`. What frame rate does it report, and how many milliseconds does `cv::waitKey` wait on every turn?
+2. Run it on `../../data/vtest.avi`. What frame rate does it report, and how many milliseconds does `cv::waitKey` wait on every turn?
 3. Change the wait to `cv::waitKey(1)`. How fast does the video play now, and what does that depend on?
 4. Save the video in gray: convert each frame with `cv::COLOR_BGR2GRAY` and open the `cv::VideoWriter` with `isColor = false`. What happens if you leave `isColor` as `true`?
 

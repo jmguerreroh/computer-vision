@@ -361,14 +361,14 @@ Pone a competir dos de las familias de seguidores del libro sobre el mismo objet
 ```bash
 cmake --build vision_examples/build --target 16_06_object_tracking   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./16_06_object_tracking                          # Megamind.avi, con la caja de la cara
+./16_06_object_tracking                          # vtest.avi, con la caja de una persona
 ./16_06_object_tracking --select                 # el objeto se elige con el ratón
 ./16_06_object_tracking mi_video.mp4 --select    # cualquier vídeo
 ```
 
 `cv::TrackerCSRT` está en el módulo `tracking` de `opencv_contrib`, que en Ubuntu instala el paquete `libopencv-contrib-dev`. Sin él, el ejemplo no compila.
 
-El vídeo por omisión es `Megamind.avi`, no el de la plaza. El ejemplo salta los 20 primeros fotogramas (el vídeo empieza con un fundido), toma la caja en el fotograma 20 y sigue hasta el 97, porque en el 98 hay un corte de plano: 77 fotogramas. Esos límites valen para cualquier vídeo, y la caja por omisión, `[120 x 130 from (255, 200)]`, solo tiene sentido en este, así que con otro vídeo hay que usar `--select`. Con esa opción se abre antes la ventana *Select the object and press ENTER*: se arrastra el ratón y se confirma con `ENTER` o la barra espaciadora. Una región de menos de 5 píxeles de lado acaba con `Error: invalid region`.
+El vídeo por omisión es `vtest.avi`, no el de la plaza: el de la plaza es gris, y sin matiz CamShift no tiene nada que aprender. El ejemplo salta los 400 primeros fotogramas, toma la caja en el fotograma 400 y sigue hasta el 490: 90 fotogramas. Esos límites valen para cualquier vídeo, así que uno de menos de 401 fotogramas no sirve sin cambiar `START_FRAME`, y la caja por omisión, `[30 x 86 from (272, 200)]`, solo tiene sentido en este: con otro vídeo hay que usar `--select`. Con esa opción se abre antes la ventana *Select the object and press ENTER*: se arrastra el ratón y se confirma con `ENTER` o la barra espaciadora. Una región de menos de 5 píxeles de lado acaba con `Error: invalid region`.
 
 Durante el seguimiento hay dos ventanas: *CamShift (green) vs CSRT (red)*, con el rectángulo girado de CamShift en verde y la caja de CSRT en rojo, y *CamShift back-projection*, el mapa sobre el que trabaja CamShift. `q` o `ESC` paran antes de tiempo. Al acabar, el resumen se escribe en la consola y el programa espera una tecla.
 
@@ -376,20 +376,20 @@ Durante el seguimiento hay dos ventanas: *CamShift (green) vs CSRT (red)*, con e
 
 ```
 === Tracking: CamShift vs CSRT ===
-Video: ../../data/Megamind.avi
-Initial box: [120 x 130 from (255, 200)] at frame 20
+Video: ../../data/vtest.avi
+Initial box: [30 x 86 from (272, 200)] at frame 400
 Press 'q' or ESC to stop early
 
-Frames tracked: 77
-CamShift: 1.06685 ms/frame
-CSRT:     33.5141 ms/frame  (31.4142x slower)
+Frames tracked: 90
+CamShift: 0.405821 ms/frame
+CSRT:     9.71065 ms/frame  (23.9284x slower)
 CSRT reported a loss in 0 frames
-Mean distance between the two centers: 87.6048 px
-CamShift window: 15600 px2 at the start, 224982 px2 at the end (14.4219x)
+Mean distance between the two centers: 88.5502 px
+CamShift window: 2580 px2 at the start, 8519.15 px2 at the end (3.30199x)
 
-CSRT pays an order of magnitude more per frame and stays on the face.
-CamShift is nearly free, but here it grows over everything that shares
-the hue of skin, and the two answers drift apart. Look at the back-
+CSRT pays far more per frame and stays on the person. CamShift is
+nearly free, but its window goes to whatever shares the hue of the
+box: here, the gravel pile next to the person. Look at the back-
 projection window: whatever is bright in it is what CamShift believes
 the object to be. Color is enough only when the color is rare in the
 scene, which is exactly the assumption to check before choosing this
@@ -397,10 +397,10 @@ family of tracker.
 Press any key to exit...
 ```
 
-- **Los tiempos dependen de la máquina, y lo demás no.** En tres ejecuciones seguidas, CamShift tardó entre 1,07 y 1,29 ms por fotograma y CSRT, entre 33,5 y 41,5 ms, unas treinta veces más. La distancia y el área salieron idénticas las tres veces.
-- **La ventana de CamShift crece más de catorce veces**, de 15600 a 224982 píxeles cuadrados, el equivalente a más de la mitad del fotograma de 720 × 528. La ventana de la retroproyección enseña por qué: lo que brilla en ella es lo que CamShift cree que es el objeto, y según el mensaje del propio programa el fondo comparte el matiz de la piel. No es un defecto de la implementación, sino su hipótesis fallando: el color basta cuando el del objeto es raro en la escena, y solo entonces.
-- **CSRT no se da por perdido en ningún fotograma**, y los dos centros están separados 87,6 píxeles de media.
-- **El párrafo final está escrito para el vídeo por omisión.** Se imprime igual con `--select` o con otro vídeo, aunque ya no haya cara.
+- **Los tiempos dependen de la máquina, y lo demás no.** En cuatro ejecuciones, CamShift tardó entre 0,37 y 0,42 ms por fotograma y CSRT, entre 8,9 y 10,8 ms, unas veinticinco veces más. La distancia y el área salieron idénticas las cuatro veces.
+- **CamShift abandona a la persona en menos de diez fotogramas.** Su ventana se desliza hasta el montón de grava que hay detrás, crece de 2580 a 8519 píxeles cuadrados, 3,3 veces, y ya no se mueve de allí. La ventana de la retroproyección enseña por qué: lo que brilla en ella es lo que CamShift cree que es el objeto. Los vaqueros son lo más brillante, pero la caja tenía también tonos cálidos, y esos los comparten la grava y la fachada de ladrillo. No es un defecto de la implementación, sino su hipótesis fallando: el color basta cuando el del objeto es raro en la escena, y solo entonces.
+- **CSRT no se da por perdido en ningún fotograma** y sigue a la persona hasta el final. Los dos centros están separados 88,6 píxeles de media.
+- **El párrafo final está escrito para el vídeo por omisión.** Se imprime igual con `--select` o con otro vídeo, aunque ya no haya grava.
 
 ### Cómo funciona
 
@@ -434,10 +434,10 @@ CSRT tiene la interfaz común de los seguidores de `opencv_contrib`: `cv::Tracke
 
 ### Para probar
 
-1. Ejecútalo con `--select` y elige un objeto de un color que no aparezca en el resto de la escena. ¿Cuánto crece ahora la ventana de CamShift?
+1. Ejecútalo con `--select` y encuadra solo los vaqueros de la misma persona. ¿Cuánto crece ahora la ventana de CamShift, y qué distancia media hay entre los dos centros? ¿Qué ha cambiado en el histograma?
 2. Sube `S_MIN` a 120. ¿Cambia lo que brilla en la retroproyección?
 3. Cambia `cv::CamShift` por `cv::meanShift`, que no cambia el tamaño de la ventana. ¿Cuál es ahora la distancia media entre los dos centros?
-4. Sube `LAST_FRAME` por encima del corte de plano del fotograma 98. ¿Qué hacen las dos cajas después del corte? ¿Lo detecta CSRT?
+4. Sube `LAST_FRAME` a 560: la persona sale del encuadre hacia el fotograma 523. ¿Qué hacen las dos cajas después? ¿Lo detecta CSRT?
 
 <a id="16_07"></a>
 ## 16_07 · Fusión de sensores con un EKF

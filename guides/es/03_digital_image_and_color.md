@@ -368,7 +368,7 @@ En cada vuelta, `cv::waitKey(1000 / static_cast<int>(fps))` espera lo que dura u
 ### Para probar
 
 1. Guarda `frame` en lugar de `hsv` en `output.avi`. ¿Se ve ahora el vídeo original?
-2. Ejecútalo con `../../data/Megamind.avi`. ¿Qué frecuencia declara, y cuántos milisegundos espera `cv::waitKey` en cada vuelta?
+2. Ejecútalo con `../../data/vtest.avi`. ¿Qué frecuencia declara, y cuántos milisegundos espera `cv::waitKey` en cada vuelta?
 3. Cambia la espera por `cv::waitKey(1)`. ¿A qué velocidad se reproduce ahora el vídeo, y de qué depende?
 4. Guarda el vídeo en gris: convierte cada fotograma con `cv::COLOR_BGR2GRAY` y abre el `cv::VideoWriter` con `isColor = false`. ¿Qué ocurre si dejas `isColor` a `true`?
 

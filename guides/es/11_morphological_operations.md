@@ -297,7 +297,7 @@ Implementa a mano el algoritmo de Zhang-Suen y lo compara con el de OpenCV: mide
 ```bash
 cmake --build vision_examples/build --target 11_05_skeletonization   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./11_05_skeletonization                  # star.jpg
+./11_05_skeletonization                  # star.png
 ./11_05_skeletonization mi_silueta.png   # forma clara sobre fondo oscuro
 ```
 
@@ -307,17 +307,17 @@ Necesita el módulo `ximgproc` de `opencv_contrib` (en Ubuntu, el paquete `libop
 
 ```
 === Thinning Comparison ===
-Manual Zhang-Suen: 74 iterations, 74 ms
-OpenCV Zhang-Suen: 376 ms
-Manual is 5.08108x faster than OpenCV
+Manual Zhang-Suen: 93 iterations, 101 ms
+OpenCV Zhang-Suen: 373 ms
+Manual is 3.69307x faster than OpenCV
 Difference (Manual vs OpenCV): 0 pixels
-Difference (Zhang-Suen vs Guo-Hall): 1964 pixels
+Difference (Zhang-Suen vs Guo-Hall): 2353 pixels
 ```
 
 - **La implementación manual coincide píxel a píxel con la de OpenCV**: 0 píxeles de diferencia. Por eso no se abre la ventana de diferencias.
-- **Guo-Hall no es Zhang-Suen.** Las dos dan un esqueleto de un píxel de grosor de la misma imagen, pero difieren en 1964 píxeles: otro juego de condiciones borra otros píxeles en cada pasada.
-- **Los tiempos cambian de una ejecución a otra.** En cuatro ejecuciones seguidas la versión manual tardó entre 74 y 106 ms y la de OpenCV entre 376 y 508 ms (con OpenCV 4.6). Que la versión a mano gane aquí no es una regla: la conclusión fiable es la de la diferencia, no la del tiempo.
-- **74 iteraciones** son 74 pares de subpasadas, hasta que un par completo ya no borra nada.
+- **Guo-Hall no es Zhang-Suen.** Las dos dan un esqueleto de un píxel de grosor de la misma imagen, pero difieren en 2353 píxeles: otro juego de condiciones borra otros píxeles en cada pasada.
+- **Los tiempos cambian de una ejecución a otra.** En cuatro ejecuciones la versión manual tardó entre 93 y 111 ms y la de OpenCV entre 356 y 411 ms (con OpenCV 4.6). Que la versión a mano gane aquí no es una regla, y con OpenCV 4.10, el de Ubuntu 26.04, gana la de OpenCV (44 ms frente a 98): la conclusión fiable es la de la diferencia, no la del tiempo.
+- **93 iteraciones** son 93 pares de subpasadas, hasta que un par completo ya no borra nada.
 
 ### Cómo funciona
 

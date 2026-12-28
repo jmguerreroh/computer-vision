@@ -360,14 +360,14 @@ Pits two of the families of trackers of the book against each other on the same 
 ```bash
 cmake --build vision_examples/build --target 16_06_object_tracking   # or: make, in the example folder
 cd vision_examples/bin
-./16_06_object_tracking                          # Megamind.avi, with the box on the face
+./16_06_object_tracking                          # vtest.avi, with the box on a person
 ./16_06_object_tracking --select                 # the object is picked with the mouse
 ./16_06_object_tracking my_video.mp4 --select    # any video
 ```
 
 `cv::TrackerCSRT` lives in the `tracking` module of `opencv_contrib`, which on Ubuntu comes with the `libopencv-contrib-dev` package. Without it, the example does not build.
 
-The default video is `Megamind.avi`, not the town-square one. The example skips the first 20 frames (the video starts with a fade-in), takes the box at frame 20 and goes on up to frame 97, because there is a scene cut at 98: 77 frames. Those limits apply to any video, and the default box, `[120 x 130 from (255, 200)]`, only makes sense on this one, so with another video `--select` is needed. With that option the window *Select the object and press ENTER* opens first: drag the mouse and confirm with `ENTER` or the space bar. A region with a side under 5 pixels ends with `Error: invalid region`.
+The default video is `vtest.avi`, not the town-square one: the town square is gray, and without hue CamShift has nothing to learn. The example skips the first 400 frames, takes the box at frame 400 and goes on up to frame 490: 90 frames. Those limits apply to any video, so one with fewer than 401 frames does not work without changing `START_FRAME`, and the default box, `[30 x 86 from (272, 200)]`, only makes sense on this one: with another video `--select` is needed. With that option the window *Select the object and press ENTER* opens first: drag the mouse and confirm with `ENTER` or the space bar. A region with a side under 5 pixels ends with `Error: invalid region`.
 
 While tracking there are two windows: *CamShift (green) vs CSRT (red)*, with the rotated rectangle of CamShift in green and the CSRT box in red, and *CamShift back-projection*, the map CamShift works on. `q` or `ESC` stop early. At the end, the summary is written to the console and the program waits for a key.
 
@@ -375,20 +375,20 @@ While tracking there are two windows: *CamShift (green) vs CSRT (red)*, with the
 
 ```
 === Tracking: CamShift vs CSRT ===
-Video: ../../data/Megamind.avi
-Initial box: [120 x 130 from (255, 200)] at frame 20
+Video: ../../data/vtest.avi
+Initial box: [30 x 86 from (272, 200)] at frame 400
 Press 'q' or ESC to stop early
 
-Frames tracked: 77
-CamShift: 1.06685 ms/frame
-CSRT:     33.5141 ms/frame  (31.4142x slower)
+Frames tracked: 90
+CamShift: 0.405821 ms/frame
+CSRT:     9.71065 ms/frame  (23.9284x slower)
 CSRT reported a loss in 0 frames
-Mean distance between the two centers: 87.6048 px
-CamShift window: 15600 px2 at the start, 224982 px2 at the end (14.4219x)
+Mean distance between the two centers: 88.5502 px
+CamShift window: 2580 px2 at the start, 8519.15 px2 at the end (3.30199x)
 
-CSRT pays an order of magnitude more per frame and stays on the face.
-CamShift is nearly free, but here it grows over everything that shares
-the hue of skin, and the two answers drift apart. Look at the back-
+CSRT pays far more per frame and stays on the person. CamShift is
+nearly free, but its window goes to whatever shares the hue of the
+box: here, the gravel pile next to the person. Look at the back-
 projection window: whatever is bright in it is what CamShift believes
 the object to be. Color is enough only when the color is rare in the
 scene, which is exactly the assumption to check before choosing this
@@ -396,10 +396,10 @@ family of tracker.
 Press any key to exit...
 ```
 
-- **The times depend on the machine, and the rest does not.** In three runs in a row, CamShift took between 1.07 and 1.29 ms per frame and CSRT between 33.5 and 41.5 ms, about thirty times more. The distance and the area came out identical all three times.
-- **The CamShift window grows more than fourteen times**, from 15600 to 224982 square pixels, the equivalent of more than half the 720 × 528 frame. The back-projection window shows why: whatever is bright in it is what CamShift believes to be the object, and according to the program's own message the background shares the hue of skin. It is not a defect of the implementation but its assumption failing: color is enough when the color of the object is rare in the scene, and only then.
-- **CSRT does not declare itself lost in any frame**, and the two centers are 87.6 pixels apart on average.
-- **The closing paragraph is written for the default video.** It is printed the same with `--select` or with another video, even when there is no face.
+- **The times depend on the machine, and the rest does not.** In four runs, CamShift took between 0.37 and 0.42 ms per frame and CSRT between 8.9 and 10.8 ms, about twenty-five times more. The distance and the area came out identical all four times.
+- **CamShift abandons the person in less than ten frames.** Its window slides to the gravel pile behind, grows from 2580 to 8519 square pixels, 3.3 times, and never leaves it. The back-projection window shows why: whatever is bright in it is what CamShift believes to be the object. The jeans are the brightest, but the box also had warm hues, and the gravel and the brick wall share those. It is not a defect of the implementation but its assumption failing: color is enough when the color of the object is rare in the scene, and only then.
+- **CSRT does not declare itself lost in any frame** and follows the person to the end. The two centers are 88.6 pixels apart on average.
+- **The closing paragraph is written for the default video.** It is printed the same with `--select` or with another video, even when there is no gravel.
 
 ### How it works
 
@@ -435,10 +435,10 @@ CSRT has the common interface of the `opencv_contrib` trackers: `cv::TrackerCSRT
 
 ### Things to try
 
-1. Run it with `--select` and pick an object of a color that does not appear in the rest of the scene. How much does the CamShift window grow now?
+1. Run it with `--select` and box only the jeans of the same person. How much does the CamShift window grow now, and how far apart are the two centers on average? What has changed in the histogram?
 2. Raise `S_MIN` to 120. Does what is bright in the back-projection change?
 3. Replace `cv::CamShift` with `cv::meanShift`, which does not change the size of the window. What is the mean distance between the two centers now?
-4. Raise `LAST_FRAME` above the scene cut at frame 98. What do the two boxes do after the cut? Does CSRT notice?
+4. Raise `LAST_FRAME` to 560: the person walks out of the view at about frame 523. What do the two boxes do afterwards? Does CSRT detect it?
 
 <a id="16_07"></a>
 ## 16_07 · Sensor fusion with an EKF

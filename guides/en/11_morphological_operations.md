@@ -297,7 +297,7 @@ Implements the Zhang-Suen algorithm by hand and compares it with OpenCV's: it ti
 ```bash
 cmake --build vision_examples/build --target 11_05_skeletonization   # or: make, in the example folder
 cd vision_examples/bin
-./11_05_skeletonization                   # star.jpg
+./11_05_skeletonization                   # star.png
 ./11_05_skeletonization my_silhouette.png # bright shape on a dark background
 ```
 
@@ -307,17 +307,17 @@ It needs the `ximgproc` module of `opencv_contrib` (on Ubuntu, the `libopencv-co
 
 ```
 === Thinning Comparison ===
-Manual Zhang-Suen: 74 iterations, 74 ms
-OpenCV Zhang-Suen: 376 ms
-Manual is 5.08108x faster than OpenCV
+Manual Zhang-Suen: 93 iterations, 101 ms
+OpenCV Zhang-Suen: 373 ms
+Manual is 3.69307x faster than OpenCV
 Difference (Manual vs OpenCV): 0 pixels
-Difference (Zhang-Suen vs Guo-Hall): 1964 pixels
+Difference (Zhang-Suen vs Guo-Hall): 2353 pixels
 ```
 
 - **The manual implementation matches OpenCV's pixel for pixel**: 0 pixels of difference. That is why the difference window does not open.
-- **Guo-Hall is not Zhang-Suen.** Both give a one-pixel-thick skeleton of the same image, but they differ in 1964 pixels: another set of conditions removes other pixels at each pass.
-- **The timings change from run to run.** In four consecutive runs the manual version took between 74 and 106 ms and OpenCV's between 376 and 508 ms (with OpenCV 4.6). The hand-made version winning here is not a rule: the reliable conclusion is the one about the difference, not about the time.
-- **74 iterations** are 74 pairs of sub-passes, until a full pair removes nothing.
+- **Guo-Hall is not Zhang-Suen.** Both give a one-pixel-thick skeleton of the same image, but they differ in 2353 pixels: another set of conditions removes other pixels at each pass.
+- **The timings change from run to run.** In four runs the manual version took between 93 and 111 ms and OpenCV's between 356 and 411 ms (with OpenCV 4.6). The hand-made version winning here is not a rule, and with OpenCV 4.10, the one in Ubuntu 26.04, OpenCV's wins (44 ms against 98): the reliable conclusion is the one about the difference, not about the time.
+- **93 iterations** are 93 pairs of sub-passes, until a full pair removes nothing.
 
 ### How it works
 

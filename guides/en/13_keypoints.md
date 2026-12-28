@@ -332,18 +332,20 @@ Detecting and describing in a single call is more efficient than doing it separa
 
 Code: [`13_05_ransac_matching`](../../13_keypoints/13_05_ransac_matching/main.cpp)
 
-Aligns two images of the same form, a reference and a photograph: it detects ORB keypoints in both, matches them, keeps the best matches and estimates with RANSAC the homography that takes the photograph onto the reference. It chains almost everything earlier in the chapter and links with the registration of chapter 7.
+Aligns two images of the same form, a blank reference and a photograph of the form already filled in: it detects ORB keypoints in both, matches them, keeps the best matches and estimates with RANSAC the homography that takes the photograph onto the reference. It chains almost everything earlier in the chapter and links with the registration of chapter 7.
 
 ### Build and run
 
 ```bash
 cmake --build vision_examples/build --target 13_05_ransac_matching   # or: make, in the example folder
 cd vision_examples/bin
-./13_05_ransac_matching                                   # form.jpg (reference) and scanned-form.jpg
+./13_05_ransac_matching                                   # loan_form.png (reference) and loan_form_photo.jpg
 ./13_05_ransac_matching reference.jpg photo.jpg           # any pair: the second is aligned to the first
 ```
 
 Five numbered windows open: the reference (1), the image being aligned (2), the matches kept (3), the aligned result (4) and the reference and the result side by side (5). Images wider than 800 pixels are shown at half size. Any key closes them.
+
+The form is made up and the photograph is simulated: both images are drawn by `data/create_loan_form.py`, which gives the second one the perspective, the desk, the shadows and the noise of a photo. With a printout of `loan_form.png` and a phone you can take your own and pass it as the second argument.
 
 ### What to look at
 
@@ -351,10 +353,10 @@ Five numbered windows open: the reference (1), the image being aligned (2), the 
 ========================================
 RANSAC-based Image Alignment
 ========================================
-Reading reference image: ../../data/form.jpg
-Reading image to align: ../../data/scanned-form.jpg
+Reading reference image: ../../data/loan_form.png
+Reading image to align: ../../data/loan_form_photo.jpg
 
-Reference image size: [1000 x 1293]
+Reference image size: [1000 x 1300]
 Input image size: [1000 x 1333]
 
 Performing feature-based alignment...
@@ -365,13 +367,13 @@ Found 500 initial matches
 Keeping top 75 matches (15%)
 
 RANSAC Results:
-  Inliers:  48 (64%)
-  Outliers: 27 (36%)
+  Inliers:  49 (65.3333%)
+  Outliers: 26 (34.6667%)
 
 Estimated Homography Matrix:
-[1.394101580542705, -0.2007994323497035, -8.385014330102617;
- 0.2214860613468297, 1.511412690688776, -478.6966222380889;
- -6.637607281157024e-05, 0.0001177673805668337, 0.9999999999999999]
+[1.621899998445639, 0.02890562495363476, -190.5915672298094;
+ 0.2914686225863393, 1.776715520162111, -550.2086846881015;
+ 0.0001094203138754811, 0.0001853036581368887, 1]
 
 ========================================
 Press any key to exit...
@@ -381,8 +383,8 @@ Press any key to exit...
 Here image 1 is the photograph and image 2, the reference.
 
 - **Every keypoint finds a partner.** `match` returns the closest descriptor of the other image for each of the 500, right or wrong: hence the 500 initial matches. The example sorts them by distance and keeps the best 15 %, 75.
-- **Not even the best ones are all good.** Of those 75, RANSAC accepts 48 and rejects 27, more than a third. Fitted by least squares with all 75, the homography would carry the error of those 27.
-- **The last row of the matrix is not (0, 0, 1).** Its first two values are small but not zero: the photograph is taken in perspective, and an affine transform would not be enough to align it. The last element is 1 because the homography is only defined up to a scale factor.
+- **Not even the best ones are all good.** Of those 75, RANSAC accepts 49 and rejects 26, more than a third. Fitted by least squares with all 75, the homography would carry the error of those 26.
+- **The last row of the matrix is not (0, 0, 1).** Its first two values are small but not zero: the sheet is seen in perspective, and an affine transform would not be enough to align it. The last element is 1 because the homography is only defined up to a scale factor.
 - **The output repeats exactly.** Three runs in a row gave the same matrix: OpenCV's RANSAC is random, but always starts from the same seed.
 
 ### How it works

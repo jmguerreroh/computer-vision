@@ -18,19 +18,19 @@
  * much slower.
  *
  * On the default clip the difference is brutal and the example measures it.
- * The target is a face, and the restaurant behind it is lit in the same warm
- * hue as skin, so the color model is NOT discriminative: CamShift keeps
- * finding more object outside the box, the window grows several times its
- * initial area and ends up covering half the shot. CSRT stays on the face.
- * That is not a bug in CamShift, it is its assumption failing: color alone
- * is enough only when the color of the object is rare in the scene. Run it
- * with --select on something of a distinctive color and the same code
- * tracks perfectly.
+ * The target is a person in jeans walking past a gravel pile. The histogram of
+ * the box has the blue of the jeans, but also warm hues, and the gravel (and
+ * the brick wall) is full of those: the color model is NOT discriminative. In
+ * less than ten frames the CamShift window slides to the pile, grows to cover
+ * it and stays there, while CSRT follows the person to the end. That is not a
+ * bug in CamShift, it is its assumption failing: color alone is enough only
+ * when the color of the object is rare in the scene. Run it with --select and
+ * box only the blue jeans of the same person: nothing around them is that
+ * blue, and the same code tracks perfectly.
  *
- * The default clip has a scene cut at frame 98. The example stops right
- * before it (see Config::LAST_FRAME) because a cut is not tracking, it is a
- * new video: raise that limit and you will see both boxes stay behind on a
- * face that is no longer there, which is the failure mode every tracker has.
+ * vtest.avi has color, unlike the town-square video of the other examples of
+ * this chapter, which is gray: without hue there is nothing for CamShift to
+ * learn.
  *
  * @note cv::TrackerCSRT lives in the tracking module of opencv_contrib. The
  *       CamShift half of the example only needs plain OpenCV.
@@ -50,10 +50,10 @@
 
 namespace Config
 {
-constexpr int START_FRAME = 20;      // The clip fades in: nothing to track before
-constexpr int LAST_FRAME = 97;       // Scene cut at 98
-// Face of the first shot, measured on frame 20 of Megamind.avi
-const cv::Rect DEFAULT_ROI(255, 200, 120, 130);
+constexpr int START_FRAME = 400;     // The person is in full view
+constexpr int LAST_FRAME = 490;      // The person leaves the view at about 523
+// Person in a dark jacket and jeans, measured on frame 400 of vtest.avi
+const cv::Rect DEFAULT_ROI(272, 200, 30, 86);
 constexpr int HUE_BINS = 30;         // Histogram resolution of the hue channel
 constexpr int S_MIN = 60;            // Below this saturation the hue is noise
 constexpr int V_MIN = 40;            // And in the dark it is meaningless
@@ -95,7 +95,7 @@ int main(int argc, char ** argv)
   const std::string keys =
     "{help h  | | Show this help message}"
     "{select  | | Pick the object with the mouse instead of using the default box}"
-    "{@video  | ../../data/Megamind.avi | Input video file}";
+    "{@video  | ../../data/vtest.avi | Input video file}";
   cv::CommandLineParser parser(argc, argv, keys);
   if (parser.has("help")) {
     parser.printMessage();
@@ -119,7 +119,7 @@ int main(int argc, char ** argv)
     return EXIT_FAILURE;
   }
 
-  // Skip the fade-in
+  // Skip to the first frame of the comparison
   cv::Mat frame;
   for (int i = 0; i <= Config::START_FRAME; ++i) {
     if (!cap.read(frame)) {
@@ -248,13 +248,13 @@ int main(int argc, char ** argv)
     std::cout << "CamShift window: " << initial_area << " px2 at the start, "
               << last_camshift_area << " px2 at the end ("
               << last_camshift_area / initial_area << "x)" << std::endl;
-    std::cout << "\nCSRT pays an order of magnitude more per frame and stays on "
-      "the face.\nCamShift is nearly free, but here it grows over everything that "
-      "shares\nthe hue of skin, and the two answers drift apart. Look at the "
-      "back-\nprojection window: whatever is bright in it is what CamShift "
-      "believes\nthe object to be. Color is enough only when the color is "
-      "rare in the\nscene, which is exactly the assumption to check before "
-      "choosing this\nfamily of tracker." << std::endl;
+    std::cout << "\nCSRT pays far more per frame and stays on the person. CamShift is\n"
+      "nearly free, but its window goes to whatever shares the hue of the\n"
+      "box: here, the gravel pile next to the person. Look at the back-\n"
+      "projection window: whatever is bright in it is what CamShift believes\n"
+      "the object to be. Color is enough only when the color is rare in the\n"
+      "scene, which is exactly the assumption to check before choosing this\n"
+      "family of tracker." << std::endl;
   }
 
   std::cout << "Press any key to exit..." << std::endl;

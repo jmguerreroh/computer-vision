@@ -201,8 +201,8 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@input | ../../data/form.jpg | Input file}"
-    "{@scene | ../../data/scanned-form.jpg | Image aligned onto the reference}");
+    "{@input | ../../data/loan_form.png | Input file}"
+    "{@scene | ../../data/loan_form_photo.jpg | Image aligned onto the reference}");
   if (parser.has("help")) {
     parser.printMessage();
     return EXIT_SUCCESS;

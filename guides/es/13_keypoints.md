@@ -332,18 +332,20 @@ Detectar y describir en una sola llamada es más eficiente que hacerlo por separ
 
 Código: [`13_05_ransac_matching`](../../13_keypoints/13_05_ransac_matching/main.cpp)
 
-Alinea dos imágenes del mismo formulario, una de referencia y una fotografía: detecta puntos ORB en ambas, los empareja, se queda con los mejores emparejamientos y estima con RANSAC la homografía que lleva la fotografía sobre la referencia. Encadena casi todo lo anterior del capítulo y enlaza con el registro del capítulo 7.
+Alinea dos imágenes del mismo formulario, una de referencia, en blanco, y una fotografía con el formulario ya relleno: detecta puntos ORB en ambas, los empareja, se queda con los mejores emparejamientos y estima con RANSAC la homografía que lleva la fotografía sobre la referencia. Encadena casi todo lo anterior del capítulo y enlaza con el registro del capítulo 7.
 
 ### Compilar y ejecutar
 
 ```bash
 cmake --build vision_examples/build --target 13_05_ransac_matching   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./13_05_ransac_matching                                   # form.jpg (referencia) y scanned-form.jpg
+./13_05_ransac_matching                                   # loan_form.png (referencia) y loan_form_photo.jpg
 ./13_05_ransac_matching referencia.jpg foto.jpg           # cualquier par: la segunda se alinea con la primera
 ```
 
 Se abren cinco ventanas numeradas: la referencia (1), la imagen que se alinea (2), los emparejamientos que se conservan (3), el resultado alineado (4) y la referencia y el resultado lado a lado (5). Las imágenes de más de 800 píxeles de ancho se muestran a la mitad. Cualquier tecla las cierra.
+
+El formulario es inventado y la fotografía es simulada: las dos imágenes las dibuja `data/create_loan_form.py`, que le pone a la segunda la perspectiva, la mesa, las sombras y el ruido de una foto. Con una impresión de `loan_form.png` y un móvil puedes hacer la tuya y pasarla como segundo argumento.
 
 ### Qué mirar
 
@@ -351,10 +353,10 @@ Se abren cinco ventanas numeradas: la referencia (1), la imagen que se alinea (2
 ========================================
 RANSAC-based Image Alignment
 ========================================
-Reading reference image: ../../data/form.jpg
-Reading image to align: ../../data/scanned-form.jpg
+Reading reference image: ../../data/loan_form.png
+Reading image to align: ../../data/loan_form_photo.jpg
 
-Reference image size: [1000 x 1293]
+Reference image size: [1000 x 1300]
 Input image size: [1000 x 1333]
 
 Performing feature-based alignment...
@@ -365,13 +367,13 @@ Found 500 initial matches
 Keeping top 75 matches (15%)
 
 RANSAC Results:
-  Inliers:  48 (64%)
-  Outliers: 27 (36%)
+  Inliers:  49 (65.3333%)
+  Outliers: 26 (34.6667%)
 
 Estimated Homography Matrix:
-[1.394101580542705, -0.2007994323497035, -8.385014330102617;
- 0.2214860613468297, 1.511412690688776, -478.6966222380889;
- -6.637607281157024e-05, 0.0001177673805668337, 0.9999999999999999]
+[1.621899998445639, 0.02890562495363476, -190.5915672298094;
+ 0.2914686225863393, 1.776715520162111, -550.2086846881015;
+ 0.0001094203138754811, 0.0001853036581368887, 1]
 
 ========================================
 Press any key to exit...
@@ -381,8 +383,8 @@ Press any key to exit...
 Aquí la imagen 1 es la fotografía y la imagen 2, la referencia.
 
 - **Todo punto encuentra pareja.** `match` devuelve el descriptor más cercano de la otra imagen para cada uno de los 500, sea correcto o no: de ahí los 500 emparejamientos iniciales. El ejemplo los ordena por distancia y conserva el 15 % mejor, 75.
-- **Ni siquiera los mejores son todos buenos.** De esos 75, RANSAC acepta 48 y descarta 27, más de un tercio. Ajustada por mínimos cuadrados con los 75, la homografía cargaría con el error de esos 27.
-- **La última fila de la matriz no es (0, 0, 1).** Sus dos primeros valores son pequeños pero no nulos: la fotografía está tomada en perspectiva, y una transformación afín no bastaría para alinearla. El último elemento es 1 porque la homografía solo está definida salvo un factor de escala.
+- **Ni siquiera los mejores son todos buenos.** De esos 75, RANSAC acepta 49 y descarta 26, más de un tercio. Ajustada por mínimos cuadrados con los 75, la homografía cargaría con el error de esos 26.
+- **La última fila de la matriz no es (0, 0, 1).** Sus dos primeros valores son pequeños pero no nulos: la hoja se ve en perspectiva, y una transformación afín no bastaría para alinearla. El último elemento es 1 porque la homografía solo está definida salvo un factor de escala.
 - **La salida se repite exacta.** En tres ejecuciones seguidas salió la misma matriz: el RANSAC de OpenCV es aleatorio, pero parte siempre de la misma semilla.
 
 ### Cómo funciona
