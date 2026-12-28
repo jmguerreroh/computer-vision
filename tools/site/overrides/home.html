@@ -1,0 +1,23 @@
+{#- The home page: the cover of the course slides (black ground, the course in
+    small grey letters, a red rule, the title in white), with the diaphragm of
+    the logo on the right. Its texts come from the front matter that
+    build_site.py writes for each language. -#}
+{% extends "main.html" %}
+
+{% block hero %}
+<section class="cover">
+  <div class="cover-inner">
+    <div class="cover-text">
+      <p class="cover-kicker">{{ page.meta.hero_kicker }}</p>
+      <hr class="cover-rule">
+      <h1>{{ page.meta.hero_title }}</h1>
+      <p class="cover-lead">{{ page.meta.hero_lead }}</p>
+      <p class="cover-actions">
+        <a class="md-button md-button--primary" href="{{ page.meta.hero_first }}">{{ page.meta.hero_start }}</a>
+        <a class="md-button" href="{{ config.repo_url }}">{{ page.meta.hero_github }}</a>
+      </p>
+    </div>
+    <img class="cover-mark" src="{{ 'assets/logo-cover.svg' | url }}" alt="">
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+# Builds the website from the lab guides and publishes it on GitHub Pages,
+# https://jmguerreroh.github.io/computer-vision/. It runs whenever the guides or
+# the site's own files change, so the site always shows the guides as they are
+# on master. tools/site/build_site.py builds the same site locally.
+#
+# Needs Pages enabled with "GitHub Actions" as its source (Settings -> Pages).
+
+name: site
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'guides/**'
+      - 'tools/site/**'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the site generator
+        run: pip install -r tools/site/requirements.txt
+      - name: Build the site from the guides
+        env:
+          NO_MKDOCS_2_WARNING: '1'
+        run: python tools/site/build_site.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: tools/site/_build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

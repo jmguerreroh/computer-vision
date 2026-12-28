@@ -1,0 +1,12 @@
+{#- Where the 3D demos (theme/demos.js) find three.js: its add-ons import it by
+    name, and only an import map can say what that name is. -#}
+{% extends "base.html" %}
+
+{% block extrahead %}
+<script type="importmap">
+{"imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+{% endblock %}

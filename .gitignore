@@ -181,3 +181,7 @@ data/pcl_data/result_*.pcd
 /*/18_03_semantic_segmentation/18_03_semantic_segmentation
 /*/18_04_monocular_depth/18_04_monocular_depth
 /*/06_01_dft/06_01_dft_frequencies
+
+# The website, built from the guides by tools/site/build_site.py
+tools/site/_build/
+tools/site/logo/
