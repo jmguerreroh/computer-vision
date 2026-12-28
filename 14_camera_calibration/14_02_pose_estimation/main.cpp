@@ -38,7 +38,7 @@
 
 namespace Config
 {
-// Geometry of the board shown in data/aruco/choriginal.jpg (the values used
+// Geometry of the board shown in data/aruco/charuco_board.jpg (the values used
 // by the OpenCV tutorial that produced the image and the calibration file)
 constexpr int SQUARES_X = 5;             // Chessboard squares horizontally
 constexpr int SQUARES_Y = 7;             // Chessboard squares vertically
@@ -53,8 +53,8 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@input | ../../data/aruco/choriginal.jpg | Input file}"
-    "{@calibration | ../../data/aruco/tutorial_camera_charuco.yml | Camera "
+    "{@input | ../../data/aruco/charuco_board.jpg | Input file}"
+    "{@calibration | ../../data/aruco/charuco_camera.yml | Camera "
     "calibration file (YAML)}");
   if (parser.has("help")) {
     parser.printMessage();

@@ -22,7 +22,7 @@ Runs the whole calibration process on the 21 images of `data/calibration_images`
 ```bash
 cmake --build vision_examples/build --target 14_01_camera_calibration   # or: make, in the example folder
 cd vision_examples/bin
-./14_01_camera_calibration                                        # data/calibration_images/Image*.png
+./14_01_camera_calibration                                        # data/calibration_images/chessboard_*.png
 ./14_01_camera_calibration "my_photos/*.jpg" --out=my_camera.yml   # your own views of the board
 ```
 
@@ -33,7 +33,7 @@ The program does not wait for any key: it moves on by itself, with a 400 ms paus
 ### What to look at
 
 ```
-[1/21] ../../data/calibration_images/Image__2018-10-05__10-29-04.png
+[1/21] ../../data/calibration_images/chessboard_01.png
 ...
 Calibrating...
 Reprojection error = 1.86648
@@ -187,7 +187,7 @@ Reads a calibration saved as YAML, detects a **ChArUco** board in an image and e
 ```bash
 cmake --build vision_examples/build --target 14_02_pose_estimation   # or: make, in the example folder
 cd vision_examples/bin
-./14_02_pose_estimation                                # data/aruco/choriginal.jpg with its calibration
+./14_02_pose_estimation                                # data/aruco/charuco_board.jpg with its calibration
 ./14_02_pose_estimation photo.jpg my_camera.yml        # another image and the calibration of its camera
 ```
 
@@ -282,7 +282,7 @@ Calibrates the two cameras of a stereo pair with the 13 `left`/`right` pairs fro
 ```bash
 cmake --build vision_examples/build --target 14_03_stereo_calibration   # or: make, in the example folder
 cd vision_examples/bin
-./14_03_stereo_calibration                                          # data/left??.jpg and their right??.jpg
+./14_03_stereo_calibration                                  # data/stereo_chessboard/left??.jpg and their right??.jpg
 ./14_03_stereo_calibration "my_pairs/left*.png" --out=my_pair.yml   # another pair
 ```
 

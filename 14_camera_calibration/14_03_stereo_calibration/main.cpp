@@ -95,7 +95,7 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@images | ../../data/left??.jpg | Glob of the LEFT images (the right ones "
+    "{@images | ../../data/stereo_chessboard/left??.jpg | Glob of the LEFT images (the right ones "
     "are found by replacing left with right)}"
     "{out o | stereo_calibration.yml | Where to write the resulting calibration}");
   if (parser.has("help")) {

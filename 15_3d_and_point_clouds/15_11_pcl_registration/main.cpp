@@ -26,7 +26,7 @@
  * @see https://pointclouds.org/documentation/tutorials/pairwise_incremental_registration.html
  *
  * Usage: ./15_11_pcl_registration file1.pcd file2.pcd file3.pcd ...
- * Example: ./15_11_pcl_registration ../../data/pcl_data/capture000*.pcd
+ * Example: ./15_11_pcl_registration ../../data/pcl_data/room_scan_*.pcd
  * Output: Dual viewport showing original (left) and aligned clouds (right) with curvature coloring
  */
 
@@ -205,7 +205,7 @@ void showCloudsRight(
 
 /**
  * @brief Expand file pattern using glob and return list of matching files
- * @param pattern File pattern to expand (e.g., "../../data/pcl_data/capture000*")
+ * @param pattern File pattern to expand (e.g., "../../data/pcl_data/room_scan_*")
  * @return Vector of matching file paths, sorted alphabetically
  */
 std::vector<std::string> expandGlobPattern(const std::string & pattern)
@@ -451,7 +451,7 @@ int main(int argc, char ** argv)
   {
     std::cout << "Usage: " << argv[0] << " [file1.pcd file2.pcd ...]"
               << std::endl;
-    std::cout << "With no arguments, ../../data/pcl_data/capture000* is used"
+    std::cout << "With no arguments, ../../data/pcl_data/room_scan_* is used"
               << std::endl;
     return EXIT_SUCCESS;
   }
@@ -467,9 +467,9 @@ int main(int argc, char ** argv)
   } else {
     // No arguments provided - use default pattern
     std::cout <<
-      "No files specified, using default pattern: /pcl_data/capture000*\n" <<
+      "No files specified, using default pattern: /pcl_data/room_scan_*\n" <<
       std::endl;
-    filenames = expandGlobPattern("../../data/pcl_data/capture000*");
+    filenames = expandGlobPattern("../../data/pcl_data/room_scan_*");
 
     if (filenames.empty()) {
       std::cerr << "[Warning] No files found matching default pattern!" << std::endl;
@@ -483,7 +483,7 @@ int main(int argc, char ** argv)
   if (data.empty()) {
     std::cerr << "\n[Error] No PCD files loaded!" << std::endl;
     std::cerr << "\nUsage: " << argv[0] << " file1.pcd file2.pcd file3.pcd ..." << std::endl;
-    std::cerr << "Example: " << argv[0] << " ../../data/pcl_data/capture*.pcd" << std::endl;
+    std::cerr << "Example: " << argv[0] << " ../../data/pcl_data/room_scan_*.pcd" << std::endl;
     std::cerr << "\nNote: registration is pairwise: (file1+file2), then "
               << "(result+file3), and so on.\n" << std::endl;
     return EXIT_FAILURE;

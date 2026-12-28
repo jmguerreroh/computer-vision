@@ -430,7 +430,7 @@ def main():
     # 6b. Every file name cited in the code exists under data/.
     # Separate from the previous check because some examples build the path by
     # concatenation: 05_03 joins the directory it gets as an argument with
-    # "Histogram_Comparison_Source_0.jpg", so no string in the source holds the
+    # "hand_base.jpg", so no string in the source holds the
     # whole path. Looking for the bare name is the only way to detect that the
     # file is gone
     available = set()
@@ -448,6 +448,33 @@ def main():
                                  + re.escape(name), s) or ('/' not in name and
                                  re.search(r'\+\s*"' + re.escape(name) + r'"', s)):
                         failures.append('%s: cites %s, which is not under data/' % (ex, name))
+
+    # 6c. The other way round: data/ holds only what some example or guide uses,
+    # and the paths the guides cite exist. A versioned file counts as used when
+    # its name is written in the code or in a guide, or when a pattern written
+    # there finds it. The right images of the stereo pairs are named in no
+    # place: 14_03 derives them from the left ones
+    listed = subprocess.run(['git', '-C', ROOT, 'ls-files', 'data'],
+                            capture_output=True, text=True).stdout.split()
+    guide_files = glob.glob(os.path.join(ROOT, 'guides', '*', '*.md'))
+    users = {f: read(f) for f in glob.glob(os.path.join(ROOT, '[0-9]*', '*', '*.cpp')) + guide_files}
+    text = '\n'.join(users.values())
+    found = set()
+    for pattern in set(re.findall(r'data/([\w./-]*[*?][\w./*?-]*)', text)):
+        found.update(glob.glob(os.path.join(ROOT, 'data', pattern)))
+    for path in listed:
+        name = os.path.basename(path)
+        left = os.path.join(ROOT, os.path.dirname(path), name.replace('right', 'left'))
+        if (name != 'README.md' and os.path.exists(os.path.join(ROOT, path)) and left not in found and
+                os.path.join(ROOT, path) not in found and
+                not re.search(r'(?<![\w-])' + re.escape(name) + r'(?!\w)', text)):
+            failures.append('%s: no example or guide uses it' % path)
+    for f in guide_files:
+        for path in set(re.findall(r'(?<![\w/])(?:\.\./\.\./)?(data/[\w./-]+\.\w+)', users[f])):
+            full = os.path.join(ROOT, path)
+            ignored = subprocess.run(['git', '-C', ROOT, 'check-ignore', '-q', path]).returncode == 0
+            if not os.path.exists(full) and not ignored:
+                failures.append('%s: %s does not exist' % (os.path.relpath(f, ROOT), path))
 
     # 7. Documentation header in all the code, chapter 19 included
     sources = [f for f in glob.glob(os.path.join(ROOT, '*', '*', '*.cpp')) +
@@ -606,6 +633,7 @@ def main():
     if not quiet:
         print('%d examples checked.' % len(ex_list))
         print('OK: names, headers, citations, data paths and help are consistent.')
+        print('OK: every file in data/ is used, and the guides cite files that exist.')
         print('OK: the binary of every example is in .gitignore.')
         print('OK: every NN_MM citation points at the example the comment describes.')
         print('OK: every chapter reference points at the chapter that deals with it.')

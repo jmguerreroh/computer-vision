@@ -25,7 +25,7 @@ Loads YOLOv4-tiny in its original Darknet format (a `.cfg` with the architecture
 ```bash
 cmake --build vision_examples/build --target 18_01_yolov4_darknet   # or: make, in the example's folder
 cd vision_examples/bin
-./18_01_yolov4_darknet                          # vtest.avi
+./18_01_yolov4_darknet                          # pedestrians.avi
 ./18_01_yolov4_darknet my_video.mp4             # any video
 ./18_01_yolov4_darknet ../../data/fruits.jpg    # an image (see below)
 ```
@@ -38,7 +38,7 @@ One window opens, *YOLO v4-tiny*, with each frame, the detected boxes, the label
 
 ```
 === YOLO v4-tiny Object Detection ===
-Input: ../../data/vtest.avi
+Input: ../../data/pedestrians.avi
 Classes loaded: 80
 Press 'q' or ESC to exit
 ```
@@ -103,7 +103,7 @@ Does the same as [18_01](#18_01) with a model of another generation: YOLO11n, by
 pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim   # once
 cmake --build vision_examples/build --target 18_02_yolo_ultralytics   # or: make, in the example's folder
 cd vision_examples/bin
-./18_02_yolo_ultralytics                          # vtest.avi
+./18_02_yolo_ultralytics                          # pedestrians.avi
 ./18_02_yolo_ultralytics my_video.mp4             # any video
 ```
 
@@ -164,8 +164,8 @@ Runs DeepLabV3 with a MobileNetV3 backbone, exported from `torchvision` to ONNX,
 pip install --user --break-system-packages torch torchvision onnxscript   # once
 cmake --build vision_examples/build --target 18_03_semantic_segmentation   # or: make, in the example's folder
 cd vision_examples/bin
-./18_03_semantic_segmentation                          # futbol.png
-./18_03_semantic_segmentation ../../data/vtest.avi     # a video, frame by frame
+./18_03_semantic_segmentation                          # football_player.png
+./18_03_semantic_segmentation ../../data/pedestrians.avi     # a video, frame by frame
 ./18_03_semantic_segmentation my_photo.jpg             # any image
 ```
 
@@ -177,7 +177,7 @@ Two windows open, reduced to at most 800 pixels a side: *Semantic segmentation (
 
 ```
 === Semantic segmentation with DeepLabV3 ===
-Input: ../../data/futbol.png   Classes: 21
+Input: ../../data/football_player.png   Classes: 21
 Press 'q' or ESC to exit
 
 Inference: 109 ms
@@ -216,9 +216,9 @@ The label map is taken back to the size of the image with `cv::resize` and `cv::
 ### Things to try
 
 1. Remove the division by the standard deviation. What happens to the mask, and why does the program raise no error?
-2. Run it on `vtest.avi`. How long does the first frame take compared with the next ones?
+2. Run it on `pedestrians.avi`. How long does the first frame take compared with the next ones?
 3. Replace `cv::INTER_NEAREST` with `cv::INTER_LINEAR` when resizing the labels. Which classes appear on the borders of the people?
-4. Count the connected components of the `person` mask with `cv::connectedComponents`. How many come out on `futbol.png`, and would that be enough to count people?
+4. Count the connected components of the `person` mask with `cv::connectedComponents`. How many come out on `football_player.png`, and would that be enough to count people?
 
 <a id="18_04"></a>
 ## 18_04 · Monocular depth with MiDaS
@@ -234,7 +234,7 @@ cmake --build vision_examples/build --target 18_04_monocular_depth   # or: make,
 cd vision_examples/bin
 ./18_04_monocular_depth                          # Aloe at half size, as in the book
 ./18_04_monocular_depth --scale=1                # full size
-./18_04_monocular_depth futbol.png --gt=         # any image, without a reference
+./18_04_monocular_depth football_player.png --gt=         # any image, without a reference
 ```
 
 The first build downloads about 66 MB: the ONNX model its authors publish at `github.com/isl-org/MiDaS` (release v2_1), under the MIT license. Nothing is exported locally, so the file is the same on every machine, and it loads with OpenCV 4.6 and later. If the build had no network, run `bash download_model.sh` in the example's folder.
@@ -273,7 +273,7 @@ The model is loaded with `cv::dnn::readNetFromONNX` (signature in [18_02](#18_02
 
 ### Things to try
 
-1. Run it on `futbol.png` or on a photo of your own with `--gt=`. Is the order of the depths (what is in front of what) right? Where does it fail?
+1. Run it on `football_player.png` or on a photo of your own with `--gt=`. Is the order of the depths (what is in front of what) right? Where does it fail?
 2. Fit only `s` (no shift) and compare the error. Why does the shift matter?
 3. Instead of the full reference, fit `s` and `t` with only 20 random pixels of it, as if they came from a sparse sensor (a LiDAR). How much worse is it?
 4. Time the first `forward()` too, the one the code discards. How much longer does it take than the second, and would every frame of a video pay that cost?

@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Generate star.png and RGB.jpg, two synthetic test images.
+"""Generate star.png and rgb_circles.png, two synthetic test images.
 
 star.png: a white five-pointed star on black, slightly rotated so that none of
 its edges is aligned with the pixel grid (11_05_skeletonization).
 
-RGB.jpg: three overlapping disks of pure red, green and blue, added as lights,
+rgb_circles.png: three overlapping disks of pure red, green and blue, added as lights,
 on a white background (03_02_color_spaces).
 
-Run it from this folder. It only needs OpenCV and NumPy.
+It writes them to data/ and only needs OpenCV and NumPy.
 """
+
+import os
 
 import cv2
 import numpy as np
+
+# The images live in data/, wherever this is run from
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data'))
 
 
 def star(width=800, height=600, outer=260, inner=104, tilt_deg=-4):
@@ -51,5 +56,5 @@ def rgb_disks(size=640, radius=190, offset=112):
 
 
 cv2.imwrite("star.png", star())
-cv2.imwrite("RGB.jpg", rgb_disks(), [cv2.IMWRITE_JPEG_QUALITY, 100])
-print("Created star.png and RGB.jpg")
+cv2.imwrite("rgb_circles.png", rgb_disks())
+print("Created star.png and rgb_circles.png")

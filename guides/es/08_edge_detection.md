@@ -259,7 +259,7 @@ cd vision_examples/bin
 ./08_05_chain_code mi_silueta.png   # cualquier imagen con objetos oscuros sobre fondo claro
 ```
 
-La imagen por defecto la genera [`data/create_shapes.py`](../../data/create_shapes.py). Se abren cinco ventanas: la original, la gris, la binaria (Otsu, invertida), *Contours with Landmarks* y *Chain Code Directions*. En las dos últimas, el círculo rojo es el punto de partida de cada contorno, el azul su centroide (la media de sus puntos), y las flechas rojas, una de cada pocas, las direcciones del código. Cualquier tecla las cierra.
+La imagen por defecto la genera [`tools/data/create_shapes.py`](../../tools/data/create_shapes.py). Se abren cinco ventanas: la original, la gris, la binaria (Otsu, invertida), *Contours with Landmarks* y *Chain Code Directions*. En las dos últimas, el círculo rojo es el punto de partida de cada contorno, el azul su centroide (la media de sus puntos), y las flechas rojas, una de cada pocas, las direcciones del código. Cualquier tecla las cierra.
 
 ### Qué mirar
 

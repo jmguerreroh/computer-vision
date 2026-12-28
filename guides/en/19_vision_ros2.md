@@ -236,9 +236,9 @@ ros2 run sync_demo sync_processing
 Without a stereo camera, two `image_publisher` nodes (each in its own terminal, with a different node name) act as left and right:
 
 ```bash
-ros2 run image_publisher image_publisher_node data/aloeL.jpg \
+ros2 run image_publisher image_publisher_node data/aloe_left.jpg \
     --ros-args -r __node:=left_pub -r image_raw:=/left/image -p publish_rate:=10.0
-ros2 run image_publisher image_publisher_node data/aloeR.jpg \
+ros2 run image_publisher image_publisher_node data/aloe_right.jpg \
     --ros-args -r __node:=right_pub -r image_raw:=/right/image -p publish_rate:=10.0
 ```
 

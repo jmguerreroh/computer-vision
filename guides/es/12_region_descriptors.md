@@ -189,7 +189,7 @@ Method: CONTOURS_MATCH_I1 (lower = more similar)
          C#3    0.112796    0.000412    0.031475    0.000000
 ```
 
-Por sus centroides y por [`data/create_shapes.py`](../../data/create_shapes.py), el contorno 0 es el triángulo, el 1 el cuadrado girado 45° (un rombo), el 2 el círculo y el 3 el cuadrado.
+Por sus centroides y por [`tools/data/create_shapes.py`](../../tools/data/create_shapes.py), el contorno 0 es el triángulo, el 1 el cuadrado girado 45° (un rombo), el 2 el círculo y el 3 el cuadrado.
 
 - **La imagen girada y reducida conserva los siete invariantes**: la mayor diferencia en escala logarítmica es la de h7, 0,12, y `cv::matchShapes` entre las dos imágenes da 0.000009. Pero mira qué se mide: la imagen es un lienzo blanco con cuatro figuras negras, así que con la intensidad como masa los momentos describen sobre todo el lienzo, no las figuras. Y como cada píxel pesa hasta 255, h1 sale 255 veces menor que sobre una máscara de ceros y unos: el numerador de η20 crece con la intensidad y el denominador, con su cuadrado.
 - **El rombo y el cuadrado son la misma forma para `cv::matchShapes`**: su distancia es 0.000412, frente a unos 0,03 de cualquiera de los dos con el círculo y más de 0,11 con el triángulo. La matriz es simétrica, con ceros en la diagonal.

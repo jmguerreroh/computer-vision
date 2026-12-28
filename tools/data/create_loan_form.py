@@ -6,12 +6,17 @@ SIMULATES a photograph of that same form once filled in: perspective, a
 wooden desk behind it, uneven light, a soft shadow, blur, sensor noise and
 JPEG compression. No camera was involved and no data in it is real.
 
-Run it from this folder. It only needs OpenCV and NumPy, and the random
+It writes them to data/ and only needs OpenCV and NumPy. The random
 generator has a fixed seed, so every run draws the same images.
 """
 
+import os
+
 import cv2
 import numpy as np
+
+# The images live in data/, wherever this is run from
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data'))
 
 W, H = 1000, 1300              # the form
 PHOTO_W, PHOTO_H = 1000, 1333  # the simulated photograph

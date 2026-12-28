@@ -28,7 +28,7 @@
  * box only the blue jeans of the same person: nothing around them is that
  * blue, and the same code tracks perfectly.
  *
- * vtest.avi has color, unlike the town-square video of the other examples of
+ * pedestrians.avi has color, unlike the town-square video of the other examples of
  * this chapter, which is gray: without hue there is nothing for CamShift to
  * learn.
  *
@@ -52,7 +52,7 @@ namespace Config
 {
 constexpr int START_FRAME = 400;     // The person is in full view
 constexpr int LAST_FRAME = 490;      // The person leaves the view at about 523
-// Person in a dark jacket and jeans, measured on frame 400 of vtest.avi
+// Person in a dark jacket and jeans, measured on frame 400 of pedestrians.avi
 const cv::Rect DEFAULT_ROI(272, 200, 30, 86);
 constexpr int HUE_BINS = 30;         // Histogram resolution of the hue channel
 constexpr int S_MIN = 60;            // Below this saturation the hue is noise
@@ -95,7 +95,7 @@ int main(int argc, char ** argv)
   const std::string keys =
     "{help h  | | Show this help message}"
     "{select  | | Pick the object with the mouse instead of using the default box}"
-    "{@video  | ../../data/vtest.avi | Input video file}";
+    "{@video  | ../../data/pedestrians.avi | Input video file}";
   cv::CommandLineParser parser(argc, argv, keys);
   if (parser.has("help")) {
     parser.printMessage();

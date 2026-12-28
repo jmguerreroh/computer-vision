@@ -76,7 +76,7 @@ def main():
         print(f"  {name} ({size_mb:.1f} MB)")
     print("\nNow build and run:")
     print("  make")
-    print("  ./18_03_semantic_segmentation ../../data/futbol.png")
+    print("  ./18_03_semantic_segmentation ../../data/football_player.png")
 
 
 if __name__ == "__main__":

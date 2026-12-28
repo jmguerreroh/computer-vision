@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Generate test image with simple shapes for chain code demonstration"""
 
+import os
+
 import cv2
 import numpy as np
+
+# The images live in data/, wherever this is run from
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data'))
 
 # Create white canvas (2x2 grid)
 grid_size = 2

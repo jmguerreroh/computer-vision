@@ -154,7 +154,7 @@ cv::cvtColor(hsv, bgr_from_hsv, cv::COLOR_HSV2BGR);
 ### Things to try
 
 1. Split and show the channels of L\*a\*b\* and YCrCb, as is done with HSV. Which channel of each looks like the *Grayscale* window?
-2. Run it with `./03_02_color_spaces ../../data/RGB.jpg`, three overlapping circles of pure red, green and blue. What hue do the areas where two overlap have, and why does the central one, where all three meet, look in *HSV - Hue* just like the red circle?
+2. Run it with `./03_02_color_spaces ../../data/rgb_circles.png`, three overlapping circles of pure red, green and blue. What hue do the areas where two overlap have, and why does the central one, where all three meet, look in *HSV - Hue* just like the red circle?
 3. Replace `cv::COLOR_BGR2HSV` with `cv::COLOR_BGR2HSV_FULL` (and the way back with `cv::COLOR_HSV2BGR_FULL`). What changes in the hue window?
 4. Convert with `cv::COLOR_RGB2HSV` instead of `cv::COLOR_BGR2HSV`, as if the image were RGB. What hue does the red sector get now?
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look channel by channel at the HSV wheel (row 1, column 3 of the chart) and the color chart (row 2, column 3). In which channel do the four skin tones of the third row of the color chart stand apart, and in which do they merge with the grays of the last row?
@@ -311,18 +311,18 @@ Opens a video file or the camera and processes the frames in a loop: read, conve
 ```bash
 cmake --build vision_examples/build --target 03_05_video_capture   # or: make, in the example folder
 cd vision_examples/bin
-./03_05_video_capture ../../data/vtest.avi      # a video file
+./03_05_video_capture ../../data/pedestrians.avi      # a video file
 ./03_05_video_capture                           # the first camera (index 0)
 ```
 
 Unlike the previous examples, the path does not go through `cv::samples::findFile`: it is opened as given, relative to the directory the program is launched from. Without an argument it opens the camera, and if there is none it prints `Error: Could not open video source` and exits.
 
-Two windows open, *Original* and *HSV*. The `q` key (or Esc) quits, and `s` saves the current frame, unprocessed, as `frame_N.jpg`. The program also writes the HSV frames to `output.avi`. The files are created in the directory the program is launched from, and `output.avi` is overwritten on every run (with the whole of `vtest.avi` it takes about 75 MB).
+Two windows open, *Original* and *HSV*. The `q` key (or Esc) quits, and `s` saves the current frame, unprocessed, as `frame_N.jpg`. The program also writes the HSV frames to `output.avi`. The files are created in the directory the program is launched from, and `output.avi` is overwritten on every run (with the whole of `pedestrians.avi` it takes about 75 MB).
 
 ### What to look at
 
 ```
-Opening video file: ../../data/vtest.avi
+Opening video file: ../../data/pedestrians.avi
 Video properties:
   Resolution: 768x576
   FPS: 10
@@ -368,7 +368,7 @@ On every turn, `cv::waitKey(1000 / static_cast<int>(fps))` waits for as long as 
 ### Things to try
 
 1. Save `frame` instead of `hsv` to `output.avi`. Does the original video show now?
-2. Run it on `../../data/vtest.avi`. What frame rate does it report, and how many milliseconds does `cv::waitKey` wait on every turn?
+2. Run it on `../../data/pedestrians.avi`. What frame rate does it report, and how many milliseconds does `cv::waitKey` wait on every turn?
 3. Change the wait to `cv::waitKey(1)`. How fast does the video play now, and what does that depend on?
 4. Save the video in gray: convert each frame with `cv::COLOR_BGR2GRAY` and open the `cv::VideoWriter` with `isColor = false`. What happens if you leave `isColor` as `true`?
 

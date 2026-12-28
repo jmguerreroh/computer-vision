@@ -19,7 +19,7 @@
  * scale: one image cannot tell a model from a building.
  *
  * By default it runs on the left image of the Middlebury Aloe pair, whose
- * measured disparity (aloeGT.png) is the reference, at half resolution like
+ * measured disparity (aloe_disparity.png) is the reference, at half resolution like
  * the book's chapter 15 and 18 figures. The model is MiDaS v2.1 small
  * (MIT licence), which download_model.sh fetches (CMake runs it on build).
  */
@@ -118,8 +118,8 @@ int main(int argc, char ** argv)
 {
   const std::string keys =
     "{help h  |            | Show this help message}"
-    "{@input  | aloeL.jpg  | Image (file name in data/ or a path)}"
-    "{gt      | aloeGT.png | Measured disparity, 8-bit, 0 = unknown (empty to skip)}"
+    "{@input  | aloe_left.jpg  | Image (file name in data/ or a path)}"
+    "{gt      | aloe_disparity.png | Measured disparity, 8-bit, 0 = unknown (empty to skip)}"
     "{scale   | 0.5        | Resize factor applied to the image and the disparity}";
   cv::CommandLineParser parser(argc, argv, keys);
   parser.about("Depth from a single image with MiDaS (chapter 18)");

@@ -121,7 +121,7 @@ Bhattacharyya   0.5948        0.4620        lower
 Distinct gray levels: source 150 -> result 143 (reference has 249)
 ```
 
-Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 95 a 250 ([`data/create_aerial_view_hazy.py`](../../data/create_aerial_view_hazy.py)).
+Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 95 a 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)).
 
 - **Las cuatro métricas coinciden en que el resultado se acerca a la referencia, pero no en cuánto.** El chi-cuadrado baja en un factor 31, mientras que la distancia de Bhattacharyya solo pasa de 0,59 a 0,46. Esta compara raíces de probabilidades, así que los bins vacíos que deja la correspondencia (el peine del histograma del resultado) le pesan mucho.
 - **La correspondencia junta niveles y nunca crea otros nuevos**: 150 niveles en la fuente, 143 en el resultado.
@@ -161,7 +161,7 @@ Compara el histograma de color de una imagen con el de ella misma, con el de su 
 ```bash
 cmake --build vision_examples/build --target 05_03_histogram_comparison   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./05_03_histogram_comparison                 # las tres Histogram_Comparison_Source_*.jpg de data/
+./05_03_histogram_comparison                 # las tres hand_*.jpg de data/
 ./05_03_histogram_comparison mi_carpeta/     # una carpeta con tres imágenes con esos nombres
 ```
 

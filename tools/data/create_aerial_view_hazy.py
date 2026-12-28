@@ -10,10 +10,15 @@ A small dither, seeded so the file is always the same, keeps that squeeze from
 leaving a comb, so that the only comb is the one the matching itself causes.
 It is the image of the histogram matching figure and table of chapter 5.
 
-Usage: python3 create_aerial_view_hazy.py   (run in this folder)
+Usage: python3 create_aerial_view_hazy.py
 """
+import os
+
 import cv2
 import numpy as np
+
+# The images live in data/, wherever this is run from
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data'))
 
 VEIL = (95, 250)
 

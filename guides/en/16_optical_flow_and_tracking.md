@@ -4,7 +4,7 @@
 
 Lab guide for chapter 16 of the book. Each section covers one example of the [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
-The first four process by default the town-square video the figures of the chapter are made with (`853889-hd_1920_1080_25fps.mp4`, people walking seen from above, 1920 × 1080 at 25 fps) and accept another one as an argument. [16_06](#16_06) uses a different video, and [16_05](#16_05) and [16_07](#16_07) read none: the first follows the mouse and the second simulates its own data. Since the video does not fit on a normal screen, the windows show a copy reduced to 800 pixels on its longer side, but the computation always runs at the resolution the frame is read at.
+The first four process by default the town-square video the figures of the chapter are made with (`town_square.mp4`, people walking seen from above, 1920 × 1080 at 25 fps) and accept another one as an argument. [16_06](#16_06) uses a different video, and [16_05](#16_05) and [16_07](#16_07) read none: the first follows the mouse and the second simulates its own data. Since the video does not fit on a normal screen, the windows show a copy reduced to 800 pixels on its longer side, but the computation always runs at the resolution the frame is read at.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
@@ -39,7 +39,7 @@ A single window opens, *Motion Detection*: on the left, the last frame of the bl
 
 ```
 === Motion Detection (Frame Differences) ===
-Video: ../../data/853889-hd_1920_1080_25fps.mp4
+Video: ../../data/town_square.mp4
 Accumulating 4 frames
 ```
 
@@ -245,7 +245,7 @@ The space bar pauses and `q` or `ESC` quit. The video starts again when it ends,
 
 ```
 === Background Subtraction (MOG2) ===
-Video: ../../data/853889-hd_1920_1080_25fps.mp4
+Video: ../../data/town_square.mp4
 Press 'q' or ESC to exit, SPACE to pause
 ```
 
@@ -360,14 +360,14 @@ Pits two of the families of trackers of the book against each other on the same 
 ```bash
 cmake --build vision_examples/build --target 16_06_object_tracking   # or: make, in the example folder
 cd vision_examples/bin
-./16_06_object_tracking                          # vtest.avi, with the box on a person
+./16_06_object_tracking                          # pedestrians.avi, with the box on a person
 ./16_06_object_tracking --select                 # the object is picked with the mouse
 ./16_06_object_tracking my_video.mp4 --select    # any video
 ```
 
 `cv::TrackerCSRT` lives in the `tracking` module of `opencv_contrib`, which on Ubuntu comes with the `libopencv-contrib-dev` package. Without it, the example does not build.
 
-The default video is `vtest.avi`, not the town-square one: the town square is gray, and without hue CamShift has nothing to learn. The example skips the first 400 frames, takes the box at frame 400 and goes on up to frame 490: 90 frames. Those limits apply to any video, so one with fewer than 401 frames does not work without changing `START_FRAME`, and the default box, `[30 x 86 from (272, 200)]`, only makes sense on this one: with another video `--select` is needed. With that option the window *Select the object and press ENTER* opens first: drag the mouse and confirm with `ENTER` or the space bar. A region with a side under 5 pixels ends with `Error: invalid region`.
+The default video is `pedestrians.avi`, not the town-square one: the town square is gray, and without hue CamShift has nothing to learn. The example skips the first 400 frames, takes the box at frame 400 and goes on up to frame 490: 90 frames. Those limits apply to any video, so one with fewer than 401 frames does not work without changing `START_FRAME`, and the default box, `[30 x 86 from (272, 200)]`, only makes sense on this one: with another video `--select` is needed. With that option the window *Select the object and press ENTER* opens first: drag the mouse and confirm with `ENTER` or the space bar. A region with a side under 5 pixels ends with `Error: invalid region`.
 
 While tracking there are two windows: *CamShift (green) vs CSRT (red)*, with the rotated rectangle of CamShift in green and the CSRT box in red, and *CamShift back-projection*, the map CamShift works on. `q` or `ESC` stop early. At the end, the summary is written to the console and the program waits for a key.
 
@@ -375,7 +375,7 @@ While tracking there are two windows: *CamShift (green) vs CSRT (red)*, with the
 
 ```
 === Tracking: CamShift vs CSRT ===
-Video: ../../data/vtest.avi
+Video: ../../data/pedestrians.avi
 Initial box: [30 x 86 from (272, 200)] at frame 400
 Press 'q' or ESC to stop early
 

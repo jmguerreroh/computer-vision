@@ -190,7 +190,7 @@ int main(int argc, char ** argv)
 {
   const std::string keys =
     "{help h | | Show this help message}"
-    "{@input | ../../data/futbol.png | Input image or video}";
+    "{@input | ../../data/football_player.png | Input image or video}";
   cv::CommandLineParser parser(argc, argv, keys);
   if (parser.has("help")) {
     parser.printMessage();

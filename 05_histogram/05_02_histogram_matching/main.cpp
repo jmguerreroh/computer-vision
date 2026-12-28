@@ -17,7 +17,7 @@
  *
  * The quality of the result is measured with cv::compareHist. By default the
  * source is aerial_view_hazy.png, the aerial view with a haze that squeezes its
- * histogram into a high band (data/create_aerial_view_hazy.py), and the output
+ * histogram into a high band (tools/data/create_aerial_view_hazy.py), and the output
  * is the table of chapter 5: the four metrics agree that the result is closer
  * to the reference than the source was. With the original aerial_view.png,
  * which is already close to the reference, they do not all agree.

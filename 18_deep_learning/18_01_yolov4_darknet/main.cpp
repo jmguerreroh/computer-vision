@@ -15,9 +15,9 @@
  *          6. Draw bounding boxes with class labels
  *
  *          Usage:
- *            ./18_01_yolov4_darknet (default: ../../data/vtest.avi)
+ *            ./18_01_yolov4_darknet (default: ../../data/pedestrians.avi)
  *            ./18_01_yolov4_darknet ../../data/fruits.jpg
- *            ./18_01_yolov4_darknet ../../data/vtest.avi
+ *            ./18_01_yolov4_darknet ../../data/pedestrians.avi
  *
  *          Download model:
  *            chmod +x download_model.sh && ./download_model.sh
@@ -211,7 +211,7 @@ int main(int argc, char ** argv)
   // Command-line parser
   const std::string keys =
     "{help h | | Show this help message}"
-    "{@input | ../../data/vtest.avi | Input image or video}";
+    "{@input | ../../data/pedestrians.avi | Input image or video}";
 
   cv::CommandLineParser parser(argc, argv, keys);
   parser.about("Simple YOLO v4-tiny object detection example");

@@ -114,8 +114,8 @@ void parseCommandLine(int argc, char * argv[])
   if (filenames.size() != 2) {
     if (filenames.size() == 0) {
       std::cout << "\n[Info] No input files provided, using default files:\n";
-      config.model_filename = "../../data/pcl_data/milk.pcd";
-      config.scene_filename = "../../data/pcl_data/milk_cartoon_all_small_clorox.pcd";
+      config.model_filename = "../../data/pcl_data/milk_carton.pcd";
+      config.scene_filename = "../../data/pcl_data/tabletop_scene.pcd";
       std::cout << "  Model: " << config.model_filename << "\n";
       std::cout << "  Scene: " << config.scene_filename << "\n" << std::endl;
     } else {

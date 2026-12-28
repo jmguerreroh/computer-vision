@@ -130,8 +130,8 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@left  | ../../data/aloeL.jpg | Left image of the stereo pair}"
-    "{@right | ../../data/aloeR.jpg | Right image of the stereo pair}"
+    "{@left  | ../../data/aloe_left.jpg | Left image of the stereo pair}"
+    "{@right | ../../data/aloe_right.jpg | Right image of the stereo pair}"
     "{calib c | | Optional stereo_calibration.yml written by 14_03. With it the "
     "pair is rectified and the cloud is metric; without it the scale is arbitrary}"
     "{maxz | 10.0 | Discard points beyond this Z, in the units of Q: meters with "

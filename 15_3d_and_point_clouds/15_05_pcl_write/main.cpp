@@ -22,7 +22,7 @@
  * @see https://pointclouds.org/documentation/tutorials/pcd_file_format.html
  *
  * Usage: ./15_05_pcl_write [path_to_output_pcd]
- * Output: Creates test_pcd.pcd in pcl_data folder
+ * Output: Creates random_points.pcd in pcl_data folder
  */
 
 #include <cstdlib>
@@ -60,7 +60,7 @@ int main(int argc, char ** argv)
   // std::mt19937 with a fixed seed is used instead of rand() on purpose: the
   // generator is specified by the standard, so every machine produces the same
   // five points and therefore the same file. That is what lets the resulting
-  // test_pcd.pcd be kept under version control, so 15_06_pcl_read works on a
+  // random_points.pcd be kept under version control, so 15_06_pcl_read works on a
   // fresh clone without having to run this example first
   std::mt19937 generator(42);
   const auto sample = [&generator]() {
@@ -79,7 +79,7 @@ int main(int argc, char ** argv)
   // reads this exact file, regardless of which directory each one runs from.
   // The file is also under version control, so 15_06 does not depend on this
   // example having run: the seeded generator above reproduces it exactly
-  const std::string output_file = argc > 1 ? argv[1] : "../../data/pcl_data/test_pcd.pcd";
+  const std::string output_file = argc > 1 ? argv[1] : "../../data/pcl_data/random_points.pcd";
   pcl::io::savePCDFileASCII(output_file, cloud);
 
   // Display saved points

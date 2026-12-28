@@ -71,9 +71,9 @@ cv::Rect computeROI(cv::Size2i src_sz, cv::Ptr<cv::StereoMatcher> matcher_instan
 // Command Line Arguments
 const std::string keys =
   "{help h usage ? |                       | print this message}"
-  "{@left          | ../../data/aloeL.jpg  | left view of the stereopair}"
-  "{@right         | ../../data/aloeR.jpg  | right view of the stereopair}"
-  "{GT             | ../../data/aloeGT.png | optional ground truth (Sintel/Middlebury)}"
+  "{@left          | ../../data/aloe_left.jpg  | left view of the stereopair}"
+  "{@right         | ../../data/aloe_right.jpg  | right view of the stereopair}"
+  "{GT             | ../../data/aloe_disparity.png | optional ground truth (Sintel/Middlebury)}"
   "{dst_path       | None                  | optional: where to save the filtered disparity}"
   "{dst_raw_path   | None                  | optional: where to save the raw disparity}"
   "{algorithm      | bm                    | stereo matching method (bm or sgbm)}"
@@ -172,7 +172,7 @@ int main(int argc, char ** argv)
   // Ground truth disparity map
   bool no_gt;
   cv::Mat GT_disp;
-  if (GT_path == "../../data/aloeGT.png" && left_im != "../../data/aloeL.jpg") {
+  if (GT_path == "../../data/aloe_disparity.png" && left_im != "../../data/aloe_left.jpg") {
     no_gt = true;
   } else {
     no_gt = false;

@@ -154,7 +154,7 @@ cv::cvtColor(hsv, bgr_from_hsv, cv::COLOR_HSV2BGR);
 ### Para probar
 
 1. Separa y muestra los canales de L\*a\*b\* y de YCrCb, igual que se hace con HSV. ¿Qué canal de cada uno se parece a la ventana *Grayscale*?
-2. Ejecútalo con `./03_02_color_spaces ../../data/RGB.jpg`, tres círculos rojo, verde y azul puros que se solapan. ¿Qué matiz tienen las zonas donde se solapan dos, y por qué la del centro, donde coinciden los tres, sale en *HSV - Hue* igual que el círculo rojo?
+2. Ejecútalo con `./03_02_color_spaces ../../data/rgb_circles.png`, tres círculos rojo, verde y azul puros que se solapan. ¿Qué matiz tienen las zonas donde se solapan dos, y por qué la del centro, donde coinciden los tres, sale en *HSV - Hue* igual que el círculo rojo?
 3. Cambia `cv::COLOR_BGR2HSV` por `cv::COLOR_BGR2HSV_FULL` (y la vuelta por `cv::COLOR_HSV2BGR_FULL`). ¿Qué cambia en la ventana del matiz?
 4. Convierte con `cv::COLOR_RGB2HSV` en lugar de `cv::COLOR_BGR2HSV`, como si la imagen estuviera en RGB. ¿Qué matiz recibe ahora el sector rojo?
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira canal a canal la rueda HSV (fila 1, columna 3 de la carta) y la carta de color (fila 2, columna 3). ¿En qué canal se separan los cuatro tonos de piel de la tercera fila de la carta de color, y en cuál se confunden con los grises de la última?
@@ -311,18 +311,18 @@ Abre un fichero de vídeo o la cámara y procesa los fotogramas en un bucle: lee
 ```bash
 cmake --build vision_examples/build --target 03_05_video_capture   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./03_05_video_capture ../../data/vtest.avi      # un fichero de vídeo
+./03_05_video_capture ../../data/pedestrians.avi      # un fichero de vídeo
 ./03_05_video_capture                           # la primera cámara (índice 0)
 ```
 
 A diferencia de los ejemplos anteriores, la ruta no pasa por `cv::samples::findFile`: se abre tal cual, relativa al directorio desde el que se lanza el programa. Sin argumento abre la cámara, y si no hay ninguna escribe `Error: Could not open video source` y termina.
 
-Se abren dos ventanas, *Original* y *HSV*. La tecla `q` (o Esc) termina, y `s` guarda el fotograma actual, sin procesar, como `frame_N.jpg`. El programa escribe además los fotogramas HSV en `output.avi`. Los ficheros se crean en el directorio desde el que se lanza, y `output.avi` se sobrescribe en cada ejecución (con `vtest.avi` completo ocupa unos 75 MB).
+Se abren dos ventanas, *Original* y *HSV*. La tecla `q` (o Esc) termina, y `s` guarda el fotograma actual, sin procesar, como `frame_N.jpg`. El programa escribe además los fotogramas HSV en `output.avi`. Los ficheros se crean en el directorio desde el que se lanza, y `output.avi` se sobrescribe en cada ejecución (con `pedestrians.avi` completo ocupa unos 75 MB).
 
 ### Qué mirar
 
 ```
-Opening video file: ../../data/vtest.avi
+Opening video file: ../../data/pedestrians.avi
 Video properties:
   Resolution: 768x576
   FPS: 10
@@ -368,7 +368,7 @@ En cada vuelta, `cv::waitKey(1000 / static_cast<int>(fps))` espera lo que dura u
 ### Para probar
 
 1. Guarda `frame` en lugar de `hsv` en `output.avi`. ¿Se ve ahora el vídeo original?
-2. Ejecútalo con `../../data/vtest.avi`. ¿Qué frecuencia declara, y cuántos milisegundos espera `cv::waitKey` en cada vuelta?
+2. Ejecútalo con `../../data/pedestrians.avi`. ¿Qué frecuencia declara, y cuántos milisegundos espera `cv::waitKey` en cada vuelta?
 3. Cambia la espera por `cv::waitKey(1)`. ¿A qué velocidad se reproduce ahora el vídeo, y de qué depende?
 4. Guarda el vídeo en gris: convierte cada fotograma con `cv::COLOR_BGR2GRAY` y abre el `cv::VideoWriter` con `isColor = false`. ¿Qué ocurre si dejas `isColor` a `true`?
 

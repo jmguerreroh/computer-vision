@@ -22,7 +22,7 @@ Recorre el proceso completo de calibración sobre las 21 imágenes de `data/cali
 ```bash
 cmake --build vision_examples/build --target 14_01_camera_calibration   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./14_01_camera_calibration                                   # data/calibration_images/Image*.png
+./14_01_camera_calibration                                   # data/calibration_images/chessboard_*.png
 ./14_01_camera_calibration "mis_fotos/*.jpg" --out=mi_camara.yml   # tus propias vistas del tablero
 ```
 
@@ -33,7 +33,7 @@ El programa no espera ninguna tecla: avanza solo, con una pausa de 400 ms por im
 ### Qué mirar
 
 ```
-[1/21] ../../data/calibration_images/Image__2018-10-05__10-29-04.png
+[1/21] ../../data/calibration_images/chessboard_01.png
 ...
 Calibrating...
 Reprojection error = 1.86648
@@ -187,7 +187,7 @@ Lee una calibración guardada en YAML, detecta un tablero **ChArUco** en una ima
 ```bash
 cmake --build vision_examples/build --target 14_02_pose_estimation   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./14_02_pose_estimation                                # data/aruco/choriginal.jpg con su calibración
+./14_02_pose_estimation                                # data/aruco/charuco_board.jpg con su calibración
 ./14_02_pose_estimation foto.jpg mi_camara.yml         # otra imagen y la calibración de su cámara
 ```
 
@@ -282,7 +282,7 @@ Calibra las dos cámaras de un par estéreo con los 13 pares `left`/`right` de l
 ```bash
 cmake --build vision_examples/build --target 14_03_stereo_calibration   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./14_03_stereo_calibration                                     # data/left??.jpg y sus right??.jpg
+./14_03_stereo_calibration                                  # data/stereo_chessboard/left??.jpg y sus right??.jpg
 ./14_03_stereo_calibration "mis_pares/left*.png" --out=mi_par.yml   # otro par
 ```
 

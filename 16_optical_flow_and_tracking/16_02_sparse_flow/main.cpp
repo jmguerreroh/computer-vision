@@ -64,7 +64,7 @@ int main(int argc, char ** argv)
 
   const std::string keys =
     "{help h | | Show this help message}"
-    "{@input | ../../data/853889-hd_1920_1080_25fps.mp4 | Input file}";
+    "{@input | ../../data/town_square.mp4 | Input file}";
   cv::CommandLineParser parser(argc, argv, keys);
   parser.about(about);
   if (parser.has("help")) {

@@ -34,7 +34,7 @@
 
 namespace Config
 {
-// Corners of the inner grid of the chessboard in data/left12.jpg, in this
+// Corners of the inner grid of the chessboard in data/stereo_chessboard/left12.jpg, in this
 // order: top-left, top-right, bottom-right, bottom-left. They were measured
 // once with cv::findChessboardCorners (see 14_01_camera_calibration) and are
 // hardcoded here so that the example stays about the homography
@@ -159,7 +159,7 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@input | ../../data/left12.jpg | Input file}");
+    "{@input | ../../data/stereo_chessboard/left12.jpg | Input file}");
   if (parser.has("help")) {
     parser.printMessage();
     return EXIT_SUCCESS;
@@ -185,7 +185,7 @@ int main(int argc, char ** argv)
 
   std::cout << "=== Perspective Correction Demo ===" << std::endl;
   std::cout << "Image loaded: " << src.cols << "x" << src.rows << " pixels" << std::endl;
-  std::cout << "The four corners are hardcoded for data/left12.jpg; with another "
+  std::cout << "The four corners are hardcoded for data/stereo_chessboard/left12.jpg; with another "
             << "image they must be updated" << std::endl;
 
   cv::imshow("Original with selected corners", drawSelection(src, Config::GRID_CORNERS));

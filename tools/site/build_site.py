@@ -340,7 +340,8 @@ def write_demo_data():
         stem, _, kind = name.rpartition('_')
         if kind not in ('read', 'cvt', 'noisy'):
             stem, kind = name, ''
-        source = next(p for p in (os.path.join(data, stem + e) for e in ('.png', '.jpg'))
+        source = next(p for p in (os.path.join(data, folder, stem + e)
+                                  for folder in ('', 'stereo_chessboard') for e in ('.png', '.jpg'))
                       if os.path.exists(p))
         image = cv2.imread(source, cv2.IMREAD_GRAYSCALE if kind == 'read' else cv2.IMREAD_COLOR)
         if kind == 'cvt':
@@ -365,8 +366,8 @@ def write_demo_data():
     # What the image nodes receive and publish with the commands of their guides
     fruits = cv2.imread(os.path.join(data, 'fruits.jpg'))
     for name, image in (('fruits', fruits), ('fruits_grey', cv2.cvtColor(fruits, cv2.COLOR_BGR2GRAY)),
-                        ('left', cv2.imread(os.path.join(data, 'aloeL.jpg'))),
-                        ('right', cv2.imread(os.path.join(data, 'aloeR.jpg')))):
+                        ('left', cv2.imread(os.path.join(data, 'aloe_left.jpg'))),
+                        ('right', cv2.imread(os.path.join(data, 'aloe_right.jpg')))):
         write_webp(os.path.join(out, 'ros2', name + '.webp'), image, 88)
         write_small(os.path.join(out, 'ros2', name + '_small.webp'), image)
     for name in ('color', 'depth'):
@@ -466,13 +467,13 @@ def write_captures(captures):
         if clouds:
             entry['views'].append(view)
     # 15_05 and 15_06 have no visualizer: the cloud one writes and the other reads
-    lines = open(os.path.join(ROOT, 'data', 'pcl_data', 'test_pcd.pcd')).read().split('\n')
+    lines = open(os.path.join(ROOT, 'data', 'pcl_data', 'random_points.pcd')).read().split('\n')
     xyz = np.array([l.split() for l in lines[lines.index('DATA ascii') + 1:] if l], float)
-    with open(os.path.join(scenes, 'test_pcd.bin'), 'wb') as f:
+    with open(os.path.join(scenes, 'random_points.bin'), 'wb') as f:
         f.write(xyz.astype('<f4').tobytes() + np.tile([255, 48, 71], (len(xyz), 1)).astype('u1').tobytes())
     for example in ('15_05', '15_06'):
         found.setdefault(example, {'windows': [], 'views': []})['views'] = [{'name': '', 'clouds': [
-            {'file': 'scenes/test_pcd.bin', 'count': len(xyz), 'name': 'test_pcd.pcd'}]}]
+            {'file': 'scenes/random_points.bin', 'count': len(xyz), 'name': 'random_points.pcd'}]}]
     for example, entry in found.items():
         if entry['views']:
             with open(os.path.join(scenes, example + '.json'), 'w') as f:

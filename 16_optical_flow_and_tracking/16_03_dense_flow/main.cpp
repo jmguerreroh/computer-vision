@@ -60,7 +60,7 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@input | ../../data/853889-hd_1920_1080_25fps.mp4 | Input file}"
+    "{@input | ../../data/town_square.mp4 | Input file}"
     "{scale s | 0.5 | Factor applied to every frame BEFORE computing the flow. "
     "Farneback costs 392 ms per frame at 1920x1080 and 132 ms at half that, "
     "against the 40 ms of a 25 fps video. Use 1.0 for full resolution}");

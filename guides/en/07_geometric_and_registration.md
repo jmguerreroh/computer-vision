@@ -139,7 +139,7 @@ The four corners are not picked with the mouse: they were measured once with `cv
 ```
 === Perspective Correction Demo ===
 Image loaded: 640x480 pixels
-The four corners are hardcoded for data/left12.jpg; with another image they must be updated
+The four corners are hardcoded for data/stereo_chessboard/left12.jpg; with another image they must be updated
 
 === Homography ===
 [1.740210935100934, 0.1533600231339299, -408.2994779175301;

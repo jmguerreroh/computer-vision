@@ -92,7 +92,7 @@ int main(int argc, char ** argv)
   // Command-line parser
   const std::string keys =
     "{help h | | Show this help message}"
-    "{@video | ../../data/853889-hd_1920_1080_25fps.mp4 | Input video file}"
+    "{@video | ../../data/town_square.mp4 | Input video file}"
     "{frames f | 4 | Number of frames to accumulate (2-20)}";
 
   cv::CommandLineParser parser(argc, argv, keys);

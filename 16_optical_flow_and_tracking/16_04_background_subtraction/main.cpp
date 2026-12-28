@@ -70,7 +70,7 @@ int main(int argc, char ** argv)
   // Command-line parser (same pattern as 16_01)
   const std::string keys =
     "{help h | | Show this help message}"
-    "{@video | ../../data/853889-hd_1920_1080_25fps.mp4 | Input video file}";
+    "{@video | ../../data/town_square.mp4 | Input video file}";
   cv::CommandLineParser parser(argc, argv, keys);
   if (parser.has("help")) {
     parser.printMessage();

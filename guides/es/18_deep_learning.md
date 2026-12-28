@@ -25,7 +25,7 @@ Carga YOLOv4-tiny en su formato original de Darknet (un `.cfg` con la arquitectu
 ```bash
 cmake --build vision_examples/build --target 18_01_yolov4_darknet   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./18_01_yolov4_darknet                          # vtest.avi
+./18_01_yolov4_darknet                          # pedestrians.avi
 ./18_01_yolov4_darknet mi_video.mp4             # cualquier vídeo
 ./18_01_yolov4_darknet ../../data/fruits.jpg    # una imagen (ver más abajo)
 ```
@@ -38,7 +38,7 @@ Se abre una ventana, *YOLO v4-tiny*, con cada fotograma, las cajas detectadas, l
 
 ```
 === YOLO v4-tiny Object Detection ===
-Input: ../../data/vtest.avi
+Input: ../../data/pedestrians.avi
 Classes loaded: 80
 Press 'q' or ESC to exit
 ```
@@ -103,7 +103,7 @@ Hace lo mismo que [18_01](#18_01) con un modelo de otra generación: YOLO11n, de
 pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim   # una sola vez
 cmake --build vision_examples/build --target 18_02_yolo_ultralytics   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./18_02_yolo_ultralytics                          # vtest.avi
+./18_02_yolo_ultralytics                          # pedestrians.avi
 ./18_02_yolo_ultralytics mi_video.mp4             # cualquier vídeo
 ```
 
@@ -164,8 +164,8 @@ Ejecuta DeepLabV3 con *backbone* MobileNetV3, exportado de `torchvision` a ONNX,
 pip install --user --break-system-packages torch torchvision onnxscript   # una sola vez
 cmake --build vision_examples/build --target 18_03_semantic_segmentation   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./18_03_semantic_segmentation                          # futbol.png
-./18_03_semantic_segmentation ../../data/vtest.avi     # un vídeo, fotograma a fotograma
+./18_03_semantic_segmentation                          # football_player.png
+./18_03_semantic_segmentation ../../data/pedestrians.avi     # un vídeo, fotograma a fotograma
 ./18_03_semantic_segmentation mi_foto.jpg              # cualquier imagen
 ```
 
@@ -177,7 +177,7 @@ Se abren dos ventanas, reducidas a 800 píxeles de lado como mucho: *Semantic se
 
 ```
 === Semantic segmentation with DeepLabV3 ===
-Input: ../../data/futbol.png   Classes: 21
+Input: ../../data/football_player.png   Classes: 21
 Press 'q' or ESC to exit
 
 Inference: 109 ms
@@ -216,9 +216,9 @@ El mapa de etiquetas se devuelve al tamaño de la imagen con `cv::resize` e inte
 ### Para probar
 
 1. Quita la división por la desviación típica. ¿Qué le pasa a la máscara, y por qué el programa no da ningún error?
-2. Ejecútalo sobre `vtest.avi`. ¿Cuánto tarda el primer fotograma frente a los siguientes?
+2. Ejecútalo sobre `pedestrians.avi`. ¿Cuánto tarda el primer fotograma frente a los siguientes?
 3. Cambia `cv::INTER_NEAREST` por `cv::INTER_LINEAR` al reescalar las etiquetas. ¿Qué clases aparecen en los bordes de las personas?
-4. Cuenta las componentes conexas de la máscara de `person` con `cv::connectedComponents`. ¿Cuántas salen en `futbol.png`, y bastaría eso para contar personas?
+4. Cuenta las componentes conexas de la máscara de `person` con `cv::connectedComponents`. ¿Cuántas salen en `football_player.png`, y bastaría eso para contar personas?
 
 <a id="18_04"></a>
 ## 18_04 · Profundidad monocular con MiDaS
@@ -234,7 +234,7 @@ cmake --build vision_examples/build --target 18_04_monocular_depth   # o: make, 
 cd vision_examples/bin
 ./18_04_monocular_depth                          # Aloe a media resolución, como en el libro
 ./18_04_monocular_depth --scale=1                # a resolución completa
-./18_04_monocular_depth futbol.png --gt=         # cualquier imagen, sin referencia
+./18_04_monocular_depth football_player.png --gt=         # cualquier imagen, sin referencia
 ```
 
 La primera compilación descarga unos 66 MB: el modelo en ONNX que publican sus autores en `github.com/isl-org/MiDaS` (versión v2_1), con licencia MIT. Nada se exporta en local, así que el fichero es el mismo en todas las máquinas, y se carga con OpenCV 4.6 y posteriores. Si la compilación no tuvo red, ejecuta `bash download_model.sh` en la carpeta del ejemplo.
@@ -273,7 +273,7 @@ El modelo se carga con `cv::dnn::readNetFromONNX` (firma en [18_02](#18_02)) den
 
 ### Para probar
 
-1. Ejecútalo sobre `futbol.png` o sobre una foto tuya con `--gt=`. ¿Es correcto el orden de las profundidades (qué está delante de qué)? ¿Dónde falla?
+1. Ejecútalo sobre `football_player.png` o sobre una foto tuya con `--gt=`. ¿Es correcto el orden de las profundidades (qué está delante de qué)? ¿Dónde falla?
 2. Ajusta solo `s` (sin desplazamiento) y compara el error. ¿Por qué importa el desplazamiento?
 3. En lugar de la referencia completa, ajusta `s` y `t` con solo 20 píxeles suyos elegidos al azar, como si vinieran de un sensor disperso (un LiDAR). ¿Cuánto empeora?
 4. Mide también el primer `forward()`, el que el código descarta. ¿Cuánto más tarda que el segundo, y pagaría ese coste cada fotograma de un vídeo?

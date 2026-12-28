@@ -16,7 +16,7 @@ Steps, in order (select some with --steps):
               (tools/ci/autopilot.cpp), from vision_examples/bin/ and from its
               own folder, the two places the README says it works from
   clean       what the build and the runs wrote is ignored by .gitignore, and
-              no versioned file changed (15_05 must rewrite test_pcd.pcd byte
+              no versioned file changed (15_05 must rewrite random_points.pcd byte
               for byte)
 
 It runs inside the image of tools/ci/Dockerfile, which provides the
@@ -51,7 +51,7 @@ STEPS = ['build', 'check', 'standalone', 'help', 'run', 'clean']
 # Each entry is a list of argument lists: one run per list.
 RUN_ARGS = {
     # With no argument these two open the camera, which a runner does not have.
-    '03_05_video_capture': [['../../data/vtest.avi']],
+    '03_05_video_capture': [['../../data/pedestrians.avi']],
     '06_03_wavelet_denoising': [['../../data/starry_night.png']],
     # A menu of seven demos: all of them. With no option it prints the menu.
     '15_08_pcl_advanced_visualizer': [['-s'], ['-c'], ['-r'], ['-n'], ['-a'], ['-v'], ['-i']],
@@ -72,7 +72,8 @@ CAPTURE_SCRIPTS = {
 # 15_03 with the calibration 14_03 writes, on a pair of the same rig.
 LINKED_RUNS = [
     ('15_03_stereo_to_pointcloud',
-     ['../../data/left01.jpg', '../../data/right01.jpg', '--calib=stereo_calibration.yml'],
+     ['../../data/stereo_chessboard/left01.jpg', '../../data/stereo_chessboard/right01.jpg',
+      '--calib=stereo_calibration.yml'],
      '14_03_stereo_calibration'),
 ]
 

@@ -23,7 +23,7 @@
  * @see https://pointclouds.org/documentation/tutorials/pcd_file_format.html
  *
  * Usage: ./15_06_pcl_read [path_to_pcd_file]
- * Input: Reads test_pcd.pcd from pcl_data folder. That file is under version
+ * Input: Reads random_points.pcd from pcl_data folder. That file is under version
  *        control, so this example runs on a fresh clone without having to run
  *        15_05_pcl_write first. Running 15_05 rewrites it byte for byte,
  *        because its generator is seeded, so the pair can be read either way
@@ -59,7 +59,7 @@ int main(int argc, char ** argv)
   // Load PCD file
   // loadPCDFile() returns -1 on error, 0 on success
   // Other options: loadPCDFile() with Eigen::Vector4f for sensor origin
-  const std::string input_file = argc > 1 ? argv[1] : "../../data/pcl_data/test_pcd.pcd";
+  const std::string input_file = argc > 1 ? argv[1] : "../../data/pcl_data/random_points.pcd";
   if (pcl::io::loadPCDFile<pcl::PointXYZ>(input_file, *cloud) == -1) {
     PCL_ERROR("Couldn't read file %s\n", input_file.c_str());
     return EXIT_FAILURE;

@@ -179,11 +179,11 @@ int main(int argc, char ** argv)
     return EXIT_FAILURE;
   }
   const cv::Mat img_base = cv::imread(
-    cv::samples::findFile(base_path + "Histogram_Comparison_Source_0.jpg", false));
+    cv::samples::findFile(base_path + "hand_base.jpg", false));
   const cv::Mat img_test1 = cv::imread(
-    cv::samples::findFile(base_path + "Histogram_Comparison_Source_1.jpg", false));
+    cv::samples::findFile(base_path + "hand_other_background.jpg", false));
   const cv::Mat img_test2 = cv::imread(
-    cv::samples::findFile(base_path + "Histogram_Comparison_Source_2.jpg", false));
+    cv::samples::findFile(base_path + "hand_dark.jpg", false));
 
   if (img_base.empty() || img_test1.empty() || img_test2.empty()) {
     std::cerr << "Error: Could not load test images" << std::endl;

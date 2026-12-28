@@ -4,7 +4,7 @@
 
 Guion de prácticas del capítulo 16 del libro. Cada apartado corresponde a un ejemplo del directorio [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
-Los cuatro primeros procesan por omisión el vídeo de la plaza con el que están hechas las figuras del capítulo (`853889-hd_1920_1080_25fps.mp4`, gente andando vista desde arriba, 1920 × 1080 a 25 fps) y aceptan otro como argumento. [16_06](#16_06) usa otro vídeo, y [16_05](#16_05) y [16_07](#16_07) no leen ninguno: el primero sigue al ratón y el segundo simula sus propios datos. Como el vídeo no cabe en una pantalla normal, las ventanas muestran una copia reducida a 800 píxeles por el lado mayor, pero el cálculo se hace siempre a la resolución con la que se lee el fotograma.
+Los cuatro primeros procesan por omisión el vídeo de la plaza con el que están hechas las figuras del capítulo (`town_square.mp4`, gente andando vista desde arriba, 1920 × 1080 a 25 fps) y aceptan otro como argumento. [16_06](#16_06) usa otro vídeo, y [16_05](#16_05) y [16_07](#16_07) no leen ninguno: el primero sigue al ratón y el segundo simula sus propios datos. Como el vídeo no cabe en una pantalla normal, las ventanas muestran una copia reducida a 800 píxeles por el lado mayor, pero el cálculo se hace siempre a la resolución con la que se lee el fotograma.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -39,7 +39,7 @@ Se abre una sola ventana, *Motion Detection*: a la izquierda, el último fotogra
 
 ```
 === Motion Detection (Frame Differences) ===
-Video: ../../data/853889-hd_1920_1080_25fps.mp4
+Video: ../../data/town_square.mp4
 Accumulating 4 frames
 ```
 
@@ -245,7 +245,7 @@ La barra espaciadora pausa y `q` o `ESC` salen. El vídeo vuelve a empezar cuand
 
 ```
 === Background Subtraction (MOG2) ===
-Video: ../../data/853889-hd_1920_1080_25fps.mp4
+Video: ../../data/town_square.mp4
 Press 'q' or ESC to exit, SPACE to pause
 ```
 
@@ -361,14 +361,14 @@ Pone a competir dos de las familias de seguidores del libro sobre el mismo objet
 ```bash
 cmake --build vision_examples/build --target 16_06_object_tracking   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./16_06_object_tracking                          # vtest.avi, con la caja de una persona
+./16_06_object_tracking                          # pedestrians.avi, con la caja de una persona
 ./16_06_object_tracking --select                 # el objeto se elige con el ratón
 ./16_06_object_tracking mi_video.mp4 --select    # cualquier vídeo
 ```
 
 `cv::TrackerCSRT` está en el módulo `tracking` de `opencv_contrib`, que en Ubuntu instala el paquete `libopencv-contrib-dev`. Sin él, el ejemplo no compila.
 
-El vídeo por omisión es `vtest.avi`, no el de la plaza: el de la plaza es gris, y sin matiz CamShift no tiene nada que aprender. El ejemplo salta los 400 primeros fotogramas, toma la caja en el fotograma 400 y sigue hasta el 490: 90 fotogramas. Esos límites valen para cualquier vídeo, así que uno de menos de 401 fotogramas no sirve sin cambiar `START_FRAME`, y la caja por omisión, `[30 x 86 from (272, 200)]`, solo tiene sentido en este: con otro vídeo hay que usar `--select`. Con esa opción se abre antes la ventana *Select the object and press ENTER*: se arrastra el ratón y se confirma con `ENTER` o la barra espaciadora. Una región de menos de 5 píxeles de lado acaba con `Error: invalid region`.
+El vídeo por omisión es `pedestrians.avi`, no el de la plaza: el de la plaza es gris, y sin matiz CamShift no tiene nada que aprender. El ejemplo salta los 400 primeros fotogramas, toma la caja en el fotograma 400 y sigue hasta el 490: 90 fotogramas. Esos límites valen para cualquier vídeo, así que uno de menos de 401 fotogramas no sirve sin cambiar `START_FRAME`, y la caja por omisión, `[30 x 86 from (272, 200)]`, solo tiene sentido en este: con otro vídeo hay que usar `--select`. Con esa opción se abre antes la ventana *Select the object and press ENTER*: se arrastra el ratón y se confirma con `ENTER` o la barra espaciadora. Una región de menos de 5 píxeles de lado acaba con `Error: invalid region`.
 
 Durante el seguimiento hay dos ventanas: *CamShift (green) vs CSRT (red)*, con el rectángulo girado de CamShift en verde y la caja de CSRT en rojo, y *CamShift back-projection*, el mapa sobre el que trabaja CamShift. `q` o `ESC` paran antes de tiempo. Al acabar, el resumen se escribe en la consola y el programa espera una tecla.
 
@@ -376,7 +376,7 @@ Durante el seguimiento hay dos ventanas: *CamShift (green) vs CSRT (red)*, con e
 
 ```
 === Tracking: CamShift vs CSRT ===
-Video: ../../data/vtest.avi
+Video: ../../data/pedestrians.avi
 Initial box: [30 x 86 from (272, 200)] at frame 400
 Press 'q' or ESC to stop early
 

@@ -24,7 +24,7 @@
  *          6. Draw bounding boxes
  *
  *          Usage:
- *            ./18_02_yolo_ultralytics  (default: ../../data/vtest.avi)
+ *            ./18_02_yolo_ultralytics  (default: ../../data/pedestrians.avi)
  *            ./18_02_yolo_ultralytics ../../data/fruits.jpg
  *
  *          Export model (requires Python + ultralytics):
@@ -175,7 +175,7 @@ int main(int argc, char ** argv)
   // Command-line parser
   const std::string keys =
     "{help h | | Show this help message}"
-    "{@input | ../../data/vtest.avi | Input image or video}";
+    "{@input | ../../data/pedestrians.avi | Input image or video}";
 
   cv::CommandLineParser parser(argc, argv, keys);
   parser.about("YOLO11 (Ultralytics) object detection via ONNX");

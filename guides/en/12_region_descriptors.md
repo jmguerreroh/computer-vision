@@ -189,7 +189,7 @@ Method: CONTOURS_MATCH_I1 (lower = more similar)
          C#3    0.112796    0.000412    0.031475    0.000000
 ```
 
-From their centroids and from [`data/create_shapes.py`](../../data/create_shapes.py), contour 0 is the triangle, 1 the square rotated 45° (a diamond), 2 the circle and 3 the square.
+From their centroids and from [`tools/data/create_shapes.py`](../../tools/data/create_shapes.py), contour 0 is the triangle, 1 the square rotated 45° (a diamond), 2 the circle and 3 the square.
 
 - **The rotated and reduced image keeps the seven invariants**: the largest difference on the logarithmic scale is that of h7, 0.12, and `cv::matchShapes` between the two images gives 0.000009. But look at what is being measured: the image is a white canvas with four black shapes, so with intensity as mass the moments mostly describe the canvas, not the shapes. And since each pixel weighs up to 255, h1 comes out 255 times smaller than on a mask of zeros and ones: the numerator of η20 grows with the intensity and the denominator with its square.
 - **The diamond and the square are the same shape for `cv::matchShapes`**: their distance is 0.000412, against about 0.03 between either of them and the circle and more than 0.11 with the triangle. The matrix is symmetric, with zeros on the diagonal.

@@ -17,7 +17,7 @@
  * makes the objects fall out as separate connected components.
  *
  * The numbers this program prints are the ones quoted in the book: on
- * milk_cartoon_all_small_clorox.pcd the table is around 90 % of the cloud and
+ * tabletop_scene.pcd the table is around 90 % of the cloud and
  * six objects survive the minimum-size filter.
  */
 
@@ -66,11 +66,11 @@ int main(int argc, char ** argv)
     pcl::console::find_switch(argc, argv, "--help"))
   {
     std::cout << "Usage: " << argv[0] << " [path_to_pcd_file]" << std::endl;
-    std::cout << "  Default: ../../data/pcl_data/milk_cartoon_all_small_clorox.pcd"
+    std::cout << "  Default: ../../data/pcl_data/tabletop_scene.pcd"
               << std::endl;
     return EXIT_SUCCESS;
   }
-  std::string input = "../../data/pcl_data/milk_cartoon_all_small_clorox.pcd";
+  std::string input = "../../data/pcl_data/tabletop_scene.pcd";
   if (argc > 1 && argv[1][0] != '-') {
     input = argv[1];
   }

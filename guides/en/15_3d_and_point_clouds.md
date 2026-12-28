@@ -33,8 +33,8 @@ Matches two images with ORB and the ratio test of chapter 13, estimates the fund
 ```bash
 cmake --build vision_examples/build --target 15_01_epipolar_geometry   # or: make, in the example folder
 cd vision_examples/bin
-./15_01_epipolar_geometry                                            # left.jpeg and right.jpeg, unrectified
-./15_01_epipolar_geometry ../../data/aloeL.jpg ../../data/aloeR.jpg  # the Aloe pair, rectified
+./15_01_epipolar_geometry                                            # books_left.jpeg and books_right.jpeg, unrectified
+./15_01_epipolar_geometry ../../data/aloe_left.jpg ../../data/aloe_right.jpg  # the Aloe pair, rectified
 ```
 
 One window opens with the two images side by side and about ten correspondences: each point has the color of the epipolar line its homologue draws on the other image. Any key closes it.
@@ -45,7 +45,7 @@ With the unrectified pair:
 
 ```
 === Epipolar geometry ===
-Pair: ../../data/left.jpeg / ../../data/right.jpeg
+Pair: ../../data/books_left.jpeg / ../../data/books_right.jpeg
 Matches after the ratio test: 174
 Inliers accepted by RANSAC: 77 of 174
 F =
@@ -242,7 +242,8 @@ cmake --build vision_examples/build --target 15_03_stereo_to_pointcloud   # or: 
 cd vision_examples/bin
 ./15_03_stereo_to_pointcloud                     # Aloe pair, assumed rig
 ./14_03_stereo_calibration                       # writes stereo_calibration.yml
-./15_03_stereo_to_pointcloud ../../data/left01.jpg ../../data/right01.jpg \
+./15_03_stereo_to_pointcloud ../../data/stereo_chessboard/left01.jpg \
+    ../../data/stereo_chessboard/right01.jpg \
     --calib=stereo_calibration.yml --maxz=200    # chessboard pair, calibrated
 ```
 
@@ -396,14 +397,14 @@ The example applies the pose with `cv::ppf_match_3d::transformPCPose` and saves 
 
 Code: [`15_05_pcl_write`](../../15_3d_and_point_clouds/15_05_pcl_write/main.cpp)
 
-The simplest PCL example: it creates a cloud of five points with pseudo-random coordinates in [0, 1024) and saves it as ASCII PCD. The generator has a fixed seed, so the file comes out byte-identical on any machine: that is why `data/pcl_data/test_pcd.pcd` is in the repository and [15_06](#15_06) works without running this example first.
+The simplest PCL example: it creates a cloud of five points with pseudo-random coordinates in [0, 1024) and saves it as ASCII PCD. The generator has a fixed seed, so the file comes out byte-identical on any machine: that is why `data/pcl_data/random_points.pcd` is in the repository and [15_06](#15_06) works without running this example first.
 
 ### Build and run
 
 ```bash
 cmake --build vision_examples/build --target 15_05_pcl_write
 cd vision_examples/bin
-./15_05_pcl_write                  # rewrites data/pcl_data/test_pcd.pcd, identical
+./15_05_pcl_write                  # rewrites data/pcl_data/random_points.pcd, identical
 ./15_05_pcl_write my_cloud.pcd     # somewhere else
 ```
 
@@ -412,7 +413,7 @@ No windows open.
 ### What to look at
 
 ```
-Saved 5 points to ../../data/pcl_data/test_pcd.pcd
+Saved 5 points to ../../data/pcl_data/random_points.pcd
 
 Point coordinates:
   (383.529, 815.66, 973.531)
@@ -482,7 +483,7 @@ Reads the PCD written by [15_05](#15_05), prints its width, its height and wheth
 ```bash
 cmake --build vision_examples/build --target 15_06_pcl_read
 cd vision_examples/bin
-./15_06_pcl_read                  # data/pcl_data/test_pcd.pcd
+./15_06_pcl_read                  # data/pcl_data/random_points.pcd
 ./15_06_pcl_read my_cloud.pcd     # any PCD with x, y, z
 ```
 
@@ -491,7 +492,7 @@ No windows open.
 ### What to look at
 
 ```
-Loaded 5 points from ../../data/pcl_data/test_pcd.pcd
+Loaded 5 points from ../../data/pcl_data/random_points.pcd
   Width:    5
   Height:   1
   Is dense: yes
@@ -535,9 +536,9 @@ The cloud is handled through `pcl::PointCloud<pcl::PointXYZ>::Ptr`, a shared poi
 
 ### Things to try
 
-1. Read `test_pcd.pcd` into a `pcl::PointCloud<pcl::PointXYZRGB>`. What color do the points have?
-2. Read `milk.pcd`, which has color, into a `pcl::PointCloud<pcl::PointXYZ>`. Does PCL warn about anything?
-3. Copy `test_pcd.pcd`, change `POINTS 5` into `POINTS 6` and read it. What does `loadPCDFile` return?
+1. Read `random_points.pcd` into a `pcl::PointCloud<pcl::PointXYZRGB>`. What color do the points have?
+2. Read `milk_carton.pcd`, which has color, into a `pcl::PointCloud<pcl::PointXYZ>`. Does PCL warn about anything?
+3. Copy `random_points.pcd`, change `POINTS 5` into `POINTS 6` and read it. What does `loadPCDFile` return?
 4. Time the three loops with `std::chrono` on `head.pcd` (100 000 points) without printing anything. Is there a difference?
 
 <a id="15_07"></a>
@@ -553,7 +554,7 @@ Loads a PCD, prints its statistics (number of points, whether it is organized, b
 cmake --build vision_examples/build --target 15_07_pcl_simple_visualizer
 cd vision_examples/bin
 ./15_07_pcl_simple_visualizer                                  # data/pcl_data/head.pcd
-./15_07_pcl_simple_visualizer ../../data/pcl_data/milk.pcd     # any PCD
+./15_07_pcl_simple_visualizer ../../data/pcl_data/milk_carton.pcd     # any PCD
 ```
 
 The *PCL Simple Cloud Viewer* window opens, with a black background and axes of length 1. Besides the mouse, `r` resets the camera, `j` saves a screenshot, `+` and `-` change the point size, and `q` or closing the window ends it. The help it prints says that `g` shows the axes, but in PCL `g` toggles a scale grid.
@@ -601,8 +602,8 @@ The viewer is created with a title, `showCloud` hands it the cloud and `runOnVis
 ### Things to try
 
 1. Change `addCoordinateSystem(1.0)` into `0.1`. What do you see when the window opens?
-2. Open `milk_cartoon_all_small_clorox.pcd`. Is it organized? What width and height does it have?
-3. Compare the bounding-box center and the centroid of `milk.pcd`. In which axis do they differ most?
+2. Open `tabletop_scene.pcd`. Is it organized? What width and height does it have?
+3. Compare the bounding-box center and the centroid of `milk_carton.pcd`. In which axis do they differ most?
 4. Press `j` in the viewer. Where is the screenshot saved, and under what name?
 
 <a id="15_08"></a>
@@ -834,7 +835,7 @@ Chains the registration of a sequence of RGB-D captures to bring them all into t
 ```bash
 cmake --build vision_examples/build --target 15_11_pcl_registration
 cd vision_examples/bin
-./15_11_pcl_registration                            # data/pcl_data/capture000*.pcd
+./15_11_pcl_registration                            # data/pcl_data/room_scan_*.pcd
 ./15_11_pcl_registration a.pcd b.pcd c.pcd          # any sequence, in order
 ```
 
@@ -843,17 +844,17 @@ A window split in two opens: on the left, the source (red) and target (green) of
 ### What to look at
 
 ```
-No files specified, using default pattern: /pcl_data/capture000*
+No files specified, using default pattern: /pcl_data/room_scan_*
 
 
 === Loading PCD Files ===
-  Loading: ../../data/pcl_data/capture0001.pcd...  (249647 points)
+  Loading: ../../data/pcl_data/room_scan_1.pcd...  (249647 points)
   ...
 Total files loaded: 5
 
 Processing Pair 1 of 4
-  Source: ../../data/pcl_data/capture0001.pcd (249647 points)
-  Target: ../../data/pcl_data/capture0002.pcd (249931 points)
+  Source: ../../data/pcl_data/room_scan_1.pcd (249647 points)
+  Target: ../../data/pcl_data/room_scan_2.pcd (249931 points)
   - Downsampling clouds (leaf size: 0.05)... Done
     Source: 249647 - 5756 points
     Target: 249931 - 5649 points
@@ -900,14 +901,14 @@ ICP aligns cloud i âˆ’ 1 with cloud i, so bringing cloud i into the frame of i â
 
 Code: [`15_12_pcl_correspondence`](../../15_3d_and_point_clouds/15_12_pcl_correspondence/main.cpp)
 
-Finds a known object (a milk carton, `milk.pcd`) inside a scene (`milk_cartoon_all_small_clorox.pcd`), with its full six-degree-of-freedom pose. It is the three-dimensional analogue of the matching of chapter 13: keypoints by uniform sampling, a SHOT descriptor for each one, nearest-neighbor matching in descriptor space and grouping of the geometrically consistent correspondences.
+Finds a known object (a milk carton, `milk_carton.pcd`) inside a scene (`tabletop_scene.pcd`), with its full six-degree-of-freedom pose. It is the three-dimensional analogue of the matching of chapter 13: keypoints by uniform sampling, a SHOT descriptor for each one, nearest-neighbor matching in descriptor space and grouping of the geometrically consistent correspondences.
 
 ### Build and run
 
 ```bash
 cmake --build vision_examples/build --target 15_12_pcl_correspondence
 cd vision_examples/bin
-./15_12_pcl_correspondence                         # milk.pcd in the scene, with Hough3D
+./15_12_pcl_correspondence                         # milk_carton.pcd in the scene, with Hough3D
 ./15_12_pcl_correspondence --algorithm GC          # geometric consistency
 ./15_12_pcl_correspondence model.pcd scene.pcd -k -c --descr_rad 0.03
 ```
@@ -917,8 +918,8 @@ cd vision_examples/bin
 ### What to look at
 
 ```
-  Model: ../../data/pcl_data/milk.pcd (12575 points)
-  Scene: ../../data/pcl_data/milk_cartoon_all_small_clorox.pcd (307200 points)
+  Model: ../../data/pcl_data/milk_carton.pcd (12575 points)
+  Scene: ../../data/pcl_data/tabletop_scene.pcd (307200 points)
 ...
 Extracting keypoints via uniform sampling...
   Model keypoints: 686 / 12575
@@ -999,7 +1000,7 @@ The 3D perception pipeline of the book, on a real RGB-D capture of a table with 
 ```bash
 cmake --build vision_examples/build --target 15_13_pcl_plane_clustering
 cd vision_examples/bin
-./15_13_pcl_plane_clustering                  # milk_cartoon_all_small_clorox.pcd
+./15_13_pcl_plane_clustering                  # tabletop_scene.pcd
 ./15_13_pcl_plane_clustering my_scene.pcd     # any capture
 ```
 

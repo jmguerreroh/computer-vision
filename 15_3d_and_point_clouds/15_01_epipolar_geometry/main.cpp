@@ -17,7 +17,7 @@
  * Run it twice:
  *
  *   ./15_01_epipolar_geometry                          (unrectified pair)
- *   ./15_01_epipolar_geometry ../../data/aloeL.jpg ../../data/aloeR.jpg
+ *   ./15_01_epipolar_geometry ../../data/aloe_left.jpg ../../data/aloe_right.jpg
  *
  * With the first pair the epipolar lines come out tilted and converge on the
  * epipole; with the second, already rectified, they come out horizontal and
@@ -128,8 +128,8 @@ int main(int argc, char ** argv)
 {
   const std::string keys =
     "{help h | | Show this help message}"
-    "{@left  | ../../data/left.jpeg  | Left image of the pair}"
-    "{@right | ../../data/right.jpeg | Right image of the pair}";
+    "{@left  | ../../data/books_left.jpeg  | Left image of the pair}"
+    "{@right | ../../data/books_right.jpeg | Right image of the pair}";
   cv::CommandLineParser parser(argc, argv, keys);
   if (parser.has("help")) {
     parser.printMessage();

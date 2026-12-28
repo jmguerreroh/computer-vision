@@ -71,4 +71,4 @@ for fname in sorted(os.listdir(CFG_DIR)):
     print(f"  {fname} ({size_mb:.1f} MB)")
 print("\nNow build and run:")
 print("  make")
-print("  ./18_02_yolo_ultralytics ../../data/vtest.avi")
+print("  ./18_02_yolo_ultralytics ../../data/pedestrians.avi")

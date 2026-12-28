@@ -52,7 +52,7 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@images | ../../data/calibration_images/Image*.png | Glob of the calibration images}"
+    "{@images | ../../data/calibration_images/chessboard_*.png | Glob of the calibration images}"
     "{out o | calibration.yml | Where to write the resulting calibration}");
   if (parser.has("help")) {
     parser.printMessage();
