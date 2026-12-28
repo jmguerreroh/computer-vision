@@ -89,7 +89,13 @@ class Report:
         mark = {'PASS': 'ok  ', 'FAIL': 'FAIL', 'SKIP': 'skip'}[status]
         line = '  [%s] %s' % (mark, name)
         if detail and status != 'PASS':
-            line += '\n' + '\n'.join('         ' + d for d in detail.splitlines()[-15:])
+            lines = detail.splitlines()
+            # The first line says how a run ended (exit code, signal, timed
+            # out) and the end what it printed last: keep both. Cutting to the
+            # last lines alone once hid that 15_11 had been killed.
+            if len(lines) > 16:
+                lines = lines[:1] + ['...'] + lines[-14:]
+            line += '\n' + '\n'.join('         ' + d for d in lines)
         elif detail:
             line += '  (%s)' % detail
         print(line, flush=True)
@@ -166,6 +172,23 @@ def own_cmake_warnings(out, root):
         if where is None or not os.path.isabs(where) or where.startswith(root):
             warnings.append(m.group(0))
     return warnings
+
+
+def available_cpus():
+    """The CPUs this process may really use.
+
+    os.cpu_count() sees every core of the host, even inside a container limited
+    with docker run --cpus=4, and the runs launched for 20 cores on 4 then time
+    out. The limit is in the cgroup's cpu.max, as "quota period".
+    """
+    count = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
+    try:
+        quota, period = open('/sys/fs/cgroup/cpu.max').read().split()
+        if quota != 'max':
+            count = min(count, max(1, -(-int(quota) // int(period))))
+    except (OSError, ValueError):
+        pass
+    return count or 1
 
 
 def opencv_version():
@@ -289,6 +312,13 @@ def needs_pcl_autopilot(path):
     return 'libpcl_visualization' in out
 
 
+# What an example prints when it cannot reach the virtual display at all (Qt,
+# GTK, VTK). That is the runner's environment failing, not the example: it once
+# hit one of two runs of 13_04 started at the same instant, the other worked.
+DISPLAY_UNREACHABLE = re.compile(
+    r'could not connect to display|cannot open display|bad X server connection', re.I)
+
+
 def run_example(root, binary, argv, cwd, args):
     path = os.path.join(root, 'vision_examples', 'bin', binary)
     env = dict(os.environ,
@@ -312,6 +342,8 @@ def verdict(binary, code, out, cv_version):
         # without it the example must say how to get it and exit.
         return 'SKIP', 'TUM sequence not downloaded (download_data.sh)'
     if code == 0:
+        if '[runner] passed on retry' in out:
+            return 'PASS', 'passed on retry: the display was unreachable the first time'
         if '[autopilot] ignored X error' in out:
             # The viz teardown race the autopilot tolerates (see autopilot.cpp):
             # a pass, but said out loud in case it ever means something else.
@@ -336,13 +368,33 @@ def step_run(root, report, args):
     def label(binary, argv, where):
         return ' '.join([binary] + argv) + ('   [from %s]' % ('bin/' if where == 'bin' else 'its folder'))
 
+    def run_once(binary, argv, cwd):
+        code, out, secs = run_example(root, binary, argv, cwd, args)
+        if code != 0 and DISPLAY_UNREACHABLE.search(out):
+            code, out, secs = run_example(root, binary, argv, cwd, args)
+            if code == 0:
+                out += '\n[runner] passed on retry: the display was unreachable the first time'
+        return code, out, secs
+
+    # The runs of one example go one after the other, never at the same time.
+    # From bin/ and from its folder, ../../data is the same folder, and an
+    # example that writes there (15_11 saves data/pcl_data/result_*.pcd) would
+    # have two processes on one file. Different examples still run in parallel.
+    groups = {}
+    for binary, argv, where, cwd in jobs:
+        groups.setdefault((binary, tuple(argv)), []).append((where, cwd))
+
+    def run_group(binary, argv, variants):
+        return [(where, run_once(binary, argv, cwd)) for where, cwd in variants]
+
     with concurrent.futures.ThreadPoolExecutor(args.run_jobs) as pool:
-        futures = [(j, pool.submit(run_example, root, j[0], j[1], j[3], args)) for j in jobs]
-        for (binary, argv, where, cwd), fut in futures:
-            code, out, secs = fut.result()
-            status, detail = verdict(binary, code, out, cv_version)
-            report.add('run', label(binary, argv, where), status,
-                       detail if status != 'PASS' else (detail or '%.1f s' % secs))
+        futures = [((binary, list(argv)), pool.submit(run_group, binary, list(argv), variants))
+                   for (binary, argv), variants in groups.items()]
+        for (binary, argv), fut in futures:
+            for where, (code, out, secs) in fut.result():
+                status, detail = verdict(binary, code, out, cv_version)
+                report.add('run', label(binary, argv, where), status,
+                           detail if status != 'PASS' else (detail or '%.1f s' % secs))
 
     # Second pass: runs that consume what another one wrote.
     for binary, argv, producer in LINKED_RUNS:
@@ -384,9 +436,11 @@ def main():
     parser.add_argument('--only', help='regular expression: run only the matching binaries')
     parser.add_argument('--cwd', default='bin,example',
                         help='where to run the examples from: bin, example or both')
-    parser.add_argument('--timeout', type=int, default=180, help='seconds per run')
-    parser.add_argument('--jobs', type=int, default=os.cpu_count(), help='parallel compilations')
-    parser.add_argument('--run-jobs', type=int, default=max(1, (os.cpu_count() or 2) // 2),
+    # 400 s: the slowest example (15_11) takes up to two minutes on a loaded
+    # runner, and 180 s left too little margin. A hung example is still caught.
+    parser.add_argument('--timeout', type=int, default=400, help='seconds per run')
+    parser.add_argument('--jobs', type=int, default=available_cpus(), help='parallel compilations')
+    parser.add_argument('--run-jobs', type=int, default=max(1, available_cpus() // 2),
                         help='parallel example runs')
     parser.add_argument('--require-models', action='store_true',
                         help='fail, instead of skip, when a chapter 18 model was not generated')
