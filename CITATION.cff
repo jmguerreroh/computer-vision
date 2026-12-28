@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "These are the code examples of the book Computer Vision. If you use them, please cite the book."
-title: "Computer Vision Examples"
+message: "These are the code examples of the book Computer Vision for Robotics. If you use them, please cite the book."
+title: "Computer Vision for Robotics: code examples"
 type: software
 license: MIT
 authors:
@@ -10,7 +10,7 @@ authors:
     affiliation: "Universidad Rey Juan Carlos"
     orcid: "https://orcid.org/0000-0003-2521-514X"
 abstract: >-
-  Companion code of the book Computer Vision: C++ examples with OpenCV and the
+  Companion code of the book Computer Vision for Robotics: C++ examples with OpenCV and the
   Point Cloud Library, organized by chapter, plus the ROS 2 packages of its
   last chapter.
 keywords:
@@ -21,7 +21,7 @@ keywords:
 repository-code: "https://github.com/jmguerreroh/computer-vision"
 preferred-citation:
   type: book
-  title: "Computer Vision"
+  title: "Computer Vision for Robotics"
   authors:
     - family-names: Guerrero Hernández
       given-names: José Miguel

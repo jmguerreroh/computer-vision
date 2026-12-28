@@ -2,7 +2,7 @@
 
 [Versión en español](../es/05_histogram.md) · [Guide index](README.md)
 
-Lab guide for chapter 5 of the book. Each section covers one example of the [`05_histogram`](../../05_histogram/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [main README](../../README.md#building) explains.
+Lab guide for chapter 5 of the book. Each section covers one example of the [`05_histogram`](../../05_histogram/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|

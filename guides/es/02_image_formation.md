@@ -2,7 +2,7 @@
 
 [English version](../en/02_image_formation.md) · [Índice de guiones](README.md)
 
-Guion de prácticas del capítulo 2 del libro. El apartado corresponde al único ejemplo del directorio [`02_image_formation`](../../02_image_formation/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+Guion de prácticas del capítulo 2 del libro. El apartado corresponde al único ejemplo del directorio [`02_image_formation`](../../02_image_formation/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|

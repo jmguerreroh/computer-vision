@@ -2,7 +2,7 @@
 
 [English version](../en/09_model_fitting.md) · [Índice de guiones](README.md)
 
-Guion de prácticas del capítulo 9 del libro. Cada apartado corresponde a un ejemplo del directorio [`09_model_fitting`](../../09_model_fitting/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+Guion de prácticas del capítulo 9 del libro. Cada apartado corresponde a un ejemplo del directorio [`09_model_fitting`](../../09_model_fitting/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|

@@ -37,6 +37,8 @@
   content: ""; display: block; width: 4.5rem; height: 4px;
   background: var(--cv-red); margin-top: 0.45em;
 }
+.md-typeset a:not([class]) { color: var(--cv-red); }
+.md-typeset a:not([class]):hover { text-decoration: underline; }
 .md-typeset .kicker {
   margin: 0 0 -0.4em; color: var(--cv-grey); font-weight: 600;
   text-transform: uppercase; font-size: 0.78rem;
@@ -150,6 +152,9 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .cv-panels figure { display: grid; grid-template-rows: 1fr auto; }
 .cv-stage img, .cv-stage canvas { display: block; width: 100%; height: auto; }
 .cv-stage canvas[hidden] { display: none; }
+.cv-stage > * { grid-area: 1 / 1; }
+.cv-loading { font-size: 0.78rem; padding: 0.6rem; text-align: center; }
+.cv-loading button { color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .cv-stage-3d { height: 22rem; overflow: hidden; }
 .cv-stage-3d canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .cv-stage-3d canvas:active { cursor: grabbing; }

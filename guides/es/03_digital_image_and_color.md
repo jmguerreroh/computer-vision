@@ -2,7 +2,7 @@
 
 [English version](../en/03_digital_image_and_color.md) · [Índice de guiones](README.md)
 
-Guion de prácticas del capítulo 3 del libro. Cada apartado corresponde a un ejemplo del directorio [`03_digital_image_and_color`](../../03_digital_image_and_color/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+Guion de prácticas del capítulo 3 del libro. Cada apartado corresponde a un ejemplo del directorio [`03_digital_image_and_color`](../../03_digital_image_and_color/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -99,16 +99,16 @@ Convierte una imagen en color a gris, HSV, L\*a\*b\* y YCrCb, es decir, recorre 
 ```bash
 cmake --build vision_examples/build --target 03_02_color_spaces   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./03_02_color_spaces                 # RGB.jpg
+./03_02_color_spaces                 # color_wheel_rgb.png
 ./03_02_color_spaces mi_foto.jpg     # cualquier imagen en color
 ```
 
-Se abren nueve ventanas: *Original (BGR)*, *Grayscale*, *HSV*, *LAB*, *YCrCb*, *HSV - Hue*, *HSV - Saturation*, *HSV - Value* y *BGR (converted back from HSV)*. Este ejemplo no reduce las imágenes para la pantalla: `RGB.jpg` mide 640 × 640, pero una fotografía grande abre nueve ventanas a tamaño completo. Cualquier tecla las cierra todas.
+Se abren nueve ventanas: *Original (BGR)*, *Grayscale*, *HSV*, *LAB*, *YCrCb*, *HSV - Hue*, *HSV - Saturation*, *HSV - Value* y *BGR (converted back from HSV)*. Este ejemplo no reduce las imágenes para la pantalla: `color_wheel_rgb.png` mide 972 × 972, pero una fotografía grande abre nueve ventanas a tamaño completo. Cualquier tecla las cierra todas.
 
 ### Qué mirar
 
 ```
-Image loaded: 640x640 pixels
+Image loaded: 972x972 pixels
 Original color space: BGR (3 channels)
 
 Displaying:
@@ -122,12 +122,13 @@ Displaying:
 Press any key to exit...
 ```
 
-La consola solo enumera las ventanas: lo que hay que mirar está en ellas. `RGB.jpg` son tres círculos rojo, verde y azul puros sobre fondo blanco, que al solaparse dan amarillo, cian, magenta y, en el centro, blanco. Los valores que siguen se han comprobado aparte, leyendo la imagen y convirtiéndola igual que el programa.
+La consola solo enumera las ventanas: lo que hay que mirar está en ellas. `color_wheel_rgb.png` es la rueda de color de las figuras del capítulo: doce sectores, uno por matiz, y cinco anillos que pierden saturación hacia el centro, sobre fondo blanco. Los valores que siguen se han comprobado aparte, leyendo la imagen y convirtiéndola igual que el programa.
 
 - **La ventana *HSV* no enseña colores HSV.** `cv::imshow` interpreta siempre tres canales como B, G, R, así que pinta H como azul, S como verde y V como rojo. El fondo blanco, por ejemplo, vale H = 0, S = 0 y V = 255, y por eso sale de color rojo puro. Lo mismo vale para *LAB* y *YCrCb*.
-- **El matiz es un ángulo, no un brillo.** En *HSV - Hue* el rojo vale 0, el amarillo 30, el verde 60, el cian 90, el azul 120 y el magenta 150: OpenCV guarda el ángulo dividido por 2 para que quepa en 8 bits, y ningún píxel pasa de 179. El fondo blanco sale negro, como el rojo, porque sin saturación el matiz no está definido y OpenCV le pone 0. *HSV - Saturation* lo confirma: el fondo vale 0 y los círculos, 255.
-- **En gris, el verde es mucho más claro que el azul.** Con los pesos de BT.601 el rojo puro da 77, el verde 150 y el azul 29: el gris no es la media de los tres canales, sino una suma ponderada que imita la sensibilidad del ojo.
-- **La vuelta desde HSV no es exacta.** *BGR (converted back from HSV)* parece idéntica a la original, pero con `RGB.jpg` un 27 % de los píxeles cambia, en hasta 6 niveles. Al guardar el matiz con pasos de 2 grados y redondear cada canal a 8 bits se pierde información.
+- **El matiz es un ángulo, no un brillo.** En *HSV - Hue* el rojo vale 0, el amarillo 30, el verde 60, el cian 90, el azul 120 y el magenta 150: OpenCV guarda el ángulo dividido por 2 para que quepa en 8 bits, y ningún píxel pasa de 179. Los doce sectores van de 15 en 15, y el salto está junto al rojo, entre 165 y 0: son colores vecinos con matices muy alejados. Los cinco anillos de un sector tienen el mismo matiz. El fondo blanco sale negro, como el rojo, porque sin saturación el matiz no está definido y OpenCV le pone 0.
+- **Los anillos son saturación.** En *HSV - Saturation* valen, de fuera adentro, 255, 204, 153, 102 y 51, y el fondo, 0. *HSV - Value* sale blanca entera: V es el mayor de los tres canales, y en toda la rueda, también en el fondo, alguno vale 255.
+- **En gris, el verde es mucho más claro que el azul.** Con los pesos de BT.601 el rojo puro del anillo exterior da 76, el verde 150 y el azul 29: el gris no es la media de los tres canales, sino una suma ponderada que imita la sensibilidad del ojo.
+- **La vuelta desde HSV no es exacta.** *BGR (converted back from HSV)* parece idéntica a la original, pero con `color_wheel_rgb.png` un 50 % de los píxeles cambia, aunque solo en un nivel. Al guardar el matiz con pasos de 2 grados y redondear cada canal a 8 bits se pierde información.
 
 ### Cómo funciona
 
@@ -153,9 +154,9 @@ cv::cvtColor(hsv, bgr_from_hsv, cv::COLOR_HSV2BGR);
 ### Para probar
 
 1. Separa y muestra los canales de L\*a\*b\* y de YCrCb, igual que se hace con HSV. ¿Qué canal de cada uno se parece a la ventana *Grayscale*?
-2. Ejecútalo con la rueda de color, `./03_02_color_spaces ../../data/color_wheel_rgb.png`. ¿Cómo cambia *HSV - Hue* al dar la vuelta a la rueda, y dónde está el salto de 179 a 0?
+2. Ejecútalo con `./03_02_color_spaces ../../data/RGB.jpg`, tres círculos rojo, verde y azul puros que se solapan. ¿Qué matiz tienen las zonas donde se solapan dos, y por qué la del centro, donde coinciden los tres, sale en *HSV - Hue* igual que el círculo rojo?
 3. Cambia `cv::COLOR_BGR2HSV` por `cv::COLOR_BGR2HSV_FULL` (y la vuelta por `cv::COLOR_HSV2BGR_FULL`). ¿Qué cambia en la ventana del matiz?
-4. Convierte con `cv::COLOR_RGB2HSV` en lugar de `cv::COLOR_BGR2HSV`, como si la imagen estuviera en RGB. ¿Qué matiz recibe ahora el círculo rojo?
+4. Convierte con `cv::COLOR_RGB2HSV` en lugar de `cv::COLOR_BGR2HSV`, como si la imagen estuviera en RGB. ¿Qué matiz recibe ahora el sector rojo?
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira canal a canal la rueda HSV (fila 1, columna 3 de la carta) y la carta de color (fila 2, columna 3). ¿En qué canal se separan los cuatro tonos de piel de la tercera fila de la carta de color, y en cuál se confunden con los grises de la última?
 
 <a id="03_03"></a>

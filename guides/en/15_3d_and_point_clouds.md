@@ -2,7 +2,7 @@
 
 [Versión en español](../es/15_3d_and_point_clouds.md) · [Guide index](README.md)
 
-Lab guide for chapter 15 of the book. Each section covers one example of the [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [main README](../../README.md#building) explains. The PCL examples (15_05 to 15_13) have no `Makefile`: they are built with the rest or, one by one, with their own `CMakeLists.txt`, as the [main README](../../README.md#a-single-example-pcl) explains. Their windows are PCL (VTK) windows: the mouse drives them (left drag rotates, the wheel zooms, middle drag pans) and `q` or closing the window ends them.
+Lab guide for chapter 15 of the book. Each section covers one example of the [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains. The PCL examples (15_05 to 15_13) have no `Makefile`: they are built with the rest or, one by one, with their own `CMakeLists.txt`, as the [installation guide](installation.md#build) explains. Their windows are PCL (VTK) windows: the mouse drives them (left drag rotates, the wheel zooms, middle drag pans) and `q` or closing the window ends them.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|

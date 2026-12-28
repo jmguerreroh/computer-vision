@@ -4,6 +4,8 @@
     build_site.py writes for each language. -#}
 {% extends "main.html" %}
 
+{% block htmltitle %}<title>{{ page.meta.hero_title }}</title>{% endblock %}
+
 {% block hero %}
 <section class="cover">
   <div class="cover-inner">
@@ -14,6 +16,7 @@
       <p class="cover-lead">{{ page.meta.hero_lead }}</p>
       <p class="cover-actions">
         <a class="md-button md-button--primary" href="{{ page.meta.hero_first }}">{{ page.meta.hero_start }}</a>
+        <a class="md-button" href="{{ page.meta.hero_install_page }}">{{ page.meta.hero_install }}</a>
         <a class="md-button" href="{{ config.repo_url }}">{{ page.meta.hero_github }}</a>
       </p>
     </div>

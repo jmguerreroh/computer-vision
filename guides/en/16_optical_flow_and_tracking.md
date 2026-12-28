@@ -2,7 +2,7 @@
 
 [Versión en español](../es/16_optical_flow_and_tracking.md) · [Guide index](README.md)
 
-Lab guide for chapter 16 of the book. Each section covers one example of the [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [main README](../../README.md#building) explains.
+Lab guide for chapter 16 of the book. Each section covers one example of the [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
 The first four process by default the town-square video the figures of the chapter are made with (`853889-hd_1920_1080_25fps.mp4`, people walking seen from above, 1920 × 1080 at 25 fps) and accept another one as an argument. [16_06](#16_06) uses a different video, and [16_05](#16_05) and [16_07](#16_07) read none: the first follows the mouse and the second simulates its own data. Since the video does not fit on a normal screen, the windows show a copy reduced to 800 pixels on its longer side, but the computation always runs at the resolution the frame is read at.
 

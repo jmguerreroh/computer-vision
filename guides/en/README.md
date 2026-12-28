@@ -4,7 +4,7 @@
 
 One guide per chapter of the book. Each one walks through the examples of the chapter, one per section: how to build and run it, the output to expect, the parameters of its key functions and what to try next. The book summarizes each example in a few lines and points here for the details.
 
-Before starting, install the dependencies and build the examples as the [main README](../../README.md#building) explains. The commands of the guides are written from the root of the repository.
+Before starting, install the dependencies and build the examples as the [installation guide](installation.md) explains. The commands of the guides are written from the root of the repository.
 
 | Ch. | Topic | Examples | Code |
 |---|---|---|---|
@@ -27,6 +27,6 @@ Before starting, install the dependencies and build the examples as the [main RE
 | 18 | [Deep learning](18_deep_learning.md) | 4 | [`18_deep_learning`](../../18_deep_learning/) |
 | 19 | [Vision in ROS 2](19_vision_ros2.md) | 6 | [`19_vision_ros2`](../../19_vision_ros2/) |
 
-Chapter 19 consists of ROS 2 packages, built with `colcon` ([ROS 2 examples](../../README.md#ros-2-examples-chapter-19)).
+Chapter 19 consists of ROS 2 packages, built with `colcon` ([ROS 2 examples](installation.md#ros2)).
 
 The [notation of the book](notation.md), published here instead of as an appendix to the printed volume, gathers the symbol conventions and the letters and words that have more than one meaning.

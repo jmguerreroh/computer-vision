@@ -2,7 +2,7 @@
 
 [Versión en español](../es/11_morphological_operations.md) · [Guide index](README.md)
 
-Lab guide for chapter 11 of the book. Each section covers one example of the [`11_morphological_operations`](../../11_morphological_operations/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [main README](../../README.md#building) explains.
+Lab guide for chapter 11 of the book. Each section covers one example of the [`11_morphological_operations`](../../11_morphological_operations/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
 Almost every example is interactive: it opens a window with trackbars that control the operation, the shape of the structuring element (SE) and its size. Moving them is the fastest way to see the effect of the SE size, which the figures of the book can only show frozen. The exceptions are [11_05](#11_05) and [11_08](#11_08), which run everything at once and print their figures to the console.
 

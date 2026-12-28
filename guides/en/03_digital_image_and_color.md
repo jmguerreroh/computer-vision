@@ -2,7 +2,7 @@
 
 [Versión en español](../es/03_digital_image_and_color.md) · [Guide index](README.md)
 
-Lab guide for chapter 3 of the book. Each section covers one example of the [`03_digital_image_and_color`](../../03_digital_image_and_color/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [main README](../../README.md#building) explains.
+Lab guide for chapter 3 of the book. Each section covers one example of the [`03_digital_image_and_color`](../../03_digital_image_and_color/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
@@ -99,16 +99,16 @@ Converts a color image to gray, HSV, L\*a\*b\* and YCrCb, that is, it goes throu
 ```bash
 cmake --build vision_examples/build --target 03_02_color_spaces   # or: make, in the example folder
 cd vision_examples/bin
-./03_02_color_spaces                  # RGB.jpg
+./03_02_color_spaces                  # color_wheel_rgb.png
 ./03_02_color_spaces my_photo.jpg     # any color image
 ```
 
-Nine windows open: *Original (BGR)*, *Grayscale*, *HSV*, *LAB*, *YCrCb*, *HSV - Hue*, *HSV - Saturation*, *HSV - Value* and *BGR (converted back from HSV)*. This example does not reduce the images for the screen: `RGB.jpg` is 640 × 640, but a large photograph opens nine full-size windows. Any key closes them all.
+Nine windows open: *Original (BGR)*, *Grayscale*, *HSV*, *LAB*, *YCrCb*, *HSV - Hue*, *HSV - Saturation*, *HSV - Value* and *BGR (converted back from HSV)*. This example does not reduce the images for the screen: `color_wheel_rgb.png` is 972 × 972, but a large photograph opens nine full-size windows. Any key closes them all.
 
 ### What to look at
 
 ```
-Image loaded: 640x640 pixels
+Image loaded: 972x972 pixels
 Original color space: BGR (3 channels)
 
 Displaying:
@@ -122,12 +122,13 @@ Displaying:
 Press any key to exit...
 ```
 
-The console only lists the windows: what there is to see is in them. `RGB.jpg` is three circles of pure red, green and blue on a white background, which overlap into yellow, cyan, magenta and, in the center, white. The values below were checked separately, reading the image and converting it as the program does.
+The console only lists the windows: what there is to see is in them. `color_wheel_rgb.png` is the color wheel of the chapter's figures: twelve sectors, one per hue, and five rings that lose saturation towards the center, on a white background. The values below were checked separately, reading the image and converting it as the program does.
 
 - **The *HSV* window does not show HSV colors.** `cv::imshow` always takes three channels as B, G, R, so it paints H as blue, S as green and V as red. The white background, for instance, is H = 0, S = 0 and V = 255, which is why it comes out pure red. The same goes for *LAB* and *YCrCb*.
-- **Hue is an angle, not a brightness.** In *HSV - Hue* red is 0, yellow 30, green 60, cyan 90, blue 120 and magenta 150: OpenCV stores the angle divided by 2 so that it fits in 8 bits, and no pixel goes above 179. The white background comes out black, like red, because without saturation hue is undefined and OpenCV sets it to 0. *HSV - Saturation* confirms it: the background is 0 and the circles 255.
-- **In gray, green is much lighter than blue.** With the BT.601 weights pure red gives 77, green 150 and blue 29: gray is not the mean of the three channels but a weighted sum that mimics the sensitivity of the eye.
-- **The way back from HSV is not exact.** *BGR (converted back from HSV)* looks identical to the original, but with `RGB.jpg` 27 % of the pixels change, by up to 6 levels. Storing hue in steps of 2 degrees and rounding each channel to 8 bits loses information.
+- **Hue is an angle, not a brightness.** In *HSV - Hue* red is 0, yellow 30, green 60, cyan 90, blue 120 and magenta 150: OpenCV stores the angle divided by 2 so that it fits in 8 bits, and no pixel goes above 179. The twelve sectors go in steps of 15, and the jump is next to red, between 165 and 0: neighboring colors with hues far apart. The five rings of a sector share its hue. The white background comes out black, like red, because without saturation hue is undefined and OpenCV sets it to 0.
+- **The rings are saturation.** In *HSV - Saturation* they are, from the outside in, 255, 204, 153, 102 and 51, and the background is 0. *HSV - Value* comes out entirely white: V is the largest of the three channels, and all over the wheel, background included, one of them is 255.
+- **In gray, green is much lighter than blue.** With the BT.601 weights the pure red of the outer ring gives 76, green 150 and blue 29: gray is not the mean of the three channels but a weighted sum that mimics the sensitivity of the eye.
+- **The way back from HSV is not exact.** *BGR (converted back from HSV)* looks identical to the original, but with `color_wheel_rgb.png` 50 % of the pixels change, though only by one level. Storing hue in steps of 2 degrees and rounding each channel to 8 bits loses information.
 
 ### How it works
 
@@ -153,9 +154,9 @@ cv::cvtColor(hsv, bgr_from_hsv, cv::COLOR_HSV2BGR);
 ### Things to try
 
 1. Split and show the channels of L\*a\*b\* and YCrCb, as is done with HSV. Which channel of each looks like the *Grayscale* window?
-2. Run it on the color wheel, `./03_02_color_spaces ../../data/color_wheel_rgb.png`. How does *HSV - Hue* change as you go round the wheel, and where is the jump from 179 to 0?
+2. Run it with `./03_02_color_spaces ../../data/RGB.jpg`, three overlapping circles of pure red, green and blue. What hue do the areas where two overlap have, and why does the central one, where all three meet, look in *HSV - Hue* just like the red circle?
 3. Replace `cv::COLOR_BGR2HSV` with `cv::COLOR_BGR2HSV_FULL` (and the way back with `cv::COLOR_HSV2BGR_FULL`). What changes in the hue window?
-4. Convert with `cv::COLOR_RGB2HSV` instead of `cv::COLOR_BGR2HSV`, as if the image were RGB. What hue does the red circle get now?
+4. Convert with `cv::COLOR_RGB2HSV` instead of `cv::COLOR_BGR2HSV`, as if the image were RGB. What hue does the red sector get now?
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look channel by channel at the HSV wheel (row 1, column 3 of the chart) and the color chart (row 2, column 3). In which channel do the four skin tones of the third row of the color chart stand apart, and in which do they merge with the grays of the last row?
 
 <a id="03_03"></a>

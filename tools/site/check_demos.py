@@ -22,6 +22,8 @@ import glob
 import os
 import re
 import sys
+import tempfile
+import urllib.request
 
 import cv2
 import numpy as np
@@ -107,6 +109,9 @@ def check_page(chapter, args):
     with sync_playwright() as p:
         browser = p.chromium.launch(channel='chrome')
         page = browser.new_page(viewport={'width': 1300, 'height': 1000})
+        page.route(args.opencv_url, lambda route: route.fulfill(
+            path=args.opencv, content_type='application/javascript',
+            headers={'Access-Control-Allow-Origin': '*'}))
         page.goto(f'{args.url}{PAGES[chapter]}/')
         started = set()
         for example, demo, values, window, pattern in CASES:
@@ -165,6 +170,12 @@ def main():
     parser.add_argument('--captures', required=True)
     parser.add_argument('--url', default='http://127.0.0.1:8931/')
     args = parser.parse_args()
+    # OpenCV for the browser is 10 MB: downloaded once, not once per chapter
+    script = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'theme', 'demos.js')).read()
+    args.opencv_url = re.search(r"const OPENCV = '([^']+)'", script).group(1)
+    folder = tempfile.TemporaryDirectory()
+    args.opencv = os.path.join(folder.name, 'opencv.js')
+    urllib.request.urlretrieve(args.opencv_url, args.opencv)
     bad = 0
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         for lines, n in pool.map(check_page, PAGES, [args] * len(PAGES)):

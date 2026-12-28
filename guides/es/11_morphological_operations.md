@@ -2,7 +2,7 @@
 
 [English version](../en/11_morphological_operations.md) · [Índice de guiones](README.md)
 
-Guion de prácticas del capítulo 11 del libro. Cada apartado corresponde a un ejemplo del directorio [`11_morphological_operations`](../../11_morphological_operations/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+Guion de prácticas del capítulo 11 del libro. Cada apartado corresponde a un ejemplo del directorio [`11_morphological_operations`](../../11_morphological_operations/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 Casi todos los ejemplos son interactivos: abren una ventana con barras deslizantes que controlan la operación, la forma del elemento estructurante (EE) y su tamaño. Moverlas es la forma más rápida de ver el efecto del tamaño del EE, que las figuras del libro solo pueden mostrar congelado. Las excepciones son [11_05](#11_05) y [11_08](#11_08), que hacen todo de una vez y escriben sus cifras en la consola.
 

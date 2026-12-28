@@ -3,8 +3,8 @@
 # runs MkDocs with this file. Nothing under _build is versioned: the guides in
 # guides/ are the only source, so editing them updates the site.
 
-site_name: Computer Vision
-site_description: The code of the book Computer Vision, with a lab guide per chapter
+site_name: Computer Vision for Robotics
+site_description: The code of the book Computer Vision for Robotics, with a lab guide per chapter
 site_url: https://jmguerreroh.github.io/computer-vision/
 repo_url: https://github.com/jmguerreroh/computer-vision
 repo_name: jmguerreroh/computer-vision
@@ -34,6 +34,9 @@ theme:
     - search.suggest
     - content.code.copy
 
+hooks:
+  - hooks.py
+
 plugins:
   - search
   - i18n:
@@ -48,7 +51,8 @@ plugins:
         - locale: es
           name: Español
           build: true
-          site_description: El código del libro Computer Vision, con un guion de prácticas por capítulo
+          site_name: Visión Artificial para Robótica
+          site_description: El código del libro Visión Artificial para Robótica, con un guion de prácticas por capítulo
 
 markdown_extensions:
   - tables

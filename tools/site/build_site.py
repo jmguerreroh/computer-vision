@@ -61,24 +61,24 @@ import make_logo  # noqa: E402
 TEXT = {
     'en': {
         'chapter': 'Chapter', 'example': 'example', 'examples': 'examples',
-        'kicker': 'The code of the book', 'title': 'Computer Vision',
+        'kicker': 'The code of the book', 'title': 'Computer Vision for Robotics',
         'lead': 'One folder per chapter, with C++ examples on OpenCV and PCL and the ROS 2 '
                 'packages of the last one. Each chapter has a lab guide: how to build and run '
                 'every example, what output to expect, how it works and what to try next.',
         'guides': 'Lab guides', 'code': 'Code', 'github': 'See the code on GitHub',
-        'start': 'Start with chapter 2', 'demo': 'Try it here',
+        'start': 'Start with chapter 2', 'install': 'Installation', 'demo': 'Try it here',
         'windows': 'What it shows', 'ros2_windows': 'What goes in and what comes out', 'scene': 'Its clouds in 3D',
         'ros2_scene': 'Its result in 3D',
     },
     'es': {
         'chapter': 'Capítulo', 'example': 'ejemplo', 'examples': 'ejemplos',
-        'kicker': 'El código del libro', 'title': 'Computer Vision',
+        'kicker': 'El código del libro', 'title': 'Visión Artificial para Robótica',
         'lead': 'Una carpeta por capítulo, con ejemplos en C++ sobre OpenCV y PCL y los '
                 'paquetes de ROS 2 del último. Cada capítulo tiene su guion de prácticas: cómo '
                 'compilar y ejecutar cada ejemplo, qué salida esperar, cómo funciona y qué '
                 'probar después.',
         'guides': 'Guiones de prácticas', 'code': 'Código', 'github': 'Ver el código en GitHub',
-        'start': 'Empezar por el capítulo 2', 'demo': 'Pruébalo aquí',
+        'start': 'Empezar por el capítulo 2', 'install': 'Instalación', 'demo': 'Pruébalo aquí',
         'windows': 'Lo que muestra',
         'ros2_windows': 'Lo que entra y lo que sale', 'scene': 'Sus nubes en 3D',
         'ros2_scene': 'Su resultado en 3D',
@@ -113,6 +113,11 @@ ROS2_WINDOWS = {
 ROS2_SCENES = {'launch_demo': 'ros2/frame.json', 'pcl_demo': 'ros2/frame.json',
                'slam_demo': 'ros2/map.json'}
 
+# The names of windows and clouds in Spanish, since the programs have them in
+# English. Without the "1. " that some begin with.
+with open(os.path.join(HERE, 'titles_es.json'), encoding='utf-8') as names:
+    TITLES_ES = json.load(names)
+
 CAPTURED = {}             # filled by write_captures(): what each example shows
 
 LINK = re.compile(r'\]\(([^)\s]+)\)')
@@ -140,6 +145,16 @@ def repo_link(target, lang):
     return target
 
 
+def translate(title, lang):
+    """The name of a window or cloud in the language of the page."""
+    number, name = re.match(r'(\d+\. )?(.*)', title).groups('')
+    if lang == 'en' or name.startswith('/'):          # a topic is not translated
+        return title
+    if name not in TITLES_ES:
+        raise SystemExit(f'tools/site/titles_es.json: no Spanish name for "{name}"')
+    return number + TITLES_ES[name]
+
+
 def extras(example, lang):
     """What the site adds to an example, between its summary and its first section."""
     t, out = TEXT[lang], []
@@ -155,11 +170,14 @@ def extras(example, lang):
         out += [f'### {t["ros2_scene"]}',
                 f'<div class="cv-demo" data-demo="scene" data-scene="{ROS2_SCENES[example]}"></div>']
     if example in ROS2_WINDOWS:
-        windows = [(f'ros2/{name}.webp', title, 640, 480) for name, title in ROS2_WINDOWS[example]]
+        windows = []
+        for name, title in ROS2_WINDOWS[example]:
+            small = cv2.imread(os.path.join(DOCS, 'assets', 'demos', 'ros2', name + '_small.webp'))
+            windows.append((f'ros2/{name}.webp', title, small.shape[1], small.shape[0]))
         out += [f'### {t["ros2_windows"]}',
-                gallery(windows).replace('{assets}captures/', assets + 'demos/')]
+                gallery(windows, lang).replace('{assets}captures/', assets + 'demos/')]
     if captured['windows']:
-        out += [f'### {t["windows"]}', gallery(captured['windows']).replace('{assets}', assets)]
+        out += [f'### {t["windows"]}', gallery(captured['windows'], lang).replace('{assets}', assets)]
     return ''.join(part + '\n\n' for part in out)
 
 
@@ -236,7 +254,8 @@ def home(text, lang):
     first = page_url(rows[0][2]) if rows else ''
     front = (f'---\ntemplate: home.html\ntitle: {t["title"]}\nhide:\n  - navigation\n  - toc\n'
              f'hero_kicker: "{t["kicker"]}"\nhero_title: "{t["title"]}"\nhero_lead: "{t["lead"]}"\n'
-             f'hero_github: "{t["github"]}"\nhero_start: "{t["start"]}"\nhero_first: "{first}"\n---\n')
+             f'hero_github: "{t["github"]}"\nhero_start: "{t["start"]}"\nhero_first: "{first}"\n'
+             f'hero_install: "{t["install"]}"\nhero_install_page: "{page_url("installation.md")}"\n---\n')
     # The index's own title opens the content: the cover already shows the
     # book's, and without a heading of its own MkDocs would repeat it here.
     title = text.split('\n', 1)[0].lstrip('# ').strip()
@@ -299,6 +318,15 @@ def write_webp(path, image, quality=101):
         raise SystemExit(f'cannot write {path}')
 
 
+def write_small(path, image, width=640):
+    """The version a page shows, no wider than `width`. Returns its size."""
+    scale = min(1, width / image.shape[1])
+    if scale < 1:
+        image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    write_webp(path, image, 82)
+    return image.shape[1], image.shape[0]
+
+
 def write_demo_data():
     """What the demos load: the images and clouds of the examples, from data/."""
     data, out = os.path.join(ROOT, 'data'), os.path.join(DOCS, 'assets', 'demos')
@@ -320,6 +348,9 @@ def write_demo_data():
         elif kind == 'noisy':
             image = salt_and_pepper(image, 0.05)
         write_webp(os.path.join(out, name + '.webp'), image)
+        # The page shows this one: the lossless one, up to 3 MB, is only
+        # downloaded when the reader runs the demo
+        write_small(os.path.join(out, name + '_small.webp'), image)
 
     with concurrent.futures.ThreadPoolExecutor() as pool:
         list(pool.map(convert, sorted(wanted)))
@@ -337,6 +368,10 @@ def write_demo_data():
                         ('left', cv2.imread(os.path.join(data, 'aloeL.jpg'))),
                         ('right', cv2.imread(os.path.join(data, 'aloeR.jpg')))):
         write_webp(os.path.join(out, 'ros2', name + '.webp'), image, 88)
+        write_small(os.path.join(out, 'ros2', name + '_small.webp'), image)
+    for name in ('color', 'depth'):
+        write_small(os.path.join(out, 'ros2', name + '_small.webp'),
+                    cv2.imread(os.path.join(ros2, name + '.webp')))
 
 
 # --- What the examples show, captured by tools/ci/run_examples.py --capture -------
@@ -403,14 +438,17 @@ def write_captures(captures):
         example = run[:5]
         entry = found.setdefault(example, {'windows': [], 'views': []})
         listing = os.path.join(folder, 'windows.tsv')
-        for line in open(listing).read().splitlines() if os.path.exists(listing) else []:
+        listed = open(listing).read().splitlines() if os.path.exists(listing) else []
+        for line in listed:
             number, title = line.split('\t', 1)
             image = cv2.imread(os.path.join(folder, number + '.png'))
-            if image is None or min(image.shape[:2]) < 8 or image.max() == image.min():
+            if image is None or min(image.shape[:2]) < 8 or image.max() == 0:
                 continue                      # a window with only sliders, or empty
             name = f'{run}_{number}.webp'
             write_webp(os.path.join(out, name), image, 88)
-            entry['windows'].append((name, title, image.shape[1], image.shape[0]))
+            size = write_small(os.path.join(out, name.replace('.webp', '_small.webp')), image,
+                               1200 if len(listed) == 1 else 640)   # alone, it takes the whole column
+            entry['windows'].append((name, title, *size))
         option = run.rpartition('_')[2] if example == '15_08' else ''
         name, name_es = VIEWS_15_08.get(option, ('', ''))
         view = {'name': name, 'name_es': name_es, 'clouds': []}
@@ -423,7 +461,8 @@ def write_captures(captures):
             name = f'{run}_{i}.bin'
             with open(os.path.join(scenes, name), 'wb') as f:
                 f.write(xyz.astype('<f4').tobytes() + rgb.astype('u1').tobytes())
-            view['clouds'].append({'file': 'scenes/' + name, 'count': len(xyz), 'name': title})
+            view['clouds'].append({'file': 'scenes/' + name, 'count': len(xyz), 'name': title,
+                                   'name_es': translate(title, 'es')})
         if clouds:
             entry['views'].append(view)
     # 15_05 and 15_06 have no visualizer: the cloud one writes and the other reads
@@ -441,10 +480,12 @@ def write_captures(captures):
     return found
 
 
-def gallery(windows):
+def gallery(windows, lang):
+    windows = [(name, translate(title, lang), w, h) for name, title, w, h in windows]
     figures = ''.join(
-        f'<figure><a href="{{assets}}captures/{name}"><img src="{{assets}}captures/{name}" '
-        f'loading="lazy" alt="{html.escape(title)}"></a>'
+        f'<figure><a href="{{assets}}captures/{name}">'
+        f'<img src="{{assets}}captures/{name.replace(".webp", "_small.webp")}" '
+        f'width="{w}" height="{h}" loading="lazy" alt="{html.escape(title)}"></a>'
         f'<figcaption>{html.escape(title)}</figcaption></figure>'
         for name, title, w, h in windows)
     return f'<div class="cv-gallery{" one" if len(windows) == 1 else ""}">{figures}</div>'

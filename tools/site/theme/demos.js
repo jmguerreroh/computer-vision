@@ -608,7 +608,10 @@ function dragCorners(stage, picture, corners, initial, onChange) {
 }
 
 function imageDemo(root, demo) {
-  const picture = el('img', { src: asset(demo.image), loading: 'lazy', alt: say('Input image', 'Imagen de entrada') });
+  // The page shows a light version. The exact one, lossless and up to 3 MB,
+  // is only downloaded to run the demo.
+  const light = asset(demo.image.replace('.webp', '_small.webp'));
+  const picture = el('img', { alt: say('Input image', 'Imagen de entrada'), loading: 'lazy' });
   const canvas = el('canvas', { hidden: true });
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', say('Result', 'Resultado'));
@@ -619,6 +622,21 @@ function imageDemo(root, demo) {
   const status = el('p', { className: 'cv-status' });
   status.setAttribute('aria-live', 'polite');
   const left = el('div', { className: 'cv-stage' }, picture);
+  const loading = el('span', { className: 'cv-loading', textContent: say('Loading the image…', 'Cargando la imagen…') });
+  const retry = () => {
+    loading.textContent = say('Loading the image…', 'Cargando la imagen…');
+    picture.loading = 'eager';
+    picture.src = `${light}?retry=${Date.now()}`;
+  };
+  left.append(loading);
+  picture.addEventListener('load', () => loading.remove());
+  picture.addEventListener('error', () => {
+    loading.textContent = say('The image could not be loaded. ', 'No se ha podido cargar la imagen. ');
+    const again = el('button', { type: 'button', textContent: say('Try again', 'Reintentar') });
+    again.addEventListener('click', retry);
+    loading.append(again);
+  });
+  picture.src = light;
   root.append(
     el('div', { className: 'cv-panels' },
       el('figure', {}, left,
@@ -628,13 +646,23 @@ function imageDemo(root, demo) {
       textContent: say("The example's own image, functions and initial values, computed in your browser.",
         'La imagen, las funciones y los valores iniciales del propio ejemplo, calculados en tu navegador.') }));
 
+  let exact;
+  const loadExact = () => new Promise((resolve, reject) => {
+    exact = el('img', { alt: picture.alt });
+    exact.onload = resolve;
+    exact.onerror = () => reject(new Error(demo.image));
+    exact.src = asset(demo.image);
+  });
+
   start.addEventListener('click', async () => {
     start.disabled = true;
     start.textContent = say('Loading OpenCV…', 'Cargando OpenCV…');
     try {
-      const [{ cv }] = await Promise.all([loadOpenCV(), picture.decode()]);
-      const scratch = el('canvas', { width: picture.naturalWidth, height: picture.naturalHeight });
-      scratch.getContext('2d').drawImage(picture, 0, 0);
+      const [{ cv }] = await Promise.all([loadOpenCV(), loadExact()]);
+      loading.remove();
+      picture.replaceWith(exact);
+      const scratch = el('canvas', { width: exact.naturalWidth, height: exact.naturalHeight });
+      scratch.getContext('2d').drawImage(exact, 0, 0);
       const rgba = cv.imread(scratch);
       const src = new cv.Mat();
       cv.cvtColor(rgba, src, demo.grey ? cv.COLOR_RGBA2GRAY : cv.COLOR_RGBA2RGB);
@@ -658,7 +686,7 @@ function imageDemo(root, demo) {
         if (corners) dragCorners.reset?.();
         update();
       });
-      if (corners) dragCorners(left, picture, corners, demo.corners, update);
+      if (corners) dragCorners(left, exact, corners, demo.corners, update);
       root.insertBefore(ui.box, status);
       start.remove();
       canvas.hidden = false;
@@ -836,11 +864,11 @@ async function sceneDemo(root, file) {
         box.expandByPoint(new THREE.Vector3(...ends.map((e) => e[0])));
         box.expandByPoint(new THREE.Vector3(...ends.map((e) => e[1])));
         const material = new THREE.PointsMaterial({ vertexColors: true, size: c.count < 20 ? 9 : c.count < 3000 ? 4 : 1.6, sizeAttenuation: false });
-        return { name: c.name, color: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`, count: c.count, object: new THREE.Points(geometry, material) };
+        return { name: say(c.name, c.name_es ?? c.name), color: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`, count: c.count, object: new THREE.Points(geometry, material) };
       }));
       for (const l of view.lines ?? []) {
         const geometry = new THREE.BufferGeometry().setFromPoints(l.points.map((p) => new THREE.Vector3(...p)));
-        items.push({ name: l.name, color: l.color, object: new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: l.color })) });
+        items.push({ name: say(l.name, l.name_es ?? l.name), color: l.color, object: new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: l.color })) });
       }
       scene = next;
       scene.background = new THREE.Color(0x000000);
@@ -858,7 +886,7 @@ async function sceneDemo(root, file) {
       const extent = box.getSize(new THREE.Vector3()).length();
       camera.near = extent / 500;
       camera.far = extent * 20;
-      camera.position.copy(center).add(new THREE.Vector3(...spec.view).normalize().multiplyScalar(extent * 0.95));
+      camera.position.copy(center).add(new THREE.Vector3(...(view.view ?? spec.view)).normalize().multiplyScalar(extent * 0.95));
       camera.updateProjectionMatrix();
       orbit.target.copy(center);
       orbit.update();

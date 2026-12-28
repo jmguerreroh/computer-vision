@@ -2,7 +2,7 @@
 
 [English version](../en/16_optical_flow_and_tracking.md) · [Índice de guiones](README.md)
 
-Guion de prácticas del capítulo 16 del libro. Cada apartado corresponde a un ejemplo del directorio [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+Guion de prácticas del capítulo 16 del libro. Cada apartado corresponde a un ejemplo del directorio [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 Los cuatro primeros procesan por omisión el vídeo de la plaza con el que están hechas las figuras del capítulo (`853889-hd_1920_1080_25fps.mp4`, gente andando vista desde arriba, 1920 × 1080 a 25 fps) y aceptan otro como argumento. [16_06](#16_06) usa otro vídeo, y [16_05](#16_05) y [16_07](#16_07) no leen ninguno: el primero sigue al ratón y el segundo simula sus propios datos. Como el vídeo no cabe en una pantalla normal, las ventanas muestran una copia reducida a 800 píxeles por el lado mayor, pero el cálculo se hace siempre a la resolución con la que se lee el fotograma.
 

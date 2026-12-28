@@ -2,7 +2,7 @@
 
 [English version](../en/12_region_descriptors.md) · [Índice de guiones](README.md)
 
-Guion de prácticas del capítulo 12 del libro. Cada apartado corresponde a un ejemplo del directorio [`12_region_descriptors`](../../12_region_descriptors/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building).
+Guion de prácticas del capítulo 12 del libro. Cada apartado corresponde a un ejemplo del directorio [`12_region_descriptors`](../../12_region_descriptors/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|

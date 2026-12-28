@@ -10,6 +10,12 @@ cloud depth_image_proc computes from it, and a map built by slam_demo with its
 trajectory. It needs the data of 15_14 and a run of slam_demo:
 
   python3 tools/site/make_ros2_data.py [map folder, by default the latest]
+
+The first view of slam_demo is a real building, mapped by StrataSLAM from the
+recording of a robot that visits its three floors by elevator (recording E4 of
+2026-12-03). It is added to the map above with:
+
+  python3 tools/site/make_ros2_data.py --building MAP_FOLDER
 """
 
 import csv
@@ -50,7 +56,64 @@ def frame():
     return color, z
 
 
+# Low and high color of each floor of the building
+FLOORS = [((60, 90, 170), (190, 220, 255)), ((30, 130, 90), (190, 250, 210)),
+          ((180, 90, 30), (255, 230, 180))]
+
+
+def pcd(path):
+    """The x y z of a binary PCD whose fields are 4 bytes each, x y z first."""
+    header, _, body = open(path, 'rb').read().partition(b'DATA binary\n')
+    fields = re.search(rb'\nFIELDS ([^\n]+)', header).group(1).split()
+    assert fields[:3] == [b'x', b'y', b'z']
+    count = int(re.search(rb'\nPOINTS (\d+)', header).group(1))
+    return np.frombuffer(body, '<f4', len(fields) * count).reshape(count, -1)[:, :3]
+
+
+def building(folder):
+    """A real building, one cloud and one trajectory per floor, before the simulated map."""
+    text = open(os.path.join(folder, 'fused', 'floor_transforms.yaml')).read()
+    poses = re.findall(r'floor: (\d+)\s+theta: (\S+)\s+t: \[([^\]]+)\]', text)
+    clouds, lines, rng = [], [], np.random.default_rng(0)
+    for (floor, theta, shift), (dark, light) in zip(poses, FLOORS, strict=True):
+        c, s = np.cos(float(theta)), np.sin(float(theta))
+        turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+        shift = np.array([float(v) for v in shift.split(',')])
+        source = os.path.join(folder, f'floor_{int(floor):03d}')
+        points = pcd(os.path.join(source, 'floor_cloud.pcd'))
+        with open(os.path.join(source, 'keyframes.csv')) as f:
+            path = np.array([[float(r[a]) for a in 'xyz'] for r in csv.DictReader(f)])
+        # From the ground to under the ceiling, around where the robot was
+        ground = np.median(path[:, 2])
+        points = points[(points[:, 2] > ground - 0.4) & (points[:, 2] < ground + 2.2)]
+        near = np.zeros(len(points), bool)
+        for x, y, _ in path[::10]:
+            near |= np.hypot(points[:, 0] - x, points[:, 1] - y) < 22
+        points = points[near]
+        points = points[rng.choice(len(points), min(len(points), 45000), replace=False)]
+        t = np.clip((points[:, 2] - ground + 0.2) / 2.2, 0, 1)[:, None]
+        rgb = (1 - t) * np.array(dark) + t * np.array(light)
+        name, name_es = f'Floor {int(floor)}', f'Planta {int(floor)}'
+        clouds.append(dict(save_cloud(f'building_{int(floor)}.bin', points @ turn.T + shift, rgb),
+                           name=name, name_es=name_es))
+        lines.append({'name': f'Robot, floor {int(floor)}', 'name_es': f'Robot, planta {int(floor)}',
+                      'color': '#ff3047', 'points': np.round(path[::4] @ turn.T + shift, 2).tolist()})
+    target = os.path.join(OUT, 'map.json')
+    with open(target) as f:
+        scene = json.load(f)
+    simulated = scene['views'][-1]
+    simulated.update(name='The simulated robot of the example', name_es='El robot simulado del ejemplo')
+    scene['views'] = [{'name': 'A real building, three floors', 'name_es': 'Un edificio real, tres plantas',
+                       'view': [-0.9, -0.35, 0.5], 'clouds': clouds, 'lines': lines}, simulated]
+    with open(target, 'w') as f:
+        json.dump(scene, f)
+    print(', '.join(f'{c["name"]}: {c["count"]} points' for c in clouds))
+
+
 def main():
+    if sys.argv[1:2] == ['--building']:
+        building(sys.argv[2])
+        return
     os.makedirs(OUT, exist_ok=True)
     color, z = frame()
     valid = z > 0                       # TUM writes 0 where there is no depth

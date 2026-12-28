@@ -2,7 +2,7 @@
 
 [English version](../en/17_classical_ml.md) · [Índice de guiones](README.md)
 
-Guion de prácticas del capítulo 17 del libro. Cada apartado corresponde a un ejemplo del directorio [`17_classical_ml`](../../17_classical_ml/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica el [README principal](../../README.md#building). Todos menos el último usan el módulo `ml` de OpenCV.
+Guion de prácticas del capítulo 17 del libro. Cada apartado corresponde a un ejemplo del directorio [`17_classical_ml`](../../17_classical_ml/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Todos menos el último usan el módulo `ml` de OpenCV.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|

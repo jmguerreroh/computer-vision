@@ -4,7 +4,7 @@
 
 Un guion por capítulo del libro. Cada uno recorre los ejemplos del capítulo, uno por apartado: cómo compilarlo y ejecutarlo, la salida que se espera, los parámetros de sus funciones clave y qué probar después. El libro resume cada ejemplo en unas líneas y remite aquí para el detalle.
 
-Antes de empezar, instala las dependencias y compila los ejemplos como explica el [README principal](../../README.md#building). Los comandos de los guiones se escriben desde la raíz del repositorio.
+Antes de empezar, instala las dependencias y compila los ejemplos como explica la [guía de instalación](installation.md). Los comandos de los guiones se escriben desde la raíz del repositorio.
 
 | Cap. | Tema | Ejemplos | Código |
 |---|---|---|---|
@@ -27,6 +27,6 @@ Antes de empezar, instala las dependencias y compila los ejemplos como explica e
 | 18 | [Aprendizaje profundo](18_deep_learning.md) | 4 | [`18_deep_learning`](../../18_deep_learning/) |
 | 19 | [Visión en ROS 2](19_vision_ros2.md) | 6 | [`19_vision_ros2`](../../19_vision_ros2/) |
 
-El capítulo 19 son paquetes de ROS 2 y se compilan con `colcon` ([ejemplos de ROS 2](../../README.md#ros-2-examples-chapter-19)).
+El capítulo 19 son paquetes de ROS 2 y se compilan con `colcon` ([ejemplos de ROS 2](installation.md#ros2)).
 
 La [notación del libro](notation.md), que se publica aquí en lugar de como apéndice del volumen impreso, reúne el convenio de símbolos y las letras y palabras que tienen más de un sentido.
