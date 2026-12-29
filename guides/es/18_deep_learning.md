@@ -348,7 +348,7 @@ Código: [`18_05_promptable_segmentation`](../../18_deep_learning/18_05_promptab
 
 Segmenta lo que haya debajo de un clic con MobileSAM, una versión ligera de SAM. El modelo no tiene lista de clases: se le señala un punto y devuelve el objeto, sea lo que sea. Como un clic es ambiguo (en un futbolista puede señalar la camiseta, el uniforme o a la persona), responde con **tres máscaras**, de la parte al todo, cada una con una puntuación.
 
-**Es el único ejemplo del repositorio escrito en Python**, y la causa es OpenCV. SAM tiene dos partes: un codificador, que mira la imagen, y un decodificador, que convierte el clic en máscaras. OpenCV 4.8.1 carga el codificador exportado a ONNX, pero no el decodificador, porque no admite la forma en que usa la operación `Expand`. Sin él no hay máscaras, así que el modelo se ejecuta con el paquete `ultralytics`, el mismo que exporta la red de [18_03](#18_03).
+**Es el único ejemplo del repositorio escrito en Python**, y la causa es OpenCV. SAM tiene dos partes: un codificador, que mira la imagen, y un decodificador, que convierte el clic en máscaras. OpenCV 4.8.1 y 4.10 cargan el codificador exportado a ONNX, pero no el decodificador, porque no admiten la forma en que usa algunas operaciones, como `Expand` o `Slice`. OpenCV 4.6 no carga ninguno de los dos. Sin el decodificador no hay máscaras, así que el modelo se ejecuta con el paquete `ultralytics`, el mismo que exporta la red de [18_03](#18_03).
 
 ### Compilar y ejecutar
 

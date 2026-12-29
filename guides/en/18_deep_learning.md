@@ -348,7 +348,7 @@ Code: [`18_05_promptable_segmentation`](../../18_deep_learning/18_05_promptable_
 
 Segments whatever is under a click with MobileSAM, a light version of SAM. The model has no list of classes: you point at something and it returns the object, whatever it is. Since a click is ambiguous (on a football player it can mean the shirt, the kit or the person), it answers with **three masks**, from the part to the whole, each with a score.
 
-**It is the only example of the repository written in Python**, and the reason is OpenCV. SAM has two parts: an encoder, which looks at the image, and a decoder, which turns the click into masks. OpenCV 4.8.1 loads the encoder exported to ONNX, but not the decoder, because it does not support the way it uses the `Expand` operation. Without it there are no masks, so the model runs with the `ultralytics` package, the same one that exports the network of [18_03](#18_03).
+**It is the only example of the repository written in Python**, and the reason is OpenCV. SAM has two parts: an encoder, which looks at the image, and a decoder, which turns the click into masks. OpenCV 4.8.1 and 4.10 load the encoder exported to ONNX, but not the decoder, because they do not support the way it uses some operations, such as `Expand` or `Slice`. OpenCV 4.6 loads neither of them. Without the decoder there are no masks, so the model runs with the `ultralytics` package, the same one that exports the network of [18_03](#18_03).
 
 ### Build and run
 

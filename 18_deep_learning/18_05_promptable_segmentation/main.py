@@ -17,9 +17,10 @@ Usage:
 
 Then click anywhere on the photo. Press q or ESC to quit.
 
-It is written in Python because of the decoder. cv::dnn reads the image encoder
-of MobileSAM exported to ONNX, but not the part that turns a click into masks:
-it stops at its Expand operation (tried with OpenCV 4.8.1).
+It is written in Python because of the decoder. With MobileSAM exported to ONNX,
+cv::dnn reads the image encoder in OpenCV 4.8.1 and 4.10, but not the part that
+turns a click into masks: it stops at operations such as Expand or Slice. OpenCV
+4.6 reads neither of the two.
 
 Licenses: the weights of MobileSAM are Apache-2.0. The ultralytics package,
 which runs them, is AGPL-3.0.
