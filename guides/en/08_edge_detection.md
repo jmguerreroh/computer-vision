@@ -32,9 +32,13 @@ Eight windows open, reduced to fit on the screen (the computation runs at full r
 
 ### What to look at
 
-The program writes nothing to the console: everything is in the windows.
+The console shows a single line, and the rest is in the windows:
 
-- **Both ways give exactly the same result.** The *Manual* and *Sobel* windows are identical, pixel by pixel. Behind `cv::Sobel` there is nothing other than a convolution with the mask of the book, only a faster (separable) implementation.
+```
+Largest difference between the manual masks and cv::Sobel: 0 in x, 0 in y
+```
+
+- **Both ways give exactly the same result.** The largest difference between the two gradients is 0 in both directions, so the *Manual* and *Sobel* windows are identical, pixel by pixel. Behind `cv::Sobel` there is nothing other than a convolution with the mask of the book, only a faster (separable) implementation.
 - **Each derivative sees one orientation.** *Gradient X* shows only the vertical edges of the facade, such as the sides of the windows, and *Gradient Y* only the horizontal ones. The combination responds to both.
 - **Bright-to-dark and dark-to-bright edges come out equally white.** The gradient has a sign, but `cv::convertScaleAbs` takes the absolute value before going back to 8 bits. It also saturates: in this image Gx goes from −756 to 786, and everything above 255 looks equally white.
 - **The mixed derivative is zero along horizontal and vertical edges, and responds at corners and along slanted edges.** That is why it is neither a corner detector nor a diagonal edge detector: it does not tell one from the other.
@@ -62,6 +66,14 @@ cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
 ```
 
 `cv::convertScaleAbs` takes the absolute value and saturates, so edges in both directions become bright. The magnitude is approximated with `0.5·|Gx| + 0.5·|Gy|`, which is the scaled L1 norm: much faster than the square root and good enough for thresholding. The 0.5 weights keep the sum from exceeding 255.
+
+The comparison between the two methods uses the infinity norm of the difference, which is the largest absolute value:
+
+```cpp
+double cv::norm(cv::InputArray src1, cv::InputArray src2, int normType = cv::NORM_L2);
+```
+
+What is compared are the `CV_16S` gradients, with their sign and before `cv::convertScaleAbs`: the absolute value would make 300 and −300 equal, and the saturation, 300 and 700.
 
 ### Things to try
 

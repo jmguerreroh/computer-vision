@@ -898,7 +898,7 @@ icp.align(pcl::PointCloud<PointSource> & output);
 
 Code: [`15_11_pcl_ransac_model_fitting`](../../15_3d_and_point_clouds/15_11_pcl_ransac_model_fitting/main.cpp)
 
-Generates a synthetic cloud of 500 points, a plane z = −(x + y) where half of the points are outliers or a sphere of radius 1 where one in five is, and recovers the model with RANSAC. The program prints nothing: the result is in the window, which shows all the points or only the inliers.
+Generates a synthetic cloud of 500 points, a plane z = −(x + y) where half of the points are outliers or a sphere of radius 1 where one in five is, and recovers the model with RANSAC. It prints the coefficients it finds next to the true ones, and the window shows all the points or only the inliers.
 
 ### Build and run
 
@@ -915,11 +915,35 @@ A *3D Viewer* window opens, closed with `q`.
 
 ### What to look at
 
-The console stays empty. What to look at is in the window:
+With `-f`:
 
-- **Without `-f`, the plane is surrounded by a cloud of outliers**, and with `-f` only the points of the plane are left. The same happens with the sphere between `-s` and `-sf`.
+```
+Generated 500 points: 250 on the plane and 250 outliers
+  True:   normal (0.577, 0.577, 0.577), d = 0.000
+  RANSAC: normal (0.577, 0.577, 0.577), d = 0.000
+Points within 0.01 of it: 259, 250 of the 250 of the plane and 9 outliers
+```
+
+With `-sf`:
+
+```
+Generated 500 points: 400 on the sphere and 100 outliers
+  True:   center (0.000, 0.000, 0.000), radius 1.000
+  RANSAC: center (0.000, 0.000, 0.000), radius 1.000
+Points within 0.01 of it: 404, 400 of the 400 of the sphere and 4 outliers
+```
+
+Without options nothing is fitted, and neither with `-s`:
+
+```
+Generated 500 points: 250 on the plane and 250 outliers
+Nothing is fitted: use -f to fit the plane with RANSAC
+```
+
+- **Without `-f`, the plane is surrounded by a cloud of outliers**, and with `-f` only the points within 0.01 of it are left. The same happens with the sphere between `-s` and `-sf`.
 - **The coordinates go from −1 to 1**, and on the sphere x and y are taken inside the unit disc, so that the sphere of radius 1 has a z for every point.
-- **The program does not count how many inliers it recovers.** To know, print the size of `inliers` (first exercise).
+- **RANSAC recovers the exact model and all of its points**, even though half of the cloud of the plane are outliers.
+- **It also accepts a few outliers: 9 on the plane and 4 on the sphere.** They fell by chance within 0.01 of the model, and RANSAC cannot tell them apart: it only looks at the distance.
 
 ### How it works
 
@@ -930,18 +954,20 @@ pcl::RandomSampleConsensus<PointT> ransac(model);
 ransac.setDistanceThreshold(double t);
 ransac.computeModel();
 ransac.getInliers(std::vector<int> & inliers);
+ransac.getModelCoefficients(Eigen::VectorXf & coefficients);
 ```
 
 - `setDistanceThreshold`: the tolerance within which a point belongs to the model (0.01 here). It is the critical parameter, and on real data it is set from the sensor noise, not by eye: with an RGB-D camera at two meters, 2 % of 2 m is about 4 cm, and asking for less guarantees the real plane is not found.
 - Changing the model means changing the class: `SampleConsensusModelSphere` for spheres, `...Cylinder` for cylinders, `...Line` for lines. Each one needs a different minimum number of points per hypothesis: three for a plane and four for a sphere.
 - `getInliers` returns the indices of the points within the tolerance, and `pcl::copyPointCloud(*cloud, inliers, *final)` copies them into another cloud.
+- `getModelCoefficients` returns the model: (a, b, c, d) for the plane ax + by + cz + d = 0, with a normal (a, b, c) of length 1, and the center and the radius for the sphere. The sign of the normal is arbitrary, because (a, b, c, d) and its opposite are the same plane. The example flips it if needed so that it points like the true one, (0.577, 0.577, 0.577), which is that of x + y + z = 0.
 - Inside a pipeline, `pcl::SACSegmentation` is preferred: it wraps the same with the `setInputCloud()` / `segment()` interface of the rest of the library and also returns the coefficients (a, b, c, d) of the plane ([15_13](#15_13)).
 
 ### Things to try
 
-1. Print `inliers.size()` with `-f`. Of the 500 points, 250 are on the plane by construction: how many does RANSAC recover?
-2. Raise the threshold to 0.1 and lower it to 0.001. How many inliers are left in each case?
-3. Print the coefficients with `ransac.getModelCoefficients()`. Do they look like those of x + y + z = 0?
+1. Raise the threshold (`DISTANCE_THRESHOLD`) to 0.1 and lower it to 0.001. How many outliers does it accept in each case? Are the coefficients still exact?
+2. Add to the points of the plane a noise of a few hundredths in z, like that of a sensor. How many does RANSAC recover with the threshold of 0.01? What threshold would you set?
+3. Raise the share of outliers of the plane to 80 % and to 95 %. Up to where does RANSAC find the plane?
 4. Fit a sphere to the points of the plane. What does RANSAC find?
 
 <a id="15_12"></a>

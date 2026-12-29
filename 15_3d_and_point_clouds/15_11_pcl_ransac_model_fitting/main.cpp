@@ -30,12 +30,18 @@
  *   -s      - Show generated sphere points
  *   -sf     - Fit sphere with RANSAC and show inliers
  *   -h      - Show help
- * Output: 3D visualization of point cloud (all points or inliers only)
+ * Output: the model RANSAC finds next to the true one, on the console, and a 3D
+ *         visualization of the point cloud (all points or inliers only)
  */
 
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 #include <thread>
+#include <vector>
 
 #include <pcl/console/parse.h>
 #include <pcl/filters/extract_indices.h>
@@ -45,6 +51,9 @@
 #include <pcl/sample_consensus/sac_model_plane.h>
 #include <pcl/sample_consensus/sac_model_sphere.h>
 #include <pcl/visualization/pcl_visualizer.h>
+
+// Largest distance to the model of the points RANSAC accepts
+constexpr double DISTANCE_THRESHOLD = 0.01;
 
 /**
  * @brief Creates a simple 3D visualizer to display point clouds
@@ -109,6 +118,40 @@ void printHelp()
   std::cout << "     -sf:                    Compute RANSAC to fit a sphere." << std::endl;
 }
 
+/**
+ * @brief Prints the model found by RANSAC, next to the one that generated the points
+ * @param model Coefficients of a sphere (center and radius) or a plane (a, b, c, d)
+ * @param sphere Whether the model is a sphere
+ * @param true_known False if the points were generated on the other shape
+ *
+ * Spheres and planes both have four coefficients
+ */
+void printModel(Eigen::VectorXf model, bool sphere, bool true_known)
+{
+  // (a, b, c, d) and its opposite are the same plane, and RANSAC returns either
+  // of them. The one whose normal points like that of x + y + z = 0 is printed
+  if (!sphere && model[0] + model[1] + model[2] < 0) {
+    model = -model;
+  }
+  const char * format = sphere ?
+    "  %-7s center (%.3f, %.3f, %.3f), radius %.3f\n" :
+    "  %-7s normal (%.3f, %.3f, %.3f), d = %.3f\n";
+  const auto print = [&](const char * name, const Eigen::Vector4f & values) {
+      // Rounded first, so that -0.00001 is not printed as -0.000
+      double shown[4];
+      for (int i = 0; i < 4; ++i) {
+        shown[i] = std::round(values[i] * 1000.0) / 1000.0 + 0.0;
+      }
+      std::printf(format, name, shown[0], shown[1], shown[2], shown[3]);
+    };
+  if (true_known) {
+    const float n = 1.0f / std::sqrt(3.0f);
+    print("True:", sphere ? Eigen::Vector4f(0, 0, 0, 1) : Eigen::Vector4f(n, n, n, 0));
+  }
+  print("RANSAC:", model.head<4>());
+  std::fflush(stdout);
+}
+
 int main(int argc, char ** argv)
 {
   // Show help if -h option is specified
@@ -131,13 +174,17 @@ int main(int argc, char ** argv)
   cloud->is_dense = false;      // May contain invalid values (NaN/Inf)
   cloud->points.resize(cloud->width * cloud->height);
 
+  // The points of the sphere are generated with -s and -sf; those of the plane, otherwise
+  const bool sphere = pcl::console::find_argument(argc, argv, "-s") >= 0 ||
+    pcl::console::find_argument(argc, argv, "-sf") >= 0;
+  std::vector<bool> on_model(cloud->size());   // false for the outliers
+
   // Generate synthetic points according to selected model
   for (int i = 0; i < static_cast<int>(cloud->size()); ++i) {
     // Create sphere model if -s or -sf was specified
-    if (pcl::console::find_argument(
-        argc, argv,
-        "-s") >= 0 || pcl::console::find_argument(argc, argv, "-sf") >= 0)
-    {
+    if (sphere) {
+      on_model[i] = i % 5 != 0;
+
       // Random x, y in [-1, 1), inside the unit disc so that the sphere
       // of radius 1 has a real z for them
       do {
@@ -164,6 +211,8 @@ int main(int argc, char ** argv)
     }
     // Create plane model by default (without -s/-sf options)
     else {
+      on_model[i] = i % 2 != 0;
+
       // Random x, y in [-1, 1)
       (*cloud)[i].x = 2.0 * rand() / (RAND_MAX + 1.0) - 1.0;
       (*cloud)[i].y = 2.0 * rand() / (RAND_MAX + 1.0) - 1.0;
@@ -181,42 +230,59 @@ int main(int argc, char ** argv)
 
   // Vector to store indices of inlier points (that fit the model)
   std::vector<int> inliers;
+  // Plane: a, b, c, d of ax + by + cz + d = 0. Sphere: center and radius
+  Eigen::VectorXf coefficients;
 
   // Create sample consensus models for RANSAC:
-  // - model_s: sphere model (x² + y² + z² = r²)
+  // - model_s: sphere model (center and radius)
   // - model_p: plane model (ax + by + cz + d = 0)
   pcl::SampleConsensusModelSphere<pcl::PointXYZ>::Ptr model_s(
     new pcl::SampleConsensusModelSphere<pcl::PointXYZ>(cloud));
   pcl::SampleConsensusModelPlane<pcl::PointXYZ>::Ptr model_p(
     new pcl::SampleConsensusModelPlane<pcl::PointXYZ>(cloud));
 
-  // Execute RANSAC to fit a plane model (option -f)
-  if (pcl::console::find_argument(argc, argv, "-f") >= 0) {
-    // Create RANSAC object with plane model
-    pcl::RandomSampleConsensus<pcl::PointXYZ> ransac(model_p);
+  // Execute RANSAC to fit a plane (option -f) or a sphere (option -sf)
+  const bool fit_plane = pcl::console::find_argument(argc, argv, "-f") >= 0;
+  const bool fit_sphere = !fit_plane && pcl::console::find_argument(argc, argv, "-sf") >= 0;
+  if (fit_plane || fit_sphere) {
+    pcl::SampleConsensusModel<pcl::PointXYZ>::Ptr model = model_p;
+    if (fit_sphere) {
+      model = model_s;
+    }
+    pcl::RandomSampleConsensus<pcl::PointXYZ> ransac(model);
 
     // Set distance threshold: points within 0.01 units are considered inliers
-    ransac.setDistanceThreshold(.01);
+    ransac.setDistanceThreshold(DISTANCE_THRESHOLD);
 
     // Compute the best model that fits the data
-    ransac.computeModel();
+    if (!ransac.computeModel()) {
+      std::cerr << "Error: RANSAC found no model" << std::endl;
+      return EXIT_FAILURE;
+    }
 
-    // Get indices of points that fit the model (inliers)
+    // Get indices of points that fit the model (inliers), and the model itself
     ransac.getInliers(inliers);
+    ransac.getModelCoefficients(coefficients);
   }
-  // Execute RANSAC to fit a sphere model (option -sf)
-  else if (pcl::console::find_argument(argc, argv, "-sf") >= 0) {
-    // Create RANSAC object with sphere model
-    pcl::RandomSampleConsensus<pcl::PointXYZ> ransac(model_s);
 
-    // Set distance threshold: points within 0.01 units are considered inliers
-    ransac.setDistanceThreshold(.01);
-
-    // Compute the best sphere model that fits the data
-    ransac.computeModel();
-
-    // Get indices of points on the sphere surface (inliers)
-    ransac.getInliers(inliers);
+  // Report it next to the truth, which is known because the cloud is synthetic
+  const int generated = static_cast<int>(std::count(on_model.begin(), on_model.end(), true));
+  const std::string shape = sphere ? "sphere" : "plane";
+  std::cout << "Generated " << cloud->size() << " points: " << generated << " on the " << shape
+            << " and " << cloud->size() - generated << " outliers" << std::endl;
+  if (fit_plane || fit_sphere) {
+    printModel(coefficients, fit_sphere, sphere == fit_sphere);
+    std::cout << "Points within " << DISTANCE_THRESHOLD << " of it: " << inliers.size();
+    if (sphere == fit_sphere) {
+      const auto recovered = std::count_if(inliers.begin(), inliers.end(),
+          [&](int i) {return on_model[i];});
+      std::cout << ", " << recovered << " of the " << generated << " of the " << shape
+                << " and " << inliers.size() - recovered << " outliers";
+    }
+    std::cout << std::endl;
+  } else {
+    std::cout << "Nothing is fitted: use " << (sphere ? "-sf" : "-f") << " to fit the "
+              << shape << " with RANSAC" << std::endl;
   }
 
   // Copy only inlier points (that fit the model) to final cloud
@@ -227,10 +293,7 @@ int main(int argc, char ** argv)
   // - If -f or -sf was used: show only inliers (points that fit the model)
   // - Without options or only -s: show all points (inliers + outliers)
   pcl::visualization::PCLVisualizer::Ptr viewer;
-  if (pcl::console::find_argument(
-      argc, argv,
-      "-f") >= 0 || pcl::console::find_argument(argc, argv, "-sf") >= 0)
-  {
+  if (fit_plane || fit_sphere) {
     viewer = simpleVis(final);  // Show only points that fit the model
   } else {
     viewer = simpleVis(cloud);  // Show all generated points

@@ -32,9 +32,13 @@ Se abren ocho ventanas, reducidas para que quepan en pantalla (el cálculo se ha
 
 ### Qué mirar
 
-El programa no escribe nada en la consola: todo está en las ventanas.
+La consola muestra una sola línea, y lo demás está en las ventanas:
 
-- **Las dos vías dan exactamente lo mismo.** Las ventanas *Manual* y *Sobel* son idénticas, píxel a píxel. Detrás de `cv::Sobel` no hay nada distinto de una convolución con la máscara del libro, solo una implementación más rápida (separable).
+```
+Largest difference between the manual masks and cv::Sobel: 0 in x, 0 in y
+```
+
+- **Las dos vías dan exactamente lo mismo.** La diferencia máxima entre los dos gradientes es 0 en las dos direcciones, así que las ventanas *Manual* y *Sobel* son idénticas, píxel a píxel. Detrás de `cv::Sobel` no hay nada distinto de una convolución con la máscara del libro, solo una implementación más rápida (separable).
 - **Cada derivada ve una orientación.** En *Gradient X* solo aparecen los bordes verticales de la fachada, como los laterales de las ventanas, y en *Gradient Y* solo los horizontales. La combinación responde a los dos.
 - **Los bordes claro-oscuro y oscuro-claro salen igual de blancos.** El gradiente tiene signo, pero `cv::convertScaleAbs` toma el valor absoluto antes de pasar a 8 bits. También satura: en esta imagen Gx va de −756 a 786, y todo lo que pasa de 255 se ve igual de blanco.
 - **La derivada cruzada se anula en los bordes horizontales y verticales, y responde en las esquinas y en los bordes inclinados.** Por eso no sirve de detector de esquinas ni de bordes diagonales: no distingue unas de otros.
@@ -62,6 +66,14 @@ cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
 ```
 
 `cv::convertScaleAbs` toma el valor absoluto y satura, así que los bordes en los dos sentidos se vuelven claros. La magnitud se aproxima con `0,5·|Gx| + 0,5·|Gy|`, que es la norma L1 escalada: mucho más rápida que la raíz cuadrada y suficiente para umbralizar. Los pesos de 0,5 evitan que la suma pase de 255.
+
+La comparación entre los dos métodos usa la norma infinito de la diferencia, que es el mayor valor absoluto:
+
+```cpp
+double cv::norm(cv::InputArray src1, cv::InputArray src2, int normType = cv::NORM_L2);
+```
+
+Se comparan los gradientes `CV_16S`, con su signo y antes de `cv::convertScaleAbs`: el valor absoluto igualaría 300 y −300, y la saturación, 300 y 700.
 
 ### Para probar
 

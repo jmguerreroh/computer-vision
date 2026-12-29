@@ -6,7 +6,7 @@ Guía de los ejemplos del capítulo 10 del libro. Cada apartado corresponde a un
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
-| [10_01](#10_01) | Compara sobre la misma imagen el umbral fijo, los de Otsu, Ridler-Calvard y el triángulo, y el adaptativo | *Umbralización* |
+| [10_01](#10_01) | Compara sobre la misma imagen el umbral fijo, los de Otsu, Ridler-Calvard, el triángulo y el clasificador de Bayes gaussiano, y el adaptativo | *Umbralización* |
 | [10_02](#10_02) | Binariza con Otsu, etiqueta las componentes conexas y descarta por área las que son ruido | *Etiquetado de componentes conexas* |
 | [10_03](#10_03) | Divide la imagen en bloques homogéneos con un *quadtree* y fusiona los vecinos que se parecen, con dos criterios | *División y fusión* |
 | [10_04](#10_04) | Segmenta colores por su matiz con `cv::inRange`, con dos rangos para el rojo | *Segmentación por color* |
@@ -18,7 +18,7 @@ El otro método de regiones del capítulo, el crecimiento desde una semilla, est
 
 Código: [`10_01_threshold`](../../10_region_segmentation/10_01_threshold/main.cpp)
 
-Pasa una imagen a gris y la umbraliza de nueve formas: los cinco tipos de umbral fijo de `cv::threshold` con T = 127, los dos umbrales automáticos de OpenCV (Otsu y el método del triángulo), el de Ridler-Calvard, que OpenCV no trae y está programado en el ejemplo, y el umbral adaptativo gaussiano. Muestra los resultados juntos en una rejilla, cada panel con el umbral que ha usado.
+Pasa una imagen a gris y la umbraliza de diez formas: los cinco tipos de umbral fijo de `cv::threshold` con T = 127, los dos umbrales automáticos de OpenCV (Otsu y el método del triángulo), los de Ridler-Calvard y el clasificador de Bayes gaussiano, que OpenCV no trae y están programados en el ejemplo, y el umbral adaptativo gaussiano. Muestra los resultados juntos en una rejilla, cada panel con el umbral que ha usado.
 
 ### Compilar y ejecutar
 
@@ -29,18 +29,26 @@ cd vision_examples/bin
 ./10_01_threshold mi_foto.jpg      # cualquier imagen, que se pasa a gris
 ```
 
-Se abre una sola ventana, *Threshold Methods Comparison (global + adaptive)*, con una rejilla de 2 × 5 paneles. En la primera fila están la original, BINARY, BINARY_INV, OTSU y TRIANGLE. En la segunda, TRUNC, TOZERO, TOZERO_INV, RIDLER, justo debajo de OTSU para compararlos, y el adaptativo. Cualquier tecla la cierra.
+Se abre una sola ventana, *Threshold Methods Comparison (global + adaptive)*, con una rejilla de 3 × 4 paneles. En la primera fila están la original, BINARY, BINARY_INV y TRUNC. En la segunda, TOZERO, TOZERO_INV, TRIANGLE y el adaptativo. La tercera reúne los tres métodos que separan dos clases, OTSU, RIDLER y BAYES, junto al histograma con el que trabajan, que lleva marcados los umbrales de Otsu y de Bayes. Cualquier tecla la cierra.
 
 ### Qué mirar
 
 ```
 Ridler-Calvard, from the mean: 208.79 -> 175.92 -> 171.82 -> 171.57 -> 171.57
 Otsu: 171, Ridler-Calvard: 171.57, pixels that change: 0
+Bayes, a normal for each class of Otsu:
+  dark   (f <= 171): P = 0.1640, mean = 116.19, sigma = 25.50
+  bright (f >  171): P = 0.8360, mean = 226.95, sigma =  6.38
+  roots: 200.64 and 268.06
+Otsu: 171, Bayes: 200.64, pixels that change: 20550
+Dark part of the image: 16.4 % with Otsu, 17.7 % with Bayes
 ```
 
-El rótulo de cada panel lleva el umbral usado, `T=127` en los cinco fijos y el calculado en los automáticos. Con `coins.png` son `OTSU (T=171)`, `RIDLER (T=171)` y `TRIANGLE (T=218)`.
+El rótulo de cada panel lleva el umbral usado, `T=127` en los cinco fijos y el calculado en los automáticos. Con `coins.png` son `OTSU (T=171)`, `RIDLER (T=171)`, `BAYES (T=200)` y `TRIANGLE (T=218)`. El rótulo muestra solo la parte entera.
 
 - **Ridler-Calvard y Otsu llegan al mismo sitio por caminos distintos.** Otsu prueba los 256 umbrales y se queda con el que mejor separa las dos clases. Ridler-Calvard parte de la media de la imagen y salta al punto medio entre las medias de las dos clases, hasta que deja de moverse: aquí le bastan cuatro pasos. El umbral es 171,57 y no 171, pero los niveles son enteros, así que ningún píxel cambia de lado.
+- **Bayes sube el umbral 30 niveles, de 171 a 200,64.** La causa es que las dos clases se dispersan de forma muy distinta: el fondo es muy compacto (σ = 6,38) y las monedas, muy dispersas (σ = 25,50). Un píxel de nivel 190 está a casi seis desviaciones de la media del fondo y a menos de tres de la de las monedas, así que lo más probable es que sea de una moneda, aunque su nivel esté más cerca del fondo. Otsu no mira la dispersión y lo da por fondo. Los 20 550 píxeles que cambian son sobre todo la sombra del borde de las monedas y parte del grabado.
+- **En el histograma, los umbrales se entienden de un vistazo.** Las curvas son las dos normales ajustadas, y el umbral de Bayes está donde se cruzan. El eje vertical es logarítmico, porque en uno lineal el pico del fondo aplastaría todo lo demás, y por eso las normales se ven como parábolas. Tampoco encajan del todo con los datos: que cada clase sea normal es una suposición del método.
 - **Otsu y el triángulo eligen umbrales muy distintos.** Otsu busca el umbral que mejor separa dos modas, las monedas y el fondo. El método del triángulo está pensado para un histograma con una sola moda y una cola, y aquí corta mucho más arriba, más cerca del pico del fondo claro.
 - **Con BINARY las monedas salen negras.** Son lo oscuro de la imagen, así que quedan por debajo del umbral. Para tenerlas en blanco, como objeto, hace falta BINARY_INV, que es lo que usa [10_02](#10_02).
 - **TRUNC, TOZERO y TOZERO_INV no binarizan**: conservan el nivel original a un lado del umbral y solo cambian el otro.
@@ -82,14 +90,33 @@ void cv::adaptiveThreshold(cv::InputArray src, cv::OutputArray dst,
 
 El umbral de Ridler-Calvard lo calcula `ridlerCalvard` sobre el histograma (`cv::calcHist`), y no sobre los píxeles: cada iteración son 256 sumas, sea cual sea el tamaño de la imagen. En cada una, los niveles hasta T forman una clase y los que lo superan, la otra, y el nuevo T es el punto medio entre sus dos medias. Se detiene cuando T cambia menos de 0,05.
 
-El umbral se aplica siempre a la imagen a tamaño completo. Después, cada resultado se reduce una sola vez, con `cv::INTER_AREA`, para que la rejilla no pase de 1600 píxeles de ancho, y el rótulo se escribe sobre el panel ya reducido: escrito antes, encogería con él y no se leería. Los paneles se juntan con `cv::hconcat` (en fila) y `cv::vconcat` (una fila sobre otra).
+El de Bayes lo calcula `bayesThreshold`, también sobre el histograma:
+
+```cpp
+BayesFit bayesThreshold(const cv::Mat & histogram, double split);
+```
+
+- `histogram`: los 256 niveles, tal como los devuelve `grayHistogram`.
+- `split`: el umbral inicial, el de Otsu. Los niveles hasta él forman la clase oscura, y los demás, la clara.
+- Devuelve las dos clases, las raíces y el umbral. Si no hay umbral, `problem` dice por qué.
+
+De cada clase obtiene la proporción de píxeles P, la media μ y la varianza σ², que son los parámetros de su normal. La frontera está en el nivel en el que las dos contribuyen lo mismo, P₁·p₁(T) = P₂·p₂(T). Al tomar logaritmos queda la ecuación de segundo grado del libro, A·T² + B·T + C = 0. De sus dos raíces sirve la que cae entre las dos medias: aquí 200,64, porque 268,06 ni siquiera es un nivel de gris. Hay tres casos especiales:
+
+- Si las varianzas son iguales, A = 0 y la ecuación es de primer grado: T = −C/B.
+- Si una clase está vacía o tiene un solo nivel, no se le puede ajustar una normal.
+- Si ninguna raíz cae entre las medias, las normales no se cruzan ahí. Pasa cuando una clase es tan pequeña y dispersa que la otra domina en todos los niveles entre las dos medias.
+
+En los dos últimos, el programa lo dice, deja el panel BAYES en negro y sigue con los demás.
+
+El umbral se aplica siempre a la imagen a tamaño completo. Después, cada resultado se reduce una sola vez, con `cv::INTER_AREA`, para que la rejilla no pase de 1600 × 900 píxeles, y el rótulo se escribe sobre el panel ya reducido: escrito antes, encogería con él y no se leería. Los paneles se juntan con `cv::hconcat` (en fila) y `cv::vconcat` (una fila sobre otra).
 
 ### Para probar
 
 1. Da a `cv::adaptiveThreshold` un `blockSize` mayor que una moneda (por ejemplo, 301) y sube `C` a 10. ¿Se rellenan ahora las monedas? ¿Qué pasa con los puntos del fondo?
 2. Cambia `cv::ADAPTIVE_THRESH_GAUSSIAN_C` por `cv::ADAPTIVE_THRESH_MEAN_C`. ¿Se distingue alguna diferencia?
 3. Fabrica una versión de `coins.png` con iluminación desigual (multiplícala por un degradado de izquierda a derecha) y ejecuta el ejemplo sobre ella. ¿Conserva algún umbral global todas las monedas? ¿Y el adaptativo?
-4. Ejecútalo sobre `../../data/building_facade.png`, cuyo histograma no tiene dos modas claras. ¿Qué umbral eligen Otsu y Ridler-Calvard, qué separan, y siguen coincidiendo?
+4. Ejecútalo sobre `../../data/building_facade.png`, cuyo histograma no tiene dos modas claras. ¿Qué umbral eligen Otsu, Ridler-Calvard y Bayes, qué separan, y siguen coincidiendo los dos primeros?
+5. Las dos clases de Bayes salen del umbral de Otsu. Llama otra vez a `bayesThreshold` con su propio resultado como `split`, y repítelo varias veces. ¿Se detiene el umbral? ¿Dónde?
 
 <a id="10_02"></a>
 ## 10_02 · Componentes conexas

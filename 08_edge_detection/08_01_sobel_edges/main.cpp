@@ -5,6 +5,7 @@
  * @note This example demonstrates two methods for computing image gradients:
  *       1) Manual convolution with Sobel kernels using filter2D
  *       2) OpenCV's optimized Sobel function
+ *       and prints the largest difference between them, which is 0
  */
 
 #include <string>
@@ -138,6 +139,13 @@ int main(int argc, char ** argv)
   // zero along horizontal and vertical edges, and it responds at corners as
   // well as along slanted edges
   cv::Sobel(src, sobel_grad_xy, CV_16S, 1, 1, 3);
+
+  // Both methods have to agree pixel by pixel. The signed gradients are compared,
+  // before convertScaleAbs: the absolute value and the saturation at 255 could
+  // hide a difference. NORM_INF of two matrices is the largest |a - b|
+  std::cout << "Largest difference between the manual masks and cv::Sobel: "
+            << cv::norm(manual_grad_x, sobel_grad_x, cv::NORM_INF) << " in x, "
+            << cv::norm(manual_grad_y, sobel_grad_y, cv::NORM_INF) << " in y" << std::endl;
 
   // Convert gradients to absolute values (8-bit unsigned)
   // This handles negative gradient values and scales to displayable range

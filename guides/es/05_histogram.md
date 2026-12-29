@@ -212,6 +212,7 @@ La comparación usa `cv::compareHist` con los cuatro métodos (`cv::HISTCMP_CORR
 2. Intercambia las imágenes: haz corresponder la fachada con la vista aérea. ¿Es la tabla la inversa de la anterior?
 3. Haz corresponder una imagen consigo misma. ¿Qué tabla sale, y por qué?
 4. Sustituye el «nivel más cercano» del paso 2 por el primer nivel de la referencia cuyo valor acumulado no sea menor (`>=`). ¿Cambia el resultado?
+5. Compara los histogramas con 32 bins en lugar de 256. ¿Qué métricas cambian más, y por qué?
 
 ---
 

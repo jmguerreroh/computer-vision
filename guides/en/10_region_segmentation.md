@@ -6,7 +6,7 @@ Guide to the examples of chapter 10 of the book. Each section covers one example
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
-| [10_01](#10_01) | Compares a fixed threshold, those of Otsu, Ridler-Calvard and the triangle method, and an adaptive one on the same image | *Thresholding* |
+| [10_01](#10_01) | Compares a fixed threshold, those of Otsu, Ridler-Calvard, the triangle method and the Gaussian Bayes classifier, and an adaptive one on the same image | *Thresholding* |
 | [10_02](#10_02) | Binarizes with Otsu, labels the connected components and discards the noise by area | *Connected component labeling* |
 | [10_03](#10_03) | Splits the image into homogeneous blocks with a quadtree and merges the neighbors that look alike, with two criteria | *Split and merge* |
 | [10_04](#10_04) | Segments colors by hue with `cv::inRange`, using two ranges for red | *Color segmentation* |
@@ -18,7 +18,7 @@ The other region method of the chapter, growing from a seed, is in [11_05](11_mo
 
 Code: [`10_01_threshold`](../../10_region_segmentation/10_01_threshold/main.cpp)
 
-Converts an image to gray and thresholds it nine ways: the five fixed threshold types of `cv::threshold` with T = 127, the two automatic thresholds of OpenCV (Otsu and the triangle method), the one of Ridler and Calvard, which OpenCV does not include and the example programs, and the Gaussian adaptive threshold. It shows the results together in a grid, each panel with the threshold it used.
+Converts an image to gray and thresholds it ten ways: the five fixed threshold types of `cv::threshold` with T = 127, the two automatic thresholds of OpenCV (Otsu and the triangle method), those of Ridler-Calvard and the Gaussian Bayes classifier, which OpenCV does not include and the example programs, and the Gaussian adaptive threshold. It shows the results together in a grid, each panel with the threshold it used.
 
 ### Build and run
 
@@ -29,18 +29,26 @@ cd vision_examples/bin
 ./10_01_threshold my_photo.jpg     # any image, converted to gray
 ```
 
-A single window opens, *Threshold Methods Comparison (global + adaptive)*, with a grid of 2 × 5 panels. The first row holds the original, BINARY, BINARY_INV, OTSU and TRIANGLE. The second, TRUNC, TOZERO, TOZERO_INV, RIDLER, right below OTSU to compare them, and the adaptive result. Any key closes it.
+A single window opens, *Threshold Methods Comparison (global + adaptive)*, with a grid of 3 × 4 panels. The first row holds the original, BINARY, BINARY_INV and TRUNC. The second, TOZERO, TOZERO_INV, TRIANGLE and the adaptive result. The third gathers the three methods that separate two classes, OTSU, RIDLER and BAYES, next to the histogram they work on, with the thresholds of Otsu and Bayes marked. Any key closes it.
 
 ### What to look at
 
 ```
 Ridler-Calvard, from the mean: 208.79 -> 175.92 -> 171.82 -> 171.57 -> 171.57
 Otsu: 171, Ridler-Calvard: 171.57, pixels that change: 0
+Bayes, a normal for each class of Otsu:
+  dark   (f <= 171): P = 0.1640, mean = 116.19, sigma = 25.50
+  bright (f >  171): P = 0.8360, mean = 226.95, sigma =  6.38
+  roots: 200.64 and 268.06
+Otsu: 171, Bayes: 200.64, pixels that change: 20550
+Dark part of the image: 16.4 % with Otsu, 17.7 % with Bayes
 ```
 
-The label of each panel carries the threshold used, `T=127` in the five fixed ones and the computed one in the automatic ones. With `coins.png` they are `OTSU (T=171)`, `RIDLER (T=171)` and `TRIANGLE (T=218)`.
+The label of each panel carries the threshold used, `T=127` in the five fixed ones and the computed one in the automatic ones. With `coins.png` they are `OTSU (T=171)`, `RIDLER (T=171)`, `BAYES (T=200)` and `TRIANGLE (T=218)`. The label only shows the integer part.
 
 - **Ridler-Calvard and Otsu get to the same place by different routes.** Otsu tries the 256 thresholds and keeps the one that best separates the two classes. Ridler-Calvard starts from the mean of the image and jumps to the midpoint between the means of the two classes until it stops moving: here four steps are enough. The threshold is 171.57 and not 171, but the levels are integers, so no pixel changes sides.
+- **Bayes raises the threshold by 30 levels, from 171 to 200.64.** The reason is that the two classes are spread very differently: the background is very compact (σ = 6.38) and the coins, very scattered (σ = 25.50). A pixel of level 190 is almost six deviations away from the mean of the background and less than three from that of the coins, so it most likely belongs to a coin, even though its level is closer to the background. Otsu does not look at the spread and takes it as background. The 20,550 pixels that change are mostly the shadow at the edge of the coins and part of the engraving.
+- **The histogram explains the thresholds at a glance.** The curves are the two fitted normals, and the threshold of Bayes is where they cross. The vertical axis is logarithmic, because in a linear one the peak of the background would flatten everything else, and that is why the normals look like parabolas. They do not match the data completely either: that each class is normal is an assumption of the method.
 - **Otsu and the triangle method choose very different thresholds.** Otsu looks for the threshold that best separates two modes, the coins and the background. The triangle method is meant for a histogram with a single mode and a tail, and here it cuts much higher, closer to the peak of the bright background.
 - **With BINARY the coins come out black.** They are the dark part of the image, so they fall below the threshold. To get them in white, as the object, you need BINARY_INV, which is what [10_02](#10_02) uses.
 - **TRUNC, TOZERO and TOZERO_INV do not binarize**: they keep the original level on one side of the threshold and only change the other side.
@@ -82,14 +90,33 @@ void cv::adaptiveThreshold(cv::InputArray src, cv::OutputArray dst,
 
 The threshold of Ridler and Calvard is computed by `ridlerCalvard` on the histogram (`cv::calcHist`), and not on the pixels: each iteration is 256 sums, whatever the size of the image. In each one, the levels up to T form one class and those above it, the other, and the new T is the midpoint between their two means. It stops when T changes by less than 0.05.
 
-The thresholds are always applied to the full-size image. Each result is then reduced only once, with `cv::INTER_AREA`, so that the grid is no wider than 1600 pixels, and the label is written on the reduced panel: written before, it would shrink with it and be unreadable. The panels are joined with `cv::hconcat` (in a row) and `cv::vconcat` (one row on top of another).
+The one of Bayes is computed by `bayesThreshold`, also on the histogram:
+
+```cpp
+BayesFit bayesThreshold(const cv::Mat & histogram, double split);
+```
+
+- `histogram`: the 256 levels, as `grayHistogram` returns them.
+- `split`: the initial threshold, that of Otsu. The levels up to it form the dark class, and the rest, the bright one.
+- Returns the two classes, the roots and the threshold. If there is no threshold, `problem` says why.
+
+From each class it takes the share of pixels P, the mean μ and the variance σ², which are the parameters of its normal. The boundary is the level where both contribute the same, P₁·p₁(T) = P₂·p₂(T). Taking logarithms leaves the quadratic equation of the book, A·T² + B·T + C = 0. Of its two roots, the useful one is the one between the two means: here 200.64, because 268.06 is not even a gray level. There are three special cases:
+
+- If the variances are equal, A = 0 and the equation is linear: T = −C/B.
+- If a class is empty or has a single level, no normal can be fitted to it.
+- If no root falls between the means, the normals do not cross there. It happens when one class is so small and scattered that the other one dominates at every level between the two means.
+
+In the last two, the program says so, leaves the BAYES panel in black and goes on with the rest.
+
+The thresholds are always applied to the full-size image. Each result is then reduced only once, with `cv::INTER_AREA`, so that the grid is no larger than 1600 × 900 pixels, and the label is written on the reduced panel: written before, it would shrink with it and be unreadable. The panels are joined with `cv::hconcat` (in a row) and `cv::vconcat` (one row on top of another).
 
 ### Things to try
 
 1. Give `cv::adaptiveThreshold` a `blockSize` larger than a coin (for example, 301) and raise `C` to 10. Are the coins filled now? What happens to the dots in the background?
 2. Replace `cv::ADAPTIVE_THRESH_GAUSSIAN_C` with `cv::ADAPTIVE_THRESH_MEAN_C`. Can you see any difference?
 3. Make a version of `coins.png` with uneven lighting (multiply it by a left-to-right ramp) and run the example on it. Does any global threshold keep all the coins? And the adaptive one?
-4. Run it on `../../data/building_facade.png`, whose histogram has no two clear modes. Which thresholds do Otsu and Ridler-Calvard choose, what do they separate, and do they still agree?
+4. Run it on `../../data/building_facade.png`, whose histogram has no two clear modes. Which thresholds do Otsu, Ridler-Calvard and Bayes choose, what do they separate, and do the first two still agree?
+5. The two classes of Bayes come from the threshold of Otsu. Call `bayesThreshold` again with its own result as `split`, and repeat it several times. Does the threshold settle? Where?
 
 <a id="10_02"></a>
 ## 10_02 · Connected components

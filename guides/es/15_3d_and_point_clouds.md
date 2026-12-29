@@ -898,7 +898,7 @@ icp.align(pcl::PointCloud<PointSource> & output);
 
 Código: [`15_11_pcl_ransac_model_fitting`](../../15_3d_and_point_clouds/15_11_pcl_ransac_model_fitting/main.cpp)
 
-Genera una nube sintética de 500 puntos, un plano z = −(x + y) en el que la mitad de los puntos son espurios o una esfera de radio 1 en la que lo es uno de cada cinco, y recupera el modelo con RANSAC. El programa no imprime nada: el resultado se ve en la ventana, que enseña todos los puntos o solo los *inliers*.
+Genera una nube sintética de 500 puntos, un plano z = −(x + y) en el que la mitad de los puntos son espurios o una esfera de radio 1 en la que lo es uno de cada cinco, y recupera el modelo con RANSAC. Imprime los coeficientes que encuentra junto a los verdaderos, y la ventana enseña todos los puntos o solo los *inliers*.
 
 ### Compilar y ejecutar
 
@@ -915,11 +915,35 @@ Se abre una ventana *3D Viewer* que se cierra con `q`.
 
 ### Qué mirar
 
-La consola queda vacía. Lo que hay que mirar está en la ventana:
+Con `-f`:
 
-- **Sin `-f`, el plano está rodeado de una nube de espurios**, y con `-f` solo quedan los puntos del plano. Lo mismo pasa con la esfera entre `-s` y `-sf`.
+```
+Generated 500 points: 250 on the plane and 250 outliers
+  True:   normal (0.577, 0.577, 0.577), d = 0.000
+  RANSAC: normal (0.577, 0.577, 0.577), d = 0.000
+Points within 0.01 of it: 259, 250 of the 250 of the plane and 9 outliers
+```
+
+Con `-sf`:
+
+```
+Generated 500 points: 400 on the sphere and 100 outliers
+  True:   center (0.000, 0.000, 0.000), radius 1.000
+  RANSAC: center (0.000, 0.000, 0.000), radius 1.000
+Points within 0.01 of it: 404, 400 of the 400 of the sphere and 4 outliers
+```
+
+Sin opciones no se ajusta nada, y con `-s` tampoco:
+
+```
+Generated 500 points: 250 on the plane and 250 outliers
+Nothing is fitted: use -f to fit the plane with RANSAC
+```
+
+- **Sin `-f`, el plano está rodeado de una nube de espurios**, y con `-f` solo quedan los puntos que están a menos de 0,01 de él. Lo mismo pasa con la esfera entre `-s` y `-sf`.
 - **Las coordenadas van de −1 a 1**, y en la esfera x e y se toman dentro del disco unidad, para que la esfera de radio 1 tenga z en todos sus puntos.
-- **El programa no cuenta cuántos *inliers* recupera.** Para saberlo, hay que imprimir el tamaño de `inliers` (primer ejercicio).
+- **RANSAC recupera el modelo exacto y todos sus puntos**, aunque en el plano la mitad de la nube sean espurios.
+- **También acepta unos pocos espurios: 9 en el plano y 4 en la esfera.** Cayeron por azar a menos de 0,01 del modelo, y RANSAC no puede distinguirlos: solo mira la distancia.
 
 ### Cómo funciona
 
@@ -930,18 +954,20 @@ pcl::RandomSampleConsensus<PointT> ransac(model);
 ransac.setDistanceThreshold(double t);
 ransac.computeModel();
 ransac.getInliers(std::vector<int> & inliers);
+ransac.getModelCoefficients(Eigen::VectorXf & coefficients);
 ```
 
 - `setDistanceThreshold`: la tolerancia con la que un punto se considera del modelo (0,01 aquí). Es el parámetro crítico, y en datos reales se fija a partir del ruido del sensor y no a ojo: con un RGB-D a dos metros, un 2 % de 2 m son unos 4 cm, y pedir menos garantiza que el plano real no se detecte.
 - Cambiar de modelo es cambiar de clase: `SampleConsensusModelSphere` para esferas, `...Cylinder` para cilindros, `...Line` para rectas. Cada uno necesita un número mínimo distinto de puntos por hipótesis: tres para un plano y cuatro para una esfera.
 - `getInliers` devuelve los índices de los puntos que caen dentro de la tolerancia, y `pcl::copyPointCloud(*cloud, inliers, *final)` los copia a otra nube.
+- `getModelCoefficients` devuelve el modelo: (a, b, c, d) para el plano ax + by + cz + d = 0, con la normal (a, b, c) de módulo 1, y el centro y el radio para la esfera. El signo de la normal es arbitrario, porque (a, b, c, d) y su opuesto son el mismo plano. El ejemplo lo cambia si hace falta para que apunte como la verdadera, (0,577, 0,577, 0,577), que es la de x + y + z = 0.
 - Dentro de un *pipeline* se prefiere `pcl::SACSegmentation`, que envuelve lo mismo con la interfaz `setInputCloud()` / `segment()` del resto de la biblioteca y entrega además los coeficientes (a, b, c, d) del plano ([15_13](#15_13)).
 
 ### Para probar
 
-1. Imprime `inliers.size()` con `-f`. De los 500 puntos, 250 son del plano por construcción: ¿cuántos recupera RANSAC?
-2. Sube el umbral a 0,1 y bájalo a 0,001. ¿Cuántos *inliers* quedan en cada caso?
-3. Imprime los coeficientes con `ransac.getModelCoefficients()`. ¿Se parecen a los de x + y + z = 0?
+1. Sube el umbral (`DISTANCE_THRESHOLD`) a 0,1 y bájalo a 0,001. ¿Cuántos espurios acepta en cada caso? ¿Siguen siendo exactos los coeficientes?
+2. Añade a los puntos del plano un ruido de unas centésimas en z, como el de un sensor. ¿Cuántos recupera RANSAC con el umbral de 0,01? ¿Qué umbral pondrías?
+3. Sube la proporción de espurios del plano al 80 % y al 95 %. ¿Hasta dónde encuentra RANSAC el plano?
 4. Ajusta una esfera a los puntos del plano. ¿Qué encuentra RANSAC?
 
 <a id="15_12"></a>

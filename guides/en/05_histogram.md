@@ -212,6 +212,7 @@ The comparison uses `cv::compareHist` with the four methods (`cv::HISTCMP_CORREL
 2. Swap the images: match the façade to the aerial view. Is the table the inverse of the previous one?
 3. Match an image to itself. What table comes out, and why?
 4. Replace the "closest level" of step 2 by the first reference level whose cumulative value is not smaller (`>=`). Does the result change?
+5. Compare the histograms with 32 bins instead of 256. Which metrics change the most, and why?
 
 ---
 
