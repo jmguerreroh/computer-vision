@@ -126,6 +126,7 @@ int main(int argc, char ** argv)
     return EXIT_FAILURE;
   }
 
+  // Corners of the board in its own frame: a flat grid, with Z = 0 (as in 14_01)
   std::vector<cv::Point3f> board_3d;
   for (int i = 0; i < Config::BOARD_SIZE.height; i++) {
     for (int j = 0; j < Config::BOARD_SIZE.width; j++) {
@@ -134,6 +135,8 @@ int main(int argc, char ** argv)
     }
   }
 
+  // One entry per usable pair. The three lists go in step: corner i of the board is
+  // corner i of the left image and corner i of the right one
   std::vector<std::vector<cv::Point3f>> object_points;
   std::vector<std::vector<cv::Point2f>> left_points, right_points;
   std::vector<std::string> used_left, used_right;
@@ -145,6 +148,7 @@ int main(int argc, char ** argv)
     if (pos == std::string::npos) {
       continue;
     }
+    // The partner of leftNN.jpg is rightNN.jpg
     right_file.replace(pos, 4, "right");
 
     const cv::Mat left_gray = cv::imread(left_file, cv::IMREAD_GRAYSCALE);
@@ -155,6 +159,7 @@ int main(int argc, char ** argv)
     image_size = left_gray.size();
 
     std::vector<cv::Point2f> left_corners, right_corners;
+    // If either image misses the pattern, the whole pair is dropped
     if (!findCorners(left_gray, left_corners) ||
       !findCorners(right_gray, right_corners))
     {

@@ -57,6 +57,12 @@ typedef pcl::Normal NormalType;
 typedef pcl::ReferenceFrame RFType;
 typedef pcl::SHOT352 DescriptorType;
 
+/**
+ * @brief Parameters of the pipeline, changeable from the command line
+ *
+ * The lengths are in the units of the clouds, meters here, unless -r scales
+ * them by the resolution of the model.
+ */
 struct AppConfig
 {
   std::string model_filename;
@@ -75,6 +81,9 @@ struct AppConfig
 
 AppConfig config;
 
+/**
+ * @brief Print the usage, the options and the keys of the viewer
+ */
 void printHelp(const char * filename)
 {
   std::cout << "\n***************************************************************************\n";
@@ -101,6 +110,11 @@ void printHelp(const char * filename)
   std::cout << "  q/ESC                   Quit\n\n";
 }
 
+/**
+ * @brief Fill the global config from the command line
+ *
+ * It takes two PCD files, model and scene, or none for the default pair.
+ */
 void parseCommandLine(int argc, char * argv[])
 {
   if (pcl::console::find_switch(argc, argv, "-h") ||
@@ -333,6 +347,9 @@ int main(int argc, char ** argv)
   auto model_descriptors = pcl::make_shared<pcl::PointCloud<DescriptorType>>();
   auto scene_descriptors = pcl::make_shared<pcl::PointCloud<DescriptorType>>();
 
+  // ========================================
+  // Step 1: load the model and the scene
+  // ========================================
   std::cout << "Loading point clouds..." << std::endl;
   if (pcl::io::loadPCDFile(config.model_filename, *model) < 0) {
     std::cerr << "[Error] Cannot load model: " << config.model_filename << std::endl;
@@ -348,6 +365,10 @@ int main(int argc, char ** argv)
   std::cout << "  Scene: " << config.scene_filename << " (" << scene->size() << " points)" <<
     std::endl;
 
+  // With -r the radii stop being meters and become multiples of the mean distance
+  // between neighboring points of the model. The defaults are meant as meters, so
+  // give the radii explicitly with -r. cg_thresh stays as it is: it counts
+  // correspondences, it is not a length
   if (config.use_cloud_resolution) {
     std::cout << "\nComputing cloud resolution..." << std::endl;
     float resolution = static_cast<float>(computeCloudResolution(model));
@@ -367,6 +388,12 @@ int main(int argc, char ** argv)
     std::cout << "  Clustering bin size:    " << config.cg_size << std::endl;
   }
 
+  // ========================================
+  // Step 2: surface normals
+  // ========================================
+  // SHOT describes how the normals vary around a point, so they come first. The
+  // normal is that of the plane fitted to the 10 nearest neighbors: few, so that
+  // the edges of the object are not rounded off
   std::cout << "\nComputing surface normals..." << std::flush;
   pcl::NormalEstimationOMP<PointType, NormalType> norm_est;
   norm_est.setKSearch(10);
@@ -377,6 +404,12 @@ int main(int argc, char ** argv)
   norm_est.compute(*scene_normals);
   std::cout << " Done" << std::endl;
 
+  // ========================================
+  // Step 3: keypoints
+  // ========================================
+  // One point per cell of a regular grid: it does not look for distinctive points,
+  // as the detectors of chapter 13 do, it only thins the cloud out evenly. The
+  // scene is sampled more coarsely (0.03 against 0.01) because it is much larger
   std::cout << "\nExtracting keypoints via uniform sampling..." << std::endl;
   pcl::UniformSampling<PointType> uniform_sampling;
   uniform_sampling.setInputCloud(model);
@@ -391,6 +424,13 @@ int main(int argc, char ** argv)
   std::cout << "  Scene keypoints: " << scene_keypoints->size() << " / " << scene->size() <<
     std::endl;
 
+  // ========================================
+  // Step 4: SHOT descriptors
+  // ========================================
+  // 352 values per keypoint: histograms of the angles between normals within
+  // descr_rad. Too small a radius is not distinctive, and too large a one takes in
+  // the background. Only the keypoints are described, but setSearchSurface makes
+  // their neighbors come from the full cloud, not from the sampled one
   std::cout << "\nComputing SHOT352 descriptors..." << std::flush;
   pcl::SHOTEstimationOMP<PointType, NormalType, DescriptorType> descr_est;
   descr_est.setRadiusSearch(config.descr_rad);
@@ -406,17 +446,26 @@ int main(int argc, char ** argv)
   descr_est.compute(*scene_descriptors);
   std::cout << " Done" << std::endl;
 
+  // ========================================
+  // Step 5: match the descriptors
+  // ========================================
+  // For every scene descriptor, its nearest neighbor among those of the model. The
+  // search goes from the scene to the model so that several scene points can match
+  // the same model point, which is what happens with several instances
   std::cout << "\nFinding correspondences with KdTree..." << std::flush;
   auto model_scene_corrs = pcl::make_shared<pcl::Correspondences>();
 
   pcl::KdTreeFLANN<DescriptorType> match_search;
   match_search.setInputCloud(model_descriptors);
 
+  // On the SQUARED distance, which is what the k-d tree returns. The descriptors
+  // have unit length and no negative values, so it goes from 0 (equal) to 2
   constexpr float MATCH_THRESHOLD = 0.25f;
   for (std::size_t i = 0; i < scene_descriptors->size(); ++i) {
     std::vector<int> neigh_indices(1);
     std::vector<float> neigh_sqr_dists(1);
 
+    // A keypoint without enough neighbors has a NaN descriptor
     if (!std::isfinite(scene_descriptors->at(i).descriptor[0])) {
       continue;
     }
@@ -430,6 +479,18 @@ int main(int argc, char ** argv)
   }
   std::cout << " " << model_scene_corrs->size() << " found" << std::endl;
 
+  // ========================================
+  // Step 6: group the correspondences
+  // ========================================
+  // Most matches are wrong. The right ones are told apart because they all agree on
+  // one pose of the object, and each group that agrees is a detected instance.
+  // Both algorithms look for those groups, in two ways:
+  // - Hough3D: every correspondence votes for the position of the object, and the
+  //   instances are the peaks of a 3D accumulator, the idea of the Hough transform
+  //   for lines and circles. To vote it needs a set of axes per keypoint
+  // - Geometric Consistency: it groups correspondences whose distances to each other
+  //   are the same in the model and in the scene, since a rigid motion keeps them.
+  //   It needs no axes
   std::cout << "\nPerforming correspondence grouping..." << std::endl;
   std::vector<Eigen::Matrix4f, Eigen::aligned_allocator<Eigen::Matrix4f>> rototranslations;
   std::vector<pcl::Correspondences> clustered_corrs;
@@ -441,6 +502,9 @@ int main(int argc, char ** argv)
     auto model_rf = pcl::make_shared<pcl::PointCloud<RFType>>();
     auto scene_rf = pcl::make_shared<pcl::PointCloud<RFType>>();
 
+    // BOARD gives each keypoint three axes tied to the surface around it, so they
+    // turn with the object. setFindHoles takes care of the points at the edge of
+    // the cloud, where part of the neighborhood is missing
     pcl::BOARDLocalReferenceFrameEstimation<PointType, NormalType, RFType> rf_est;
     rf_est.setFindHoles(true);
     rf_est.setRadiusSearch(config.rf_rad);
@@ -458,6 +522,9 @@ int main(int argc, char ** argv)
 
     std::cout << "  Clustering with Hough3D..." << std::flush;
     pcl::Hough3DGrouping<PointType, PointType, RFType, RFType> clusterer;
+    // Bin: side of an accumulator cell. Threshold: minimum votes of a peak. Each
+    // vote is shared among neighboring cells, and all of them weigh the same,
+    // however good the match
     clusterer.setHoughBinSize(config.cg_size);
     clusterer.setHoughThreshold(config.cg_thresh);
     clusterer.setUseInterpolation(true);
@@ -476,6 +543,8 @@ int main(int argc, char ** argv)
     std::cout << "  Clustering..." << std::flush;
 
     pcl::GeometricConsistencyGrouping<PointType, PointType> gc_clusterer;
+    // Size: how much two distances may differ and still count as equal.
+    // Threshold: minimum correspondences of a group
     gc_clusterer.setGCSize(config.cg_size);
     gc_clusterer.setGCThreshold(config.cg_thresh);
 
@@ -487,6 +556,11 @@ int main(int argc, char ** argv)
     std::cout << " Done" << std::endl;
   }
 
+  // ========================================
+  // Step 7: print the pose of every instance
+  // ========================================
+  // Each 4x4 matrix takes the model to its place in the scene: the 3x3 block is the
+  // rotation and the last column, the translation
   std::cout << "\n=== Recognition Results ===" << std::endl;
   std::cout << "Model instances found: " << rototranslations.size() << "\n" << std::endl;
 
@@ -520,6 +594,9 @@ int main(int argc, char ** argv)
     std::cout << "Try adjusting parameters: --cg_thresh, --model_ss, --scene_ss\n" << std::endl;
   }
 
+  // ========================================
+  // Step 8: visualization
+  // ========================================
   std::cout << "\nInitializing visualizer..." << std::endl;
   pcl::visualization::PCLVisualizer::Ptr viewer(
     new pcl::visualization::PCLVisualizer("3D Object Recognition - Correspondence Grouping"));
@@ -527,6 +604,8 @@ int main(int argc, char ** argv)
   auto off_scene_model = pcl::make_shared<pcl::PointCloud<PointType>>();
   auto off_scene_model_keypoints = pcl::make_shared<pcl::PointCloud<PointType>>();
 
+  // A copy of the model one meter to the left of the scene, so that the lines of
+  // the correspondences can be told apart. The quaternion (1, 0, 0, 0) is no turn
   pcl::transformPointCloud(
     *model, *off_scene_model, Eigen::Vector3f(-1, 0, 0),
     Eigen::Quaternionf(1, 0, 0, 0));
@@ -534,6 +613,8 @@ int main(int argc, char ** argv)
     *model_keypoints, *off_scene_model_keypoints, Eigen::Vector3f(-1, 0, 0),
     Eigen::Quaternionf(1, 0, 0, 0));
 
+  // The keyboard callback of PCL is a plain function that only receives a void
+  // pointer: everything it has to redraw travels in these two structures
   VisualizationData vis_data;
   vis_data.scene = scene;
   vis_data.scene_keypoints = scene_keypoints;

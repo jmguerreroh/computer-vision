@@ -108,6 +108,8 @@ public:
   explicit FusionEKF(bool with_bias)
   : n_(with_bias ? 6 : 5), with_bias_(with_bias)
   {
+    // The robot starts at the origin and at rest. P is small for the pose, which is
+    // known, and larger for v and w, which the sensors will correct at once
     x_ = cv::Mat::zeros(n_, 1, CV_64F);
     P_ = cv::Mat::eye(n_, n_, CV_64F) * 1e-4;
     P_.at<double>(3, 3) = P_.at<double>(4, 4) = 1e-2;
@@ -127,6 +129,7 @@ public:
     x_.at<double>(1) += v * dt * std::sin(th);
     x_.at<double>(2) += w * dt;
     cv::Mat A = cv::Mat::eye(n_, n_, CV_64F);
+    // Row = component of f, column = variable it is differentiated by
     A.at<double>(0, 2) = -v * dt * std::sin(th);
     A.at<double>(0, 3) = dt * std::cos(th);
     A.at<double>(1, 2) = v * dt * std::cos(th);
@@ -146,6 +149,7 @@ public:
       if (s.measures_bias) {col.setTo(1.0);}
       cv::hconcat(s.H, col, H);
     }
+    // S: uncertainty of the innovation z - Hx. K: how much of it to believe
     const cv::Mat S = H * P_ * H.t() + s.R;
     const cv::Mat K = P_ * H.t() * S.inv(cv::DECOMP_CHOLESKY);
     x_ += K * (z - H * x_);
@@ -219,6 +223,8 @@ int main(int argc, char ** argv)
   // ========================================
   // Ground truth and sensors
   // ========================================
+  // The true path comes from integrating the true velocities. The filter never sees
+  // it: it is only used to measure the error
   const Route route = makeRoute();
   const int n = static_cast<int>(route.v.size());
   std::vector<cv::Vec3d> truth(n);
@@ -232,6 +238,9 @@ int main(int argc, char ** argv)
     distance += Config::DT * route.v[k];
   }
 
+  // Every sensor gets the true velocity plus its own defects. The wheels carry a
+  // systematic error (scale, slip and bias) that no averaging removes, the gyroscope
+  // a constant bias, and the visual odometry only noise
   cv::RNG rng(seed);
   Sensor wheels{"wheels", selection({3, 4}), noise({Config::R_WHEEL_V, Config::R_WHEEL_W}),
     false, std::vector<Measurement>(n)};
@@ -241,6 +250,8 @@ int main(int argc, char ** argv)
     false, std::vector<Measurement>(n)};
   for (int k = 0; k < n; ++k) {
     const double v = route.v[k], w = route.w[k], t = (k + 1) * Config::DT;
+    // The loop runs at the rate of the gyroscope, the fastest one; the others only
+    // deliver a measurement every so many steps
     if (k % Config::WHEEL_EVERY == 0) {
       wheels.data[k] = {true, (cv::Mat_<double>(2, 1) <<
           Config::WHEEL_SCALE * v + rng.gaussian(0.01),

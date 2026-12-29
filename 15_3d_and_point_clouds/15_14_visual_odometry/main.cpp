@@ -74,6 +74,8 @@ std::vector<std::pair<double, std::string>> readList(const std::string & path)
 /** @brief Index of the entry closest in time, or -1 if further than MAX_DT */
 int closest(const std::vector<double> & times, double t)
 {
+  // The times are sorted: the closest one is either the first not before t or the
+  // one just before it
   const auto it = std::lower_bound(times.begin(), times.end(), t);
   int best = -1;
   double best_dt = Config::MAX_DT;
@@ -108,6 +110,7 @@ void alignRigid(const std::vector<cv::Point3d> & A, const std::vector<cv::Point3
   for (size_t i = 0; i < A.size(); ++i) {ca += A[i]; cb += B[i];}
   ca *= 1.0 / A.size();
   cb *= 1.0 / B.size();
+  // Cross-covariance of the two centered sets
   cv::Matx33d H = cv::Matx33d::zeros();
   for (size_t i = 0; i < A.size(); ++i) {
     const cv::Vec3d a = A[i] - ca, b = B[i] - cb;
@@ -116,9 +119,11 @@ void alignRigid(const std::vector<cv::Point3d> & A, const std::vector<cv::Point3
   cv::Mat w, u, vt;
   cv::SVD::compute(H, w, u, vt);
   cv::Matx33d U(u), Vt(vt);
+  // A determinant of -1 would be a reflection: flipping the last axis avoids it
   cv::Matx33d S = cv::Matx33d::eye();
   S(2, 2) = cv::determinant(Vt.t() * U.t()) < 0 ? -1.0 : 1.0;
   R = Vt.t() * S * U.t();
+  // The translation is what is left once the centroid of A has been rotated
   t = cv::Vec3d(cb) - R * cv::Vec3d(ca);
 }
 
@@ -172,6 +177,8 @@ int main(int argc, char ** argv)
     truth_pos.push_back(p);
   }
 
+  // Loads color image i with the depth image closest in time (the camera does not
+  // take both at once) and extracts its ORB features. False if there is none
   cv::Ptr<cv::ORB> orb = cv::ORB::create(n_features);
   cv::BFMatcher matcher(cv::NORM_HAMMING);
   auto load = [&](size_t i, Frame & f) {
@@ -194,6 +201,7 @@ int main(int argc, char ** argv)
   std::vector<cv::Point3d> estimate;
   Frame prev, cur;
   size_t first = 0;
+  // The first usable frame is the origin of the trajectory
   while (first < rgb.size() && !load(first, prev)) {++first;}
   stamps.push_back(prev.stamp);
   estimate.emplace_back(0, 0, 0);
@@ -291,6 +299,9 @@ int main(int argc, char ** argv)
   }
   cv::Matx33d R;
   cv::Vec3d t;
+  // The estimate starts at the origin and the motion capture has its own frame:
+  // both trajectories are aligned before measuring. The ATE is the RMS distance
+  // left between them
   alignRigid(est_paired, truth_paired, R, t);
   double sq = 0, worst = 0, length = 0;
   std::vector<cv::Point3d> aligned;

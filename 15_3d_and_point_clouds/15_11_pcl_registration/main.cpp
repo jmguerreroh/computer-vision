@@ -83,6 +83,9 @@ struct PCD
   : cloud(new PointCloud) {}
 };
 
+/**
+ * @brief Order of two clouds by filename
+ */
 struct PCDComparator
 {
   bool operator()(const PCD & p1, const PCD & p2)
@@ -297,6 +300,11 @@ void pairAlign(
   PointCloud::Ptr tgt(new PointCloud);
   pcl::VoxelGrid<PointT> grid;
 
+  // ========================================
+  // Step 1: downsample
+  // ========================================
+  // The motion is estimated on reduced clouds, one point per 5 cm voxel, and
+  // applied to the full ones at the end
   if (downsample) {
     std::cout << "  - Downsampling clouds (leaf size: 0.05)..." << std::flush;
     grid.setLeafSize(0.05, 0.05, 0.05);
@@ -315,6 +323,11 @@ void pairAlign(
     tgt = cloud_tgt;
   }
 
+  // ========================================
+  // Step 2: normals and curvature
+  // ========================================
+  // The curvature tells a corner from a wall. compute() fills in only the normal
+  // and the curvature, so copyPointCloud adds the coordinates afterwards
   std::cout << "  - Computing surface normals and curvature (K=30)..." << std::flush;
 
   PointCloudWithNormals::Ptr points_with_normals_src(new PointCloudWithNormals);
@@ -336,9 +349,16 @@ void pairAlign(
   std::cout << " Done" << std::endl;
 
   MyPointRepresentation point_representation;
+  // Weight of each dimension (x, y, z, curvature) in the distance between points.
+  // All equal here: raising the last one makes the shape count more
   float alpha[4] = {1.0, 1.0, 1.0, 1.0};
   point_representation.setRescaleValues(alpha);
 
+  // ========================================
+  // Step 3: configure the non-linear ICP
+  // ========================================
+  // It minimizes with Levenberg-Marquardt instead of the closed-form solution.
+  // Points further apart than 10 cm are not paired
   std::cout << "  - Configuring ICP-NL algorithm..." << std::endl;
   pcl::IterativeClosestPointNonLinear<PointNormalT, PointNormalT> reg;
   reg.setTransformationEpsilon(1e-6);
@@ -356,6 +376,11 @@ void pairAlign(
     "icp_status_text", vp_2);
   p->spinOnce(100);
 
+  // ========================================
+  // Step 4: align, two iterations at a time
+  // ========================================
+  // 30 rounds of 2 iterations instead of one call with 60: between rounds the
+  // progress can be drawn and the maximum distance adjusted
   Eigen::Matrix4f Ti = Eigen::Matrix4f::Identity(), prev = Eigen::Matrix4f::Identity(),
     targetToSource;
   PointCloudWithNormals::Ptr reg_result = points_with_normals_src;
@@ -368,13 +393,17 @@ void pairAlign(
     p->removeShape("icp_status_text");
     p->addText(progress_text.str(), 10, 50, 16, 1.0, 0.8, 0.0, "icp_status_text", vp_2);
 
+    // Each round starts from the cloud as the previous one left it
     points_with_normals_src = reg_result;
 
     reg.setInputSource(points_with_normals_src);
     reg.align(*reg_result);
 
+    // The transformation of this round goes after the previous ones: on the left
     Ti = reg.getFinalTransformation() * Ti;
 
+    // When the motion no longer changes, tighten: with the clouds already close, a
+    // smaller distance leaves out the pairs that are most likely wrong
     if (std::abs((reg.getLastIncrementalTransformation() - prev).sum()) <
       reg.getTransformationEpsilon())
     {
@@ -392,6 +421,11 @@ void pairAlign(
   std::this_thread::sleep_for(std::chrono::milliseconds(800));
   p->removeShape("icp_status_text");
 
+  // ========================================
+  // Step 5: bring the target into the frame of the source
+  // ========================================
+  // ICP has moved the source onto the target, but the frame to keep is that of the
+  // source, because it leads back to the first cloud. Hence the inverse
   targetToSource = Ti.inverse();
 
   std::cout << "  - Applying final transformation..." << std::flush;
@@ -427,6 +461,7 @@ void pairAlign(
   p->removePointCloud("source");
   p->removePointCloud("target");
 
+  // The result of the pair holds both clouds, in the frame of the source
   *output += *cloud_src;
 
   final_transform = targetToSource;
