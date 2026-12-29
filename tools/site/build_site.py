@@ -484,12 +484,12 @@ def write_captures(captures):
 def gallery(windows, lang):
     windows = [(name, translate(title, lang), w, h) for name, title, w, h in windows]
     figures = ''.join(
-        f'<figure><a href="{{assets}}captures/{name}">'
+        f'<figure style="--ratio:{w / h:.3f}"><a href="{{assets}}captures/{name}">'
         f'<img src="{{assets}}captures/{name.replace(".webp", "_small.webp")}" '
         f'width="{w}" height="{h}" loading="lazy" alt="{html.escape(title)}"></a>'
         f'<figcaption>{html.escape(title)}</figcaption></figure>'
         for name, title, w, h in windows)
-    return f'<div class="cv-gallery{" one" if len(windows) == 1 else ""}">{figures}</div>'
+    return f'<div class="cv-gallery">{figures}</div>'
 
 
 def build_docs(captures):

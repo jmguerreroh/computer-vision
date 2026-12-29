@@ -187,11 +187,12 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 
 /* --- What each example shows: its own windows -------------------------------- */
 
-.md-typeset .cv-gallery { display: grid; gap: 0.8rem; margin: 1em 0 1.6em; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
-.md-typeset .cv-gallery.one { grid-template-columns: minmax(0, 1fr); }
-.md-typeset .cv-gallery figure { margin: 0; width: auto; max-width: none; border: 1px solid var(--cv-grey-light); display: grid; grid-template-rows: 1fr auto; }
-.md-typeset .cv-gallery a { display: grid; place-items: center; background: var(--cv-black); }
-.md-typeset .cv-gallery img { display: block; max-height: 26rem; width: auto; max-width: 100%; }
+/* Each figure takes a width in proportion to its --ratio (width / height), so the
+   images of a row have the same height and none needs bands around it */
+.md-typeset .cv-gallery { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.8rem; margin: 1em 0 1.6em; }
+.md-typeset .cv-gallery figure { flex: var(--ratio) 1 calc(var(--ratio) * 9rem); min-width: 0; max-width: min(100%, var(--ratio) * 15rem); margin: 0; width: auto; border: 1px solid var(--cv-grey-light); }
+.md-typeset .cv-gallery figure:only-child { max-width: min(100%, var(--ratio) * 26rem); }
+.md-typeset .cv-gallery img { display: block; width: 100%; height: auto; }
 .md-typeset .cv-gallery figcaption { margin: 0; padding: 0.35em 0.6em; max-width: none; font-style: normal; font-size: 0.7rem; text-align: left; color: var(--cv-grey); }
 
 .md-typeset .cv-lens p { margin: 0.6rem 0 0.25rem; font-size: 0.78rem; }

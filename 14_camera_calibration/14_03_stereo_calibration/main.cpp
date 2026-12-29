@@ -40,6 +40,7 @@ namespace Config
 const cv::Size BOARD_SIZE(9, 6);          // Inner corners of the pattern
 constexpr float SQUARE_SIZE = 1.0f;       // Side of a square (see note above)
 constexpr int LINE_STEP = 60;             // Spacing of the guide lines drawn
+constexpr int LINE_THICKNESS = 3;         // So that they are still seen when the window is reduced
 }
 
 /**
@@ -85,7 +86,7 @@ cv::Mat drawPair(const cv::Mat & left, const cv::Mat & right)
   cv::hconcat(left, right, pair);
   for (int y = Config::LINE_STEP; y < pair.rows; y += Config::LINE_STEP) {
     cv::line(pair, cv::Point(0, y), cv::Point(pair.cols, y),
-             cv::Scalar(0, 140, 255), 1);
+             cv::Scalar(0, 140, 255), Config::LINE_THICKNESS);
   }
   return pair;
 }

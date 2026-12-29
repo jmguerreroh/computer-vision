@@ -28,7 +28,7 @@ cd vision_examples/bin
 
 El argumento es un patrón de nombres (entre comillas, para que no lo expanda la shell), y `--out` elige dónde se escribe la calibración. Va con `=`, como todas las opciones de `cv::CommandLineParser`: con un espacio (`-o mi_camara.yml`) el nombre se toma como patrón de imágenes y el programa responde `No calibration images found`. Por defecto es `calibration.yml`, en el directorio desde el que se ejecuta: con los comandos de arriba, `vision_examples/bin/calibration.yml`. Si pruebas con tu propio tablero, cambia en el código `chess_board_size` (esquinas interiores, no casillas) y `square_size`.
 
-El programa no espera ninguna tecla: avanza solo, con una pausa de 400 ms por imagen (una tecla la acorta), y termina después de la última. La ventana *chessboard detection* enseña las esquinas detectadas en cada vista, a la mitad de tamaño. *Comparison no RT* muestra la primera vista antes y después de `cv::undistort`, y *Comparison RT* recorre todas las vistas corregidas con `cv::remap`, con los ejes del tablero dibujados encima.
+El programa no espera ninguna tecla: avanza solo, con una pausa de 400 ms por imagen (una tecla la acorta), y termina después de la última. La ventana *chessboard detection* enseña las esquinas detectadas en cada vista, a la mitad de tamaño. *Distortion corrected with undistort()* muestra la primera vista antes y después de `cv::undistort`, y *Distortion corrected with remap()* recorre todas las vistas corregidas con `cv::remap`, con los ejes del tablero dibujados encima.
 
 ### Qué mirar
 
@@ -173,7 +173,7 @@ void cv::initUndistortRectifyMap(cv::InputArray cameraMatrix,
 1. Quita de `flags` las cuatro banderas y vuelve a ejecutarlo. ¿Cuánto cambian la focal, el punto principal y el error de reproyección?
 2. Cambia `ERROR_THRESHOLD` a 1,0 y a 3,0. ¿Cuántas vistas se descartan en cada caso, y qué pasa con la focal?
 3. Pon `patternSize` a 25 × 18, el número de casillas. ¿Qué mensajes da el programa?
-4. Calcula la nueva matriz con `cv::getOptimalNewCameraMatrix` y `alpha` igual a 0 y a 1, y pásala como `newCameraMatrix`. ¿Qué cambia en *Comparison RT*?
+4. Calcula la nueva matriz con `cv::getOptimalNewCameraMatrix` y `alpha` igual a 0 y a 1, y pásala como `newCameraMatrix`. ¿Qué cambia en *Distortion corrected with remap()*?
 
 <a id="14_02"></a>
 ## 14_02 · Estimación de pose con ChArUco

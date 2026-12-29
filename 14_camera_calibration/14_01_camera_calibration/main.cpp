@@ -317,7 +317,7 @@ int main(int argc, char ** argv)
   std::cout << "undistort time: " << undistort_ms << " ms" << std::endl;
 
   // Display
-  compareImages("Comparison no RT", first_img, undistorted);
+  compareImages("Distortion corrected with undistort()", first_img, undistorted);
 
   // For real-time applications, we can use the remap method
   // Precompute lens correction interpolation
@@ -359,7 +359,7 @@ int main(int argc, char ** argv)
     total_remap_ms += remap_ms;
 
     // Display
-    compareImages("Comparison RT", original, undistorted);
+    compareImages("Distortion corrected with remap()", original, undistorted);
   }
 
   std::cout << "Average remap time: "
