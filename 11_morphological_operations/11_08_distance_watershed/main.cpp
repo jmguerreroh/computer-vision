@@ -114,12 +114,12 @@ int main(int argc, char ** argv)
   cv::morphologyEx(binary, cleaned, cv::MORPH_OPEN, kernel,
                    cv::Point(-1, -1), Config::OPENING_ITERATIONS);
 
-  // Fill the holes before measuring distances. These are photographs of real
-  // coins, and the relief of the minting leaves the binary image riddled with
-  // interior holes: some 1900 of them on data/coins_overlap.png. Each hole is
-  // a black pixel, so the distance transform of the next step would find
-  // several ridges inside one coin instead of a single peak, and the count of
-  // objects would come out at 28 rather than 10.
+  // Fill the holes before measuring distances. The relief of the coins leaves
+  // the binary image riddled with interior holes: some 700 of them on
+  // data/coins_overlap.png. Each hole is made of black pixels, so the distance
+  // transform of the next step would find several ridges inside one coin
+  // instead of a single peak, and the count of objects would come out at 15
+  // rather than 10.
   //
   // RETR_CCOMP returns two levels: outer boundaries and holes. Any contour
   // with a parent is a hole, and painting it white closes it. A morphological

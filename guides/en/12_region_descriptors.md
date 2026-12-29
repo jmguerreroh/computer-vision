@@ -15,7 +15,7 @@ Lab guide for chapter 12 of the book. Each section covers one example of the [`1
 
 Code: [`12_01_region_moments`](../../12_region_descriptors/12_01_region_moments/main.cpp)
 
-Converts the coins photograph to gray, smooths it, extracts its edges with Canny and finds the contours. It discards those enclosing 150 pixels or fewer and computes, for each of the rest, the spatial, central and normalized central moments, the centroid, the area and the perimeter.
+Converts the coins image to gray, smooths it, extracts its edges with Canny and finds the contours. It discards those enclosing 150 pixels or fewer and computes, for each of the rest, the spatial, central and normalized central moments, the centroid, the area and the perimeter.
 
 ### Build and run
 
@@ -35,43 +35,43 @@ Only the first of the three detailed contours is reproduced, plus a few rows of 
 ```
 Image loaded: 1448x1086 pixels
 
-Total contours found: 1013
-Contours after filtering (area > 150): 17
+Total contours found: 549
+Contours after filtering (area > 150): 49
 
 ========================================
 Detailed Moments Information
 ========================================
 
 Contour #0:
-  Centroid: (516.51, 726.17)
+  Centroid: (867.05, 769.19)
   Spatial moments:
-    m00 = 415.00, m10 = 214350.50, m01 = 301362.17
-    m20 = 111662098.67, m11 = 155131564.17, m02 = 219420118.33
-    m30 = 58684045164.25, m21 = 80525971596.63, m12 = 112575564133.50, m03 = 160177601362.15
+    m00 = 24182.50, m10 = 20967400.83, m01 = 18600859.83
+    m20 = 18226297905.75, m11 = 16127736854.71, m02 = 14354068558.08
+    m30 = 15883794773265.45, m21 = 14019235953389.15, m12 = 12445504693779.98, m03 = 11112543843272.95
   Central moments:
-    mu20 = 948515.89, mu11 = -524173.44, mu02 = 578779.78
-    mu30 = 29933374.03, mu21 = -18650840.81, mu12 = 4768980.18, mu03 = -150277.77
+    mu20 = 46544046.32, mu11 = -111133.31, mu02 = 46532673.07
+    mu30 = -1742760.40, mu21 = 875448.54, mu12 = 1759989.22, mu03 = -878980.29
   Normalized central moments:
-    nu20 = 5.51, nu11 = -3.04, nu02 = 3.36
-    nu30 = 8.53, nu21 = -5.32, nu12 = 1.36, nu03 = -0.04
+    nu20 = 0.08, nu11 = -0.00, nu02 = 0.08
+    nu30 = -0.00, nu21 = 0.00, nu12 = 0.00, nu03 = -0.00
 ...
-(Showing only first 3 of 17 contours)
+(Showing only first 3 of 49 contours)
 
 ========================================
 Area and Perimeter Summary
 ========================================
-Contour # 0 | Area (m00):   415.00 | Area (cv):   415.00 | Perimeter:  1596.79
-Contour # 1 | Area (m00):   250.50 | Area (cv):   250.50 | Perimeter:   484.46
+Contour # 0 | Area (m00): 24182.50 | Area (cv): 24182.50 | Perimeter:   583.91
+Contour # 1 | Area (m00): 24035.50 | Area (cv): 24035.50 | Perimeter:   581.57
 ...
-Contour #12 | Area (m00):   937.00 | Area (cv):   937.00 | Perimeter:  1637.01
+Contour # 6 | Area (m00):   186.50 | Area (cv):   186.50 | Perimeter:  1656.97
 ...
-Contour #16 | Area (m00):   330.50 | Area (cv):   330.50 | Perimeter:  2926.11
+Contour #48 | Area (m00):   585.50 | Area (cv):   585.50 | Perimeter:   210.33
 ========================================
 ```
 
-- **The contours are not the coins but their edges.** Canny leaves thin strokes that do not always close, and `cv::findContours` goes round each stroke along both sides. That is why the areas range from 154 to 937 pixels with perimeters up to 2926, while each of the eight coins of this image covers between 18 957 and 45 678 pixels in [10_02](10_region_segmentation.md#10_02). There are 17 contours for eight coins.
-- **`m00` and `cv::contourArea` agree on all 17 contours.** On a contour, `cv::moments` does not count pixels: it computes the moments of the polygon formed by its points, the same one `cv::contourArea` measures. Hence areas such as 250.50, which no pixel count can give: a polygon with integer vertices has an area that is a multiple of 0.5.
-- **The normalized moments of a thin stroke are very large.** Contour 0 gives `nu20 = 5.51`, while the filled circle of [12_02](#12_02) has `h1 = nu20 + nu02` of 0.16. Normalization divides by a power of the area, and a stroke has very little area for how spread out it is.
+- **The contours are not the coins but their edges.** Canny leaves thin strokes that do not always close, and `cv::findContours` goes round each stroke along both sides. The outer edge of each coin does close and gives two almost identical contours, one for each side of the stroke: these are the 16 above 18,000 pixels. The other 33 go round strokes of the relief, and enclose between 169 and 1284 pixels with perimeters up to 2255. There are 49 contours for eight coins.
+- **`m00` and `cv::contourArea` agree on all 49 contours.** On a contour, `cv::moments` does not count pixels: it computes the moments of the polygon formed by its points, the same one `cv::contourArea` measures. Hence areas such as 24182.50, which no pixel count can give: a polygon with integer vertices has an area that is a multiple of 0.5.
+- **The normalized moments of a thin stroke are very large.** Contour 0 is a whole coin and gives `nu20 + nu02` of 0.16, the same as the `h1` of the filled circle of [12_02](#12_02). Contour 2, which the program details next, is a stroke of the relief and gives 1.05. Normalization divides by a power of the area, and a stroke has very little area for how spread out it is.
 
 ### How it works
 

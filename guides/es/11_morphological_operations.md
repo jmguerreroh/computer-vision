@@ -520,7 +520,7 @@ No tiene barras. Se abren seis ventanas numeradas: la original (1), la binaria d
 
 ```
 === Distance Transform + Watershed ===
-Interior holes filled: 1870
+Interior holes filled: 694
 Objects detected (foreground islands): 10
 
 Compare windows 2 and 5: touching coins that formed a single
@@ -531,7 +531,7 @@ Press any key to exit...
 
 - **Diez objetos a partir de cinco manchas.** En la ventana 2, las monedas que se tocan forman una sola región conexa. La transformada de distancia (ventana
   3) pone un máximo en el centro de cada moneda, y al umbralizarla quedan diez islas (ventana 4), una por moneda: son los diez marcadores.
-- **1870 huecos rellenados.** Son fotografías de monedas reales, y el relieve del acuñado deja la binaria llena de agujeros. Cada agujero es fondo, así que sin rellenarlos la transformada de distancia encontraría varias crestas dentro de una misma moneda y el recuento saldría mal.
+- **694 huecos rellenados.** El relieve de las monedas deja la binaria llena de agujeros. Cada agujero es fondo, así que sin rellenarlos la transformada de distancia encontraría varias crestas dentro de una misma moneda y el recuento saldría mal: 15 objetos en lugar de 10.
 - **Las fronteras caen sobre el borde real entre monedas** (ventana 6), porque el watershed inunda la imagen en color, no la binaria.
 
 ### Cómo funciona

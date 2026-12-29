@@ -145,13 +145,13 @@ Compression Statistics:
   Keeping 64x64 of 1405x1120 coefficients
   Data retained: 0.260295%
   Compression ratio: 384.18:1
-  Reconstruction PSNR: 18.9328 dB
+  Reconstruction PSNR: 21.0324 dB
 ...
 ```
 
 - **La imagen tiene un número impar de columnas**, de ahí la línea `Padded to even dimensions`: `cv::dct` solo acepta dimensiones pares, y el ejemplo añade una columna replicando el borde.
 - **Los coeficientes grandes están en la esquina superior izquierda** sin reordenar nada, a diferencia del espectro de [06_01](#06_01).
-- **Con el 0,26 % de los coeficientes, el PSNR es de 18,93 dB.** Compara *Compressed Reconstruction* con *Original Image* para ver qué conserva el bloque de baja frecuencia y qué se pierde con el resto.
+- **Con el 0,26 % de los coeficientes, el PSNR es de 21,03 dB.** Compara *Compressed Reconstruction* con *Original Image* para ver qué conserva el bloque de baja frecuencia y qué se pierde con el resto.
 - **La reconstrucción completa (*IDCT Reconstruction*) no necesita ningún factor de escala**, al contrario que la DFT inversa.
 
 ### Cómo funciona

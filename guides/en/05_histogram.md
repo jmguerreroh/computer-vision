@@ -112,19 +112,19 @@ Distance to the reference histogram:
 ----------------------------------------------------------
 Metric          Source        Result        Better
 ----------------------------------------------------------
-Correlation     0.0906        0.6990        higher
-Chi-Square      6.2745        0.2018        lower
-Intersection    0.4086        0.6294        higher
-Bhattacharyya   0.5948        0.4620        lower
+Correlation     0.0116        0.7028        higher
+Chi-Square      145.4816      0.2276        lower
+Intersection    0.3931        0.6407        higher
+Bhattacharyya   0.6222        0.4419        lower
 ----------------------------------------------------------
 
-Distinct gray levels: source 150 -> result 143 (reference has 249)
+Distinct gray levels: source 150 -> result 135 (reference has 249)
 ```
 
-This is the table of the book. The source is the aerial view with a haze that squeezes its histogram into a high band, from 95 to 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)).
+This is the table of the book. The source is the aerial view with a haze that squeezes its histogram into a high band, from 95 to 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)). Aerial image: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
 
-- **The four metrics agree that the result is closer to the reference, but not on how much.** The chi-square drops by a factor of 31, while the Bhattacharyya distance only goes from 0.59 to 0.46. It compares square roots of probabilities, so the empty bins the matching leaves (the comb in the histogram of the result) weigh heavily on it.
-- **The matching merges levels and never creates new ones**: 150 levels in the source, 143 in the result.
+- **The four metrics agree that the result is closer to the reference, but not on how much.** The chi-square drops by a factor of more than 600, because the source leaves almost empty many levels that the reference does occupy, while the Bhattacharyya distance only goes from 0.62 to 0.44. It compares square roots of probabilities, so the empty bins the matching leaves (the comb in the histogram of the result) weigh heavily on it.
+- **The matching merges levels and never creates new ones**: 150 levels in the source, 135 in the result.
 
 ### How it works
 

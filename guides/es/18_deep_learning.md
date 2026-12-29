@@ -180,18 +180,19 @@ Se abren dos ventanas, reducidas a 800 píxeles de lado como mucho: *Semantic se
 Input: ../../data/football_player.png   Classes: 21
 Press 'q' or ESC to exit
 
-Inference: 109 ms
-  background   74.6 %
-  person       25.4 %
+Inference: 74 ms
+  background   82.2 %
+  person       17.8 %
 
 Every pixel carries one label, so two objects of the same class
 melt into a single region: that is the line between semantic and instance
 segmentation.
 ```
 
-- **El fondo es una clase más**, y suele ser la mayor: aquí, tres cuartas partes de la imagen. Solo se listan las clases que ocupan al menos el 0,5 %.
-- **El jugador y el público del fondo forman una sola región de persona.** Con una etiqueta por píxel no hay manera de saber cuántas personas hay, solo qué píxeles son de persona. Separarlas es la segmentación de instancias.
-- **El tiempo es solo el de `forward`**, e incluye la preparación interna de la red, porque es la primera vez que se ejecuta. Va de unas decenas de milisegundos en una CPU de sobremesa desocupada a algo más de cien con la máquina ocupada (aquí, entre 109 y 131 ms en varias ejecuciones).
+- **El fondo es una clase más**, y suele ser la mayor: aquí, el 82 % de la imagen. Solo se listan las clases que ocupan al menos el 0,5 %.
+- **Los jugadores salen como persona y el balón se queda en el fondo**, porque entre las 21 clases de la red no hay ninguna para él: lo que no tiene clase es fondo.
+- **Una región no es una persona.** Con una etiqueta por píxel no hay manera de saber cuántas personas hay, solo qué píxeles son de persona: las cuatro personas de la foto forman una sola región. Separarlas es la segmentación de instancias.
+- **El tiempo es solo el de `forward`**, e incluye la preparación interna de la red, porque es la primera vez que se ejecuta. Va de unas decenas de milisegundos en una CPU de sobremesa desocupada a algo más de cien con la máquina ocupada (aquí, entre 60 y 131 ms en varias ejecuciones).
 
 ### Cómo funciona
 

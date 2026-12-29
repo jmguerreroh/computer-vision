@@ -30,12 +30,12 @@ Se abre una sola ventana, *Threshold Methods Comparison (global + adaptive)*, co
 
 ### Qué mirar
 
-El programa no escribe nada en la consola: todo está en la rejilla. El rótulo de cada panel lleva el umbral usado, `T=127` en los cinco fijos y el calculado en los dos automáticos. Con `coins.png` son `OTSU (T=171)` y `TRIANGLE (T=215)`.
+El programa no escribe nada en la consola: todo está en la rejilla. El rótulo de cada panel lleva el umbral usado, `T=127` en los cinco fijos y el calculado en los dos automáticos. Con `coins.png` son `OTSU (T=171)` y `TRIANGLE (T=218)`.
 
 - **Otsu y el triángulo eligen umbrales muy distintos.** Otsu busca el umbral que mejor separa dos modas, las monedas y el fondo. El método del triángulo está pensado para un histograma con una sola moda y una cola, y aquí corta mucho más arriba, más cerca del pico del fondo claro.
 - **Con BINARY las monedas salen negras.** Son lo oscuro de la imagen, así que quedan por debajo del umbral. Para tenerlas en blanco, como objeto, hace falta BINARY_INV, que es lo que usa [10_02](#10_02).
 - **TRUNC, TOZERO y TOZERO_INV no binarizan**: conservan el nivel original a un lado del umbral y solo cambian el otro.
-- **El adaptativo no rellena las monedas.** Con una iluminación uniforme como la de esta fotografía basta un umbral global. El adaptativo compara cada píxel con su entorno de 11 × 11, mucho más pequeño que una moneda: marca los bordes y la textura, deja el interior a medias y salpica de puntos el fondo liso, donde el ruido basta para quedar por debajo de la media local. Su terreno es la iluminación desigual, donde ningún umbral global sirve en toda la imagen.
+- **El adaptativo no rellena las monedas.** Con una iluminación uniforme como la de esta imagen basta un umbral global. El adaptativo compara cada píxel con su entorno de 11 × 11, mucho más pequeño que una moneda: marca los bordes y la textura, deja el interior a medias y salpica de puntos el fondo liso, donde el ruido basta para quedar por debajo de la media local. Su terreno es la iluminación desigual, donde ningún umbral global sirve en toda la imagen.
 
 ### Cómo funciona
 
@@ -111,36 +111,36 @@ Minimum area filter: 100 pixels
 
 Otsu threshold value: 171
 
-Found 26 components (excluding background)
+Found 10 components (excluding background)
 
 ========================================
 Component Statistics:
 ========================================
 
 Component #1:
-  Area: 45678 pixels
-  Centroid: (1006, 296)
-  Bounding Box: [887, 169, 242 x 258]
+  Area: 18474 pixels
+  Centroid: (741, 254)
+  Bounding Box: [665, 178, 154 x 154]
   Status: VALID
 ...
 Component #4:
   Area: 1 pixels
-  Centroid: (1023, 271)
-  Bounding Box: [1023, 271, 1 x 1]
+  Centroid: (535, 260)
+  Bounding Box: [535, 260, 1 x 1]
   Status: FILTERED (too small)
 ...
 
 ========================================
 Summary:
-  Total components: 26
+  Total components: 10
   Valid components (area >= 100): 8
-  Filtered components: 18
+  Filtered components: 2
 ========================================
 ```
 
-- **26 componentes, ocho monedas.** El número de componentes conexas no es el número de objetos. Las ocho válidas tienen entre 18 957 y 45 678 píxeles, y las otras 18 no pasan de 7: motas que deja la binarización.
-- **El filtro por área es el que cuenta las monedas.** Con estas áreas, cualquier mínimo entre 8 y 18 957 píxeles deja las mismas ocho. Es la forma más rápida de descartar el ruido.
-- **El fondo es la etiqueta 0.** El valor de retorno de `cv::connectedComponentsWithStats` lo cuenta como una componente más, y por eso el programa resta 1 antes de escribir `Found 26`.
+- **Diez componentes, ocho monedas.** El número de componentes conexas no es el número de objetos. Las ocho válidas tienen entre 18 474 y 44 683 píxeles, y las otras dos son de un solo píxel: motas que deja la binarización.
+- **El filtro por área es el que cuenta las monedas.** Con estas áreas, cualquier mínimo entre 2 y 18 474 píxeles deja las mismas ocho. Es la forma más rápida de descartar el ruido.
+- **El fondo es la etiqueta 0.** El valor de retorno de `cv::connectedComponentsWithStats` lo cuenta como una componente más, y por eso el programa resta 1 antes de escribir `Found 10`.
 
 ### Cómo funciona
 
@@ -194,10 +194,10 @@ Se abren nueve ventanas: la original y, para cada color, la máscara (*Mask Oran
 ```
 === HSV Color Segmentation ===
 Image: 1351x1164 pixels
-  Orange: hue [6, 20] -> 2.18624% of the image
-  Green: hue [58, 82] -> 2.73992% of the image
-  Blue: hue [100, 130] -> 3.62427% of the image
-  Red: hue [0, 2] U [172, 179] (wrap-around!) -> 2.96147% of the image
+  Orange: hue [6, 20] -> 2.14624% of the image
+  Green: hue [58, 82] -> 2.68587% of the image
+  Blue: hue [100, 130] -> 3.50599% of the image
+  Red: hue [0, 2] U [172, 179] (wrap-around!) -> 3.051% of the image
 
 Note: the masks still contain small speckles. Chapter 11
 introduces the morphological operations (opening/closing)

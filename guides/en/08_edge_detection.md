@@ -187,7 +187,7 @@ The sign is a convention: with a positive center you compute −∇²f, and the 
 
 Code: [`08_04_contour_extraction`](../../08_edge_detection/08_04_contour_extraction/main.cpp)
 
-Smooths the coins photograph, gets its edge map with Canny (thresholds 50 and
+Smooths the coins image, gets its edge map with Canny (thresholds 50 and
 100) and extracts the contours of that map with `cv::findContours`, which turns the loose pixels of a detector into lists of points. It draws them on black and on the original image, and counts how many it has found.
 
 ### Build and run
@@ -206,12 +206,12 @@ Six windows open: the original, the gray image, the smoothed one, *Canny Edges*,
 ```
 Image loaded: 1448x1086 pixels
 
-Total contours found: 1013
+Total contours found: 549
 
 Press any key to exit...
 ```
 
-- **Over a thousand contours for eight coins.** `cv::findContours` traces the boundary of every **white** region, and a Canny edge is a white stroke one pixel wide, not a filled region: the contour goes round the stroke on both sides, and a closed stroke gives two contours, the outer one and that of the hole. Any detail Canny marks inside a coin adds its own.
+- **Over five hundred contours for eight coins.** `cv::findContours` traces the boundary of every **white** region, and a Canny edge is a white stroke one pixel wide, not a filled region: the contour goes round the stroke on both sides, and a closed stroke gives two contours, the outer one and that of the hole. Any detail Canny marks inside a coin adds its own.
 - **To count objects you have to start from regions, not edges.** With a thresholded image each coin is a solid region and gives a single outer contour. That is what [08_05](#08_05) and example 10_02 of chapter 10 do.
 
 ### How it works
@@ -232,10 +232,10 @@ void cv::findContours(cv::InputArray image,
 The algorithm is the border following of Suzuki and Abe (1985), which besides tracing each contour builds the nesting hierarchy. To draw them:
 
 ```cpp
-cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 1);
+cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 4);
 ```
 
-Index −1 asks for all contours, and `maxLevel = 1` together with the hierarchy draws the contours and their direct children.
+Index −1 asks for all contours, and `maxLevel` tells how many levels of the hierarchy are drawn below the outermost contours. With 4, all 549 of `coins.png` come out. With 1 only the circles of the coins would show: their outer edge is a closed stroke, and the contours of the relief are nested further in.
 
 ### Things to try
 

@@ -32,13 +32,13 @@ Five numbered windows open: the original (1), the gray image (2), the edge map (
 ### What to look at
 
 ```
-Standard Hough: 58 lines
-Probabilistic Hough: 142 segments
+Standard Hough: 28 lines
+Probabilistic Hough: 144 segments
 ```
 
 - **The lines of window 4 are infinite, and the segments of window 5 are not.** The standard transform only gives the line, with no knowledge of where the edge that voted for it starts or ends. The probabilistic one returns the end points of each stretch of edge, which is why its strokes stay on the edges.
 - **The lines of window 4 cross the whole image.** The drawing starts at the foot of the perpendicular from the origin and moves each way as far as the diagonal of the image, so both end points always fall outside it.
-- **Several almost identical lines come out on the same edge.** The votes of a real edge spread over neighboring cells of the accumulator, and several of them pass the threshold. All the lines of `chess.png` are almost horizontal or almost vertical, like the rows and columns of the board.
+- **Several almost identical lines come out on the same edge.** The votes of an edge spread over neighboring cells of the accumulator, and several of them pass the threshold. All the lines of `chess.png` are almost horizontal or almost vertical, like the rows and columns of the board.
 - **There are more segments than lines.** A long edge with gaps of more than `maxLineGap` pixels is split into several segments.
 
 ### How it works
@@ -80,7 +80,7 @@ The practical difference is in the output. `cv::HoughLines` returns `(ρ, θ)` p
 
 Code: [`09_02_hough_circles`](../../09_model_fitting/09_02_hough_circles/main.cpp)
 
-Looks for circles in a photograph of sweets with `cv::HoughCircles` and the gradient-based method, which first votes for the centers and then estimates the radius of each one. It draws each circle and its center over the original image.
+Looks for circles in an image of sweets with `cv::HoughCircles` and the gradient-based method, which first votes for the centers and then estimates the radius of each one. It draws each circle and its center over the original image.
 
 ### Build and run
 
@@ -97,7 +97,7 @@ Four numbered windows open: the original (1), the gray image (2), the same after
 
 ```
 Circles found: 16
-Radii from 64.9 to 68.3 px
+Radii from 65.7 to 68.9 px
 ```
 
 That is as many as in the detection of the book's *Hough for circles* section.

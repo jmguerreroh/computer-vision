@@ -520,7 +520,7 @@ It has no trackbars. Six numbered windows open: the original (1), the binary ima
 
 ```
 === Distance Transform + Watershed ===
-Interior holes filled: 1870
+Interior holes filled: 694
 Objects detected (foreground islands): 10
 
 Compare windows 2 and 5: touching coins that formed a single
@@ -530,7 +530,7 @@ Press any key to exit...
 ```
 
 - **Ten objects out of five blobs.** In window 2, the coins that touch form a single connected region. The distance transform (window 3) puts a maximum at the center of each coin, and thresholding it leaves ten islands (window 4), one per coin: these are the ten markers.
-- **1870 holes filled.** These are photographs of real coins, and the relief of the minting leaves the binary image full of holes. Each hole is background, so without filling them the distance transform would find several ridges inside one coin and the count would come out wrong.
+- **694 holes filled.** The relief of the coins leaves the binary image full of holes. Each hole is background, so without filling them the distance transform would find several ridges inside one coin and the count would come out wrong: 15 objects instead of 10.
 - **The boundaries fall on the real edge between coins** (window 6), because the watershed floods the color image, not the binary one.
 
 ### How it works

@@ -32,13 +32,13 @@ Se abren cinco ventanas numeradas: la original (1), la imagen en gris (2), el ma
 ### Qué mirar
 
 ```
-Standard Hough: 58 lines
-Probabilistic Hough: 142 segments
+Standard Hough: 28 lines
+Probabilistic Hough: 144 segments
 ```
 
 - **Las rectas de la ventana 4 son infinitas, y los segmentos de la 5, no.** La transformada estándar solo da la recta, sin saber dónde empieza ni dónde acaba el borde que la ha votado. La probabilística devuelve los extremos de cada tramo de borde, y por eso sus trazos se quedan sobre los bordes.
 - **Las rectas de la ventana 4 cruzan toda la imagen.** El dibujo parte del pie de la perpendicular desde el origen y avanza en cada sentido tanto como la diagonal de la imagen, así que los dos extremos quedan siempre fuera.
-- **Sobre un mismo borde salen varias rectas casi iguales.** Los votos de un borde real se reparten entre celdas vecinas del acumulador, y varias superan el umbral. Todas las rectas de `chess.png` son casi horizontales o casi verticales, como las filas y las columnas del tablero.
+- **Sobre un mismo borde salen varias rectas casi iguales.** Los votos de un borde se reparten entre celdas vecinas del acumulador, y varias superan el umbral. Todas las rectas de `chess.png` son casi horizontales o casi verticales, como las filas y las columnas del tablero.
 - **Hay más segmentos que rectas.** Un borde largo con huecos de más de `maxLineGap` píxeles sale partido en varios segmentos.
 
 ### Cómo funciona
@@ -80,7 +80,7 @@ La diferencia práctica está en la salida. `cv::HoughLines` devuelve pares `(ρ
 
 Código: [`09_02_hough_circles`](../../09_model_fitting/09_02_hough_circles/main.cpp)
 
-Busca círculos en una fotografía de caramelos con `cv::HoughCircles` y el método basado en gradiente, que vota primero los centros y después estima el radio de cada uno. Dibuja cada círculo y su centro sobre la imagen original.
+Busca círculos en una imagen de caramelos con `cv::HoughCircles` y el método basado en gradiente, que vota primero los centros y después estima el radio de cada uno. Dibuja cada círculo y su centro sobre la imagen original.
 
 ### Compilar y ejecutar
 
@@ -97,7 +97,7 @@ Se abren cuatro ventanas numeradas: la original (1), la imagen en gris (2), la m
 
 ```
 Circles found: 16
-Radii from 64.9 to 68.3 px
+Radii from 65.7 to 68.9 px
 ```
 
 Son tantos como en la detección de la sección *Hough para círculos* del libro.

@@ -30,12 +30,12 @@ A single window opens, *Threshold Methods Comparison (global + adaptive)*, with 
 
 ### What to look at
 
-The program writes nothing to the console: everything is in the grid. The label of each panel carries the threshold used, `T=127` in the five fixed ones and the computed one in the two automatic ones. With `coins.png` they are `OTSU (T=171)` and `TRIANGLE (T=215)`.
+The program writes nothing to the console: everything is in the grid. The label of each panel carries the threshold used, `T=127` in the five fixed ones and the computed one in the two automatic ones. With `coins.png` they are `OTSU (T=171)` and `TRIANGLE (T=218)`.
 
 - **Otsu and the triangle method choose very different thresholds.** Otsu looks for the threshold that best separates two modes, the coins and the background. The triangle method is meant for a histogram with a single mode and a tail, and here it cuts much higher, closer to the peak of the bright background.
 - **With BINARY the coins come out black.** They are the dark part of the image, so they fall below the threshold. To get them in white, as the object, you need BINARY_INV, which is what [10_02](#10_02) uses.
 - **TRUNC, TOZERO and TOZERO_INV do not binarize**: they keep the original level on one side of the threshold and only change the other side.
-- **The adaptive threshold does not fill the coins.** With uniform lighting like that of this photograph a global threshold is enough. The adaptive one compares each pixel with its 11 × 11 surroundings, much smaller than a coin: it marks the edges and the texture, leaves the interior half done and sprinkles dots over the flat background, where noise is enough to fall below the local mean. Its ground is uneven lighting, where no global threshold works over the whole image.
+- **The adaptive threshold does not fill the coins.** With uniform lighting like that of this image a global threshold is enough. The adaptive one compares each pixel with its 11 × 11 surroundings, much smaller than a coin: it marks the edges and the texture, leaves the interior half done and sprinkles dots over the flat background, where noise is enough to fall below the local mean. Its ground is uneven lighting, where no global threshold works over the whole image.
 
 ### How it works
 
@@ -112,36 +112,36 @@ Minimum area filter: 100 pixels
 
 Otsu threshold value: 171
 
-Found 26 components (excluding background)
+Found 10 components (excluding background)
 
 ========================================
 Component Statistics:
 ========================================
 
 Component #1:
-  Area: 45678 pixels
-  Centroid: (1006, 296)
-  Bounding Box: [887, 169, 242 x 258]
+  Area: 18474 pixels
+  Centroid: (741, 254)
+  Bounding Box: [665, 178, 154 x 154]
   Status: VALID
 ...
 Component #4:
   Area: 1 pixels
-  Centroid: (1023, 271)
-  Bounding Box: [1023, 271, 1 x 1]
+  Centroid: (535, 260)
+  Bounding Box: [535, 260, 1 x 1]
   Status: FILTERED (too small)
 ...
 
 ========================================
 Summary:
-  Total components: 26
+  Total components: 10
   Valid components (area >= 100): 8
-  Filtered components: 18
+  Filtered components: 2
 ========================================
 ```
 
-- **26 components, eight coins.** The number of connected components is not the number of objects. The eight valid ones have between 18,957 and 45,678 pixels, and the other 18 have no more than 7: specks left by the binarization.
-- **The area filter is what counts the coins.** With these areas, any minimum between 8 and 18,957 pixels leaves the same eight. It is the quickest way to discard the noise.
-- **The background is label 0.** The return value of `cv::connectedComponentsWithStats` counts it as one more component, which is why the program subtracts 1 before writing `Found 26`.
+- **Ten components, eight coins.** The number of connected components is not the number of objects. The eight valid ones have between 18,474 and 44,683 pixels, and the other two are a single pixel each: specks left by the binarization.
+- **The area filter is what counts the coins.** With these areas, any minimum between 2 and 18,474 pixels leaves the same eight. It is the quickest way to discard the noise.
+- **The background is label 0.** The return value of `cv::connectedComponentsWithStats` counts it as one more component, which is why the program subtracts 1 before writing `Found 10`.
 
 ### How it works
 
@@ -195,10 +195,10 @@ Nine windows open: the original and, for each color, the mask (*Mask Orange*, *M
 ```
 === HSV Color Segmentation ===
 Image: 1351x1164 pixels
-  Orange: hue [6, 20] -> 2.18624% of the image
-  Green: hue [58, 82] -> 2.73992% of the image
-  Blue: hue [100, 130] -> 3.62427% of the image
-  Red: hue [0, 2] U [172, 179] (wrap-around!) -> 2.96147% of the image
+  Orange: hue [6, 20] -> 2.14624% of the image
+  Green: hue [58, 82] -> 2.68587% of the image
+  Blue: hue [100, 130] -> 3.50599% of the image
+  Red: hue [0, 2] U [172, 179] (wrap-around!) -> 3.051% of the image
 
 Note: the masks still contain small speckles. Chapter 11
 introduces the morphological operations (opening/closing)

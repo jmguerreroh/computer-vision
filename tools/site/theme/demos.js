@@ -278,7 +278,7 @@ const IMAGE_DEMOS = {
       cv.findContours(edges, contours, hierarchy, cv.RETR_TREE, cv.CHAIN_APPROX_SIMPLE);
       dst.create(src.rows, src.cols, cv.CV_8UC3);
       dst.setTo(new cv.Scalar(0, 0, 0, 0));
-      cv.drawContours(dst, contours, -1, RED, 2, cv.LINE_8, hierarchy, 1);
+      cv.drawContours(dst, contours, -1, RED, 2, cv.LINE_8, hierarchy, 4);
       const n = contours.size();
       for (const x of [edges, contours, hierarchy]) x.delete();
       return say(`Contours: ${n}`, `Contornos: ${n}`);

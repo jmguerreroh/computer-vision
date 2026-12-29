@@ -52,10 +52,10 @@ Instructions:
 Press any key to exit...
 ```
 
-La consola no da el número de esquinas, que va en el rótulo de la ventana: con el umbral inicial de 200 sobre `chess.png`, `Corners: 3 | Threshold: 200`.
+La consola no da el número de esquinas, que va en el rótulo de la ventana: con el umbral inicial de 200 sobre `chess.png`, `Corners: 1 | Threshold: 200`.
 
 - **Lo que se cuenta son píxeles, no esquinas.** El ejemplo umbraliza la respuesta, pero no busca sus máximos locales, el paso que el libro exige para pasar de la respuesta a una lista de esquinas. Al bajar el umbral, cada esquina se convierte en un grupo de píxeles marcados, y el rótulo crece mucho más deprisa que el número de esquinas reales.
-- **El umbral no es sobre R, sino sobre R normalizada.** `cv::NORM_MINMAX` lleva el valor más negativo de R a 0 y el más alto a 255. Los bordes dan R negativa, así que en *Corner Response Map* salen más oscuros que el fondo, y las zonas planas (R ≈ 0) quedan en un gris intermedio, en torno a 77 con esta imagen. Con un umbral por debajo de ese valor se marca casi toda la imagen.
+- **El umbral no es sobre R, sino sobre R normalizada.** `cv::NORM_MINMAX` lleva el valor más negativo de R a 0 y el más alto a 255. Los bordes dan R negativa, así que en *Corner Response Map* salen más oscuros que el fondo, y las zonas planas (R ≈ 0) quedan en un gris intermedio, en torno a 104 con esta imagen. Con un umbral por debajo de ese valor se marca casi toda la imagen.
 - **El mismo umbral no significa lo mismo en otra imagen.** Como la escala la fijan el mínimo y el máximo de cada imagen, 200 es «el 78 % del camino entre la peor y la mejor respuesta», no un valor de R.
 
 ### Cómo funciona
@@ -196,14 +196,14 @@ Image loaded: 1254x1254 pixels
 SIFT Keypoints and Scale
 ========================================
 ...
-2122 keypoints, median diameter 4.8 px
+2488 keypoints, median diameter 5.7 px
 
-[SIFT] scale  50 %: repeated 46.1 % of all, 76.4 % of diameter >= 16 px
+[SIFT] scale  50 %: repeated 62.1 % of all, 79.4 % of diameter >= 16 px
 ```
 
-La última línea se reescribe cada vez que se mueve una barra. La banda de la primera ventana dice `2122 keypoints, 373 with diameter >= 16 px`.
+La última línea se reescribe cada vez que se mueve una barra. La banda de la primera ventana dice `2488 keypoints, 436 with diameter >= 16 px`.
 
-- **Los puntos pequeños se pierden y los grandes resisten.** Al reducir la imagen a la mitad se repite el 46,1 % de todos los puntos, pero el 76,4 % de los que miden 16 píxeles o más. La mediana del diámetro es de 4,8 píxeles: la mitad de los puntos describen un detalle que la reducción borra.
+- **Los puntos pequeños se pierden y los grandes resisten.** Al reducir la imagen a la mitad se repite el 62,1 % de todos los puntos, pero el 79,4 % de los que miden 16 píxeles o más. La mediana del diámetro es de 5,7 píxeles: la mitad de los puntos describen un detalle que la reducción borra.
 - **Cada punto lleva su escala.** Es lo que permite separar los dos grupos, y lo que Harris no puede hacer: sus esquinas no tienen tamaño.
 - **Los círculos grandes no son esquinas.** Fíjate en dónde caen: los extremos del DoG responden a manchas, y en un tablero las manchas son las casillas.
 

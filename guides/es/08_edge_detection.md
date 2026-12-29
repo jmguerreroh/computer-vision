@@ -187,7 +187,7 @@ El signo es un convenio: con el centro positivo se calcula −∇²f, y el cruce
 
 Código: [`08_04_contour_extraction`](../../08_edge_detection/08_04_contour_extraction/main.cpp)
 
-Suaviza la fotografía de monedas, saca su mapa de bordes con Canny (umbrales 50 y 100) y extrae los contornos de ese mapa con `cv::findContours`, que convierte los píxeles sueltos de un detector en listas de puntos. Los dibuja sobre negro y sobre la imagen original, y cuenta cuántos ha encontrado.
+Suaviza la imagen de monedas, saca su mapa de bordes con Canny (umbrales 50 y 100) y extrae los contornos de ese mapa con `cv::findContours`, que convierte los píxeles sueltos de un detector en listas de puntos. Los dibuja sobre negro y sobre la imagen original, y cuenta cuántos ha encontrado.
 
 ### Compilar y ejecutar
 
@@ -205,12 +205,12 @@ Se abren seis ventanas: la original, la gris, la suavizada, *Canny Edges*, *Cont
 ```
 Image loaded: 1448x1086 pixels
 
-Total contours found: 1013
+Total contours found: 549
 
 Press any key to exit...
 ```
 
-- **Más de mil contornos para ocho monedas.** `cv::findContours` rastrea la frontera de cada región **blanca**, y un borde de Canny es un trazo blanco de un píxel de ancho, no una región rellena: el contorno rodea el trazo por sus dos lados, y un trazo cerrado da dos contornos, el exterior y el del agujero. Cualquier detalle que Canny marque dentro de una moneda suma los suyos.
+- **Más de quinientos contornos para ocho monedas.** `cv::findContours` rastrea la frontera de cada región **blanca**, y un borde de Canny es un trazo blanco de un píxel de ancho, no una región rellena: el contorno rodea el trazo por sus dos lados, y un trazo cerrado da dos contornos, el exterior y el del agujero. Cualquier detalle que Canny marque dentro de una moneda suma los suyos.
 - **Para contar objetos hay que partir de regiones, no de bordes.** Con una imagen umbralizada, cada moneda es una región maciza y da un solo contorno exterior. Es lo que hacen [08_05](#08_05) y el ejemplo 10_02 del capítulo 10.
 
 ### Cómo funciona
@@ -231,10 +231,10 @@ void cv::findContours(cv::InputArray image,
 El algoritmo es el seguimiento de bordes de Suzuki y Abe (1985), que además de trazar cada contorno establece la jerarquía de anidamiento. Para dibujarlos:
 
 ```cpp
-cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 1);
+cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 4);
 ```
 
-El índice −1 pide todos los contornos, y `maxLevel = 1` con la jerarquía dibuja los contornos y sus hijos directos.
+El índice −1 pide todos los contornos, y `maxLevel` dice cuántos niveles de la jerarquía se dibujan por debajo de los contornos más externos. Con 4 salen los 549 de `coins.png`. Con 1 solo se verían los círculos de las monedas: su borde exterior es un trazo cerrado, y los contornos del relieve quedan anidados más adentro.
 
 ### Para probar
 

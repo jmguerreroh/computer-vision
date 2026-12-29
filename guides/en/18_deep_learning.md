@@ -180,18 +180,19 @@ Two windows open, reduced to at most 800 pixels a side: *Semantic segmentation (
 Input: ../../data/football_player.png   Classes: 21
 Press 'q' or ESC to exit
 
-Inference: 109 ms
-  background   74.6 %
-  person       25.4 %
+Inference: 74 ms
+  background   82.2 %
+  person       17.8 %
 
 Every pixel carries one label, so two objects of the same class
 melt into a single region: that is the line between semantic and instance
 segmentation.
 ```
 
-- **Background is one more class**, and usually the largest: here, three quarters of the image. Only the classes covering at least 0.5 % are listed.
-- **The player and the crowd behind form a single person region.** With one label per pixel there is no way of telling how many people there are, only which pixels belong to a person. Separating them is instance segmentation.
-- **The time is only that of `forward`**, and it includes the internal set-up of the network, because it is the first time it runs. It goes from a few tens of milliseconds on an idle desktop CPU to slightly over a hundred with a busy machine (here, between 109 and 131 ms over several runs).
+- **Background is one more class**, and usually the largest: here, 82 % of the image. Only the classes covering at least 0.5 % are listed.
+- **The players come out as a person and the ball stays in the background**, because none of the network's 21 classes covers it: whatever has no class is background.
+- **A region is not a person.** With one label per pixel there is no way of telling how many people there are, only which pixels belong to a person: the four people in the photo form a single region. Separating them is instance segmentation.
+- **The time is only that of `forward`**, and it includes the internal set-up of the network, because it is the first time it runs. It goes from a few tens of milliseconds on an idle desktop CPU to slightly over a hundred with a busy machine (here, between 60 and 131 ms over several runs).
 
 ### How it works
 

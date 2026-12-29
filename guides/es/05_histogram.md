@@ -112,19 +112,19 @@ Distance to the reference histogram:
 ----------------------------------------------------------
 Metric          Source        Result        Better
 ----------------------------------------------------------
-Correlation     0.0906        0.6990        higher
-Chi-Square      6.2745        0.2018        lower
-Intersection    0.4086        0.6294        higher
-Bhattacharyya   0.5948        0.4620        lower
+Correlation     0.0116        0.7028        higher
+Chi-Square      145.4816      0.2276        lower
+Intersection    0.3931        0.6407        higher
+Bhattacharyya   0.6222        0.4419        lower
 ----------------------------------------------------------
 
-Distinct gray levels: source 150 -> result 143 (reference has 249)
+Distinct gray levels: source 150 -> result 135 (reference has 249)
 ```
 
-Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 95 a 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)).
+Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 95 a 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)). Imagen aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
 
-- **Las cuatro métricas coinciden en que el resultado se acerca a la referencia, pero no en cuánto.** El chi-cuadrado baja en un factor 31, mientras que la distancia de Bhattacharyya solo pasa de 0,59 a 0,46. Esta compara raíces de probabilidades, así que los bins vacíos que deja la correspondencia (el peine del histograma del resultado) le pesan mucho.
-- **La correspondencia junta niveles y nunca crea otros nuevos**: 150 niveles en la fuente, 143 en el resultado.
+- **Las cuatro métricas coinciden en que el resultado se acerca a la referencia, pero no en cuánto.** El chi-cuadrado se divide por más de 600, porque la fuente tiene casi vacíos muchos niveles que la referencia sí ocupa, mientras que la distancia de Bhattacharyya solo pasa de 0,62 a 0,44. Esta compara raíces de probabilidades, así que los bins vacíos que deja la correspondencia (el peine del histograma del resultado) le pesan mucho.
+- **La correspondencia junta niveles y nunca crea otros nuevos**: 150 niveles en la fuente, 135 en el resultado.
 
 ### Cómo funciona
 

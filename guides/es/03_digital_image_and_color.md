@@ -254,16 +254,16 @@ Channels: 3 (BGR format)
 
 --- Method 1: Direct access with Vec3b ---
 First 5 pixels (B G R):
-  Pixel[0,0]: 36 15 6
-  Pixel[1,0]: 34 10 4
-  Pixel[2,0]: 34 10 4
-  Pixel[3,0]: 41 13 6
-  Pixel[4,0]: 87 52 37
+  Pixel[0,0]: 68 42 29
+  Pixel[1,0]: 91 52 35
+  Pixel[2,0]: 64 46 35
+  Pixel[3,0]: 53 24 19
+  Pixel[4,0]: 58 28 20
 
 --- Method 2: Split channels ---
 Image split into 3 channels
 First 5 pixels (B G R) from split channels:
-  Pixel[0,0]: 36 15 6
+  Pixel[0,0]: 68 42 29
   ...
 
 --- Method 3: at<> vs ptr<> timing (full image sum) ---
@@ -275,7 +275,7 @@ First 5 pixels (B G R) from split channels:
 ```
 
 - **El rótulo escribe (x, y), pero la llamada es `at(y, x)`.** Los cinco primeros píxeles son los de la primera fila, de la columna 0 a la 4.
-- **El primer número es el azul.** `36 15 6` es un azul muy oscuro, el del cielo de la esquina superior izquierda del cuadro. Los dos métodos dan los mismos valores, porque `channels[0]` es el canal B.
+- **El primer número es el azul.** `68 42 29` es un azul oscuro, el del cielo de la esquina superior izquierda del cuadro. Los dos métodos dan los mismos valores, porque `channels[0]` es el canal B.
 - **Con esta compilación, `at<>` y `ptr<>` tardan casi lo mismo.** En cuatro ejecuciones más los dos tiempos quedaron entre 0,69 y 0,81 ms, con diferencias de pocas centésimas y no siempre a favor de `ptr<>`. Los ejemplos se compilan con `-O2`: el compilador puede sacar del bucle interior el cálculo de la fila, y las comprobaciones de `at<>` solo existen en las compilaciones de depuración. Los tiempos cambian de una ejecución a otra, y la suma coincide siempre (`Same result? yes`).
 
 ### Cómo funciona

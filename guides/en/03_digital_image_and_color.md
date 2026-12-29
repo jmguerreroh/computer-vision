@@ -254,16 +254,16 @@ Channels: 3 (BGR format)
 
 --- Method 1: Direct access with Vec3b ---
 First 5 pixels (B G R):
-  Pixel[0,0]: 36 15 6
-  Pixel[1,0]: 34 10 4
-  Pixel[2,0]: 34 10 4
-  Pixel[3,0]: 41 13 6
-  Pixel[4,0]: 87 52 37
+  Pixel[0,0]: 68 42 29
+  Pixel[1,0]: 91 52 35
+  Pixel[2,0]: 64 46 35
+  Pixel[3,0]: 53 24 19
+  Pixel[4,0]: 58 28 20
 
 --- Method 2: Split channels ---
 Image split into 3 channels
 First 5 pixels (B G R) from split channels:
-  Pixel[0,0]: 36 15 6
+  Pixel[0,0]: 68 42 29
   ...
 
 --- Method 3: at<> vs ptr<> timing (full image sum) ---
@@ -275,7 +275,7 @@ First 5 pixels (B G R) from split channels:
 ```
 
 - **The label prints (x, y), but the call is `at(y, x)`.** The first five pixels are those of the first row, columns 0 to 4.
-- **The first number is blue.** `36 15 6` is a very dark blue, the sky in the top-left corner of the painting. Both methods give the same values, because `channels[0]` is the B channel.
+- **The first number is blue.** `68 42 29` is a dark blue, the sky in the top-left corner of the painting. Both methods give the same values, because `channels[0]` is the B channel.
 - **With this build, `at<>` and `ptr<>` take almost the same time.** In four more runs both times stayed between 0.69 and 0.81 ms, with differences of a few hundredths and not always in favor of `ptr<>`. The examples are built with `-O2`: the compiler can move the row computation out of the inner loop, and the checks of `at<>` only exist in debug builds. The times change from one run to the next, and the sum always matches (`Same result? yes`).
 
 ### How it works

@@ -69,7 +69,7 @@ CASES = [
     ('09_01', 'lines', {'kind': 1}, '5. Probabilistic Hough Lines', r'Probabilistic Hough: (\d+)'),
     ('09_02', 'circles', {}, None, r'Circles found: (\d+)'),
     ('10_01', 'threshold', {'method': 5}, None, '171'),
-    ('10_01', 'threshold', {'method': 6}, None, '215'),
+    ('10_01', 'threshold', {'method': 6}, None, '218'),
     ('10_02', 'components', {}, None, r'Otsu threshold value: (\d+)'),
     ('10_02', 'components', {}, None, r'Valid components[^:]*: (\d+)'),
     ('10_03', 'color', {}, None, r'Orange:.*-> ([\d.]+)%'),

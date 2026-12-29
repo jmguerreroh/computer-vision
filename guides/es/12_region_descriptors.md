@@ -15,7 +15,7 @@ Guion de prácticas del capítulo 12 del libro. Cada apartado corresponde a un e
 
 Código: [`12_01_region_moments`](../../12_region_descriptors/12_01_region_moments/main.cpp)
 
-Pasa la fotografía de monedas a gris, la suaviza, extrae sus bordes con Canny y busca los contornos. Descarta los que encierran 150 píxeles o menos y calcula, para cada uno de los demás, los momentos espaciales, centrales y centrales normalizados, el centroide, el área y el perímetro.
+Pasa la imagen de monedas a gris, la suaviza, extrae sus bordes con Canny y busca los contornos. Descarta los que encierran 150 píxeles o menos y calcula, para cada uno de los demás, los momentos espaciales, centrales y centrales normalizados, el centroide, el área y el perímetro.
 
 ### Compilar y ejecutar
 
@@ -35,43 +35,43 @@ Se reproduce solo el primero de los tres contornos que se detallan, y unas pocas
 ```
 Image loaded: 1448x1086 pixels
 
-Total contours found: 1013
-Contours after filtering (area > 150): 17
+Total contours found: 549
+Contours after filtering (area > 150): 49
 
 ========================================
 Detailed Moments Information
 ========================================
 
 Contour #0:
-  Centroid: (516.51, 726.17)
+  Centroid: (867.05, 769.19)
   Spatial moments:
-    m00 = 415.00, m10 = 214350.50, m01 = 301362.17
-    m20 = 111662098.67, m11 = 155131564.17, m02 = 219420118.33
-    m30 = 58684045164.25, m21 = 80525971596.63, m12 = 112575564133.50, m03 = 160177601362.15
+    m00 = 24182.50, m10 = 20967400.83, m01 = 18600859.83
+    m20 = 18226297905.75, m11 = 16127736854.71, m02 = 14354068558.08
+    m30 = 15883794773265.45, m21 = 14019235953389.15, m12 = 12445504693779.98, m03 = 11112543843272.95
   Central moments:
-    mu20 = 948515.89, mu11 = -524173.44, mu02 = 578779.78
-    mu30 = 29933374.03, mu21 = -18650840.81, mu12 = 4768980.18, mu03 = -150277.77
+    mu20 = 46544046.32, mu11 = -111133.31, mu02 = 46532673.07
+    mu30 = -1742760.40, mu21 = 875448.54, mu12 = 1759989.22, mu03 = -878980.29
   Normalized central moments:
-    nu20 = 5.51, nu11 = -3.04, nu02 = 3.36
-    nu30 = 8.53, nu21 = -5.32, nu12 = 1.36, nu03 = -0.04
+    nu20 = 0.08, nu11 = -0.00, nu02 = 0.08
+    nu30 = -0.00, nu21 = 0.00, nu12 = 0.00, nu03 = -0.00
 ...
-(Showing only first 3 of 17 contours)
+(Showing only first 3 of 49 contours)
 
 ========================================
 Area and Perimeter Summary
 ========================================
-Contour # 0 | Area (m00):   415.00 | Area (cv):   415.00 | Perimeter:  1596.79
-Contour # 1 | Area (m00):   250.50 | Area (cv):   250.50 | Perimeter:   484.46
+Contour # 0 | Area (m00): 24182.50 | Area (cv): 24182.50 | Perimeter:   583.91
+Contour # 1 | Area (m00): 24035.50 | Area (cv): 24035.50 | Perimeter:   581.57
 ...
-Contour #12 | Area (m00):   937.00 | Area (cv):   937.00 | Perimeter:  1637.01
+Contour # 6 | Area (m00):   186.50 | Area (cv):   186.50 | Perimeter:  1656.97
 ...
-Contour #16 | Area (m00):   330.50 | Area (cv):   330.50 | Perimeter:  2926.11
+Contour #48 | Area (m00):   585.50 | Area (cv):   585.50 | Perimeter:   210.33
 ========================================
 ```
 
-- **Los contornos no son las monedas, sino sus bordes.** Canny deja trazos finos que no siempre se cierran, y `cv::findContours` rodea cada trazo por sus dos lados. Por eso las áreas van de 154 a 937 píxeles con perímetros de hasta 2926, mientras que cada una de las ocho monedas de esta imagen ocupa entre 18 957 y 45 678 píxeles en [10_02](10_region_segmentation.md#10_02). Son 17 contornos para ocho monedas.
-- **`m00` y `cv::contourArea` coinciden en los 17 contornos.** Sobre un contorno, `cv::moments` no cuenta píxeles: calcula los momentos del polígono que forman sus puntos, el mismo que mide `cv::contourArea`. De ahí las áreas como 250.50, que ningún recuento de píxeles puede dar: un polígono de vértices enteros tiene un área múltiplo de 0,5.
-- **Los momentos normalizados de un trazo fino son muy grandes.** El contorno 0 da `nu20 = 5.51`, mientras que el círculo relleno de [12_02](#12_02) tiene `h1 = nu20 + nu02` de 0,16. La normalización divide por una potencia del área, y un trazo tiene muy poca área para lo repartida que está.
+- **Los contornos no son las monedas, sino sus bordes.** Canny deja trazos finos que no siempre se cierran, y `cv::findContours` rodea cada trazo por sus dos lados. El borde exterior de cada moneda sí se cierra y da dos contornos casi iguales, uno por cada lado del trazo: son los 16 que pasan de 18 000 píxeles. Los otros 33 rodean trazos del relieve, y encierran entre 169 y 1284 píxeles con perímetros de hasta 2255. Son 49 contornos para ocho monedas.
+- **`m00` y `cv::contourArea` coinciden en los 49 contornos.** Sobre un contorno, `cv::moments` no cuenta píxeles: calcula los momentos del polígono que forman sus puntos, el mismo que mide `cv::contourArea`. De ahí las áreas como 24182.50, que ningún recuento de píxeles puede dar: un polígono de vértices enteros tiene un área múltiplo de 0,5.
+- **Los momentos normalizados de un trazo fino son muy grandes.** El contorno 0 es una moneda entera y da `nu20 + nu02` de 0,16, lo mismo que el `h1` del círculo relleno de [12_02](#12_02). El contorno 2, que el programa detalla después, es un trazo del relieve y da 1,05. La normalización divide por una potencia del área, y un trazo tiene muy poca área para lo repartida que está.
 
 ### Cómo funciona
 
