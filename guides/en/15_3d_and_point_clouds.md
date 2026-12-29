@@ -2,17 +2,17 @@
 
 [Versión en español](../es/15_3d_and_point_clouds.md) · [Guide index](README.md)
 
-Guide to the examples of chapter 15 of the book. Each section covers one example of the [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains. The PCL examples (15_06 to 15_14) have no `Makefile`: they are built with the rest or, one by one, with their own `CMakeLists.txt`, as the [installation guide](installation.md#build) explains. Their windows are PCL (VTK) windows: the mouse drives them (left drag rotates, the wheel zooms, middle drag pans) and `q` or closing the window ends them.
+Guide to the examples of chapter 15 of the book. Each section covers one example of the [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains. The PCL examples (15_07 to 15_14) have no `Makefile`: they are built with the rest or, one by one, with their own `CMakeLists.txt`, as the [installation guide](installation.md#build) explains. Their windows are PCL (VTK) windows: the mouse drives them (left drag rotates, the wheel zooms, middle drag pans) and `q` or closing the window ends them.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
 | [15_01](#15_01) | Estimates the fundamental matrix of a pair and measures the epipolar constraint in pixels | *Epipolar geometry* |
 | [15_02](#15_02) | Computes the disparity of a rectified pair with BM or SGBM, refines it with the WLS filter and compares it with the ground truth | *Dense algorithms and the disparity map* |
 | [15_03](#15_03) | Turns the disparity into a PLY point cloud, with an assumed rig or with the calibration of 14_03 | *From disparity to point cloud* |
-| [15_04](#15_04) | Estimates the trajectory of an RGB-D camera on a TUM sequence and compares it with the real one | *The visual odometry pipeline* |
-| [15_05](#15_05) | Aligns two clouds with the ICP of OpenCV | *The ICP algorithm* |
-| [15_06](#15_06) | Creates a five-point cloud and saves it as PCD | *Basic structures* |
-| [15_07](#15_07) | Reads that PCD and walks through its points in three ways | *Basic structures* |
+| [15_04](#15_04) | Reconstructs a scene from two frames of a single camera and measures the error, scale above all | *Structure from Motion* |
+| [15_05](#15_05) | Estimates the trajectory of an RGB-D camera on a TUM sequence and compares it with the real one | *The visual odometry pipeline* |
+| [15_06](#15_06) | Aligns two clouds with the ICP of OpenCV | *The ICP algorithm* |
+| [15_07](#15_07) | Saves a cloud of five points as PCD, reads it back and walks through it in three ways | *Basic structures* |
 | [15_08](#15_08) | Shows a cloud with `CloudViewer` and prints its bounding box and centroid | *Main modules* |
 | [15_09](#15_09) | Goes through `PCLVisualizer` in seven modes: color, normals, primitives, two views and events | *Main modules* |
 | [15_10](#15_10) | Applies a known transformation to a cloud and checks whether the PCL ICP recovers it | *The ICP algorithm* |
@@ -313,9 +313,102 @@ The SGBM is minimal: window of 5, 160 disparities, P1 and P2 as recommended for 
 4. Set `handleMissingValues` to `false` and remove the `valid_mask` filter. Which Z values show up in the PLY?
 
 <a id="15_04"></a>
-## 15_04 · RGB-D visual odometry
+## 15_04 · Two-view reconstruction
 
-Code: [`15_04_visual_odometry`](../../15_3d_and_point_clouds/15_04_visual_odometry/main.cpp)
+Code: [`15_04_two_view_reconstruction`](../../15_3d_and_point_clouds/15_04_two_view_reconstruction/main.cpp)
+
+Finds out how a single camera moved between two of its frames and, with that motion, places in 3D the points it sees in both. It is the core of structure from motion. The frames come from `freiburg1_desk`, a TUM sequence with the real motion of the camera and the depth of a sensor: the example uses them to measure how wrong it is and to show the one thing two images cannot tell, the scale.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 15_04_two_view_reconstruction   # or: make, in the example folder
+cd vision_examples/bin
+./15_04_two_view_reconstruction                       # the pair in data/tum_desk_pair
+./15_04_two_view_reconstruction --features=1000       # with fewer points
+./15_04_two_view_reconstruction --out=desk.ply        # another output file
+```
+
+There is nothing to download: the two frames, the depth of the first one and the two poses are in the repository. Other pairs of the same camera can be used, with their paths as arguments and with `--depth` (the depth of the first image) and `--gt` (the poses, in TUM format). The file names are time stamps, and with them the program looks for the pose of each image; if there is none within 0.02 s, it says so and does not measure the motion. The calibration is the one of that camera, the same that [15_05](#15_05) uses, so the result would be meaningless with photos from another one.
+
+Two windows open: *Matches that agree with the motion*, with the two images and one out of four matches, and *Depth of the triangulated points*, with each point in the color of its depth. Any key closes them. The cloud is saved in color to `two_view_cloud.ply`, in the folder you run it from.
+
+### What to look at
+
+```
+Matches after the ratio test: 531
+RANSAC inliers: 373, in front of both cameras: 373
+Reprojection error (RMS): 0.35 px
+Length of the estimated translation: 1.000, with no unit
+Rotation: 13.4 degrees, estimated with an error of 0.28 degrees
+Direction of the translation: error of 3.1 degrees
+Scale from the depth of 359 points: 1 unit = 0.265 m
+Real distance between the two cameras: 0.254 m
+Median depth error with that scale: 2.2 %
+Saved two_view_cloud.ply with 373 points
+```
+
+- **The translation comes out with length 1, always.** A scene twice as large seen from twice as far gives the same two images, so only the direction of the motion comes out of them. This is the **scale ambiguity**, and neither more points nor a better camera fixes it.
+- **One known distance is enough to fix the whole scene.** Here it is the depth of the sensor: 1 unit is 0.265 m. Since the translation has length 1, that number is also the estimated distance between the two cameras, and it can be compared with the real one, 0.254 m.
+- **The rotation is estimated better than the translation**: an error of 0.28° against 3.1°. The camera moved 25 cm in front of a scene a little over a meter away, and a small error in the points changes the direction more than the rotation.
+- **A low reprojection error does not prove that the reconstruction is right.** It says that the points and the motion are consistent with the images, not that they match reality: that is why the other measurements are needed.
+- **In the depth window**, the points of the game controller and the books come out in red and those of the bases of the monitors, in blue. The legend gives the depth at the two ends of the color scale.
+
+### How it works
+
+**Match.** ORB with 3000 points in each image and the ratio test at 0.8 ([13_04](13_keypoints.md#13_04)).
+
+**Remove the distortion.** Epipolar geometry assumes a pinhole model, and the lens of this camera does not follow it:
+
+```cpp
+void cv::undistortPoints(cv::InputArray src, cv::OutputArray dst,
+                         cv::InputArray cameraMatrix, cv::InputArray distCoeffs,
+                         cv::InputArray R = cv::noArray(), cv::InputArray P = cv::noArray());
+```
+
+- `src`, `dst`: the points, in pixels, and their position without distortion.
+- `cameraMatrix`, `distCoeffs`: the calibration, K and the distortion coefficients.
+- `P`: without it, the output is in normalized coordinates. The example passes K again to get pixels, and so the RANSAC threshold is in pixels too.
+
+**Estimate the motion.** The essential matrix holds the rotation and the translation between the two cameras:
+
+```cpp
+cv::Mat cv::findEssentialMat(cv::InputArray points1, cv::InputArray points2,
+                             cv::InputArray cameraMatrix, int method, double prob,
+                             double threshold, cv::OutputArray mask);
+int cv::recoverPose(cv::InputArray E, cv::InputArray points1, cv::InputArray points2,
+                    cv::InputArray cameraMatrix, cv::OutputArray R, cv::OutputArray t,
+                    cv::InputOutputArray mask = cv::noArray());
+```
+
+- `method`, `prob`, `threshold`: RANSAC, with a confidence of 0.999 and a distance of 1 pixel to the epipolar line.
+- `mask`: the matches that respect the geometry. `recoverPose` takes it and removes the points that end up behind either camera.
+- `R`, `t`: the motion, with the convention X₂ = R·X₁ + t. An essential matrix has four solutions, and `recoverPose` keeps the one that leaves the most points in front of both cameras. It returns how many there are.
+
+**Triangulate.** Each pair of pixels defines two rays, and the point is where they cross:
+
+```cpp
+void cv::triangulatePoints(cv::InputArray projMatr1, cv::InputArray projMatr2,
+                           cv::InputArray projPoints1, cv::InputArray projPoints2,
+                           cv::OutputArray points4D);
+```
+
+- `projMatr1`, `projMatr2`: the projection matrices, K·[I | 0] and K·[R | t]. The first camera is the origin.
+- `points4D`: a 4 × N matrix in homogeneous coordinates. Dividing by the fourth one gives (X, Y, Z).
+
+**Measure.** The two poses of the motion capture give the real rotation and translation. Their quaternions are normalized before turning them into matrices: the file only keeps four decimals, and that rounding would distort so small a rotation error. The scale is the median of the ratio between the measured depth and the triangulated one, because the sensor fails on the outlines of the objects, which is where most points are. The depth is read at the original pixel, without correcting the distortion, because that is how it is registered to the color image.
+
+### Things to try
+
+1. Lower `--features` to 1000 and to 500. Which gets worse first, the rotation or the direction of the translation?
+2. Download the full sequence (in the folder of [15_05](#15_05), `bash download_data.sh`) and try the pair `1305031456.127645` and `1305031456.627612`, with `--depth` and `--gt`. Only 142 of the 198 inliers are left in front of the cameras and the direction is wrong by 96°. Does the reprojection error warn about it? Which number would you use to detect the failure without knowing the truth?
+3. Remove the call to `cv::undistortPoints` and use the original pixels. How many inliers are left, and how much does the rotation error grow?
+4. Comment out the line that normalizes the quaternion. How much does the printed rotation error change?
+
+<a id="15_05"></a>
+## 15_05 · RGB-D visual odometry
+
+Code: [`15_05_visual_odometry`](../../15_3d_and_point_clouds/15_05_visual_odometry/main.cpp)
 
 Estimates the trajectory of a hand-held Kinect frame after frame, with the 3D-2D formulation of the book: ORB features, matching, 3D points from the previous frame's depth and the motion as a PnP problem with RANSAC. At the end it compares the trajectory with the one measured by a motion-capture system.
 
@@ -324,19 +417,19 @@ Estimates the trajectory of a hand-held Kinect frame after frame, with the 3D-2D
 The sequence `freiburg1_desk` of the TUM RGB-D benchmark (Sturm, Engelhard, Endres, Burgard and Cremers, *A Benchmark for the Evaluation of RGB-D SLAM Systems*, IROS 2012), licensed CC BY 4.0: 23 s over a desk, 596 color and depth frames, and the camera pose from motion capture. It is about 350 MB and is not in the repository. Get it once:
 
 ```bash
-cd 15_3d_and_point_clouds/15_04_visual_odometry
+cd 15_3d_and_point_clouds/15_05_visual_odometry
 bash download_data.sh          # -> data/tum_rgbd/rgbd_dataset_freiburg1_desk
 ```
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_04_visual_odometry   # or: make, in the example folder
+cmake --build vision_examples/build --target 15_05_visual_odometry   # or: make, in the example folder
 cd vision_examples/bin
-./15_04_visual_odometry                    # shows each frame with its inliers
-./15_04_visual_odometry --no-view          # only the result
-./15_04_visual_odometry --features=300     # fewer ORB features
-./15_04_visual_odometry --frames=100       # only the first 100 frames
+./15_05_visual_odometry                    # shows each frame with its inliers
+./15_05_visual_odometry --no-view          # only the result
+./15_05_visual_odometry --features=300     # fewer ORB features
+./15_05_visual_odometry --frames=100       # only the first 100 frames
 ```
 
 While it runs, the *Visual odometry (q to stop)* window shows each frame with its inliers: a green line from the position in the previous frame and a red dot in the current one. `q` or Esc stop the sequence. At the end *Trajectory from above (any key to quit)* opens, with both trajectories seen from above, the real one in green and the estimate in red. Any key closes it.
@@ -388,20 +481,20 @@ Details of the sequence: the depth of freiburg1 is already registered to the col
 3. Replace PnP by the 3D-3D formulation: depth in both frames and the rigid transform between the two point sets. Compare the ATE.
 4. Download another TUM sequence (`freiburg1_xyz`, `freiburg1_room`) and pass its folder as the argument. Which one is hardest?
 
-<a id="15_05"></a>
-## 15_05 · ICP with OpenCV
+<a id="15_06"></a>
+## 15_06 · ICP with OpenCV
 
-Code: [`15_05_opencv_icp`](../../15_3d_and_point_clouds/15_05_opencv_icp/main.cpp)
+Code: [`15_06_opencv_icp`](../../15_3d_and_point_clouds/15_06_opencv_icp/main.cpp)
 
 Aligns two PLY clouds with the ICP implementation of the `surface_matching` module of OpenCV and shows the before and after with `cv::viz`. Both modules are in `opencv_contrib`, which on Ubuntu comes with the `libopencv-contrib-dev` package. The default clouds are those of the parasaurolophus, the object of the ICP figures of the book, but here the target cloud is just the source one translated.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_05_opencv_icp   # or: make, in the example folder
+cmake --build vision_examples/build --target 15_06_opencv_icp   # or: make, in the example folder
 cd vision_examples/bin
-./15_05_opencv_icp                          # parasaurolophus_source.ply onto parasaurolophus_target.ply
-./15_05_opencv_icp source.ply target.ply    # PLY with normals and no faces
+./15_06_opencv_icp                          # parasaurolophus_source.ply onto parasaurolophus_target.ply
+./15_06_opencv_icp source.ply target.ply    # PLY with normals and no faces
 ```
 
 Two 3D windows open one after the other, *Before ICP* and *After ICP*, with the source in red and the target in green. Each one is closed by closing the window or with `q`. The aligned cloud is saved as `parasaurolophus_aligned_output.ply`, in the folder it runs from.
@@ -466,38 +559,50 @@ The example applies the pose with `cv::ppf_match_3d::transformPCPose` and saves 
 3. Pass the same cloud as source and target. Which pose and residual does it return?
 4. Lower `rejectionScale` to 1. What happens to the residual with the default clouds?
 
-<a id="15_06"></a>
-## 15_06 · Writing clouds as PCD
+<a id="15_07"></a>
+## 15_07 · Writing and reading clouds as PCD
 
-Code: [`15_06_pcl_write`](../../15_3d_and_point_clouds/15_06_pcl_write/main.cpp)
+Code: [`15_07_pcl_io`](../../15_3d_and_point_clouds/15_07_pcl_io/main.cpp)
 
-The simplest PCL example: it creates a cloud of five points with pseudo-random coordinates in [0, 1024) and saves it as ASCII PCD. The generator has a fixed seed, so the file comes out byte-identical on any machine: that is why `data/pcl_data/random_points.pcd` is in the repository and [15_07](#15_07) works without running this example first.
+The simplest PCL example. It creates a cloud of five points with pseudo-random coordinates in [0, 1024), saves it as ASCII PCD, reads it back from the file and walks through its points in the three ways `pcl::PointCloud` allows: a range-based loop, iterators and indices.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_06_pcl_write
+cmake --build vision_examples/build --target 15_07_pcl_io
 cd vision_examples/bin
-./15_06_pcl_write                  # rewrites data/pcl_data/random_points.pcd, identical
-./15_06_pcl_write my_cloud.pcd     # somewhere else
+./15_07_pcl_io                     # rewrites data/pcl_data/random_points.pcd, identical
+./15_07_pcl_io my_cloud.pcd        # writes the five points somewhere else
+./15_07_pcl_io -r other_cloud.pcd  # only reads, any PCD with x, y, z
 ```
 
-No windows open.
+No windows open. With `-r` nothing is written, so it is safe to use on a cloud of yours.
 
 ### What to look at
 
 ```
 Saved 5 points to ../../data/pcl_data/random_points.pcd
 
-Point coordinates:
+Loaded 5 points from ../../data/pcl_data/random_points.pcd
+  Width:    5
+  Height:   1
+  Is dense: yes
+
+=== Range-based for loop ===
   (383.529, 815.66, 973.531)
   (187.837, 749.562, 798.404)
   (613.026, 611.175, 159.763)
   (456.533, 159.738, 102.374)
   (59.4776, 470.271, 886.964)
+
+=== Iterator-based loop ===
+...
+=== Index-based access ===
+  [0] (383.529, 815.66, 973.531)
+...
 ```
 
-And the file it writes:
+The file it writes:
 
 ```
 # .PCD v0.7 - Point Cloud Data file format
@@ -518,102 +623,44 @@ DATA ascii
 59.477619 470.27087 886.96436
 ```
 
-- **The header describes the cloud.** `FIELDS` says what each point carries, `SIZE` and `TYPE` how many bytes each field takes and of what type (F, floating point), `WIDTH` and `HEIGHT` whether the cloud is organized (not here: a single row), and `DATA` whether the data is `ascii`, `binary` or `binary_compressed`.
-- **The file keeps more digits than the console**: `std::cout` prints six significant digits, and the PCD as many as a `float` needs.
-- **Running it does not change the file of the repository**: `cmp` against the original finds no difference.
-
-### How it works
-
-Writing is a single call:
-
-```cpp
-int pcl::io::savePCDFileASCII(const std::string & file_name,
-                              const pcl::PointCloud<PointT> & cloud);
-```
-
-- `file_name`: the path of the file. If the folder does not exist, PCL throws a `pcl::IOException`, which the example does not catch.
-- `cloud`: the cloud, of any point type. The fields of `PointT` decide what goes into `FIELDS`.
-
-The ASCII variant is readable and good for debugging, but it takes several times more space and much longer to load. `pcl::io::savePCDFileBinary` saves the same in binary, and `pcl::io::savePCDFileBinaryCompressed`, compressed: that is what working data should use.
-
-The cloud is set up before filling it: `width` = 5 and `height` = 1 declare it unorganized, and `points.resize` allocates the points. The values come from a `std::mt19937` seeded with 42 instead of `rand()`: the generator is specified by the standard, so every machine produces the same five points.
-
-### Things to try
-
-1. Generate 100 000 points and save them with the three variants. How much space does each file take?
-2. Change the type to `pcl::PointXYZRGB` and give the points a color. Which new fields show up in `FIELDS`, and how is the color stored?
-3. Make the cloud organized, with ten points in `width` = 5 and `height` = 2. What changes in the header?
-4. Set one point to `NaN`. What does the file write on that line?
-
-<a id="15_07"></a>
-## 15_07 · Reading clouds from PCD
-
-Code: [`15_07_pcl_read`](../../15_3d_and_point_clouds/15_07_pcl_read/main.cpp)
-
-Reads the PCD written by [15_06](#15_06), prints its width, its height and whether it is dense, and walks through the points in the three ways `pcl::PointCloud` allows: a range-based loop, iterators and indices.
-
-### Build and run
-
-```bash
-cmake --build vision_examples/build --target 15_07_pcl_read
-cd vision_examples/bin
-./15_07_pcl_read                  # data/pcl_data/random_points.pcd
-./15_07_pcl_read my_cloud.pcd     # any PCD with x, y, z
-```
-
-No windows open.
-
-### What to look at
-
-```
-Loaded 5 points from ../../data/pcl_data/random_points.pcd
-  Width:    5
-  Height:   1
-  Is dense: yes
-
-=== Range-based for loop ===
-  (383.529, 815.66, 973.531)
-  (187.837, 749.562, 798.404)
-  (613.026, 611.175, 159.763)
-  (456.533, 159.738, 102.374)
-  (59.4776, 470.271, 886.964)
-
-=== Iterator-based loop ===
-...
-=== Index-based access ===
-  [0] (383.529, 815.66, 973.531)
-...
-```
-
-And with a file that does not exist:
+And with `-r` and a file that does not exist:
 
 ```
 [pcl::PCDReader::read] Could not find file 'nofile.pcd'.
 Couldn't read file nofile.pcd
 ```
 
-- **They are the five points 15_06 wrote**, and the three loops give the same.
-- **The cloud comes out dense although 15_06 created it with `is_dense = false`.** The PCD has no field for that: the reader works it out from the data, and here there is no `NaN`.
+- **The header describes the cloud.** `FIELDS` says what each point carries, `SIZE` and `TYPE` how many bytes each field takes and of what type (F, floating point), `WIDTH` and `HEIGHT` whether the cloud is organized (not here: a single row), and `DATA` whether the data is `ascii`, `binary` or `binary_compressed`.
+- **The file keeps more digits than the console**: `std::cout` prints six significant digits, and the PCD as many as a `float` needs.
+- **Running it does not change the file of the repository.** The generator has a fixed seed, so the file comes out byte-identical on any machine: `cmp` against the original finds no difference.
+- **The cloud reads as dense although it was created with `is_dense = false`.** The PCD has no field for that: the reader works it out from the data, and here there is no `NaN`.
 - **If reading fails, the program stops.** Going on with an empty cloud causes failures much later, hard to trace.
 
 ### How it works
 
+Writing and reading take one call each:
+
 ```cpp
+int pcl::io::savePCDFileASCII(const std::string & file_name,
+                              const pcl::PointCloud<PointT> & cloud);
 int pcl::io::loadPCDFile(const std::string & file_name,
                          pcl::PointCloud<PointT> & cloud);
 ```
 
-- `cloud`: the point type of the template must be compatible with the `FIELDS` of the file. Reading a colored cloud into a `pcl::PointCloud<pcl::PointXYZ>` works and silently drops the color. The other way round leaves the color uninitialized.
-- It returns a negative number if the file does not exist or is malformed, and it must be checked.
+- `file_name`: the path of the file. When writing, if the folder does not exist, PCL throws a `pcl::IOException`, which the example does not catch.
+- `cloud`: the cloud, of any point type. When writing, the fields of `PointT` decide what goes into `FIELDS`. When reading, the type must be compatible with the ones of the file: reading a colored cloud into a `pcl::PointCloud<pcl::PointXYZ>` works and silently drops the color, and the other way round leaves the color uninitialized.
+- `loadPCDFile` returns a negative number if the file does not exist or is malformed, and it must be checked.
 
-The cloud is handled through `pcl::PointCloud<pcl::PointXYZ>::Ptr`, a shared pointer (`std::shared_ptr` in recent PCL versions), which is what almost every function of the library takes.
+The ASCII variant is readable and good for debugging, but it takes several times more space and much longer to load. `pcl::io::savePCDFileBinary` saves the same in binary, and `pcl::io::savePCDFileBinaryCompressed`, compressed: that is what working data should use.
+
+The cloud is set up before filling it: `width` = 5 and `height` = 1 declare it unorganized, and `points.resize` allocates the points. The values come from a `std::mt19937` seeded with 42 instead of `rand()`: the generator is specified by the standard, so every machine produces the same five points. The one that is read is handled through `pcl::PointCloud<pcl::PointXYZ>::Ptr`, a shared pointer (`std::shared_ptr` in recent PCL versions), which is what almost every function of the library takes.
 
 ### Things to try
 
-1. Read `random_points.pcd` into a `pcl::PointCloud<pcl::PointXYZRGB>`. What color do the points have?
-2. Read `milk_carton.pcd`, which has color, into a `pcl::PointCloud<pcl::PointXYZ>`. Does PCL warn about anything?
-3. Copy `random_points.pcd`, change `POINTS 5` into `POINTS 6` and read it. What does `loadPCDFile` return?
-4. Time the three loops with `std::chrono` on `head.pcd` (100 000 points) without printing anything. Is there a difference?
+1. Generate 100 000 points and save them with the three variants. How much space does each file take, and how long does it take to read?
+2. Change the type to `pcl::PointXYZRGB` and give the points a color. Which new fields show up in `FIELDS`, and how is the color stored?
+3. Read `milk_carton.pcd`, which has color, with `-r ../../data/pcl_data/milk_carton.pcd`. Does PCL warn that it has dropped anything?
+4. Copy `random_points.pcd`, change `POINTS 5` into `POINTS 6` and read it with `-r`. What does `loadPCDFile` return?
 
 <a id="15_08"></a>
 ## 15_08 · Simple cloud viewer

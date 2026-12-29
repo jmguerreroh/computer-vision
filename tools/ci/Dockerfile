@@ -10,7 +10,7 @@ FROM ubuntu:${UBUNTU} AS deps
 ENV DEBIAN_FRONTEND=noninteractive
 
 # README, "From packages": build tools, OpenCV and PCL. wget for the model of
-# 18_01 and pip for the exports of 18_02 and 18_03.
+# 18_02 and pip for the exports of 18_03 and 18_04, 18_05 and the training of 18_01.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential cmake git pkg-config \
       libopencv-dev libpcl-dev \

@@ -1,5 +1,0 @@
-# 15_06 · Writing clouds as PCD
-
-Creates a five-point cloud with a seeded generator and saves it as an ASCII PCD file.
-
-Guide: [English](../../guides/en/15_3d_and_point_clouds.md#15_06) · Guía: [español](../../guides/es/15_3d_and_point_clouds.md#15_06)

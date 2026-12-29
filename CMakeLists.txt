@@ -86,6 +86,26 @@ function(add_pcl_example REL_PATH)
   target_link_options(${DIR_NAME} PRIVATE -Wl,--copy-dt-needed-entries)
 endfunction()
 
+# --- Helper: add a Python example ---------------------------------------------
+# Usage: add_python_example(<relative/path/to/dir>)
+#
+# There is nothing to compile. The target brings the model, with the
+# download_model.sh of the example, and leaves in bin/ a link named <dir_name> to
+# its main.py, so that it runs from there like the others.
+function(add_python_example REL_PATH)
+  get_filename_component(DIR_NAME ${REL_PATH} NAME)
+  set(SOURCE_DIR ${CMAKE_SOURCE_DIR}/${REL_PATH})
+  add_custom_target(${DIR_NAME} ALL
+    COMMAND bash ${SOURCE_DIR}/download_model.sh
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
+    COMMAND ${CMAKE_COMMAND} -E create_symlink
+            ${SOURCE_DIR}/main.py ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${DIR_NAME}
+    WORKING_DIRECTORY ${SOURCE_DIR}
+    COMMENT "Preparing the Python example ${DIR_NAME}..."
+    VERBATIM
+  )
+endfunction()
+
 # Sections and order follow the book, chapter by chapter. The number in the
 # heading is the book chapter, which is also the prefix of the folder.
 
@@ -105,6 +125,7 @@ add_cv_example(04_pixel_and_filtering/04_02_convolution)
 add_cv_example(04_pixel_and_filtering/04_03_bitwise_operations)
 add_cv_example(04_pixel_and_filtering/04_04_intensity_transforms)
 add_cv_example(04_pixel_and_filtering/04_05_smoothing)
+add_cv_example(04_pixel_and_filtering/04_06_sensor_defects)
 
 # --- 05 The histogram ----------------------------------------------------------
 add_cv_example(05_histogram/05_01_histogram_equalization)
@@ -128,6 +149,8 @@ add_cv_example(07_geometric_and_registration/07_03_perspective_correction)
 # --- 08 Edge detection ---------------------------------------------------------
 add_cv_example(08_edge_detection/08_01_sobel_edges)
 add_cv_example(08_edge_detection/08_02_canny_edges)
+# 08_03_laplacian_edges has two sources -> 08_03_laplacian_edges +
+# 08_03_laplacian_edges_points_lines
 add_cv_example(08_edge_detection/08_03_laplacian_edges)
 add_cv_example(08_edge_detection/08_04_contour_extraction)
 add_cv_example(08_edge_detection/08_05_chain_code)
@@ -141,7 +164,8 @@ add_cv_example(09_model_fitting/09_04_active_contours)
 # --- 10 Region segmentation ----------------------------------------------------
 add_cv_example(10_region_segmentation/10_01_threshold)
 add_cv_example(10_region_segmentation/10_02_connected_components)
-add_cv_example(10_region_segmentation/10_03_color_segmentation)
+add_cv_example(10_region_segmentation/10_03_split_and_merge)
+add_cv_example(10_region_segmentation/10_04_color_segmentation)
 
 # --- 11 Morphological operations -----------------------------------------------
 add_cv_example(11_morphological_operations/11_01_erode_dilate)
@@ -176,13 +200,13 @@ add_cv_example(14_camera_calibration/14_03_stereo_calibration)
 add_cv_example(15_3d_and_point_clouds/15_01_epipolar_geometry)
 add_cv_example(15_3d_and_point_clouds/15_02_stereo_disparity)
 add_cv_example(15_3d_and_point_clouds/15_03_stereo_to_pointcloud)
-# 15_04 reads a TUM RGB-D sequence that is not in the repository and is too
+add_cv_example(15_3d_and_point_clouds/15_04_two_view_reconstruction)
+# 15_05 reads a TUM RGB-D sequence that is not in the repository and is too
 # large to fetch on every build: download_data.sh in its folder gets it once
-add_cv_example(15_3d_and_point_clouds/15_04_visual_odometry)
-add_cv_example(15_3d_and_point_clouds/15_05_opencv_icp)
+add_cv_example(15_3d_and_point_clouds/15_05_visual_odometry)
+add_cv_example(15_3d_and_point_clouds/15_06_opencv_icp)
 if(PCL_FOUND)
-  add_pcl_example(15_3d_and_point_clouds/15_06_pcl_write)
-  add_pcl_example(15_3d_and_point_clouds/15_07_pcl_read)
+  add_pcl_example(15_3d_and_point_clouds/15_07_pcl_io)
   add_pcl_example(15_3d_and_point_clouds/15_08_pcl_simple_visualizer)
   add_pcl_example(15_3d_and_point_clouds/15_09_pcl_advanced_visualizer)
   add_pcl_example(15_3d_and_point_clouds/15_10_pcl_icp)
@@ -195,6 +219,8 @@ endif()
 # --- 16 Optical flow and tracking ----------------------------------------------
 add_cv_example(16_optical_flow_and_tracking/16_01_frame_difference)
 add_cv_example(16_optical_flow_and_tracking/16_02_sparse_flow)
+# 16_03_dense_flow has two sources -> 16_03_dense_flow +
+# 16_03_dense_flow_horn_schunck
 add_cv_example(16_optical_flow_and_tracking/16_03_dense_flow)
 add_cv_example(16_optical_flow_and_tracking/16_04_background_subtraction)
 add_cv_example(16_optical_flow_and_tracking/16_05_kalman_tracking)
@@ -210,38 +236,42 @@ add_cv_example(17_classical_ml/17_05_kmeans_clustering)
 add_cv_example(17_classical_ml/17_06_som_digits)
 
 # --- 18 Deep learning ----------------------------------------------------------
-# The four of them fetch or export their model on first build, each with the
-# script that lives beside its source
-add_cv_example(18_deep_learning/18_01_yolov4_darknet
+# The network of 18_01 is in data/. The other five fetch or export their model on
+# first build, each with the script that lives beside its source
+add_cv_example(18_deep_learning/18_01_cnn_digits)
+
+add_cv_example(18_deep_learning/18_02_yolov4_darknet
   EXTRA_LIBS Threads::Threads)
 add_custom_command(
-  TARGET 18_01_yolov4_darknet PRE_BUILD
-  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_01_yolov4_darknet/download_model.sh
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_01_yolov4_darknet
+  TARGET 18_02_yolov4_darknet PRE_BUILD
+  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_02_yolov4_darknet/download_model.sh
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_02_yolov4_darknet
   COMMENT "Downloading YOLOv4-tiny model if needed..."
 )
 
-add_cv_example(18_deep_learning/18_02_yolo_ultralytics
+add_cv_example(18_deep_learning/18_03_yolo_ultralytics
   EXTRA_LIBS Threads::Threads)
 add_custom_command(
-  TARGET 18_02_yolo_ultralytics PRE_BUILD
-  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_02_yolo_ultralytics/download_model.sh
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_02_yolo_ultralytics
+  TARGET 18_03_yolo_ultralytics PRE_BUILD
+  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_03_yolo_ultralytics/download_model.sh
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_03_yolo_ultralytics
   COMMENT "Exporting YOLO11 model if needed..."
 )
 
-add_cv_example(18_deep_learning/18_03_semantic_segmentation)
+add_cv_example(18_deep_learning/18_04_semantic_segmentation)
 add_custom_command(
-  TARGET 18_03_semantic_segmentation PRE_BUILD
-  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_03_semantic_segmentation/download_model.sh
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_03_semantic_segmentation
+  TARGET 18_04_semantic_segmentation PRE_BUILD
+  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_04_semantic_segmentation/download_model.sh
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_04_semantic_segmentation
   COMMENT "Exporting DeepLabV3 model if needed..."
 )
 
-add_cv_example(18_deep_learning/18_04_monocular_depth)
+add_python_example(18_deep_learning/18_05_promptable_segmentation)
+
+add_cv_example(18_deep_learning/18_06_monocular_depth)
 add_custom_command(
-  TARGET 18_04_monocular_depth PRE_BUILD
-  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_04_monocular_depth/download_model.sh
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_04_monocular_depth
+  TARGET 18_06_monocular_depth PRE_BUILD
+  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_06_monocular_depth/download_model.sh
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_06_monocular_depth
   COMMENT "Downloading MiDaS small model if needed..."
 )

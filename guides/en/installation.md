@@ -27,13 +27,13 @@ If a window opens with *The Starry Night*, everything works: go on with the [gui
 |---|---|---|---|
 | C++ compiler | C++17 | C++17 | everything |
 | OpenCV | 4.6.0 | 4.10.0 | everything |
-| PCL | 1.14.0 | 1.15.1 | nine examples of chapter 15 |
+| PCL | 1.14.0 | 1.15.1 | eight examples of chapter 15 |
 | ROS 2 | Jazzy | Lyrical | chapter 19 |
 
 - **The reference is Ubuntu 24.04**: the book and the guides give the results obtained there. All the examples also build on 26.04.
-- **PCL is optional.** If PCL 1.10 or later is not found, the build warns and skips its nine examples; the other 74 build without it.
-- **`18_02` needs OpenCV 4.9 or later**, so with distribution packages it only runs on 26.04. On an older version it says so and exits; `18_01` covers the same ground with a model that loads anywhere.
-- **Some examples use `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_04`, `14_02`, `15_02`, `15_05` and `16_06`. The Ubuntu package includes it; when building OpenCV yourself, it has to be [added](#from-source).
+- **PCL is optional.** If PCL 1.10 or later is not found, the build warns and skips its eight examples; the rest build without it.
+- **`18_03` needs OpenCV 4.9 or later**, so with distribution packages it only runs on 26.04. On an older version it says so and exits; `18_02` covers the same ground with a model that loads anywhere.
+- **Some examples use `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_04`, `14_02`, `15_02`, `15_06` and `16_06`. The Ubuntu package includes it; when building OpenCV yourself, it has to be [added](#from-source).
 
 <a id="packages"></a>
 ## Install the libraries
@@ -96,6 +96,8 @@ cmake -B build && cmake --build build
 ./build/15_10_pcl_icp
 ```
 
+`18_05` is written in Python and is not built: it runs with `python3 main.py` in its folder.
+
 <a id="run"></a>
 ## Run
 
@@ -109,30 +111,33 @@ cd vision_examples/bin
 - **Launch them from `vision_examples/bin/` or from the folder of the example.** The default inputs are written as `../../data/...`, a path that does not exist from the root of the repository.
 - **Almost all of them run without arguments.** `15_09` is a menu and needs an option, for instance `-s`. `03_05` opens the camera; without one, give it a file, such as `../../data/pedestrians.avi`.
 - **The images are those of the book.** They are processed at full resolution and only reduced to be shown. The exception is `16_03`, which halves the frames before computing the flow (`--scale=1.0` avoids it).
-- **Some examples write files** in the current folder: `03_05` always saves `output.avi`, and `15_03` a `cloud.ply` of about 40 MB. `15_12` writes one `result_*.pcd` per pair of clouds. In `14_01`, `14_03`, `15_03` and `17_02` the destination is set with `--out`, and in `15_02` with `--dst_path`.
+- **Some examples write files** in the current folder: `03_05` always saves `output.avi`, `15_03` a `cloud.ply` of about 40 MB, and `15_04` a small `two_view_cloud.ply`. `15_12` writes one `result_*.pcd` per pair of clouds. In `14_01`, `14_03`, `15_03`, `15_04` and `17_02` the destination is set with `--out`, and in `15_02` with `--dst_path`.
 
 <a id="models"></a>
-## Optional: models of chapter 18 and data of `15_04`
+## Optional: models of chapter 18 and data of `15_05`
 
 The build tries to obtain the models of chapter 18 by itself. If it cannot, it warns and goes on, and the example says what is missing when it is run.
 
 | Example | What it needs | How it is obtained |
 |---|---|---|
-| `18_01` | YOLOv4-tiny, 24 MB | downloaded; needs `wget` or `curl` |
-| `18_04` | MiDaS v2.1 small, 66 MB | downloaded; needs `wget` or `curl` |
-| `18_02` | YOLO11 in ONNX | exported with Python |
-| `18_03` | DeepLabV3 in ONNX | exported with Python |
-| `15_04` | TUM RGB-D sequence, 350 MB | `bash download_data.sh` in its folder |
+| `18_02` | YOLOv4-tiny, 24 MB | downloaded; needs `wget` or `curl` |
+| `18_06` | MiDaS v2.1 small, 66 MB | downloaded; needs `wget` or `curl` |
+| `18_03` | YOLO11 in ONNX | exported with Python |
+| `18_04` | DeepLabV3 in ONNX | exported with Python |
+| `18_05` | MobileSAM, 40 MB, and the `ultralytics` package | downloaded; needs `wget` or `curl`, and the package is installed with `pip` |
+| `15_05` | TUM RGB-D sequence, 350 MB | `bash download_data.sh` in its folder |
 
-For the two that are exported:
+`18_01` is not in the table because its network comes with the repository, in `data/digits_cnn.onnx`. PyTorch is only needed to train it again with `train.py`.
+
+For the ones that use Python:
 
 ```bash
 sudo apt install python3-pip
-pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim  # 18_02
-pip install --user --break-system-packages torch torchvision onnxscript           # 18_03
+pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim  # 18_03 and 18_05
+pip install --user --break-system-packages torch torchvision onnxscript           # 18_04 and the training of 18_01
 ```
 
-Then build again, or run `bash download_model.sh` in the folder of the example. Ultralytics and its YOLO11 weights are under the AGPL-3.0 license, not MIT: bear it in mind before including them in a product.
+Then build again, or run `bash download_model.sh` in the folder of the example. The `ultralytics` package and its YOLO11 weights are under the AGPL-3.0 license, not MIT: bear it in mind before including them in a product. The MobileSAM weights are Apache-2.0, but `18_05` runs them with that same package.
 
 <a id="ros2"></a>
 ## ROS 2: chapter 19

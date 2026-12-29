@@ -2,13 +2,13 @@
 
 ## The repository
 
-`tools/check_repo.py` verifies the things that drift when a chapter is renamed or an example moves: that every example on disk is built by the top-level `CMakeLists.txt`, that each one produces a binary named after its folder whichever way it is compiled, that no header cites an executable or an example that does not exist, that the default input paths point at files that are really there, and that every example answers `-h` and `--help`.
+`tools/check_repo.py` verifies the things that drift when a chapter is renamed or an example moves: that every example on disk is built by the top-level `CMakeLists.txt`, that each one in C++ produces a binary named after its folder whichever way it is compiled, that no header cites an executable or an example that does not exist, that the default input paths point at files that are really there, and that every example answers `-h` and `--help`.
 
 ```bash
 python3 tools/check_repo.py
 ```
 
-It exits non-zero on the first inconsistency, so it can be used in CI. It only reads the sources and needs no build: data that an example downloads itself (the TUM sequence of 15_04, the models of chapter 18) may be missing.
+It exits non-zero on the first inconsistency, so it can be used in CI. It only reads the sources and needs no build: data that an example downloads itself (the TUM sequence of 15_05, the models of chapter 18) may be missing.
 
 ## Continuous integration
 

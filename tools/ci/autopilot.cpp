@@ -27,7 +27,7 @@
  * (XSendEvent), and the X server answers BadWindow because the window no longer
  * exists. Xlib's default handler turns that into exit code 1, but only if the
  * error is read before the process ends, so it depends on timing: it never
- * showed on a workstation and it did on a GitHub runner (15_05, after the
+ * showed on a workstation and it did on a GitHub runner (15_06, after the
  * example had finished its work). The autopilot ignores exactly that error,
  * BadWindow on X_SendEvent, and says so on stderr; run_examples.py reports it.
  * Any other X error still reaches the default handler.

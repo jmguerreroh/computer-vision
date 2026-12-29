@@ -10,9 +10,9 @@ authors:
     affiliation: "Universidad Rey Juan Carlos"
     orcid: "https://orcid.org/0000-0003-2521-514X"
 abstract: >-
-  Companion code of the book Computer Vision for Robotics: C++ examples with OpenCV and the
-  Point Cloud Library, organized by chapter, plus the ROS 2 packages of its
-  last chapter.
+  Companion code of the book Computer Vision for Robotics: examples with OpenCV and the
+  Point Cloud Library, in C++ except one in Python, organized by chapter,
+  plus the ROS 2 packages of its last chapter.
 keywords:
   - computer vision
   - OpenCV

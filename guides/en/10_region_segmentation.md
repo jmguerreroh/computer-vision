@@ -6,18 +6,19 @@ Guide to the examples of chapter 10 of the book. Each section covers one example
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
-| [10_01](#10_01) | Compares a fixed threshold, Otsu, the triangle method and an adaptive threshold on the same image | *Thresholding* |
+| [10_01](#10_01) | Compares a fixed threshold, those of Otsu, Ridler-Calvard and the triangle method, and an adaptive one on the same image | *Thresholding* |
 | [10_02](#10_02) | Binarizes with Otsu, labels the connected components and discards the noise by area | *Connected component labeling* |
-| [10_03](#10_03) | Segments colors by hue with `cv::inRange`, using two ranges for red | *Color segmentation* |
+| [10_03](#10_03) | Splits the image into homogeneous blocks with a quadtree and merges the neighbors that look alike, with two criteria | *Split and merge* |
+| [10_04](#10_04) | Segments colors by hue with `cv::inRange`, using two ranges for red | *Color segmentation* |
 
-The other route of the chapter, growing a region from a seed, is in [11_05](11_morphological_operations.md#11_05): `cv::floodFill` does it, with a mouse click as the seed.
+The other region method of the chapter, growing from a seed, is in [11_05](11_morphological_operations.md#11_05): `cv::floodFill` does it, with a mouse click as the seed.
 
 <a id="10_01"></a>
 ## 10_01 · Thresholding
 
 Code: [`10_01_threshold`](../../10_region_segmentation/10_01_threshold/main.cpp)
 
-Converts an image to gray and thresholds it eight ways: the five fixed threshold types of `cv::threshold` with T = 127, the two automatic thresholds (Otsu and the triangle method) and the Gaussian adaptive threshold. It shows the results together in a grid, each panel with the threshold it used.
+Converts an image to gray and thresholds it nine ways: the five fixed threshold types of `cv::threshold` with T = 127, the two automatic thresholds of OpenCV (Otsu and the triangle method), the one of Ridler and Calvard, which OpenCV does not include and the example programs, and the Gaussian adaptive threshold. It shows the results together in a grid, each panel with the threshold it used.
 
 ### Build and run
 
@@ -28,12 +29,18 @@ cd vision_examples/bin
 ./10_01_threshold my_photo.jpg     # any image, converted to gray
 ```
 
-A single window opens, *Threshold Methods Comparison (global + adaptive)*, with a grid of 2 × 5 panels. The first row holds the original, BINARY, BINARY_INV, OTSU and TRIANGLE. The second, TRUNC, TOZERO, TOZERO_INV, the adaptive result and OTSU again, to compare it with the adaptive one. Any key closes it.
+A single window opens, *Threshold Methods Comparison (global + adaptive)*, with a grid of 2 × 5 panels. The first row holds the original, BINARY, BINARY_INV, OTSU and TRIANGLE. The second, TRUNC, TOZERO, TOZERO_INV, RIDLER, right below OTSU to compare them, and the adaptive result. Any key closes it.
 
 ### What to look at
 
-The program writes nothing to the console: everything is in the grid. The label of each panel carries the threshold used, `T=127` in the five fixed ones and the computed one in the two automatic ones. With `coins.png` they are `OTSU (T=171)` and `TRIANGLE (T=218)`.
+```
+Ridler-Calvard, from the mean: 208.79 -> 175.92 -> 171.82 -> 171.57 -> 171.57
+Otsu: 171, Ridler-Calvard: 171.57, pixels that change: 0
+```
 
+The label of each panel carries the threshold used, `T=127` in the five fixed ones and the computed one in the automatic ones. With `coins.png` they are `OTSU (T=171)`, `RIDLER (T=171)` and `TRIANGLE (T=218)`.
+
+- **Ridler-Calvard and Otsu get to the same place by different routes.** Otsu tries the 256 thresholds and keeps the one that best separates the two classes. Ridler-Calvard starts from the mean of the image and jumps to the midpoint between the means of the two classes until it stops moving: here four steps are enough. The threshold is 171.57 and not 171, but the levels are integers, so no pixel changes sides.
 - **Otsu and the triangle method choose very different thresholds.** Otsu looks for the threshold that best separates two modes, the coins and the background. The triangle method is meant for a histogram with a single mode and a tail, and here it cuts much higher, closer to the peak of the bright background.
 - **With BINARY the coins come out black.** They are the dark part of the image, so they fall below the threshold. To get them in white, as the object, you need BINARY_INV, which is what [10_02](#10_02) uses.
 - **TRUNC, TOZERO and TOZERO_INV do not binarize**: they keep the original level on one side of the threshold and only change the other side.
@@ -73,6 +80,8 @@ void cv::adaptiveThreshold(cv::InputArray src, cv::OutputArray dst,
 - `blockSize`: side of the neighborhood, odd and greater than 1. Here, 11. It must be larger than the objects to separate, or the object becomes its own background.
 - `C`: constant subtracted from the local threshold. Here, 2. It sets how much a pixel has to stand out from its surroundings to count as object.
 
+The threshold of Ridler and Calvard is computed by `ridlerCalvard` on the histogram (`cv::calcHist`), and not on the pixels: each iteration is 256 sums, whatever the size of the image. In each one, the levels up to T form one class and those above it, the other, and the new T is the midpoint between their two means. It stops when T changes by less than 0.05.
+
 The thresholds are always applied to the full-size image. Each result is then reduced only once, with `cv::INTER_AREA`, so that the grid is no wider than 1600 pixels, and the label is written on the reduced panel: written before, it would shrink with it and be unreadable. The panels are joined with `cv::hconcat` (in a row) and `cv::vconcat` (one row on top of another).
 
 ### Things to try
@@ -80,7 +89,7 @@ The thresholds are always applied to the full-size image. Each result is then re
 1. Give `cv::adaptiveThreshold` a `blockSize` larger than a coin (for example, 301) and raise `C` to 10. Are the coins filled now? What happens to the dots in the background?
 2. Replace `cv::ADAPTIVE_THRESH_GAUSSIAN_C` with `cv::ADAPTIVE_THRESH_MEAN_C`. Can you see any difference?
 3. Make a version of `coins.png` with uneven lighting (multiply it by a left-to-right ramp) and run the example on it. Does any global threshold keep all the coins? And the adaptive one?
-4. Run it on `../../data/building_facade.png`, whose histogram has no two clear modes. Which threshold does Otsu choose, and what does it separate?
+4. Run it on `../../data/building_facade.png`, whose histogram has no two clear modes. Which thresholds do Otsu and Ridler-Calvard choose, what do they separate, and do they still agree?
 
 <a id="10_02"></a>
 ## 10_02 · Connected components
@@ -174,19 +183,94 @@ The loop goes through the labels from 1, prints the statistics of each one and s
 4. Use `cv::THRESH_BINARY` instead of `cv::THRESH_BINARY_INV`. Which component becomes the largest?
 
 <a id="10_03"></a>
-## 10_03 · Color segmentation
+## 10_03 · Split and merge
 
-Code: [`10_03_color_segmentation`](../../10_region_segmentation/10_03_color_segmentation/main.cpp)
+Code: [`10_03_split_and_merge`](../../10_region_segmentation/10_03_split_and_merge/main.cpp)
+
+Segments a crop of `coins.png` in two steps. First it splits: a block whose pixels are not all close to its mean is cut into four, and so on down to a minimum size. Then it merges the neighboring regions that look alike, with two different criteria to compare what each one does. OpenCV does not include this method, so the example programs all of it.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 10_03_split_and_merge   # or: make, in the example folder
+cd vision_examples/bin
+./10_03_split_and_merge                       # coins.png
+./10_03_split_and_merge --split=40 --merge=15 # looser thresholds
+./10_03_split_and_merge my_photo.jpg --min=8  # any image, with leaves of 8 × 8 at least
+```
+
+Options: `--split`, the largest distance from a pixel to the mean of its block (20); `--merge`, the largest difference between the means of two regions that are joined (8); and `--min`, the side of the smallest block, a power of two (4). The example takes the largest central square whose side is a power of two, up to 1024.
+
+Four windows open: the crop (*1. Crop*), the leaves of the tree (*2. Split: leaves of the quadtree*) and the borders left by each criterion (*3. Merge with the same predicate* and *4. Merge by difference of means*). Any key closes them.
+
+### What to look at
+
+```
+=== Split and merge ===
+Crop of 1024x1024 pixels at (212, 31)
+
+Split (threshold 20.0): 15985 leaves
+     4 x 4     14056 blocks, 21.4 % of the crop
+     8 x 8      1426 blocks,  8.7 % of the crop
+    16 x 16      325 blocks,  7.9 % of the crop
+    32 x 32      118 blocks, 11.5 % of the crop
+    64 x 64       41 blocks, 16.0 % of the crop
+   128 x 128      18 blocks, 28.1 % of the crop
+   256 x 256       1 blocks,  6.2 % of the crop
+
+Merge: 33657 pairs of neighboring leaves
+  same predicate:             10146 regions in 4 passes, the largest one with 347344 pixels (33.1 %)
+  difference of means:        4865 regions in 8 passes, the largest one with 745776 pixels (71.1 %)
+```
+
+- **The tree spends its leaves where there is detail.** 88 % of the leaves are 4 × 4 and cover a fifth of the crop, almost all of them on the coins and their edges. The background is solved with a few dozen large blocks.
+- **Splitting alone cuts the background into squares**, because a block can only be cut in half. Fixing that is the job of the merge, which joins neighbors even if they hang from different branches of the tree.
+- **With the same predicate, the background is left in several pieces** (window 3). Each merge widens the range of levels of the region, and there comes a point where a large region admits nobody else.
+- **With the difference of means, the background is a single region** (window 4), 71 % of the crop. In exchange, the criterion chains: every step is small, but the two ends of a region can be very different.
+- **Neither of them gives one region per coin.** The relief has too much contrast for a predicate based on gray level: thousands of small regions are left inside the coins.
+
+### How it works
+
+- **`Region`** keeps what the criteria need to know about a region: the number of pixels, their sum, the minimum and the maximum. The mean and the largest distance from a pixel to it come from there, and the union of two regions is obtained without looking at the pixels again.
+- **`split`** uses a stack instead of recursion. The four quadrants of every block that is not homogeneous go in (top left, top right, bottom left and bottom right), and the last one in is always the next one out. The leaves are numbered in the order they come out.
+- **`neighbors`** walks the label image and writes down the pairs of leaves that touch, with no repetitions and sorted.
+- **`mergeRegions`** goes through the list of pairs again and again until a pass joins nothing. The unions are kept in the *union-find* structure of two-pass labeling: each label points to another one of its region, and joining keeps the smaller one.
+
+The result of the merge **depends on the order** in which the pairs are seen, because every union changes the mean and the range of the region. That is why the example fixes the order of the stack, of the numbering and of the pairs: another order would give a similar number of regions, but not the same one.
+
+Two OpenCV functions measure each block:
+
+```cpp
+cv::Scalar cv::sum(cv::InputArray src);
+void cv::minMaxLoc(cv::InputArray src, double * minVal, double * maxVal = 0,
+                   cv::Point * minLoc = 0, cv::Point * maxLoc = 0,
+                   cv::InputArray mask = cv::noArray());
+```
+
+- `src`: the block, a region of interest (`image(block)`), which does not copy the pixels.
+- `minVal`, `maxVal`: the lowest and the highest level. The positions and the mask are not needed here.
+
+### Things to try
+
+1. Pass `--split=40` and then `--split=10`. How do the number of leaves and their sizes change?
+2. Raise `--merge` from 8 to 30 little by little. When do the coins start to join the background?
+3. Pass `--min=1`. Is it worth going down to the pixel? Look at how many new leaves appear and how many regions are left after merging.
+4. Go through the pairs in reverse order (`pairs.rbegin()`). How many regions come out with each criterion, and which of the two depends more on the order?
+
+<a id="10_04"></a>
+## 10_04 · Color segmentation
+
+Code: [`10_04_color_segmentation`](../../10_region_segmentation/10_04_color_segmentation/main.cpp)
 
 Converts an image to HSV and selects with `cv::inRange` the pixels of four colors: orange, green and blue with one hue interval each, and red with two, because it sits on the seam of the hue. For each color it shows the mask and the image cut out by it, and prints how much of the image it covers. The ranges are those of the figures of the chapter.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 10_03_color_segmentation   # or: make, in the example folder
+cmake --build vision_examples/build --target 10_04_color_segmentation   # or: make, in the example folder
 cd vision_examples/bin
-./10_03_color_segmentation                  # smarties.png
-./10_03_color_segmentation my_photo.jpg     # any color image
+./10_04_color_segmentation                  # smarties.png
+./10_04_color_segmentation my_photo.jpg     # any color image
 ```
 
 Nine windows open: the original and, for each color, the mask (*Mask Orange*, *Mask Green*, *Mask Blue*, *Mask Red (two ranges OR-ed)*) and the segmented image (*Segmented Orange*, etc.). Any key closes them.

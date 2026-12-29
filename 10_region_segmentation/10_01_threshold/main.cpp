@@ -18,6 +18,9 @@
  *              intra-class variance (assumes bimodal histogram)
  *            - THRESH_TRIANGLE: Uses triangle algorithm (good for
  *              unimodal histograms with a tail)
+ *            - Ridler-Calvard: not in OpenCV, so it is programmed here. It
+ *              alternates between splitting the pixels with a threshold and
+ *              moving that threshold to the midpoint of the two means
  *
  *          Note: THRESH_OTSU and THRESH_TRIANGLE are flags that can be
  *          combined with THRESH_BINARY or THRESH_BINARY_INV using OR (|).
@@ -30,6 +33,7 @@
  *              when illumination is not uniform across the image.
  */
 
+#include <cmath>
 #include <cstdlib>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
@@ -63,6 +67,52 @@ cv::Mat makePanel(const cv::Mat & image, const std::string & text)
   cv::putText(panel, text, cv::Point(10, 25), cv::FONT_HERSHEY_SIMPLEX,
               0.6, cv::Scalar(0, 255, 0), 2);
   return panel;
+}
+
+/**
+ * @brief Threshold of Ridler and Calvard, also called isodata
+ *
+ * Starts from the mean of the image, splits the levels into two classes with
+ * it, and takes as the next threshold the midpoint between the means of the two
+ * classes, until it stops moving. It works on the histogram and not on the
+ * pixels, so each iteration costs 256 sums whatever the size of the image
+ *
+ * @param gray Source grayscale image
+ * @param epsilon The iteration stops when the threshold moves less than this
+ * @return Every threshold visited, from the mean of the image to the final one
+ */
+std::vector<double> ridlerCalvard(const cv::Mat & gray, double epsilon)
+{
+  cv::Mat histogram;
+  const int channels[] = {0};
+  const int bins[] = {256};
+  const float range[] = {0, 256};
+  const float * ranges[] = {range};
+  cv::calcHist(&gray, 1, channels, cv::Mat(), histogram, 1, bins, ranges);
+
+  std::vector<double> thresholds{cv::mean(gray)[0]};
+  const int MAX_ITERATIONS = 100;
+  for (int i = 0; i < MAX_ITERATIONS; ++i) {
+    // Pixels and sum of levels of each class: 0 up to the threshold, 1 above it
+    double pixels[2] = {0, 0};
+    double sum[2] = {0, 0};
+    for (int level = 0; level < 256; ++level) {
+      const double count = histogram.at<float>(level);
+      const int side = level > thresholds.back() ? 1 : 0;
+      pixels[side] += count;
+      sum[side] += count * level;
+    }
+    if (pixels[0] == 0 || pixels[1] == 0) {
+      break;  // a class is empty (a flat image): there is nothing to separate
+    }
+    const double next = 0.5 * (sum[0] / pixels[0] + sum[1] / pixels[1]);
+    const double step = std::abs(next - thresholds.back());
+    thresholds.push_back(next);
+    if (step < epsilon) {
+      break;
+    }
+  }
+  return thresholds;
 }
 }  // namespace
 
@@ -149,6 +199,26 @@ int main(int argc, char ** argv)
   // TRIANGLE: Best for unimodal histograms with tail
   cv::Mat triangle = applyThreshold(gray, 0, cv::THRESH_BINARY | cv::THRESH_TRIANGLE, "TRIANGLE");
 
+  // RIDLER: Ridler-Calvard, programmed in ridlerCalvard()
+  const std::vector<double> visited = ridlerCalvard(gray, 0.05);
+  cv::Mat ridler = applyThreshold(gray, visited.back(), cv::THRESH_BINARY, "RIDLER");
+
+  // Both methods look for the threshold that best separates two classes, so
+  // they are compared: value by value and on the binary image that comes out
+  cv::Mat otsu_binary, ridler_binary;
+  const double otsu_value =
+    cv::threshold(gray, otsu_binary, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU);
+  cv::threshold(gray, ridler_binary, visited.back(), 255, cv::THRESH_BINARY);
+  const int different = cv::countNonZero(otsu_binary != ridler_binary);
+
+  std::cout << cv::format("Ridler-Calvard, from the mean: %.2f", visited.front());
+  for (size_t i = 1; i < visited.size(); ++i) {
+    std::cout << cv::format(" -> %.2f", visited[i]);
+  }
+  std::cout << std::endl;
+  std::cout << cv::format("Otsu: %.0f, Ridler-Calvard: %.2f, pixels that change: %d",
+                          otsu_value, visited.back(), different) << std::endl;
+
   // ADAPTIVE: local threshold, one value per pixel
   //
   // cv::adaptiveThreshold(src, dst, maxValue, adaptiveMethod, thresholdType,
@@ -177,10 +247,11 @@ int main(int argc, char ** argv)
   // hconcat: horizontal concatenation (places images side by side in a row)
   // vconcat: vertical concatenation (stacks rows on top of each other)
   // Row 1: Original | Binary  | Binary_Inv | Otsu     | Triangle
-  // Row 2: Trunc    | ToZero  | ToZero_Inv | Adaptive | (Otsu again for reference)
+  // Row 2: Trunc    | ToZero  | ToZero_Inv | Ridler   | Adaptive
+  // Ridler goes right below Otsu, to compare them at a glance
   cv::Mat row1, row2, comparison;
   cv::hconcat(std::vector<cv::Mat>{original, binary, binary_inv, otsu, triangle}, row1);
-  cv::hconcat(std::vector<cv::Mat>{trunc, to_zero, to_zero_inv, adaptive, otsu}, row2);
+  cv::hconcat(std::vector<cv::Mat>{trunc, to_zero, to_zero_inv, ridler, adaptive}, row2);
   cv::vconcat(row1, row2, comparison);
 
   // Display results

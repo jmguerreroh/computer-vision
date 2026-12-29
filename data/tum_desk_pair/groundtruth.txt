@@ -1,0 +1,4 @@
+# The two poses of freiburg1_desk closest to the color images
+# timestamp tx ty tz qx qy qz qw
+1305031466.7993 1.3051 -0.3225 1.4331 0.8250 0.2982 -0.1565 -0.4539
+1305031467.2992 1.5474 -0.2467 1.4381 0.7802 0.3881 -0.2147 -0.4411

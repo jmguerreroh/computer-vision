@@ -11,7 +11,7 @@
 
 <p align="center">
   The code of the book <em>Computer Vision for Robotics</em> (<em>Visión Artificial para Robótica</em>), by José Miguel Guerrero:<br>
-  92 examples in C++ with OpenCV, PCL and ROS 2, and a guide for each chapter.
+  96 examples with OpenCV, PCL and ROS 2, all in C++ except one in Python, and a guide for each chapter.
 </p>
 
 <p align="center">
@@ -62,18 +62,17 @@ cmake -B vision_examples/build && cmake --build vision_examples/build
 cd vision_examples/bin && ./03_01_read_image
 ```
 
-The **[installation guide](guides/en/installation.md)** ([en español](guides/es/installation.md)) explains each step, how to build OpenCV and PCL from source, the most common problems, and
-the optional models of chapter 18.
+The **[installation guide](guides/en/installation.md)** ([en español](guides/es/installation.md)) explains each step, how to build the libraries from source, the most common problems, and the optional models of chapter 18.
 
 ## Requirements
 
 | | Ubuntu 24.04 | Ubuntu 26.04 | Needed for |
 |---|---|---|---|
 | OpenCV | 4.6.0 | 4.10.0 | everything |
-| PCL | 1.14.0 | 1.15.1 | nine examples of chapter 15 (optional) |
+| PCL | 1.14.0 | 1.15.1 | eight examples of chapter 15 (optional) |
 | ROS 2 | Jazzy | Lyrical | chapter 19 (optional) |
 
-These are the versions tested, with a C++17 compiler. The book and the guides give the results of Ubuntu 24.04. Only `18_02_yolo_ultralytics` needs a newer OpenCV than the one there: 4.9 or later.
+These are the versions tested, with a C++17 compiler. The book and the guides give the results of Ubuntu 24.04. Only `18_03_yolo_ultralytics` needs a newer OpenCV than the one there: 4.9 or later.
 
 ## Contents
 
@@ -83,21 +82,21 @@ One folder per chapter of the book, and one folder per example inside it. Chapte
 |---|---|---|---|
 | 2 | [Image formation](https://jmguerreroh.github.io/computer-vision/02_image_formation/) | thin lens and depth of field | [1](02_image_formation/) |
 | 3 | [The digital image and color](https://jmguerreroh.github.io/computer-vision/03_digital_image_and_color/) | reading images, color spaces, regions of interest, pixel access, video | [5](03_digital_image_and_color/) |
-| 4 | [Pixel operations and spatial filtering](https://jmguerreroh.github.io/computer-vision/04_pixel_and_filtering/) | point and bitwise operations, convolution, gamma, smoothing | [5](04_pixel_and_filtering/) |
+| 4 | [Pixel operations and spatial filtering](https://jmguerreroh.github.io/computer-vision/04_pixel_and_filtering/) | point and bitwise operations, convolution, gamma, smoothing, repairing the defects of a sensor | [6](04_pixel_and_filtering/) |
 | 5 | [The histogram](https://jmguerreroh.github.io/computer-vision/05_histogram/) | equalization, comparison, matching | [3](05_histogram/) |
 | 6 | [Frequency-domain transforms](https://jmguerreroh.github.io/computer-vision/06_frequency/) | DFT and frequency filtering, DCT, wavelets, Gabor filters, homomorphic filter | [5](06_frequency/) |
 | 7 | [Geometric transforms and registration](https://jmguerreroh.github.io/computer-vision/07_geometric_and_registration/) | interpolation, affine transforms, perspective correction | [3](07_geometric_and_registration/) |
-| 8 | [Edge detection](https://jmguerreroh.github.io/computer-vision/08_edge_detection/) | Sobel, Canny, Laplacian, contours, chain code | [5](08_edge_detection/) |
+| 8 | [Edge detection](https://jmguerreroh.github.io/computer-vision/08_edge_detection/) | Sobel, Canny, Laplacian and zero crossings, points and lines, contours, chain code | [5](08_edge_detection/) |
 | 9 | [Model fitting](https://jmguerreroh.github.io/computer-vision/09_model_fitting/) | Hough lines and circles, RANSAC, active contours | [4](09_model_fitting/) |
-| 10 | [Region segmentation](https://jmguerreroh.github.io/computer-vision/10_region_segmentation/) | thresholds, connected components, color | [3](10_region_segmentation/) |
+| 10 | [Region segmentation](https://jmguerreroh.github.io/computer-vision/10_region_segmentation/) | thresholds, connected components, split and merge, color | [4](10_region_segmentation/) |
 | 11 | [Morphological operations](https://jmguerreroh.github.io/computer-vision/11_morphological_operations/) | erode/dilate, gradient, hit-or-miss, skeletonization, flood fill, opening/closing, top-hat illumination, distance + watershed | [8](11_morphological_operations/) |
 | 12 | [Region descriptors](https://jmguerreroh.github.io/computer-vision/12_region_descriptors/) | convex hull, shape properties, texture (GLCM and LBP), region moments, Hu moments | [5](12_region_descriptors/) |
 | 13 | [Keypoints](https://jmguerreroh.github.io/computer-vision/13_keypoints/) | Harris, Shi-Tomasi, SIFT, ORB, RANSAC matching | [5](13_keypoints/) |
 | 14 | [Camera geometry and calibration](https://jmguerreroh.github.io/computer-vision/14_camera_calibration/) | chessboard calibration, pose estimation (PnP), stereo calibration + rectification | [3](14_camera_calibration/) |
-| 15 | [3D vision and point clouds](https://jmguerreroh.github.io/computer-vision/15_3d_and_point_clouds/) | epipolar geometry, disparity, disparity to point cloud, RGB-D visual odometry (TUM), OpenCV ICP, PCL I/O, visualizers, PCL ICP, RANSAC model fitting, registration, plane + clustering, correspondence | [14](15_3d_and_point_clouds/) |
-| 16 | [Optical flow and tracking](https://jmguerreroh.github.io/computer-vision/16_optical_flow_and_tracking/) | frame difference, Lucas-Kanade, Farneback dense flow, background subtraction, Kalman tracking, object tracking, EKF sensor fusion | [7](16_optical_flow_and_tracking/) |
+| 15 | [3D vision and point clouds](https://jmguerreroh.github.io/computer-vision/15_3d_and_point_clouds/) | epipolar geometry, disparity, disparity to point cloud, two-view reconstruction, RGB-D visual odometry (TUM), OpenCV ICP, PCL I/O, visualizers, PCL ICP, RANSAC model fitting, registration, plane + clustering, correspondence | [14](15_3d_and_point_clouds/) |
+| 16 | [Optical flow and tracking](https://jmguerreroh.github.io/computer-vision/16_optical_flow_and_tracking/) | frame difference, Lucas-Kanade, Farnebäck and Horn-Schunck dense flow, background subtraction, Kalman tracking, object tracking, EKF sensor fusion | [7](16_optical_flow_and_tracking/) |
 | 17 | [Classical machine learning](https://jmguerreroh.github.io/computer-vision/17_classical_ml/) | k-NN, SVM, classifier comparison, k-means, self-organizing map | [6](17_classical_ml/) |
-| 18 | [Deep learning](https://jmguerreroh.github.io/computer-vision/18_deep_learning/) | YOLOv4, YOLO11, semantic segmentation, monocular depth | [4](18_deep_learning/) |
+| 18 | [Deep learning](https://jmguerreroh.github.io/computer-vision/18_deep_learning/) | training a small CNN, YOLOv4, YOLO11, semantic segmentation, segmentation from a click (MobileSAM), monocular depth | [6](18_deep_learning/) |
 | 19 | [Vision in ROS 2](https://jmguerreroh.github.io/computer-vision/19_vision_ros2/) | images, transports, synchronization, point clouds, SLAM | [6](19_vision_ros2/) |
 
 Every example runs on its own, in any order, and has a section in the guide of its chapter: how to run it, the output to expect, how it works and what to try next. The guides are in [English](guides/en/README.md) and [Spanish](guides/es/README.md), like the [notation of the book](guides/en/notation.md).
@@ -112,6 +111,8 @@ cd vision_examples/bin
 ```
 
 To build only one, use its own folder: `make` for the OpenCV examples, `cmake` for the PCL ones ([details](guides/en/installation.md#build)).
+
+`18_05` is written in Python and needs no build: run `python3 main.py` in its folder.
 
 ## ROS 2
 
@@ -151,7 +152,7 @@ If you use these examples, please cite the book. The *Cite this repository* butt
 
 Made by [José Miguel Guerrero], Associate Professor at [Universidad Rey Juan Carlos].
 
-The code is under the [MIT license](LICENSE). The files in `data/` keep the license of their source, listed in [data/README.md](data/README.md), and so do the models of chapter 18: AGPL-3.0 for the Ultralytics YOLO11 of `18_02`.
+The code is under the [MIT license](LICENSE). The files in `data/` keep the license of their source, listed in [data/README.md](data/README.md), and so do the models of chapter 18: AGPL-3.0 for the Ultralytics YOLO11 of `18_03` and for the `ultralytics` package, which also runs `18_05`.
 
 [Universidad Rey Juan Carlos]: https://www.urjc.es/
 [José Miguel Guerrero]: https://sites.google.com/view/jmguerrero

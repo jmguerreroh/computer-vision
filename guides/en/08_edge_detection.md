@@ -8,7 +8,7 @@ Guide to the examples of chapter 8 of the book. Each section covers one example 
 |---------|--------------|--------------|
 | [08_01](#08_01) | Computes the Sobel gradient by hand with `cv::filter2D` and with `cv::Sobel`, and checks that they match | *Sobel operator* |
 | [08_02](#08_02) | Applies Canny to the gray image with and without a previous Gaussian smoothing | *Canny detector* |
-| [08_03](#08_03) | Computes the Laplacian by hand, with 4 and 8 neighbors, and with `cv::Laplacian` | *Laplacian operator* |
+| [08_03](#08_03) | Computes the Laplacian by hand and with `cv::Laplacian`, takes the edges from its zero crossings and detects points and lines with masks | *Laplacian operator* and *Point and line detection* |
 | [08_04](#08_04) | Extracts with `cv::findContours` the contours of a Canny map and counts how many come out | *Chain codes* |
 | [08_05](#08_05) | Builds the Freeman code of each contour of a binary image and its first difference | *Chain codes* |
 
@@ -128,29 +128,60 @@ Without that step, noise produces spurious edges that hysteresis can no longer t
 <a id="08_03"></a>
 ## 08_03 · Laplacian operator
 
-Code: [`08_03_laplacian_edges`](../../08_edge_detection/08_03_laplacian_edges/main.cpp)
+Code: [`08_03_laplacian_edges`](../../08_edge_detection/08_03_laplacian_edges/main.cpp) and [`points_lines.cpp`](../../08_edge_detection/08_03_laplacian_edges/points_lines.cpp)
 
-Repeats the scheme of [08_01](#08_01) with the second-order operator: it applies by hand the 4-neighbor and the 8-neighbor Laplacian masks with `cv::filter2D`, and then calls `cv::Laplacian`. It shows the absolute value of each result.
+Repeats the scheme of [08_01](#08_01) with the second-order operator: it applies by hand the 4-neighbor and the 8-neighbor Laplacian masks with `cv::filter2D`, and then calls `cv::Laplacian`. It shows the absolute value of each result and, from the signed response, the map of edges its zero crossings give. The folder holds another program, `points_lines.cpp`, which detects isolated points and lines in four orientations with 3 × 3 masks.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 08_03_laplacian_edges   # or: make, in the example folder
+cmake --build vision_examples/build --target 08_03_laplacian_edges 08_03_laplacian_edges_points_lines   # or: make, in the example folder
 cd vision_examples/bin
 ./08_03_laplacian_edges                  # building_facade.png
 ./08_03_laplacian_edges my_photo.jpg     # any color image
+./08_03_laplacian_edges_points_lines     # points and lines, on a synthetic scene
 ```
 
-Five windows open: the color original, the gray image, *Manual: Laplacian 4-connected*, *Manual: Laplacian 8-connected* and *OpenCV: Laplacian (ksize=1)*. Any key closes them.
+`08_03_laplacian_edges` opens seven windows: the color original, the gray image, *Manual: Laplacian 4-connected*, *Manual: Laplacian 8-connected*, *OpenCV: Laplacian (ksize=1)* and the two maps of edges, *Zero crossings* and *Zero crossings after smoothing (sigma = 1, 5x5)*. Any key closes them.
+
+`08_03_laplacian_edges_points_lines` opens one, *Points and lines*, with the scene and the pixels each of the five masks marks. The yellow circles only show where the points are, since each one is a single pixel. Its thresholds are changed with `--point` (1000) and `--line` (800).
 
 ### What to look at
 
-The program writes nothing to the console.
+Output of `./08_03_laplacian_edges`:
+
+```
+Zero crossings, sigma = 0, window 3x3: t = 91.0, 2.48 % of the pixels
+Zero crossings, sigma = 1, window 3x3: t = 23.2, 0.40 % of the pixels
+Zero crossings, sigma = 1, window 5x5: t = 23.2, 3.56 % of the pixels
+```
+
+Output of `./08_03_laplacian_edges_points_lines`:
+
+```
+Absolute response of each mask (rows) on each structure (columns)
+                   point  horizontal    vertical  45 degrees 135 degrees
+point               1120         840         840         840         840
+horizontal           280         840           0           0           0
+vertical             280           0         840           0           0
+45 degrees           280           0           0         840           0
+135 degrees          280           0           0           0         840
+Mask point,       threshold 1000: 4 pixels
+Mask horizontal,  threshold  800: 156 pixels
+Mask vertical,    threshold  800: 156 pixels
+Mask 45 degrees,  threshold  800: 98 pixels
+Mask 135 degrees, threshold  800: 98 pixels
+Mask point,       threshold  800: 520 pixels
+```
 
 - **The manual 4-neighbor mask and `cv::Laplacian` match.** The example uses the mask with a positive center (+4) and OpenCV the one with a negative center (−4) of the book, so the signed results are opposite. After the absolute value, the two windows are identical.
 - **The Laplacian marks both sides of each edge.** A step gives a positive lobe and a negative one, and with the absolute value both look white, with the zero crossing, which is where the edge lies, dark between them.
 - **The 8-neighbor version responds more**, because it also adds the diagonals: edges and the noise of flat areas come out brighter. Its mean response is more than twice that of the 4-neighbor one.
-- **Noise shows more than with Sobel.** The example does not smooth before differentiating, and the second derivative amplifies high frequencies more than the first.
+- **Noise shows more than with Sobel.** The first five windows do not smooth before differentiating, and the second derivative amplifies high frequencies more than the first.
+- **The zero crossings turn the response into edges.** A pixel is marked if it is below −t and some neighbor is above +t, or the other way around. Asking for contrast on both sides discards the crossings of the noise, which swings around zero without going far from it.
+- **After smoothing, the window has to grow.** With σ = 1 the two lobes move apart, and a 3 × 3 window no longer reaches from one to the other: it is left with 0.40 % of the pixels. With 5 × 5 it marks 3.56 %, and the outlines are more continuous than without smoothing.
+- **Each line mask responds only to its orientation**: 840 on its own and 0 on the other three. It also responds on an isolated point, but with a third of that.
+- **The point mask is not selective.** It gives 1120 on a point and 840 on a line, because it is the 8-neighbor Laplacian. What isolates the points is the threshold: with 1000 the four of them are left, and with 800 whole lines get in and there are 520 pixels.
 
 ### How it works
 
@@ -175,11 +206,26 @@ The two manual masks are:
 
 The sign is a convention: with a positive center you compute −∇²f, and the zero crossing falls in the same place. It pays to smooth first, because the second derivative amplifies noise more than the first. That combination is the LoG of the book.
 
+The zero crossings are looked for on the signed Laplacian, in `CV_32F`. `zeroCrossings` first discards the pixels whose absolute value does not exceed t. For the ones left, it takes with `cv::minMaxLoc` the minimum and the maximum of their neighborhood:
+
+```cpp
+cv::minMaxLoc(laplacian(around), &lowest, &highest);
+if (value < 0 ? highest > threshold : lowest < -threshold) {
+  edges.at<uchar>(y, x) = 255;
+}
+```
+
+- `around`: the 3 × 3 or 5 × 5 window centered on the pixel, without the part that falls outside the image.
+- `lowest`, `highest`: if the pixel is negative, a neighbor above +t is needed, and looking at the maximum is enough. If it is positive, the minimum.
+- `threshold` is t, the 95th percentile of the absolute value of the response. A fixed threshold would not allow a comparison, because smoothing shrinks the response: t drops from 91 to 23.
+
+In `points_lines.cpp`, each line mask has twos along its orientation and −1 elsewhere, and the point mask, an 8 surrounded by −1. They all add up to zero, and that is why they do not respond on flat areas. They are applied with `cv::filter2D` and a `CV_32F` output, so that nothing saturates.
+
 ### Things to try
 
 1. Smooth with `cv::GaussianBlur` (σ = 1 and σ = 2) before `cv::Laplacian`. What happens to the noise of flat areas, and to the width of the edges?
 2. Display the signed result instead of the absolute value (`convertScaleAbs(lap, out, 0.5, 128)`). On which side of each edge is the positive lobe?
-3. Mark the zero crossings: pixels with a neighbor of opposite sign and a difference larger than a threshold. How does the map change with that threshold?
+3. Change the percentile of the zero crossings from 95 to 90 and to 99. Which edges of the facade disappear first? Then try `./08_03_laplacian_edges_points_lines --line=200`: what else does each mask mark?
 4. Try `ksize = 3` and `ksize = 5`. Does the result look like smoothing first?
 
 <a id="08_04"></a>

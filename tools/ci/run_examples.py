@@ -13,10 +13,11 @@ Steps, in order (select some with --steps):
               CMakeLists.txt, into a binary named after its folder
   help        every binary answers -h and --help with exit code 0
   run         every example with its default input, under the autopilot
-              (tools/ci/autopilot.cpp), from vision_examples/bin/ and from its
-              own folder, the two places the README says it works from
+              (tools/ci/autopilot.cpp, or autopilot.py for the one written in
+              Python), from vision_examples/bin/ and from its own folder, the
+              two places the README says it works from
   clean       what the build and the runs wrote is ignored by .gitignore, and
-              no versioned file changed (15_06 must rewrite random_points.pcd byte
+              no versioned file changed (15_07 must rewrite random_points.pcd byte
               for byte)
 
 It runs inside the image of tools/ci/Dockerfile, which provides the
@@ -44,6 +45,7 @@ import time
 
 AUTOPILOT = '/opt/autopilot/libautopilot.so'
 AUTOPILOT_PCL = '/opt/autopilot/libautopilot_pcl.so'
+AUTOPILOT_PY = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'autopilot.py')
 ROS2_CHAPTER = '19_vision_ros2'
 STEPS = ['build', 'check', 'standalone', 'help', 'run', 'clean']
 
@@ -74,6 +76,12 @@ CAPTURE_SCRIPTS = {
     '17_03_classifier_comparison': POINTS,
 }
 
+# With --capture, the examples whose cloud goes to a file and not to a window
+CLOUD_FILES = {
+    '15_03_stereo_to_pointcloud': 'cloud.ply',
+    '15_04_two_view_reconstruction': 'two_view_cloud.ply',
+}
+
 # Runs that need another example to have run first: they go in a second pass.
 # 15_03 with the calibration 14_03 writes, on a pair of the same rig.
 LINKED_RUNS = [
@@ -86,10 +94,11 @@ LINKED_RUNS = [
 # Model files the build must leave in data/models/ (README, "Deep learning
 # models"). Their absence fails the build step when --require-models is given.
 MODELS = {
-    '18_01_yolov4_darknet': ['yolov4/yolov4-tiny.weights', 'yolov4/yolov4-tiny.cfg'],
-    '18_02_yolo_ultralytics': ['yolo11/yolo11n.onnx'],
-    '18_03_semantic_segmentation': ['deeplabv3/deeplabv3_mobilenetv3.onnx'],
-    '18_04_monocular_depth': ['midas/model-small.onnx'],
+    '18_02_yolov4_darknet': ['yolov4/yolov4-tiny.weights', 'yolov4/yolov4-tiny.cfg'],
+    '18_03_yolo_ultralytics': ['yolo11/yolo11n.onnx'],
+    '18_04_semantic_segmentation': ['deeplabv3/deeplabv3_mobilenetv3.onnx'],
+    '18_05_promptable_segmentation': ['mobile_sam/mobile_sam.pt'],
+    '18_06_monocular_depth': ['midas/model-small.onnx'],
 }
 
 
@@ -171,10 +180,19 @@ def examples(root):
     return out
 
 
+def is_python(folder):
+    """An example is written in Python when it has a main.py and no main.cpp."""
+    return (os.path.isfile(os.path.join(folder, 'main.py')) and
+            not os.path.isfile(os.path.join(folder, 'main.cpp')))
+
+
 def expected_binaries(root):
-    """Binaries of the top-level build: main.cpp -> <dir>, other.cpp -> <dir>_<stem>."""
+    """Binaries of the top-level build: main.cpp -> <dir>, other.cpp -> <dir>_<stem>.
+    An example in Python has no binary: the build leaves a link to its main.py."""
     out = {}
     for chap, ex in examples(root):
+        if is_python(os.path.join(root, chap, ex)):
+            out[ex] = (chap, ex)
         for src in sorted(glob.glob(os.path.join(root, chap, ex, '*.cpp'))):
             stem = os.path.splitext(os.path.basename(src))[0]
             out[ex if stem == 'main' else '%s_%s' % (ex, stem)] = (chap, ex)
@@ -278,6 +296,13 @@ def step_build(root, report, args):
 
 def build_one(root, chap, ex):
     d = os.path.join(root, chap, ex)
+    if is_python(d):
+        # Its two steps by hand: the model and the script. Here the script is only
+        # compiled, to catch syntax errors; the run step runs it
+        code, out, _ = run(['bash', 'download_model.sh'], cwd=d)
+        if code == 0:
+            code, out, _ = run([sys.executable, '-W', 'error', '-m', 'py_compile', 'main.py'], cwd=d)
+        return ('PASS', '') if code == 0 else ('FAIL', out)
     if os.path.isfile(os.path.join(d, 'Makefile')):
         code, out, _ = run(['make'], cwd=d)
         binary = os.path.join(d, ex)
@@ -339,9 +364,12 @@ DISPLAY_UNREACHABLE = re.compile(
 
 def run_example(root, binary, argv, cwd, args):
     path = os.path.join(root, 'vision_examples', 'bin', binary)
-    env = dict(os.environ,
-               LD_PRELOAD=AUTOPILOT_PCL if needs_pcl_autopilot(path) else AUTOPILOT,
-               OPENCV_SAMPLES_DATA_PATH=os.path.join(root, 'data') + '/')
+    env = dict(os.environ, OPENCV_SAMPLES_DATA_PATH=os.path.join(root, 'data') + '/')
+    command = [path]
+    if os.path.realpath(path).endswith('.py'):
+        command = [sys.executable, AUTOPILOT_PY, path]
+    else:
+        env['LD_PRELOAD'] = AUTOPILOT_PCL if needs_pcl_autopilot(path) else AUTOPILOT
     env.update(RUN_ENV.get(binary, {}))
     if args.capture:
         # One folder per run: 15_09 has seven, told apart by their option
@@ -352,13 +380,15 @@ def run_example(root, binary, argv, cwd, args):
         env['AUTOPILOT_CAPTURE_DIR'] = folder
         if binary in CAPTURE_SCRIPTS:
             env['AUTOPILOT_SCRIPT'] = CAPTURE_SCRIPTS[binary]
-    result = run([path] + argv, cwd=cwd, timeout=args.timeout, env=env)
+    result = run(command + argv, cwd=cwd, timeout=args.timeout, env=env)
     if args.capture:
         with open(os.path.join(folder, 'output.txt'), 'w') as f:
             f.write(result[1])
-    if args.capture and binary == '15_03_stereo_to_pointcloud':
-        # Its result is a file, not a window
-        shutil.copy(os.path.join(cwd, 'cloud.ply'), folder)
+    if args.capture and binary in CLOUD_FILES:
+        # Their result is a file, not a window
+        cloud = os.path.join(cwd, CLOUD_FILES[binary])
+        if os.path.exists(cloud):
+            shutil.copy(cloud, folder)
     return result
 
 
@@ -366,16 +396,19 @@ def verdict(binary, code, out, cv_version):
     """PASS, FAIL or SKIP for one run, knowing the exceptions the README lists."""
     if 'missing symbol' in out and '[autopilot]' in out:
         return 'FAIL', out
-    if binary == '18_02_yolo_ultralytics' and cv_version < (4, 9):
+    if binary == '18_03_yolo_ultralytics' and cv_version < (4, 9):
         # README: YOLO11 needs OpenCV >= 4.9; with an older one the example
         # must say so and exit, not crash.
         if code == 1 and '4.9' in out:
             return 'PASS', 'refused OpenCV %d.%d as documented' % cv_version
         return 'FAIL', 'expected the OpenCV >= 4.9 message and exit 1, got %s\n%s' % (describe(code), out)
-    if binary == '15_04_visual_odometry' and code == 1 and 'download_data.sh' in out:
+    if binary == '15_05_visual_odometry' and code == 1 and 'download_data.sh' in out:
         # README: its TUM sequence is downloaded by hand, never by the build;
         # without it the example must say how to get it and exit.
         return 'SKIP', 'TUM sequence not downloaded (download_data.sh)'
+    if binary == '18_05_promptable_segmentation' and code == 1 and 'pip install' in out:
+        # README: the Python package of ultralytics is installed by hand
+        return 'SKIP', 'ultralytics not installed'
     if code == 0:
         if '[runner] passed on retry' in out:
             return 'PASS', 'passed on retry: the display was unreachable the first time'

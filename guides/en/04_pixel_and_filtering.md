@@ -11,6 +11,7 @@ Guide to the examples of chapter 4 of the book. Each section covers one example 
 | [04_03](#04_03) | Combines two binary circles with AND, OR, XOR and NOT | *Logical transformations* |
 | [04_04](#04_04) | Applies gamma, the logarithmic curve and the negative with a look-up table and measures what it saves | *Non-linear intensity transformations* |
 | [04_05](#04_05) | Runs the four smoothing filters with growing masks and compares them on salt-and-pepper noise | *Smoothing* |
+| [04_06](#04_06) | Adds and corrects the three typical defects of a sensor: banding, lost lines, and dead or hot pixels | *Correction of radiometric defects* |
 
 <a id="04_01"></a>
 ## 04_01 · Pixel-to-pixel operations
@@ -341,6 +342,73 @@ The final comparison (`demoNoiseComparison`) sets to white or black, in turn, as
 2. In the bilateral, fix `sigmaSpace` and try `sigmaColor` = 50, 150 and 300. Does it look more and more like the Gaussian?
 3. Repeat the final comparison with Gaussian noise (`cv::randn`) instead of salt and pepper. Which of the two filters wins now?
 4. Pass an even size, 4 × 4, to `cv::blur` and compare it with 3 × 3 and 5 × 5. Can you see the half-pixel shift?
+
+<a id="04_06"></a>
+## 04_06 · Sensor defects
+
+Code: [`04_06_sensor_defects`](../../04_pixel_and_filtering/04_06_sensor_defects/main.cpp)
+
+Adds to an aerial image the three typical defects of a sensor (banding, lost lines, and dead or hot pixels) and corrects them one by one. Since the program itself adds the defects, the original image is known and the error that is left can be measured.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 04_06_sensor_defects   # or: make, in the example folder
+cd vision_examples/bin
+./04_06_sensor_defects                  # aerial_view.png
+./04_06_sensor_defects my_photo.jpg     # any image of 100 × 100 or more, read in color
+```
+
+Five windows open: the image with the three defects (*1. With the three defects*), the result of each correction (*2. Banding corrected*, *3. Lost lines rebuilt* and *4. Dead and hot pixels replaced*) and the healthy pixels each criterion marks (*Healthy pixels marked: one condition (left) and both (right)*). Any key closes them.
+
+### What to look at
+
+```
+=== Sensor defects ===
+Image: 1448x1086 pixels
+Banding: columns 579 to 714, 14.0 % of the band saturated by the gain
+Lost lines: 2 groups of 7 rows
+Dead and hot pixels: 3838
+
+Corrected: 197 columns (61 of them outside the band), 14 rows and 3429 pixels
+Healthy pixels marked as dead or hot:
+  far from the median:               189595 (12.1 % of the image)
+  far from the median and saturated: 102
+Mean error against the original: 1.60 levels outside the band, 7.41 inside
+```
+
+- **One condition is not enough to find the dead pixels.** Edges and fine details are also far from the median: with that criterion alone, 12.1 % of the image would be marked, all of it healthy. A dead or hot pixel is also at one end of the range in all three channels, and asking for both things leaves 102.
+- **What saturates does not come back.** The gain of 1.55 takes 14 % of the values of the band to 255. Dividing by the gain returns them all to the same level, not to the one each had, and that is why the error inside is more than four times the one outside.
+- **The banding correction also touches healthy columns**: 61, to the right of the band, where the content of the scene is brighter than its surroundings. To the method, a bright area and a column with more gain are the same thing. The threshold of 0.25 limits that damage, but does not remove it.
+- **Of the 3838 dead and hot pixels, 3429 are replaced, counting the 102 healthy ones.** The rest have a neighborhood that looks like them, such as a black block on a shadow, or lie under another defect.
+
+### How it works
+
+Each defect is looked for where it leaves a trace: banding, in the mean of the columns; lost lines, in the mean of the rows; and dead pixels, in their neighborhood.
+
+- **Banding (`correctBanding`).** The gain of each column is its mean divided by the median of the means around it. The radius of those surroundings is three times the width of the band: with a window narrower than the defect, the band itself would pass for the content of the scene and the gain would come out as 1. The column is divided by its gain only if it differs from 1 by more than 0.25.
+- **Lost lines (`correctLines`).** A row is lost if its mean differs by more than 25 levels from the median of its surroundings. It is rebuilt by interpolating between the healthy row above and the one below, and the closer one weighs more.
+- **Dead and hot pixels (`correctStuckPixels`).** The pixels replaced with the median of their neighborhood (the signature of `cv::medianBlur` is in [04_05](#04_05)) are those that differ from it by more than 40 levels in some channel and are saturated in all of them (≤ 2 or ≥ 253). The window is 9 × 9 because the blocks are 4 × 4: they have to be a minority inside it for the median to come from the healthy pixels.
+
+The gain is applied with the method that converts and scales at once:
+
+```cpp
+void cv::Mat::convertTo(cv::OutputArray m, int rtype,
+                        double alpha = 1, double beta = 0) const;
+```
+
+- `m`: the output. Here it is the same region of the image (`bad.colRange(...)`), so it is modified in place.
+- `rtype`: the output type. A negative value keeps the one of the input.
+- `alpha`, `beta`: computes `alpha · pixel + beta`, rounds and **saturates**: in 8 bits, whatever goes beyond 255 stays at 255. The same thing happens to the sensor.
+
+The order of the corrections matters. The lost lines are found by comparing means and the median mixes the values of a window, so both need the band to be corrected already.
+
+### Things to try
+
+1. Change the order: correct the dead pixels first and leave the banding for the end. How many are replaced, and what error is left inside the band?
+2. Lower `BAND_GAIN` to 1.2. Is the band corrected? What happens to the healthy columns if you also lower `GAIN_TOLERANCE` to 0.1 to find it?
+3. Change `STUCK_SIDE` to 1, the size of a real dead pixel, and `MEDIAN_SIZE` to 3. How many healthy pixels are marked now with both conditions?
+4. Raise `LINE_THICKNESS` up to 0.03. From what thickness does the interpolation show on the buildings?
 
 ---
 

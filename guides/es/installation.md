@@ -27,13 +27,13 @@ Si se abre una ventana con *La noche estrellada*, todo funciona: sigue con la [g
 |---|---|---|---|
 | Compilador de C++ | C++17 | C++17 | todo |
 | OpenCV | 4.6.0 | 4.10.0 | todo |
-| PCL | 1.14.0 | 1.15.1 | nueve ejemplos del capítulo 15 |
+| PCL | 1.14.0 | 1.15.1 | ocho ejemplos del capítulo 15 |
 | ROS 2 | Jazzy | Lyrical | el capítulo 19 |
 
 - **La referencia es Ubuntu 24.04**: el libro y las guías dan los resultados obtenidos ahí. Todos los ejemplos compilan también en 26.04.
-- **PCL es opcional.** Si no se encuentra PCL 1.10 o posterior, la compilación avisa y omite sus nueve ejemplos; los otros 74 compilan sin ella.
-- **`18_02` necesita OpenCV 4.9 o posterior**, así que con los paquetes de la distribución solo funciona en 26.04. Con una versión anterior lo dice y termina; `18_01` trata lo mismo con un modelo que carga en cualquiera.
-- **Algunos ejemplos usan `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_04`, `14_02`, `15_02`, `15_05` y `16_06`. El paquete de Ubuntu lo incluye; si compilas OpenCV por tu cuenta, hay que [añadirlo](#from-source).
+- **PCL es opcional.** Si no se encuentra PCL 1.10 o posterior, la compilación avisa y omite sus ocho ejemplos; los demás compilan sin ella.
+- **`18_03` necesita OpenCV 4.9 o posterior**, así que con los paquetes de la distribución solo funciona en 26.04. Con una versión anterior lo dice y termina; `18_02` trata lo mismo con un modelo que carga en cualquiera.
+- **Algunos ejemplos usan `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_04`, `14_02`, `15_02`, `15_06` y `16_06`. El paquete de Ubuntu lo incluye; si compilas OpenCV por tu cuenta, hay que [añadirlo](#from-source).
 
 <a id="packages"></a>
 ## Instalar las bibliotecas
@@ -96,6 +96,8 @@ cmake -B build && cmake --build build
 ./build/15_10_pcl_icp
 ```
 
+`18_05` está escrito en Python y no se compila: se ejecuta con `python3 main.py` en su carpeta.
+
 <a id="run"></a>
 ## Ejecutar
 
@@ -109,30 +111,33 @@ cd vision_examples/bin
 - **Lánzalos desde `vision_examples/bin/` o desde la carpeta del ejemplo.** Las entradas por defecto están escritas como `../../data/...`, una ruta que no existe desde la raíz del repositorio.
 - **Casi todos funcionan sin argumentos.** `15_09` es un menú y necesita una opción, por ejemplo `-s`. `03_05` abre la cámara; si no tienes, dale un fichero, como `../../data/pedestrians.avi`.
 - **Las imágenes son las del libro.** Se procesan a resolución completa y solo se reducen para enseñarlas. La excepción es `16_03`, que reduce los fotogramas a la mitad antes de calcular el flujo (`--scale=1.0` lo evita).
-- **Algunos ejemplos escriben ficheros** en la carpeta actual: `03_05` guarda siempre `output.avi`, y `15_03`, un `cloud.ply` de unos 40 MB. `15_12` escribe un `result_*.pcd` por pareja de nubes. En `14_01`, `14_03`, `15_03` y `17_02` el destino se elige con `--out`, y en `15_02`, con `--dst_path`.
+- **Algunos ejemplos escriben ficheros** en la carpeta actual: `03_05` guarda siempre `output.avi`, `15_03`, un `cloud.ply` de unos 40 MB, y `15_04`, un `two_view_cloud.ply` pequeño. `15_12` escribe un `result_*.pcd` por pareja de nubes. En `14_01`, `14_03`, `15_03`, `15_04` y `17_02` el destino se elige con `--out`, y en `15_02`, con `--dst_path`.
 
 <a id="models"></a>
-## Opcional: modelos del capítulo 18 y datos de `15_04`
+## Opcional: modelos del capítulo 18 y datos de `15_05`
 
 La compilación intenta conseguir por sí sola los modelos del capítulo 18. Si no puede, avisa y sigue, y el ejemplo dice qué le falta al ejecutarlo.
 
 | Ejemplo | Qué necesita | Cómo se consigue |
 |---|---|---|
-| `18_01` | YOLOv4-tiny, 24 MB | se descarga; hace falta `wget` o `curl` |
-| `18_04` | MiDaS v2.1 small, 66 MB | se descarga; hace falta `wget` o `curl` |
-| `18_02` | YOLO11 en ONNX | se exporta con Python |
-| `18_03` | DeepLabV3 en ONNX | se exporta con Python |
-| `15_04` | secuencia de TUM RGB-D, 350 MB | `bash download_data.sh` en su carpeta |
+| `18_02` | YOLOv4-tiny, 24 MB | se descarga; hace falta `wget` o `curl` |
+| `18_06` | MiDaS v2.1 small, 66 MB | se descarga; hace falta `wget` o `curl` |
+| `18_03` | YOLO11 en ONNX | se exporta con Python |
+| `18_04` | DeepLabV3 en ONNX | se exporta con Python |
+| `18_05` | MobileSAM, 40 MB, y el paquete `ultralytics` | se descarga; hace falta `wget` o `curl`, y el paquete se instala con `pip` |
+| `15_05` | secuencia de TUM RGB-D, 350 MB | `bash download_data.sh` en su carpeta |
 
-Para los dos que se exportan:
+`18_01` no está en la tabla porque su red viene en el repositorio, en `data/digits_cnn.onnx`. PyTorch solo hace falta para volver a entrenarla con `train.py`.
+
+Para los que usan Python:
 
 ```bash
 sudo apt install python3-pip
-pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim  # 18_02
-pip install --user --break-system-packages torch torchvision onnxscript           # 18_03
+pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim  # 18_03 y 18_05
+pip install --user --break-system-packages torch torchvision onnxscript           # 18_04 y el entrenamiento de 18_01
 ```
 
-Después, vuelve a compilar o ejecuta `bash download_model.sh` en la carpeta del ejemplo. Ultralytics y sus pesos de YOLO11 tienen licencia AGPL-3.0, no MIT: tenlo en cuenta antes de incluirlos en un producto.
+Después, vuelve a compilar o ejecuta `bash download_model.sh` en la carpeta del ejemplo. El paquete `ultralytics` y sus pesos de YOLO11 tienen licencia AGPL-3.0, no MIT: tenlo en cuenta antes de incluirlos en un producto. Los pesos de MobileSAM son Apache-2.0, pero `18_05` los ejecuta con ese mismo paquete.
 
 <a id="ros2"></a>
 ## ROS 2: el capítulo 19

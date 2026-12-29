@@ -51,9 +51,25 @@ def examples():
     return out
 
 
+def is_python(chap, ex):
+    """An example is written in Python when it has a main.py and no main.cpp."""
+    folder = os.path.join(ROOT, chap, ex)
+    return (os.path.exists(os.path.join(folder, 'main.py')) and
+            not os.path.exists(os.path.join(folder, 'main.cpp')))
+
+
+def sources_of(chap, ex):
+    """The code of an example: its .cpp files and its Python scripts."""
+    return sorted(glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')) +
+                  glob.glob(os.path.join(ROOT, chap, ex, '*.py')))
+
+
 def binaries(chap, ex):
     """The executables of an example: <folder> for main.cpp and <folder>_<stem>
-    for any other source, the rule of the top-level CMakeLists.txt."""
+    for any other source, the rule of the top-level CMakeLists.txt. That of an
+    example in Python is a link to its main.py, also named after the folder."""
+    if is_python(chap, ex):
+        return [ex]
     stems = [os.path.splitext(os.path.basename(src))[0]
              for src in sorted(glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')))]
     return [ex if stem == 'main' else '%s_%s' % (ex, stem) for stem in stems]
@@ -76,13 +92,15 @@ def main():
     names = {ex for _, ex in ex_list}
 
     root_cmake = read(os.path.join(ROOT, 'CMakeLists.txt'))
-    declared = set(re.findall(r'add_(?:cv|pcl)_example\(\s*(\S+?)[\s)]', root_cmake))
+    declared = set(re.findall(r'add_(?:cv|pcl|python)_example\(\s*(\S+?)[\s)]', root_cmake))
     declared = {d.split('/')[-1] for d in declared if not d.startswith('<')}
 
     # 1. Coverage: every example on disk is built, and nothing is left over
     for chap, ex in ex_list:
         if ex not in declared:
             failures.append('%s/%s is missing from the top-level CMakeLists.txt' % (chap, ex))
+        if not is_python(chap, ex) and not os.path.exists(os.path.join(ROOT, chap, ex, 'main.cpp')):
+            failures.append('%s/%s has neither main.cpp nor main.py' % (chap, ex))
     for d in sorted(declared - names):
         failures.append('the top-level CMakeLists.txt declares %s, which does not exist on disk' % d)
 
@@ -130,7 +148,7 @@ def main():
 
     # 3. Headers do not cite executables that do not exist
     for chap, ex in ex_list:
-        for src in glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')):
+        for src in sources_of(chap, ex):
             for n, line in enumerate(read(src).split('\n'), 1):
                 for cited in re.findall(r'(?:Usage|Example):\s+\./(\S+)', line):
                     if cited not in names and cited not in binaries(chap, ex):
@@ -159,7 +177,7 @@ def main():
 
     # 4. Every NN_MM citation of another example must exist
     for chap, ex in ex_list:
-        for src in glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')):
+        for src in sources_of(chap, ex):
             for n, line in enumerate(read(src).split('\n'), 1):
                 for cited in re.findall(r'\b(\d\d_\d\d_[a-z0-9_]+)', line):
                     if cited not in names and cited not in binaries(chap, ex):
@@ -187,7 +205,7 @@ def main():
     # tell that case apart from "Sobel ... 04_02", which is right even though
     # the name of the example does not say Sobel.
     GENERIC = {'image', 'images', 'simple', 'advanced', 'read', 'write',
-               'comparison', 'operations', 'transforms', 'code'}
+               'comparison', 'operations', 'transforms', 'code', 'and', 'sensor'}
     MODULES = {'ximgproc', 'aruco', 'surface_matching', 'viz', 'tracking'}
 
     # Citations the check flags that are correct, with the reason.
@@ -200,7 +218,7 @@ def main():
     ex_source, ex_tokens = {}, {}
     for chap, ex in ex_list:
         text = ''
-        for src in sorted(glob.glob(os.path.join(ROOT, chap, ex, '*.cpp'))):
+        for src in sources_of(chap, ex):
             text += read(src)
         ex_source[ex[:5]] = text.lower()
         ex_tokens[ex[:5]] = {w for w in ex[6:].split('_')
@@ -236,7 +254,7 @@ def main():
 
     reviewed = [os.path.join(ROOT, chap, ex, os.path.basename(s))
                 for chap, ex in ex_list
-                for s in sorted(glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')))]
+                for s in sources_of(chap, ex)]
     reviewed += [os.path.join(ROOT, 'README.md'),
                  os.path.join(ROOT, 'tools', 'check_repo.py')]
 
@@ -282,7 +300,7 @@ def main():
     # evidence from the writing chapter itself does not count, and neither does
     # evidence found in nearly every chapter, because it tells nothing apart.
     # Words that name some folder and still do not identify a chapter:
-    # "opencv" is in 15_05_opencv_icp and in the ROS 2 opencv_demo, "model" in
+    # "opencv" is in 15_06_opencv_icp and in the ROS 2 opencv_demo, "model" in
     # 15_11_pcl_ransac_model_fitting and "video" in 03_05_video_capture, but all
     # three show up when talking about anything.
     CHAP_GENERIC = {'opencv', 'model', 'video'}
@@ -300,7 +318,7 @@ def main():
         c = chap[:2]
         chap_source.setdefault(c, '')
         chap_tokens.setdefault(c, set())
-        for src in sorted(glob.glob(os.path.join(ROOT, chap, ex, '*.cpp'))):
+        for src in sources_of(chap, ex):
             chap_source[c] += read(src).lower()
         chap_tokens[c] |= ex_tokens[ex[:5]]
     # Chapter 19 is made of ROS 2 packages and does not go through examples():
@@ -308,7 +326,7 @@ def main():
     ros2 = os.path.join(ROOT, ROS2_CHAPTER)
     if os.path.isdir(ros2):
         chap_source['19'] = ''
-        # 'depth' too: depth_image_proc is a chapter 19 topic, and since 18_04
+        # 'depth' too: depth_image_proc is a chapter 19 topic, and since 18_06
         # (monocular_depth) the word would otherwise belong to chapter 18 only.
         chap_tokens['19'] = {'ros2', 'ros', 'launch', 'transport', 'sync', 'pcl', 'opencv', 'slam',
                              'depth'}
@@ -394,6 +412,16 @@ def main():
 
     # 5. Every example accepts --help, and with the same pattern
     for chap, ex in ex_list:
+        if is_python(chap, ex):
+            # argparse adds -h and --help by itself. What can break them is a
+            # heavy import before it: without the package, asking for help fails
+            s = read(os.path.join(ROOT, chap, ex, 'main.py'))
+            before, found, _ = s.partition('parse_arguments()   #')
+            if 'argparse.ArgumentParser' not in s or not found:
+                failures.append('%s: does not handle --help' % ex)
+            elif re.search(r'^\s*(?:import|from)\s+(?:cv2|numpy|torch|ultralytics)\b', before, re.M):
+                failures.append('%s: imports a package before parsing --help' % ex)
+            continue
         src = os.path.join(ROOT, chap, ex, 'main.cpp')
         if not os.path.exists(src):
             continue
@@ -409,7 +437,7 @@ def main():
 
     # 6. The default data paths point at files that exist
     #
-    # Except the data an example downloads itself: the TUM sequence of 15_04
+    # Except the data an example downloads itself: the TUM sequence of 15_05
     # and the models of chapter 18 are not versioned (git ignores them) and a
     # download_*.sh in the example's folder brings them back. A fresh clone, as
     # the CI's, does not have them, and must not fail for it; a path that git
@@ -420,8 +448,8 @@ def main():
         return subprocess.run(['git', '-C', ROOT, 'check-ignore', '-q', path]).returncode == 0
 
     for chap, ex in ex_list:
-        for src in glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')):
-            for path in set(re.findall(r'\.\./\.\./(data/[A-Za-z0-9_./?*-]+)', read(src))):
+        for src in sources_of(chap, ex):
+            for path in set(re.findall(r'\.\./\.\./(data/[A-Za-z0-9_./?*-]*[A-Za-z0-9_/?*-])', read(src))):
                 full = os.path.join(ROOT, path)
                 if not os.path.exists(full) and downloaded(chap, ex, path):
                     continue
@@ -446,7 +474,7 @@ def main():
         for f in files:
             available.add(f)
     for chap, ex in ex_list:
-        for src in glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')):
+        for src in sources_of(chap, ex):
             s = read(src)
             for name in set(re.findall(
                     r'"([A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:jpg|jpeg|png|avi|mp4|ply|pcd))"', s)):
@@ -465,7 +493,8 @@ def main():
     listed = subprocess.run(['git', '-C', ROOT, 'ls-files', 'data'],
                             capture_output=True, text=True).stdout.split()
     guide_files = glob.glob(os.path.join(ROOT, 'guides', '*', '*.md'))
-    users = {f: read(f) for f in glob.glob(os.path.join(ROOT, '[0-9]*', '*', '*.cpp')) + guide_files}
+    users = {f: read(f) for f in glob.glob(os.path.join(ROOT, '[0-9]*', '*', '*.cpp')) +
+             glob.glob(os.path.join(ROOT, '[0-9]*', '*', '*.py')) + guide_files}
     text = '\n'.join(users.values())
     found = set()
     for pattern in set(re.findall(r'data/([\w./-]*[*?][\w./*?-]*)', text)):
@@ -494,6 +523,12 @@ def main():
         if '@file' not in head or '@brief' not in head:
             failures.append('%s: no @file/@brief header'
                             % os.path.relpath(f, ROOT))
+
+    for chap, ex in ex_list:
+        for f in glob.glob(os.path.join(ROOT, chap, ex, '*.py')):
+            sources.append(f)
+            if not re.match(r'#!/usr/bin/env python3\n"""\n\S', read(f)):
+                failures.append('%s: no shebang and docstring' % os.path.relpath(f, ROOT))
 
     # 8. Template leftovers and line width
     for f in sources + glob.glob(os.path.join(ROOT, ROS2_CHAPTER, '*', 'package.xml')):

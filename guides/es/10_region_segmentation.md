@@ -6,18 +6,19 @@ Guía de los ejemplos del capítulo 10 del libro. Cada apartado corresponde a un
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
-| [10_01](#10_01) | Compara sobre la misma imagen el umbral fijo, el de Otsu, el del triángulo y el adaptativo | *Umbralización* |
+| [10_01](#10_01) | Compara sobre la misma imagen el umbral fijo, los de Otsu, Ridler-Calvard y el triángulo, y el adaptativo | *Umbralización* |
 | [10_02](#10_02) | Binariza con Otsu, etiqueta las componentes conexas y descarta por área las que son ruido | *Etiquetado de componentes conexas* |
-| [10_03](#10_03) | Segmenta colores por su matiz con `cv::inRange`, con dos rangos para el rojo | *Segmentación por color* |
+| [10_03](#10_03) | Divide la imagen en bloques homogéneos con un *quadtree* y fusiona los vecinos que se parecen, con dos criterios | *División y fusión* |
+| [10_04](#10_04) | Segmenta colores por su matiz con `cv::inRange`, con dos rangos para el rojo | *Segmentación por color* |
 
-El otro camino del capítulo, el crecimiento de regiones desde una semilla, está en [11_05](11_morphological_operations.md#11_05): lo hace `cv::floodFill`, con un clic del ratón como semilla.
+El otro método de regiones del capítulo, el crecimiento desde una semilla, está en [11_05](11_morphological_operations.md#11_05): lo hace `cv::floodFill`, con un clic del ratón como semilla.
 
 <a id="10_01"></a>
 ## 10_01 · Umbralización
 
 Código: [`10_01_threshold`](../../10_region_segmentation/10_01_threshold/main.cpp)
 
-Pasa una imagen a gris y la umbraliza de ocho formas: los cinco tipos de umbral fijo de `cv::threshold` con T = 127, los dos umbrales automáticos (Otsu y el método del triángulo) y el umbral adaptativo gaussiano. Muestra los resultados juntos en una rejilla, cada panel con el umbral que ha usado.
+Pasa una imagen a gris y la umbraliza de nueve formas: los cinco tipos de umbral fijo de `cv::threshold` con T = 127, los dos umbrales automáticos de OpenCV (Otsu y el método del triángulo), el de Ridler-Calvard, que OpenCV no trae y está programado en el ejemplo, y el umbral adaptativo gaussiano. Muestra los resultados juntos en una rejilla, cada panel con el umbral que ha usado.
 
 ### Compilar y ejecutar
 
@@ -28,12 +29,18 @@ cd vision_examples/bin
 ./10_01_threshold mi_foto.jpg      # cualquier imagen, que se pasa a gris
 ```
 
-Se abre una sola ventana, *Threshold Methods Comparison (global + adaptive)*, con una rejilla de 2 × 5 paneles. En la primera fila están la original, BINARY, BINARY_INV, OTSU y TRIANGLE. En la segunda, TRUNC, TOZERO, TOZERO_INV, el adaptativo y otra vez OTSU, para compararlo con el adaptativo. Cualquier tecla la cierra.
+Se abre una sola ventana, *Threshold Methods Comparison (global + adaptive)*, con una rejilla de 2 × 5 paneles. En la primera fila están la original, BINARY, BINARY_INV, OTSU y TRIANGLE. En la segunda, TRUNC, TOZERO, TOZERO_INV, RIDLER, justo debajo de OTSU para compararlos, y el adaptativo. Cualquier tecla la cierra.
 
 ### Qué mirar
 
-El programa no escribe nada en la consola: todo está en la rejilla. El rótulo de cada panel lleva el umbral usado, `T=127` en los cinco fijos y el calculado en los dos automáticos. Con `coins.png` son `OTSU (T=171)` y `TRIANGLE (T=218)`.
+```
+Ridler-Calvard, from the mean: 208.79 -> 175.92 -> 171.82 -> 171.57 -> 171.57
+Otsu: 171, Ridler-Calvard: 171.57, pixels that change: 0
+```
 
+El rótulo de cada panel lleva el umbral usado, `T=127` en los cinco fijos y el calculado en los automáticos. Con `coins.png` son `OTSU (T=171)`, `RIDLER (T=171)` y `TRIANGLE (T=218)`.
+
+- **Ridler-Calvard y Otsu llegan al mismo sitio por caminos distintos.** Otsu prueba los 256 umbrales y se queda con el que mejor separa las dos clases. Ridler-Calvard parte de la media de la imagen y salta al punto medio entre las medias de las dos clases, hasta que deja de moverse: aquí le bastan cuatro pasos. El umbral es 171,57 y no 171, pero los niveles son enteros, así que ningún píxel cambia de lado.
 - **Otsu y el triángulo eligen umbrales muy distintos.** Otsu busca el umbral que mejor separa dos modas, las monedas y el fondo. El método del triángulo está pensado para un histograma con una sola moda y una cola, y aquí corta mucho más arriba, más cerca del pico del fondo claro.
 - **Con BINARY las monedas salen negras.** Son lo oscuro de la imagen, así que quedan por debajo del umbral. Para tenerlas en blanco, como objeto, hace falta BINARY_INV, que es lo que usa [10_02](#10_02).
 - **TRUNC, TOZERO y TOZERO_INV no binarizan**: conservan el nivel original a un lado del umbral y solo cambian el otro.
@@ -73,6 +80,8 @@ void cv::adaptiveThreshold(cv::InputArray src, cv::OutputArray dst,
 - `blockSize`: lado del vecindario, impar y mayor que 1. Aquí, 11. Debe ser mayor que los objetos que se quieren separar, o el objeto se convierte en su propio fondo.
 - `C`: constante que se resta al umbral local. Aquí, 2. Ajusta cuánto hay que destacar sobre el entorno para contar como objeto.
 
+El umbral de Ridler-Calvard lo calcula `ridlerCalvard` sobre el histograma (`cv::calcHist`), y no sobre los píxeles: cada iteración son 256 sumas, sea cual sea el tamaño de la imagen. En cada una, los niveles hasta T forman una clase y los que lo superan, la otra, y el nuevo T es el punto medio entre sus dos medias. Se detiene cuando T cambia menos de 0,05.
+
 El umbral se aplica siempre a la imagen a tamaño completo. Después, cada resultado se reduce una sola vez, con `cv::INTER_AREA`, para que la rejilla no pase de 1600 píxeles de ancho, y el rótulo se escribe sobre el panel ya reducido: escrito antes, encogería con él y no se leería. Los paneles se juntan con `cv::hconcat` (en fila) y `cv::vconcat` (una fila sobre otra).
 
 ### Para probar
@@ -80,7 +89,7 @@ El umbral se aplica siempre a la imagen a tamaño completo. Después, cada resul
 1. Da a `cv::adaptiveThreshold` un `blockSize` mayor que una moneda (por ejemplo, 301) y sube `C` a 10. ¿Se rellenan ahora las monedas? ¿Qué pasa con los puntos del fondo?
 2. Cambia `cv::ADAPTIVE_THRESH_GAUSSIAN_C` por `cv::ADAPTIVE_THRESH_MEAN_C`. ¿Se distingue alguna diferencia?
 3. Fabrica una versión de `coins.png` con iluminación desigual (multiplícala por un degradado de izquierda a derecha) y ejecuta el ejemplo sobre ella. ¿Conserva algún umbral global todas las monedas? ¿Y el adaptativo?
-4. Ejecútalo sobre `../../data/building_facade.png`, cuyo histograma no tiene dos modas claras. ¿Qué umbral elige Otsu, y qué separa?
+4. Ejecútalo sobre `../../data/building_facade.png`, cuyo histograma no tiene dos modas claras. ¿Qué umbral eligen Otsu y Ridler-Calvard, qué separan, y siguen coincidiendo?
 
 <a id="10_02"></a>
 ## 10_02 · Componentes conexas
@@ -174,19 +183,94 @@ El bucle recorre las etiquetas desde la 1, imprime las estadísticas de cada una
 4. Usa `cv::THRESH_BINARY` en lugar de `cv::THRESH_BINARY_INV`. ¿Qué componente pasa a ser la más grande?
 
 <a id="10_03"></a>
-## 10_03 · Segmentación por color
+## 10_03 · División y fusión
 
-Código: [`10_03_color_segmentation`](../../10_region_segmentation/10_03_color_segmentation/main.cpp)
+Código: [`10_03_split_and_merge`](../../10_region_segmentation/10_03_split_and_merge/main.cpp)
+
+Segmenta un recorte de `coins.png` en dos pasos. Primero lo divide: un bloque cuyos píxeles no están todos cerca de su media se parte en cuatro, y así hasta un tamaño mínimo. Después fusiona las regiones vecinas que se parecen, con dos criterios distintos para comparar lo que hace cada uno. OpenCV no trae este método, así que el ejemplo lo programa entero.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 10_03_split_and_merge   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./10_03_split_and_merge                       # coins.png
+./10_03_split_and_merge --split=40 --merge=15 # umbrales más permisivos
+./10_03_split_and_merge mi_foto.jpg --min=8   # cualquier imagen, con hojas de 8 × 8 como mínimo
+```
+
+Opciones: `--split`, la distancia máxima de un píxel a la media de su bloque (20); `--merge`, la diferencia máxima entre las medias de dos regiones que se unen (8), y `--min`, el lado del bloque más pequeño, una potencia de dos (4). De la imagen se toma el mayor cuadrado central cuyo lado sea una potencia de dos, hasta 1024.
+
+Se abren cuatro ventanas: el recorte (*1. Crop*), las hojas del árbol (*2. Split: leaves of the quadtree*) y las fronteras que quedan con cada criterio (*3. Merge with the same predicate* y *4. Merge by difference of means*). Cualquier tecla las cierra.
+
+### Qué mirar
+
+```
+=== Split and merge ===
+Crop of 1024x1024 pixels at (212, 31)
+
+Split (threshold 20.0): 15985 leaves
+     4 x 4     14056 blocks, 21.4 % of the crop
+     8 x 8      1426 blocks,  8.7 % of the crop
+    16 x 16      325 blocks,  7.9 % of the crop
+    32 x 32      118 blocks, 11.5 % of the crop
+    64 x 64       41 blocks, 16.0 % of the crop
+   128 x 128      18 blocks, 28.1 % of the crop
+   256 x 256       1 blocks,  6.2 % of the crop
+
+Merge: 33657 pairs of neighboring leaves
+  same predicate:             10146 regions in 4 passes, the largest one with 347344 pixels (33.1 %)
+  difference of means:        4865 regions in 8 passes, the largest one with 745776 pixels (71.1 %)
+```
+
+- **El árbol gasta sus hojas donde hay detalle.** El 88 % de las hojas son de 4 × 4 y cubren la quinta parte del recorte, casi todas sobre las monedas y sus bordes. El fondo se resuelve con unas decenas de bloques grandes.
+- **La división por sí sola corta el fondo en cuadrados**, porque un bloque solo puede partirse por la mitad. Arreglarlo es el trabajo de la fusión, que une vecinos aunque cuelguen de ramas distintas del árbol.
+- **Con el mismo predicado, el fondo queda en varios trozos** (ventana 3). Cada unión ensancha el rango de niveles de la región, y llega un momento en el que una región grande ya no admite a nadie.
+- **Con la diferencia de medias, el fondo queda en una sola región** (ventana 4), el 71 % del recorte. A cambio, el criterio encadena: cada paso es pequeño, pero los extremos de una región pueden ser muy distintos.
+- **Ninguno de los dos entrega una región por moneda.** El relieve tiene demasiado contraste para un predicado basado en el nivel de gris: quedan miles de regiones pequeñas dentro de las monedas.
+
+### Cómo funciona
+
+- **`Region`** guarda lo que los criterios necesitan de una región: el número de píxeles, su suma, el mínimo y el máximo. Con eso se calcula la media y la mayor distancia de un píxel a ella, y la unión de dos regiones se obtiene sin volver a mirar los píxeles.
+- **`split`** usa una pila en lugar de recursión. De cada bloque que no es homogéneo entran sus cuatro cuadrantes (arriba a la izquierda, arriba a la derecha, abajo a la izquierda y abajo a la derecha), y sale siempre el último que entró. Las hojas se numeran en el orden en que salen.
+- **`neighbors`** recorre la imagen de etiquetas y anota las parejas de hojas que se tocan, sin repetir y ordenadas.
+- **`mergeRegions`** recorre la lista de parejas una y otra vez hasta que una pasada no une nada. Las uniones se guardan con la estructura *union-find* del etiquetado en dos pasadas: cada etiqueta apunta a otra de su región, y al unir se conserva la menor.
+
+El resultado de la fusión **depende del orden** en que se miran las parejas, porque cada unión cambia la media y el rango de la región. Por eso el ejemplo fija el de la pila, el de la numeración y el de las parejas: con otro orden saldría un número de regiones parecido, pero no el mismo.
+
+Para medir cada bloque se usan dos funciones de OpenCV:
+
+```cpp
+cv::Scalar cv::sum(cv::InputArray src);
+void cv::minMaxLoc(cv::InputArray src, double * minVal, double * maxVal = 0,
+                   cv::Point * minLoc = 0, cv::Point * maxLoc = 0,
+                   cv::InputArray mask = cv::noArray());
+```
+
+- `src`: el bloque, una región de interés (`image(block)`), que no copia los píxeles.
+- `minVal`, `maxVal`: el menor nivel y el mayor. Las posiciones y la máscara no hacen falta aquí.
+
+### Para probar
+
+1. Pasa `--split=40` y después `--split=10`. ¿Cómo cambian el número de hojas y el reparto por tamaños?
+2. Sube `--merge` de 8 a 30 poco a poco. ¿En qué momento empiezan a unirse las monedas con el fondo?
+3. Pasa `--min=1`. ¿Merece la pena llegar hasta el píxel? Mira cuántas hojas nuevas aparecen y cuántas regiones quedan después de fusionar.
+4. Recorre las parejas en orden inverso (`pairs.rbegin()`). ¿Cuántas regiones salen con cada criterio, y cuál de los dos depende más del orden?
+
+<a id="10_04"></a>
+## 10_04 · Segmentación por color
+
+Código: [`10_04_color_segmentation`](../../10_region_segmentation/10_04_color_segmentation/main.cpp)
 
 Convierte una imagen a HSV y selecciona con `cv::inRange` los píxeles de cuatro colores: naranja, verde y azul con un intervalo de matiz cada uno, y rojo con dos, porque cae en la costura del matiz. Para cada color muestra la máscara y la imagen recortada por ella, e imprime qué parte de la imagen ocupa. Los rangos son los de las figuras del capítulo.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 10_03_color_segmentation   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 10_04_color_segmentation   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./10_03_color_segmentation                  # smarties.png
-./10_03_color_segmentation mi_foto.jpg      # cualquier imagen en color
+./10_04_color_segmentation                  # smarties.png
+./10_04_color_segmentation mi_foto.jpg      # cualquier imagen en color
 ```
 
 Se abren nueve ventanas: la original y, para cada color, la máscara (*Mask Orange*, *Mask Green*, *Mask Blue*, *Mask Red (two ranges OR-ed)*) y la imagen segmentada (*Segmented Orange*, etc.). Cualquier tecla las cierra.

@@ -4,13 +4,13 @@
 
 Guide to the examples of chapter 16 of the book. Each section covers one example of the [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
-The first four process by default the town-square video the figures of the chapter are made with (`town_square.mp4`, people walking seen from above, 1920 × 1080 at 25 fps) and accept another one as an argument. [16_06](#16_06) uses a different video, and [16_05](#16_05) and [16_07](#16_07) read none: the first follows the mouse and the second simulates its own data. Since the video does not fit on a normal screen, the windows show a copy reduced to 800 pixels on its longer side, but the computation always runs at the resolution the frame is read at.
+The first four process by default the town-square video the figures of the chapter are made with (`town_square.mp4`, people walking seen from above, 1920 × 1080 at 25 fps) and accept another one as an argument. [16_06](#16_06) uses a different video, and [16_05](#16_05) and [16_07](#16_07) read none: the first follows the mouse and the second simulates its own data. The second program of [16_03](#16_03), `horn_schunck.cpp`, does not read any either: it draws its scene. Since the video does not fit on a normal screen, the windows show a copy reduced to 800 pixels on its longer side, but the computation always runs at the resolution the frame is read at.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
 | [16_01](#16_01) | Accumulates frame differences with growing weights and shows them as a heat map | *Difference method* |
 | [16_02](#16_02) | Tracks Shi-Tomasi corners with pyramidal Lucas-Kanade and draws their trails | *Lucas-Kanade* |
-| [16_03](#16_03) | Computes Farnebäck's dense flow and paints it in color | *Farnebäck and OpenCV's dense flow* |
+| [16_03](#16_03) | Computes Farnebäck's dense flow and paints it in color, and programs the one of Horn and Schunck on a scene whose motion is known | *Farnebäck and OpenCV's dense flow* and *Horn-Schunck* |
 | [16_04](#16_04) | Learns the background with MOG2, drops the shadows and boxes whatever moves | *Background subtraction* |
 | [16_05](#16_05) | Follows the mouse, with added noise, with a constant-velocity Kalman filter | *The Kalman filter* |
 | [16_06](#16_06) | Pits CamShift against CSRT on the same object, and times them | *Other tracking methods* |
@@ -149,23 +149,27 @@ At the end of each loop, the current frame becomes the previous one and the poin
 4. Set `maxLevel` to 0. Which points are lost first?
 
 <a id="16_03"></a>
-## 16_03 · Dense flow with Farnebäck
+## 16_03 · Dense flow: Farnebäck and Horn-Schunck
 
-Code: [`16_03_dense_flow`](../../16_optical_flow_and_tracking/16_03_dense_flow/main.cpp)
+Code: [`16_03_dense_flow`](../../16_optical_flow_and_tracking/16_03_dense_flow/main.cpp) and [`horn_schunck.cpp`](../../16_optical_flow_and_tracking/16_03_dense_flow/horn_schunck.cpp)
 
-Computes with Farnebäck's method one motion vector per pixel between every pair of consecutive frames and shows it in color with the convention of the book: the hue encodes the direction, and the brightness, the magnitude.
+Computes with Farnebäck's method one motion vector per pixel between every pair of consecutive frames and shows it in color with the convention of the book: the hue encodes the direction, and the brightness, the magnitude. The folder holds another program, `horn_schunck.cpp`, with the method of Horn and Schunck. OpenCV does not include it, so it is programmed with the iterative scheme of the book, and it is tried on a synthetic scene whose motion is known: a textured disk that moves over a still background.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 16_03_dense_flow   # or: make, in the example folder
+cmake --build vision_examples/build --target 16_03_dense_flow 16_03_dense_flow_horn_schunck   # or: make, in the example folder
 cd vision_examples/bin
 ./16_03_dense_flow                         # the town-square video, at half size
 ./16_03_dense_flow --scale=1.0             # at full resolution
 ./16_03_dense_flow my_video.mp4 -s=0.25    # any video, at a quarter
+./16_03_dense_flow_horn_schunck            # Horn-Schunck, with the disk moving 1.5 px
+./16_03_dense_flow_horn_schunck --shift=10 # with a motion too large for it
 ```
 
-A single window opens, *frame2*, with the flow in color. `q` or `ESC` close it early, and when the video ends the program finishes.
+`16_03_dense_flow` opens a single window, *frame2*, with the flow in color. `q` or `ESC` close it early, and when the video ends the program finishes.
+
+`16_03_dense_flow_horn_schunck` opens four, one per α (*Horn-Schunck, alpha = 0.5*, *8* and *30*) and another one with *Farneback*. In all of them the green circle is the disk and the arrows are the vectors, drawn four times longer. Any key closes them. Its options are `--shift`, the displacement of the disk in pixels, and `--iterations` (300).
 
 ### What to look at
 
@@ -178,6 +182,34 @@ With `--scale=0.25` the line reads `Flow computed at 480x270 (--scale=0.25)`, an
 - **The flow is computed on the reduced frame.** This is not the reduction for the screen, but one that changes the result: the vectors are measured in pixels of the 960 × 540 frame. The reason is cost: according to the program's own help (`--help`), Farnebäck takes 392 ms per frame at 1920 × 1080 and 132 ms at half that, against the 40 ms a 25 fps video leaves.
 - **How to read the colors.** The hue gives the direction of the motion and the brightness, its speed. Black is still. The color wheel of the book figure on dense flow is the legend, and the figure is made with the same parameters as this example.
 - **The brightness is relative to each pair.** The magnitude is normalized with `cv::NORM_MINMAX`, so the fastest pixel of each pair always gets full brightness, however slow it goes. The colors of two videos, or of two moments of the same one, are not comparable unless the maximum is fixed by hand.
+
+Output of `./16_03_dense_flow_horn_schunck`:
+
+```
+Disk of radius 34 moving 1.5 px over a still background, 300 iterations
+
+                              mean error (px)     mean flow
+                              inside   outside    inside (px)
+Horn-Schunck, alpha = 0.5       0.46      0.02          1.71
+Horn-Schunck, alpha = 8         0.21      0.04          1.58
+Horn-Schunck, alpha = 30        0.54      0.04          0.98
+Farneback                       0.17      0.04          1.34
+```
+
+- **α shares the weight between the data and the smoothness.** With 0.5, each pixel listens mostly to its own gradient, and wild arrows come out where the texture is weak. With 30, smoothness rules: the field is even, but the still background holds the disk back, at 0.98 px of the 1.5. With 8 the error is the lowest of the three.
+- **Outside the disk the error is small, though not zero**, and it grows with the smoothness: the motion spills over the border, because the method does not know that another object starts there.
+- **Farnebäck gets here a slightly lower error than the best Horn-Schunck**, 0.17 px against 0.21, and without choosing α.
+- **With `--shift=10` Horn-Schunck fails completely:**
+
+```
+                              inside   outside    inside (px)
+Horn-Schunck, alpha = 0.5      11.27      0.19          5.96
+Horn-Schunck, alpha = 8         9.93      0.08          2.16
+Horn-Schunck, alpha = 30        9.92      0.05          0.59
+Farneback                       1.44      0.25          8.60
+```
+
+The error inside the disk, about 10 px, is the one a null flow would have. The optical flow constraint is a linear approximation, valid if the displacement is smaller than the details of the texture, and this scheme has no pyramid. Farnebäck does use one: at its smallest level the 10 px are 2.5, and it is wrong by 1.44.
 
 ### How it works
 
@@ -209,12 +241,31 @@ void cv::cartToPolar(cv::InputArray x, cv::InputArray y,
 
 The angle goes to the hue channel, which in 8 bits lives in [0, 180), so it is divided by two. The magnitude, normalized to [0, 1], goes to the value channel, and the saturation is set to the maximum. The three channels are joined with `cv::merge`, taken to 8 bits and converted from HSV to BGR.
 
+`hornSchunck` starts from a null flow and repeats the scheme of the book. In each iteration it computes the mean flow of the neighbors and corrects it along the gradient, just enough to bring it closer to the constraint:
+
+```cpp
+cv::filter2D(u, u_mean, -1, neighbors);
+cv::filter2D(v, v_mean, -1, neighbors);
+const cv::Mat common = (ix.mul(u_mean) + iy.mul(v_mean) + it) / denominator;
+u = u_mean - ix.mul(common);
+v = v_mean - iy.mul(common);
+```
+
+- `ix`, `iy`: the spatial derivatives, the sum of the Sobel masks of both frames divided by 16. Each Sobel mask adds up to 8 per side, and there are two images.
+- `it`: the temporal derivative, the difference between the two frames.
+- `neighbors`: the averaging mask, with 1/6 on the four side neighbors, 1/12 on the diagonals and 0 in the center.
+- `denominator`: α² + Ix² + Iy², which does not change from one iteration to the next. A large α makes it grow and shrinks the correction.
+- `mul` multiplies element by element. The `*` operator between two `cv::Mat` is the matrix product.
+
+The texture is Gaussian noise smoothed with σ = 2.2. The smoothing is needed: with raw noise, the gradient would change sign from one pixel to the next and the linear approximation would not hold even for a motion of one pixel.
+
 ### Things to try
 
 1. Run it with `--scale=1.0` and measure with `cv::getTickCount` how long `cv::calcOpticalFlowFarneback` takes per frame on your machine. Does it reach the 25 fps of the video at any scale?
 2. Change `winsize` to 5 and to 41. What happens to the outlines of the people?
 3. Fix the maximum brightness by hand (for example, 10 pixels) instead of normalizing each pair. What do you see now in the frames with little motion?
 4. Draw on top the vectors of a grid, one every 16 pixels, with `cv::arrowedLine`. Do they agree with what the colors say?
+5. Try `./16_03_dense_flow_horn_schunck` with `--shift` from 1 to 5. From what displacement does it stop working? And what changes with `--iterations=30` and with `--iterations=3000`?
 
 <a id="16_04"></a>
 ## 16_04 · Background subtraction with MOG2

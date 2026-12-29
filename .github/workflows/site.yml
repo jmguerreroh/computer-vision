@@ -46,7 +46,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: captures
-          key: captures-${{ hashFiles('[01][0-9]_*/**', 'data/**', 'CMakeLists.txt', 'tools/ci/Dockerfile', 'tools/ci/autopilot.cpp', 'tools/ci/run_examples.py') }}
+          key: captures-${{ hashFiles('[01][0-9]_*/**', 'data/**', 'CMakeLists.txt', 'tools/ci/Dockerfile', 'tools/ci/autopilot.*', 'tools/ci/run_examples.py') }}
 
       - if: steps.cache.outputs.cache-hit != 'true'
         uses: docker/setup-buildx-action@v3

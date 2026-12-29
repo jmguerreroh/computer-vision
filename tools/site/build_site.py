@@ -62,8 +62,8 @@ TEXT = {
     'en': {
         'chapter': 'Chapter', 'example': 'example', 'examples': 'examples',
         'kicker': 'The code of the book', 'title': 'Computer Vision for Robotics',
-        'lead': '{n} examples in C++ with OpenCV, PCL and ROS 2. See what each one does, try many '
-                'of them in the browser, and follow the guides to run them and change them '
+        'lead': '{n} examples with OpenCV, PCL and ROS 2, all in C++ except one in Python. See what '
+                'each one does, try many of them in the browser, and follow the guides to run them and change them '
                 'on your own computer.',
         'guides': 'Example guides', 'code': 'Code', 'github': 'See the code on GitHub',
         'start': 'See the chapters', 'install': 'Installation', 'demo': 'Try it here',
@@ -73,8 +73,8 @@ TEXT = {
     'es': {
         'chapter': 'Capítulo', 'example': 'ejemplo', 'examples': 'ejemplos',
         'kicker': 'El código del libro', 'title': 'Visión Artificial para Robótica',
-        'lead': '{n} ejemplos en C++ con OpenCV, PCL y ROS 2. Mira qué hace cada uno, prueba '
-                'muchos en el navegador y sigue las guías para ejecutarlos y modificarlos en '
+        'lead': '{n} ejemplos con OpenCV, PCL y ROS 2, todos en C++ salvo uno en Python. Mira qué '
+                'hace cada uno, prueba muchos en el navegador y sigue las guías para ejecutarlos y modificarlos en '
                 'tu equipo.',
         'guides': 'Guías de los ejemplos', 'code': 'Código', 'github': 'Ver el código en GitHub',
         'start': 'Ver los capítulos', 'install': 'Instalación', 'demo': 'Pruébalo aquí',
@@ -90,14 +90,14 @@ DEMOS = {
     '04_01': 'points', '04_04': 'gamma', '04_05': 'smoothing', '05_01': 'equalization',
     '07_02': 'affine', '07_03': 'perspective', '08_01': 'sobel', '08_02': 'canny',
     '08_03': 'laplacian', '08_04': 'contours', '09_01': 'lines', '09_02': 'circles',
-    '10_01': 'threshold', '10_02': 'components', '10_03': 'color', '11_01': 'morphology',
+    '10_01': 'threshold', '10_02': 'components', '10_04': 'color', '11_01': 'morphology',
     '11_06': 'compound', '11_02': 'outline', '11_07': 'illumination', '12_01': 'hull',
-    '13_01': 'harris', '13_02': 'shitomasi', '13_04': 'orb', '15_05': 'icp', '15_08': 'head',
+    '13_01': 'harris', '13_02': 'shitomasi', '13_04': 'orb', '15_06': 'icp', '15_08': 'head',
     '17_01': 'knn',
 }
 
 # Windows captured once and versioned in tools/site/static/, in the format of
-# --capture: 15_04 needs a 350 MB sequence that is not in the repository.
+# --capture: 15_05 needs a 350 MB sequence that is not in the repository.
 STATIC = os.path.join(HERE, 'static')
 
 # The packages of chapter 19, which do not run when the site is built: they show
@@ -416,8 +416,8 @@ def view_clouds(folder):
             raw, n = open(os.path.join(folder, name), 'rb').read(), int(count)
             clouds.append((title, np.frombuffer(raw, '<f4', 3 * n).reshape(-1, 3),
                            np.frombuffer(raw, 'u1', 3 * n, 12 * n).reshape(-1, 3)))
-    if os.path.exists(os.path.join(folder, 'cloud.ply')):
-        clouds.append(('cloud.ply', *ply_cloud(os.path.join(folder, 'cloud.ply'))))
+    for path in sorted(glob.glob(os.path.join(folder, '*.ply'))):
+        clouds.append((os.path.basename(path), *ply_cloud(path)))
     clean = []
     for title, xyz, rgb in clouds:
         good = np.isfinite(xyz).all(axis=1)
@@ -465,14 +465,13 @@ def write_captures(captures):
                                    'name_es': translate(title, 'es')})
         if clouds:
             entry['views'].append(view)
-    # 15_06 and 15_07 have no visualizer: the cloud one writes and the other reads
+    # 15_07 has no visualizer: the cloud it writes and reads back
     lines = open(os.path.join(ROOT, 'data', 'pcl_data', 'random_points.pcd')).read().split('\n')
     xyz = np.array([l.split() for l in lines[lines.index('DATA ascii') + 1:] if l], float)
     with open(os.path.join(scenes, 'random_points.bin'), 'wb') as f:
         f.write(xyz.astype('<f4').tobytes() + np.tile([255, 48, 71], (len(xyz), 1)).astype('u1').tobytes())
-    for example in ('15_06', '15_07'):
-        found.setdefault(example, {'windows': [], 'views': []})['views'] = [{'name': '', 'clouds': [
-            {'file': 'scenes/random_points.bin', 'count': len(xyz), 'name': 'random_points.pcd'}]}]
+    found.setdefault('15_07', {'windows': [], 'views': []})['views'] = [{'name': '', 'clouds': [
+        {'file': 'scenes/random_points.bin', 'count': len(xyz), 'name': 'random_points.pcd'}]}]
     for example, entry in found.items():
         if entry['views']:
             with open(os.path.join(scenes, example + '.json'), 'w') as f:

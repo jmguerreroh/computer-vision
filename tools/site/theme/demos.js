@@ -706,7 +706,7 @@ const CLOUD_DEMOS = {
     clouds: [{ file: 'parasaurolophus_source.bin', color: 0xcb0017 },
       { file: 'parasaurolophus_target.bin', color: 0x3fb950 }],
     size: 1.6,
-    // The pose 15_05 prints: no rotation, only this translation
+    // The pose 15_06 prints: no rotation, only this translation
     pose: [100, -100, -300],
     controls: [{ id: 't', label: say('From the start (0) to the ICP result (100)', 'Del inicio (0) al resultado del ICP (100)'),
       value: 0, min: 0, max: 100 }],

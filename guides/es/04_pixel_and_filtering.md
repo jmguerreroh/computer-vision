@@ -11,6 +11,7 @@ Guía de los ejemplos del capítulo 4 del libro. Cada apartado corresponde a un 
 | [04_03](#04_03) | Combina dos círculos binarios con AND, OR, XOR y NOT | *Transformaciones lógicas* |
 | [04_04](#04_04) | Aplica la gamma, la logarítmica y el negativo con una tabla de consulta y mide lo que ahorra | *Transformaciones de intensidad no lineales* |
 | [04_05](#04_05) | Recorre los cuatro filtros de suavizado con máscaras crecientes y los compara sobre ruido de sal y pimienta | *Suavizado* |
+| [04_06](#04_06) | Introduce y corrige los tres defectos típicos de un sensor: bandeado, líneas perdidas y píxeles muertos o calientes | *Corrección de defectos radiométricos* |
 
 <a id="04_01"></a>
 ## 04_01 · Operaciones píxel a píxel
@@ -341,6 +342,73 @@ La comparación final (`demoNoiseComparison`) pone a blanco o a negro, de forma 
 2. En el bilateral, fija `sigmaSpace` y prueba `sigmaColor` = 50, 150 y 300. ¿Se parece cada vez más al gaussiano?
 3. Repite la comparación final con ruido gaussiano (`cv::randn`) en lugar de sal y pimienta. ¿Cuál de los dos filtros sale ganando ahora?
 4. Pasa a `cv::blur` un tamaño par, 4 × 4, y compáralo con 3 × 3 y con 5 × 5. ¿Se aprecia el desplazamiento de medio píxel?
+
+<a id="04_06"></a>
+## 04_06 · Defectos de un sensor
+
+Código: [`04_06_sensor_defects`](../../04_pixel_and_filtering/04_06_sensor_defects/main.cpp)
+
+Introduce en una imagen aérea los tres defectos típicos de un sensor (bandeado, líneas perdidas y píxeles muertos o calientes) y los corrige uno a uno. Como los defectos los pone el propio programa, la imagen original se conoce y se puede medir el error que queda.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 04_06_sensor_defects   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./04_06_sensor_defects                  # aerial_view.png
+./04_06_sensor_defects mi_foto.jpg      # cualquier imagen de 100 × 100 o más, que se lee en color
+```
+
+Se abren cinco ventanas: la imagen con los tres defectos (*1. With the three defects*), el resultado de cada corrección (*2. Banding corrected*, *3. Lost lines rebuilt* y *4. Dead and hot pixels replaced*) y los píxeles sanos que marca cada criterio (*Healthy pixels marked: one condition (left) and both (right)*). Cualquier tecla las cierra.
+
+### Qué mirar
+
+```
+=== Sensor defects ===
+Image: 1448x1086 pixels
+Banding: columns 579 to 714, 14.0 % of the band saturated by the gain
+Lost lines: 2 groups of 7 rows
+Dead and hot pixels: 3838
+
+Corrected: 197 columns (61 of them outside the band), 14 rows and 3429 pixels
+Healthy pixels marked as dead or hot:
+  far from the median:               189595 (12.1 % of the image)
+  far from the median and saturated: 102
+Mean error against the original: 1.60 levels outside the band, 7.41 inside
+```
+
+- **Una condición no basta para encontrar los píxeles muertos.** Apartarse de la mediana también lo hacen los bordes y los detalles finos: con ese único criterio se marcaría el 12,1 % de la imagen, toda ella sana. Un píxel muerto o caliente está además en un extremo del rango en los tres canales, y al exigir las dos cosas quedan 102.
+- **Lo que se satura no se recupera.** La ganancia de 1,55 lleva a 255 el 14 % de los valores de la banda. Dividir por la ganancia los devuelve a un mismo nivel, no al que tenían, y por eso el error de dentro es más de cuatro veces el de fuera.
+- **La corrección del bandeado también toca columnas sanas**: 61, a la derecha de la banda, donde el contenido de la escena es más claro que su entorno. Para el método, una zona clara y una columna con más ganancia son lo mismo. El umbral de 0,25 limita ese daño, pero no lo elimina.
+- **De los 3838 píxeles muertos y calientes se sustituyen 3429, contando los 102 sanos.** Los que faltan tienen un vecindario parecido a ellos, por ejemplo un bloque negro sobre una sombra, o los tapa otro defecto.
+
+### Cómo funciona
+
+Cada defecto se busca donde deja huella: el bandeado, en la media de las columnas; las líneas perdidas, en la de las filas, y los píxeles muertos, en su vecindario.
+
+- **Bandeado (`correctBanding`).** La ganancia de cada columna es su media dividida entre la mediana de las medias de su entorno. El radio de ese entorno es tres veces el ancho de la banda: con uno más estrecho que el defecto, la propia banda pasaría por el contenido de la escena y la ganancia saldría 1. La columna se divide por su ganancia solo si se aparta de 1 más de 0,25.
+- **Líneas perdidas (`correctLines`).** Una fila está perdida si su media difiere en más de 25 niveles de la mediana de su entorno. Se reconstruye interpolando entre la fila sana de arriba y la de abajo, y la más cercana pesa más.
+- **Píxeles muertos y calientes (`correctStuckPixels`).** Se sustituyen por la mediana de su vecindario (la firma de `cv::medianBlur` está en [04_05](#04_05)) los que se apartan de ella más de 40 niveles en algún canal y están saturados en todos (≤ 2 o ≥ 253). La ventana es de 9 × 9 porque los bloques son de 4 × 4: tienen que ser minoría dentro de ella para que la mediana salga de los píxeles sanos.
+
+La ganancia se aplica con el método que convierte y escala a la vez:
+
+```cpp
+void cv::Mat::convertTo(cv::OutputArray m, int rtype,
+                        double alpha = 1, double beta = 0) const;
+```
+
+- `m`: la salida. Aquí es la misma región de la imagen (`bad.colRange(...)`), así que se modifica en su sitio.
+- `rtype`: el tipo de salida. Con un valor negativo se conserva el de entrada.
+- `alpha`, `beta`: calcula `alpha · píxel + beta`, redondea y **satura**: en 8 bits, todo lo que pasa de 255 se queda en 255. Es lo mismo que le ocurre al sensor.
+
+El orden de las correcciones importa. Las líneas perdidas se detectan comparando medias y la mediana mezcla los valores de una ventana, así que las dos necesitan que la banda ya esté corregida.
+
+### Para probar
+
+1. Cambia el orden: corrige primero los píxeles muertos y deja el bandeado para el final. ¿Cuántos se sustituyen, y cómo queda el error de dentro de la banda?
+2. Baja `BAND_GAIN` a 1,2. ¿Se corrige la banda? ¿Qué pasa con las columnas sanas si, para encontrarla, bajas también `GAIN_TOLERANCE` a 0,1?
+3. Cambia `STUCK_SIDE` a 1, el tamaño de un píxel muerto de verdad, y `MEDIAN_SIZE` a 3. ¿Cuántos píxeles sanos se marcan ahora con las dos condiciones?
+4. Aumenta `LINE_THICKNESS` hasta 0,03. ¿A partir de qué grosor se nota la interpolación en los edificios?
 
 ---
 

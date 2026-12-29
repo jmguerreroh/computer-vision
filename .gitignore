@@ -33,7 +33,7 @@ __pycache__/
 # ---------------------------------------------------------------------------
 data/models/
 
-# The TUM RGB-D sequence of 15_04 (CC BY 4.0, ~350 MB): download_data.sh in
+# The TUM RGB-D sequence of 15_05 (CC BY 4.0, ~350 MB): download_data.sh in
 # that example's folder brings it back.
 data/tum_rgbd/
 
@@ -52,6 +52,7 @@ data/tum_rgbd/
 # data/aruco/*.yml and .github/workflows/*.yml, which must stay visible.
 # ---------------------------------------------------------------------------
 [0-9][0-9]_*/[0-9][0-9]_*/*.ply
+[0-9][0-9]_*/[0-9][0-9]_*/*.onnx
 [0-9][0-9]_*/[0-9][0-9]_*/*.pcd
 [0-9][0-9]_*/[0-9][0-9]_*/*.yml
 [0-9][0-9]_*/[0-9][0-9]_*/*.yaml
@@ -108,6 +109,7 @@ result_*.pcd
 /*/04_03_bitwise_operations/04_03_bitwise_operations
 /*/04_04_intensity_transforms/04_04_intensity_transforms
 /*/04_05_smoothing/04_05_smoothing
+/*/04_06_sensor_defects/04_06_sensor_defects
 /*/05_01_histogram_equalization/05_01_histogram_equalization
 /*/05_02_histogram_comparison/05_02_histogram_comparison
 /*/05_03_histogram_matching/05_03_histogram_matching
@@ -130,7 +132,8 @@ result_*.pcd
 /*/09_04_active_contours/09_04_active_contours
 /*/10_01_threshold/10_01_threshold
 /*/10_02_connected_components/10_02_connected_components
-/*/10_03_color_segmentation/10_03_color_segmentation
+/*/10_03_split_and_merge/10_03_split_and_merge
+/*/10_04_color_segmentation/10_04_color_segmentation
 /*/11_01_erode_dilate/11_01_erode_dilate
 /*/11_02_morphological_contours/11_02_morphological_contours
 /*/11_03_hit_or_miss/11_03_hit_or_miss
@@ -155,10 +158,10 @@ result_*.pcd
 /*/15_01_epipolar_geometry/15_01_epipolar_geometry
 /*/15_02_stereo_disparity/15_02_stereo_disparity
 /*/15_03_stereo_to_pointcloud/15_03_stereo_to_pointcloud
-/*/15_04_visual_odometry/15_04_visual_odometry
-/*/15_05_opencv_icp/15_05_opencv_icp
-/*/15_06_pcl_write/15_06_pcl_write
-/*/15_07_pcl_read/15_07_pcl_read
+/*/15_04_two_view_reconstruction/15_04_two_view_reconstruction
+/*/15_05_visual_odometry/15_05_visual_odometry
+/*/15_06_opencv_icp/15_06_opencv_icp
+/*/15_07_pcl_io/15_07_pcl_io
 /*/15_08_pcl_simple_visualizer/15_08_pcl_simple_visualizer
 /*/15_09_pcl_advanced_visualizer/15_09_pcl_advanced_visualizer
 /*/15_10_pcl_icp/15_10_pcl_icp
@@ -179,12 +182,15 @@ result_*.pcd
 /*/17_04_digits_classification/17_04_digits_classification
 /*/17_05_kmeans_clustering/17_05_kmeans_clustering
 /*/17_06_som_digits/17_06_som_digits
-/*/18_01_yolov4_darknet/18_01_yolov4_darknet
-/*/18_02_yolo_ultralytics/18_02_yolo_ultralytics
-/*/18_03_semantic_segmentation/18_03_semantic_segmentation
-/*/18_04_monocular_depth/18_04_monocular_depth
+/*/18_01_cnn_digits/18_01_cnn_digits
+/*/18_02_yolov4_darknet/18_02_yolov4_darknet
+/*/18_03_yolo_ultralytics/18_03_yolo_ultralytics
+/*/18_04_semantic_segmentation/18_04_semantic_segmentation
+/*/18_06_monocular_depth/18_06_monocular_depth
 /*/06_01_dft/06_01_dft_frequencies
 /*/06_01_dft/06_01_dft_filtering
+/*/08_03_laplacian_edges/08_03_laplacian_edges_points_lines
+/*/16_03_dense_flow/16_03_dense_flow_horn_schunck
 
 # The website, built from the guides by tools/site/build_site.py
 tools/site/_build/

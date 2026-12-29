@@ -8,7 +8,7 @@ Guía de los ejemplos del capítulo 8 del libro. Cada apartado corresponde a un 
 |---------|----------|-------------------|
 | [08_01](#08_01) | Calcula el gradiente de Sobel a mano con `cv::filter2D` y con `cv::Sobel`, y comprueba que coinciden | *Operador Sobel* |
 | [08_02](#08_02) | Aplica Canny a la imagen en gris con y sin un suavizado gaussiano previo | *Detector de Canny* |
-| [08_03](#08_03) | Calcula el Laplaciano a mano, con 4 y 8 vecinos, y con `cv::Laplacian` | *Operador Laplaciano* |
+| [08_03](#08_03) | Calcula el Laplaciano a mano y con `cv::Laplacian`, saca los bordes de sus cruces por cero y detecta puntos y líneas con máscaras | *Operador Laplaciano* y *Detección de puntos y líneas* |
 | [08_04](#08_04) | Extrae con `cv::findContours` los contornos de un mapa de Canny y cuenta cuántos salen | *Códigos de cadena* |
 | [08_05](#08_05) | Construye el código de Freeman de cada contorno de una imagen binaria y su primera diferencia | *Códigos de cadena* |
 
@@ -128,29 +128,60 @@ Sin ese paso el ruido genera bordes espurios que la histéresis ya no puede dist
 <a id="08_03"></a>
 ## 08_03 · Operador Laplaciano
 
-Código: [`08_03_laplacian_edges`](../../08_edge_detection/08_03_laplacian_edges/main.cpp)
+Código: [`08_03_laplacian_edges`](../../08_edge_detection/08_03_laplacian_edges/main.cpp) y [`points_lines.cpp`](../../08_edge_detection/08_03_laplacian_edges/points_lines.cpp)
 
-Repite el esquema de [08_01](#08_01) con el operador de segundo orden: aplica a mano la máscara del Laplaciano de 4 vecinos y la de 8 vecinos con `cv::filter2D`, y después llama a `cv::Laplacian`. Muestra el valor absoluto de cada resultado.
+Repite el esquema de [08_01](#08_01) con el operador de segundo orden: aplica a mano la máscara del Laplaciano de 4 vecinos y la de 8 vecinos con `cv::filter2D`, y después llama a `cv::Laplacian`. Muestra el valor absoluto de cada resultado y, a partir de la respuesta con signo, el mapa de bordes que dan sus cruces por cero. La carpeta trae otro programa, `points_lines.cpp`, que detecta puntos aislados y líneas en cuatro orientaciones con máscaras de 3 × 3.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 08_03_laplacian_edges   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 08_03_laplacian_edges 08_03_laplacian_edges_points_lines   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
 ./08_03_laplacian_edges                  # building_facade.png
 ./08_03_laplacian_edges mi_foto.jpg      # cualquier imagen en color
+./08_03_laplacian_edges_points_lines     # puntos y líneas, sobre una escena sintética
 ```
 
-Se abren cinco ventanas: la original en color, la gris, *Manual: Laplacian 4-connected*, *Manual: Laplacian 8-connected* y *OpenCV: Laplacian (ksize=1)*. Cualquier tecla las cierra.
+`08_03_laplacian_edges` abre siete ventanas: la original en color, la gris, *Manual: Laplacian 4-connected*, *Manual: Laplacian 8-connected*, *OpenCV: Laplacian (ksize=1)* y los dos mapas de bordes, *Zero crossings* y *Zero crossings after smoothing (sigma = 1, 5x5)*. Cualquier tecla las cierra.
+
+`08_03_laplacian_edges_points_lines` abre una, *Points and lines*, con la escena y los píxeles que marca cada una de las cinco máscaras. Los círculos amarillos solo señalan dónde están los puntos, que son de un píxel. Sus umbrales se cambian con `--point` (1000) y `--line` (800).
 
 ### Qué mirar
 
-El programa no escribe nada en la consola.
+Salida de `./08_03_laplacian_edges`:
+
+```
+Zero crossings, sigma = 0, window 3x3: t = 91.0, 2.48 % of the pixels
+Zero crossings, sigma = 1, window 3x3: t = 23.2, 0.40 % of the pixels
+Zero crossings, sigma = 1, window 5x5: t = 23.2, 3.56 % of the pixels
+```
+
+Salida de `./08_03_laplacian_edges_points_lines`:
+
+```
+Absolute response of each mask (rows) on each structure (columns)
+                   point  horizontal    vertical  45 degrees 135 degrees
+point               1120         840         840         840         840
+horizontal           280         840           0           0           0
+vertical             280           0         840           0           0
+45 degrees           280           0           0         840           0
+135 degrees          280           0           0           0         840
+Mask point,       threshold 1000: 4 pixels
+Mask horizontal,  threshold  800: 156 pixels
+Mask vertical,    threshold  800: 156 pixels
+Mask 45 degrees,  threshold  800: 98 pixels
+Mask 135 degrees, threshold  800: 98 pixels
+Mask point,       threshold  800: 520 pixels
+```
 
 - **La máscara manual de 4 vecinos y `cv::Laplacian` coinciden.** El ejemplo usa la máscara con el centro positivo (+4) y OpenCV la de centro negativo (−4) del libro, así que los resultados con signo son opuestos. Tras el valor absoluto, las dos ventanas son idénticas.
 - **El Laplaciano marca los dos lados de cada borde.** Un escalón da un lóbulo positivo y otro negativo, y con el valor absoluto los dos se ven blancos, con el cruce por cero, que es donde está el borde, en oscuro entre ellos.
 - **La versión de 8 vecinos responde más**, porque suma también las diagonales: los bordes y el ruido de las zonas lisas salen más brillantes. Su respuesta media es más del doble que la de 4 vecinos.
-- **El ruido se nota más que en Sobel.** El ejemplo no suaviza antes de derivar, y la segunda derivada amplifica las altas frecuencias más que la primera.
+- **El ruido se nota más que en Sobel.** Las cinco primeras ventanas no suavizan antes de derivar, y la segunda derivada amplifica las altas frecuencias más que la primera.
+- **Los cruces por cero convierten la respuesta en bordes.** Un píxel se marca si está por debajo de −t y algún vecino por encima de +t, o al revés. Exigir contraste a los dos lados descarta los cruces del ruido, que oscila alrededor de cero sin alejarse.
+- **Al suavizar, la ventana tiene que crecer.** Con σ = 1 los dos lóbulos se separan, y una ventana de 3 × 3 ya no alcanza del uno al otro: se queda con el 0,40 % de los píxeles. Con 5 × 5 marca el 3,56 %, y los contornos salen más continuos que sin suavizar.
+- **Cada máscara de línea responde solo a su orientación**: 840 sobre la suya y 0 sobre las otras tres. Sobre un punto aislado también responde, pero la tercera parte.
+- **La máscara de puntos no es selectiva.** Da 1120 en un punto y 840 en una línea, porque es el Laplaciano de 8 vecinos. Lo que separa los puntos es el umbral: con 1000 quedan los cuatro, y con 800 entran las líneas enteras y son 520 píxeles.
 
 ### Cómo funciona
 
@@ -175,11 +206,26 @@ Las dos máscaras manuales son:
 
 El signo es un convenio: con el centro positivo se calcula −∇²f, y el cruce por cero cae en el mismo sitio. Conviene suavizar antes, porque la segunda derivada amplifica el ruido más que la primera. Esa combinación es el LoG del libro.
 
+Los cruces por cero se buscan sobre el Laplaciano con signo, en `CV_32F`. `zeroCrossings` descarta primero los píxeles cuyo valor absoluto no pasa de t. En los que quedan, saca con `cv::minMaxLoc` el mínimo y el máximo de su vecindario:
+
+```cpp
+cv::minMaxLoc(laplacian(around), &lowest, &highest);
+if (value < 0 ? highest > threshold : lowest < -threshold) {
+  edges.at<uchar>(y, x) = 255;
+}
+```
+
+- `around`: la ventana de 3 × 3 o de 5 × 5 centrada en el píxel, sin la parte que se sale de la imagen.
+- `lowest`, `highest`: si el píxel es negativo hace falta un vecino por encima de +t, y basta con mirar el máximo. Si es positivo, el mínimo.
+- `threshold` es t, el percentil 95 del valor absoluto de la respuesta. Un umbral fijo no serviría para comparar, porque suavizar reduce la respuesta: t baja de 91 a 23.
+
+En `points_lines.cpp`, cada máscara de línea tiene doses en su orientación y −1 en el resto, y la de puntos, un 8 rodeado de −1. Todas suman cero, y por eso no responden en las zonas lisas. Se aplican con `cv::filter2D` y salida `CV_32F`, para que nada se sature.
+
 ### Para probar
 
 1. Suaviza con `cv::GaussianBlur` (σ = 1 y σ = 2) antes de `cv::Laplacian`. ¿Qué pasa con el ruido de las zonas lisas, y con el grosor de los bordes?
 2. Muestra el resultado con signo en lugar del valor absoluto (`convertScaleAbs(lap, out, 0.5, 128)`). ¿De qué lado de cada borde queda el lóbulo positivo?
-3. Marca los cruces por cero: píxeles con un vecino de signo contrario y una diferencia mayor que un umbral. ¿Cómo cambia el mapa con ese umbral?
+3. Cambia el percentil de los cruces por cero de 95 a 90 y a 99. ¿Qué bordes de la fachada son los primeros en desaparecer? Prueba después `./08_03_laplacian_edges_points_lines --line=200`: ¿qué más marca cada máscara?
 4. Prueba `ksize = 3` y `ksize = 5`. ¿Se parece el resultado a haber suavizado antes?
 
 <a id="08_04"></a>
