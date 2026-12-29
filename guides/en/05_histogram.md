@@ -7,8 +7,8 @@ Lab guide for chapter 5 of the book. Each section covers one example of the [`05
 | Example | What it does | Book section |
 |---------|--------------|--------------|
 | [05_01](#05_01) | Equalizes a color image three ways and counts the levels each one leaves | *Histogram equalization* |
-| [05_02](#05_02) | Matches the histogram of an image to that of another and measures whether they get closer | *Histogram matching* |
-| [05_03](#05_03) | Compares color histograms with the four metrics of the book | *Histogram comparison* |
+| [05_02](#05_02) | Compares color histograms with the four metrics of the book | *Histogram comparison* |
+| [05_03](#05_03) | Matches the histogram of an image to that of another and measures whether they get closer | *Histogram matching* |
 
 <a id="05_01"></a>
 ## 05_01 · Histogram equalization
@@ -88,81 +88,19 @@ clahe->apply(v_channel, v_channel);
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look at the gray wedges (row 2, column 1 of the chart): sixteen steps on top and a continuous ramp below. What does global equalization do to each half, and what does CLAHE do?
 
 <a id="05_02"></a>
-## 05_02 · Histogram matching
+## 05_02 · Histogram comparison
 
-Code: [`05_02_histogram_matching`](../../05_histogram/05_02_histogram_matching/main.cpp)
-
-Transforms a source image so that its histogram approaches that of a reference image, and then measures with the four metrics of `cv::compareHist` whether the result really is closer to the reference than the source was. OpenCV has no function for the matching, so the example builds it from three pieces it does have.
-
-### Build and run
-
-```bash
-cmake --build vision_examples/build --target 05_02_histogram_matching   # or: make, in the example folder
-cd vision_examples/bin
-./05_02_histogram_matching                              # aerial_view_hazy.png towards building_facade.png
-./05_02_histogram_matching source.png reference.png     # any two images
-```
-
-Both images are read in gray. Three windows open (source, reference and result), and any key closes them.
-
-### What to look at
-
-```
-Distance to the reference histogram:
-----------------------------------------------------------
-Metric          Source        Result        Better
-----------------------------------------------------------
-Correlation     0.0116        0.7028        higher
-Chi-Square      145.4816      0.2276        lower
-Intersection    0.3931        0.6407        higher
-Bhattacharyya   0.6222        0.4419        lower
-----------------------------------------------------------
-
-Distinct gray levels: source 150 -> result 135 (reference has 249)
-```
-
-This is the table of the book. The source is the aerial view with a haze that squeezes its histogram into a high band, from 95 to 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)). Aerial image: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
-
-- **The four metrics agree that the result is closer to the reference, but not on how much.** The chi-square drops by a factor of more than 600, because the source leaves almost empty many levels that the reference does occupy, while the Bhattacharyya distance only goes from 0.62 to 0.44. It compares square roots of probabilities, so the empty bins the matching leaves (the comb in the histogram of the result) weigh heavily on it.
-- **The matching merges levels and never creates new ones**: 150 levels in the source, 135 in the result.
-
-### How it works
-
-The matching is `T = CDF_ref⁻¹ ∘ CDF_src`, built in three steps:
-
-1. `cv::calcHist` gives the histogram of each image. Both are divided by their number of pixels before being accumulated, so that images of different size can be compared.
-2. For every source level `r`, the table takes the reference level `z` whose cumulative value is closest to that of `r`. Discrete cumulative histograms are step functions with no exact inverse, hence "closest".
-3. `cv::LUT` applies the table, one lookup per pixel.
-
-```cpp
-cv::Mat buildMatchingLUT(const cv::Mat & source, const cv::Mat & reference);
-```
-
-It returns a 1 × 256 table of type `CV_8U`, the kind `cv::LUT` expects. Since the result is a table, transforming the image costs the same as any other pixel-by-pixel operation, however much work it took to compute it.
-
-The comparison uses `cv::compareHist` with the four methods (`cv::HISTCMP_CORREL`, `cv::HISTCMP_CHISQR`, `cv::HISTCMP_INTERSECT` and `cv::HISTCMP_BHATTACHARYYA`). Its parameters are explained in [05_03](#05_03).
-
-### Things to try
-
-1. Use the original aerial view, without haze, which is already close to the reference: `./05_02_histogram_matching ../../data/aerial_view.png ../../data/building_facade.png`. Do the four metrics still agree? Why is the Bhattacharyya distance the one that suffers most?
-2. Swap the images: match the façade to the aerial view. Is the table the inverse of the previous one?
-3. Match an image to itself. What table comes out, and why?
-4. Replace the "closest level" of step 2 by the first reference level whose cumulative value is not smaller (`>=`). Does the result change?
-
-<a id="05_03"></a>
-## 05_03 · Histogram comparison
-
-Code: [`05_03_histogram_comparison`](../../05_histogram/05_03_histogram_comparison/main.cpp)
+Code: [`05_02_histogram_comparison`](../../05_histogram/05_02_histogram_comparison/main.cpp)
 
 Compares the color histogram of an image with that of itself, of its own lower half and of two other images, with the four metrics of the book, and prints the results as a table.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 05_03_histogram_comparison   # or: make, in the example folder
+cmake --build vision_examples/build --target 05_02_histogram_comparison   # or: make, in the example folder
 cd vision_examples/bin
-./05_03_histogram_comparison                 # the three hand_*.jpg of data/
-./05_03_histogram_comparison my_folder/      # a folder with three images of those names
+./05_02_histogram_comparison                 # the three hand_*.jpg of data/
+./05_02_histogram_comparison my_folder/      # a folder with three images of those names
 ```
 
 Five windows open: the four images and their hue histograms side by side. Any key closes them.
@@ -211,6 +149,68 @@ double cv::compareHist(cv::InputArray H1, cv::InputArray H2, int method);
 2. Use only the hue (a 1-D histogram of 50 bins). Does the order of the images change?
 3. Brighten the base image (`convertTo` with `beta = 60`) and compare it with the original, first with the H-S histogram and then with a gray histogram. Which of the two is more robust to the change of light?
 4. Change the number of bins to 10 × 10 and to 180 × 256. What happens to the chi-square of the lower half?
+
+<a id="05_03"></a>
+## 05_03 · Histogram matching
+
+Code: [`05_03_histogram_matching`](../../05_histogram/05_03_histogram_matching/main.cpp)
+
+Transforms a source image so that its histogram approaches that of a reference image, and then measures with the four metrics of `cv::compareHist` whether the result really is closer to the reference than the source was. OpenCV has no function for the matching, so the example builds it from three pieces it does have.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 05_03_histogram_matching   # or: make, in the example folder
+cd vision_examples/bin
+./05_03_histogram_matching                              # aerial_view_hazy.png towards building_facade.png
+./05_03_histogram_matching source.png reference.png     # any two images
+```
+
+Both images are read in gray. Three windows open (source, reference and result), and any key closes them.
+
+### What to look at
+
+```
+Distance to the reference histogram:
+----------------------------------------------------------
+Metric          Source        Result        Better
+----------------------------------------------------------
+Correlation     0.0116        0.7028        higher
+Chi-Square      145.4816      0.2276        lower
+Intersection    0.3931        0.6407        higher
+Bhattacharyya   0.6222        0.4419        lower
+----------------------------------------------------------
+
+Distinct gray levels: source 150 -> result 135 (reference has 249)
+```
+
+This is the table of the book. The source is the aerial view with a haze that squeezes its histogram into a high band, from 95 to 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)). Aerial image: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
+
+- **The four metrics agree that the result is closer to the reference, but not on how much.** The chi-square drops by a factor of more than 600, because the source leaves almost empty many levels that the reference does occupy, while the Bhattacharyya distance only goes from 0.62 to 0.44. It compares square roots of probabilities, so the empty bins the matching leaves (the comb in the histogram of the result) weigh heavily on it.
+- **The matching merges levels and never creates new ones**: 150 levels in the source, 135 in the result.
+
+### How it works
+
+The matching is `T = CDF_ref⁻¹ ∘ CDF_src`, built in three steps:
+
+1. `cv::calcHist` gives the histogram of each image. Both are divided by their number of pixels before being accumulated, so that images of different size can be compared.
+2. For every source level `r`, the table takes the reference level `z` whose cumulative value is closest to that of `r`. Discrete cumulative histograms are step functions with no exact inverse, hence "closest".
+3. `cv::LUT` applies the table, one lookup per pixel.
+
+```cpp
+cv::Mat buildMatchingLUT(const cv::Mat & source, const cv::Mat & reference);
+```
+
+It returns a 1 × 256 table of type `CV_8U`, the kind `cv::LUT` expects. Since the result is a table, transforming the image costs the same as any other pixel-by-pixel operation, however much work it took to compute it.
+
+The comparison uses `cv::compareHist` with the four methods (`cv::HISTCMP_CORREL`, `cv::HISTCMP_CHISQR`, `cv::HISTCMP_INTERSECT` and `cv::HISTCMP_BHATTACHARYYA`). Its parameters are explained in [05_02](#05_02).
+
+### Things to try
+
+1. Use the original aerial view, without haze, which is already close to the reference: `./05_03_histogram_matching ../../data/aerial_view.png ../../data/building_facade.png`. Do the four metrics still agree? Why is the Bhattacharyya distance the one that suffers most?
+2. Swap the images: match the façade to the aerial view. Is the table the inverse of the previous one?
+3. Match an image to itself. What table comes out, and why?
+4. Replace the "closest level" of step 2 by the first reference level whose cumulative value is not smaller (`>=`). Does the result change?
 
 ---
 

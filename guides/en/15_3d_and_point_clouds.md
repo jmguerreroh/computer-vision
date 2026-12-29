@@ -2,24 +2,24 @@
 
 [Versión en español](../es/15_3d_and_point_clouds.md) · [Guide index](README.md)
 
-Lab guide for chapter 15 of the book. Each section covers one example of the [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains. The PCL examples (15_05 to 15_13) have no `Makefile`: they are built with the rest or, one by one, with their own `CMakeLists.txt`, as the [installation guide](installation.md#build) explains. Their windows are PCL (VTK) windows: the mouse drives them (left drag rotates, the wheel zooms, middle drag pans) and `q` or closing the window ends them.
+Lab guide for chapter 15 of the book. Each section covers one example of the [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains. The PCL examples (15_06 to 15_14) have no `Makefile`: they are built with the rest or, one by one, with their own `CMakeLists.txt`, as the [installation guide](installation.md#build) explains. Their windows are PCL (VTK) windows: the mouse drives them (left drag rotates, the wheel zooms, middle drag pans) and `q` or closing the window ends them.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
 | [15_01](#15_01) | Estimates the fundamental matrix of a pair and measures the epipolar constraint in pixels | *Epipolar geometry* |
 | [15_02](#15_02) | Computes the disparity of a rectified pair with BM or SGBM, refines it with the WLS filter and compares it with the ground truth | *Dense algorithms and the disparity map* |
 | [15_03](#15_03) | Turns the disparity into a PLY point cloud, with an assumed rig or with the calibration of 14_03 | *From disparity to point cloud* |
-| [15_04](#15_04) | Aligns two clouds with the ICP of OpenCV | *The ICP algorithm* |
-| [15_05](#15_05) | Creates a five-point cloud and saves it as PCD | *Basic structures* |
-| [15_06](#15_06) | Reads that PCD and walks through its points in three ways | *Basic structures* |
-| [15_07](#15_07) | Shows a cloud with `CloudViewer` and prints its bounding box and centroid | *Main modules* |
-| [15_08](#15_08) | Goes through `PCLVisualizer` in seven modes: color, normals, primitives, two views and events | *Main modules* |
-| [15_09](#15_09) | Applies a known transformation to a cloud and checks whether the PCL ICP recovers it | *The ICP algorithm* |
-| [15_10](#15_10) | Fits a plane or a sphere with RANSAC to a cloud with outliers | *The 3D perception pipeline* |
-| [15_11](#15_11) | Registers a sequence of five captures pairwise with non-linear ICP | *3D registration* |
-| [15_12](#15_12) | Recognizes an object in a scene with SHOT descriptors and correspondence grouping | *With unknown correspondences* |
+| [15_04](#15_04) | Estimates the trajectory of an RGB-D camera on a TUM sequence and compares it with the real one | *The visual odometry pipeline* |
+| [15_05](#15_05) | Aligns two clouds with the ICP of OpenCV | *The ICP algorithm* |
+| [15_06](#15_06) | Creates a five-point cloud and saves it as PCD | *Basic structures* |
+| [15_07](#15_07) | Reads that PCD and walks through its points in three ways | *Basic structures* |
+| [15_08](#15_08) | Shows a cloud with `CloudViewer` and prints its bounding box and centroid | *Main modules* |
+| [15_09](#15_09) | Goes through `PCLVisualizer` in seven modes: color, normals, primitives, two views and events | *Main modules* |
+| [15_10](#15_10) | Applies a known transformation to a cloud and checks whether the PCL ICP recovers it | *The ICP algorithm* |
+| [15_11](#15_11) | Fits a plane or a sphere with RANSAC to a cloud with outliers | *The 3D perception pipeline* |
+| [15_12](#15_12) | Registers a sequence of five captures pairwise with non-linear ICP | *3D registration* |
 | [15_13](#15_13) | Downsamples a real capture, removes the table plane and clusters the objects | *The 3D perception pipeline* |
-| [15_14](#15_14) | Estimates the trajectory of an RGB-D camera on a TUM sequence and compares it with the real one | *The visual odometry pipeline* |
+| [15_14](#15_14) | Recognizes an object in a scene with SHOT descriptors and correspondence grouping | *With unknown correspondences* |
 
 <a id="15_01"></a>
 ## 15_01 · Epipolar geometry
@@ -315,19 +315,95 @@ The SGBM is minimal: window of 5, 160 disparities, P1 and P2 as recommended for 
 4. Set `handleMissingValues` to `false` and remove the `valid_mask` filter. Which Z values show up in the PLY?
 
 <a id="15_04"></a>
-## 15_04 · ICP with OpenCV
+## 15_04 · RGB-D visual odometry
 
-Code: [`15_04_opencv_icp`](../../15_3d_and_point_clouds/15_04_opencv_icp/main.cpp)
+Code: [`15_04_visual_odometry`](../../15_3d_and_point_clouds/15_04_visual_odometry/main.cpp)
+
+Estimates the trajectory of a hand-held Kinect frame after frame, with the 3D-2D formulation of the book: ORB features, matching, 3D points from the previous frame's depth and the motion as a PnP problem with RANSAC. At the end it compares the trajectory with the one measured by a motion-capture system.
+
+### Data
+
+The sequence `freiburg1_desk` of the TUM RGB-D benchmark (Sturm, Engelhard, Endres, Burgard and Cremers, *A Benchmark for the Evaluation of RGB-D SLAM Systems*, IROS 2012), licensed CC BY 4.0: 23 s over a desk, 596 color and depth frames, and the camera pose from motion capture. It is about 350 MB and is not in the repository. Get it once:
+
+```bash
+cd 15_3d_and_point_clouds/15_04_visual_odometry
+bash download_data.sh          # -> data/tum_rgbd/rgbd_dataset_freiburg1_desk
+```
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 15_04_visual_odometry   # or: make, in the example folder
+cd vision_examples/bin
+./15_04_visual_odometry                    # shows each frame with its inliers
+./15_04_visual_odometry --no-view          # only the result
+./15_04_visual_odometry --features=300     # fewer ORB features
+./15_04_visual_odometry --frames=100       # only the first 100 frames
+```
+
+While it runs, the *Visual odometry (q to stop)* window shows each frame with its inliers: a green line from the position in the previous frame and a red dot in the current one. `q` or Esc stop the sequence. At the end *Trajectory from above (any key to quit)* opens, with both trajectories seen from above, the real one in green and the estimate in red. Any key closes it.
+
+### What to look at
+
+```
+596 frames, 0 without a motion estimate; 477 PnP inliers per frame on average (min 77)
+Path length (ground truth): 9.31 m
+ATE: RMSE 0.090 m, worst 0.190 m (1.0 % of the path)
+```
+
+- **ATE** (absolute trajectory error): the estimate is first aligned with the ground truth by the best rigid transform (the Kabsch solution of the same chapter: an RGB-D camera is metric, so no scale), and then the RMSE of the positions is taken.
+- The **minimum** number of inliers tells where the sequence is hard: fast turns blur the image and leave fewer good matches.
+- Nothing corrects the drift here: there is no bundle adjustment and no loop closure. The final drawing shows where the two trajectories separate.
+
+### How it works
+
+1. `knnMatch` and the ratio test (chapter 13) pair ORB descriptors.
+2. Each matched keypoint of the previous frame becomes a 3D point: `cv::undistortPoints` gives its normalized coordinates and the depth image its distance.
+3. `cv::solvePnPRansac` finds the motion that projects those 3D points onto the current keypoints, and `cv::solvePnPRefineLM` polishes it with the inliers.
+4. PnP returns the previous camera seen from the current one, so its inverse is composed on the right of the pose: `pose = pose * T.inv()`.
+
+The central function is the pose estimation of chapter 14, with the scene in the role of the chessboard:
+
+```cpp
+bool cv::solvePnPRansac(cv::InputArray objectPoints, cv::InputArray imagePoints,
+                        cv::InputArray cameraMatrix, cv::InputArray distCoeffs,
+                        cv::OutputArray rvec, cv::OutputArray tvec,
+                        bool useExtrinsicGuess = false, int iterationsCount = 100,
+                        float reprojectionError = 8.0, double confidence = 0.99,
+                        cv::OutputArray inliers = cv::noArray(),
+                        int flags = cv::SOLVEPNP_ITERATIVE);
+```
+
+- `objectPoints` and `imagePoints`: the 3D points of the previous frame and their positions in the current one.
+- `cameraMatrix` and `distCoeffs`: the calibration TUM publishes for the freiburg1 Kinect.
+- `iterationsCount`, `reprojectionError` and `confidence`: the example uses 300 hypotheses, 3 px and 0.99.
+- `inliers`: the indices of the correspondences that fit. With fewer than 8, the frame counts as without an estimate and the pose does not move.
+- `flags`: `cv::SOLVEPNP_EPNP`, fast for each hypothesis.
+- `rvec` and `tvec`: outputs, the rotation (in Rodrigues form) and the translation that take the points from the previous frame to the current one. The function returns whether it found a solution.
+
+Details of the sequence: the depth of freiburg1 is already registered to the color, so pixel (u, v) has its depth at the same (u, v), stored in units of 1/5000 m. Only depths between 0.1 and 4 m are used, the ratio of the test is 0.8, and color, depth and ground-truth pose are paired by time stamp with a tolerance of 20 ms.
+
+### Things to try
+
+1. Run with `--features=200`, `500` and `2000`. How do the time, the inliers and the ATE change?
+2. Estimate the motion every 2 or 3 frames instead of every frame (skip frames). Is the drift smaller or larger, and why?
+3. Replace PnP by the 3D-3D formulation: depth in both frames and the rigid transform between the two point sets. Compare the ATE.
+4. Download another TUM sequence (`freiburg1_xyz`, `freiburg1_room`) and pass its folder as the argument. Which one is hardest?
+
+<a id="15_05"></a>
+## 15_05 · ICP with OpenCV
+
+Code: [`15_05_opencv_icp`](../../15_3d_and_point_clouds/15_05_opencv_icp/main.cpp)
 
 Aligns two PLY clouds with the ICP implementation of the `surface_matching` module of OpenCV and shows the before and after with `cv::viz`. Both modules are in `opencv_contrib`, which on Ubuntu comes with the `libopencv-contrib-dev` package. The default clouds are those of the parasaurolophus, the object of the ICP figures of the book, but here the target cloud is just the source one translated.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_04_opencv_icp   # or: make, in the example folder
+cmake --build vision_examples/build --target 15_05_opencv_icp   # or: make, in the example folder
 cd vision_examples/bin
-./15_04_opencv_icp                          # parasaurolophus_source.ply onto parasaurolophus_target.ply
-./15_04_opencv_icp source.ply target.ply    # PLY with normals and no faces
+./15_05_opencv_icp                          # parasaurolophus_source.ply onto parasaurolophus_target.ply
+./15_05_opencv_icp source.ply target.ply    # PLY with normals and no faces
 ```
 
 Two 3D windows open one after the other, *Before ICP* and *After ICP*, with the source in red and the target in green. Each one is closed by closing the window or with `q`. The aligned cloud is saved as `parasaurolophus_aligned_output.ply`, in the folder it runs from.
@@ -392,20 +468,20 @@ The example applies the pose with `cv::ppf_match_3d::transformPCPose` and saves 
 3. Pass the same cloud as source and target. Which pose and residual does it return?
 4. Lower `rejectionScale` to 1. What happens to the residual with the default clouds?
 
-<a id="15_05"></a>
-## 15_05 · Writing clouds as PCD
+<a id="15_06"></a>
+## 15_06 · Writing clouds as PCD
 
-Code: [`15_05_pcl_write`](../../15_3d_and_point_clouds/15_05_pcl_write/main.cpp)
+Code: [`15_06_pcl_write`](../../15_3d_and_point_clouds/15_06_pcl_write/main.cpp)
 
-The simplest PCL example: it creates a cloud of five points with pseudo-random coordinates in [0, 1024) and saves it as ASCII PCD. The generator has a fixed seed, so the file comes out byte-identical on any machine: that is why `data/pcl_data/random_points.pcd` is in the repository and [15_06](#15_06) works without running this example first.
+The simplest PCL example: it creates a cloud of five points with pseudo-random coordinates in [0, 1024) and saves it as ASCII PCD. The generator has a fixed seed, so the file comes out byte-identical on any machine: that is why `data/pcl_data/random_points.pcd` is in the repository and [15_07](#15_07) works without running this example first.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_05_pcl_write
+cmake --build vision_examples/build --target 15_06_pcl_write
 cd vision_examples/bin
-./15_05_pcl_write                  # rewrites data/pcl_data/random_points.pcd, identical
-./15_05_pcl_write my_cloud.pcd     # somewhere else
+./15_06_pcl_write                  # rewrites data/pcl_data/random_points.pcd, identical
+./15_06_pcl_write my_cloud.pcd     # somewhere else
 ```
 
 No windows open.
@@ -471,20 +547,20 @@ The cloud is set up before filling it: `width` = 5 and `height` = 1 declare it u
 3. Make the cloud organized, with ten points in `width` = 5 and `height` = 2. What changes in the header?
 4. Set one point to `NaN`. What does the file write on that line?
 
-<a id="15_06"></a>
-## 15_06 · Reading clouds from PCD
+<a id="15_07"></a>
+## 15_07 · Reading clouds from PCD
 
-Code: [`15_06_pcl_read`](../../15_3d_and_point_clouds/15_06_pcl_read/main.cpp)
+Code: [`15_07_pcl_read`](../../15_3d_and_point_clouds/15_07_pcl_read/main.cpp)
 
-Reads the PCD written by [15_05](#15_05), prints its width, its height and whether it is dense, and walks through the points in the three ways `pcl::PointCloud` allows: a range-based loop, iterators and indices.
+Reads the PCD written by [15_06](#15_06), prints its width, its height and whether it is dense, and walks through the points in the three ways `pcl::PointCloud` allows: a range-based loop, iterators and indices.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_06_pcl_read
+cmake --build vision_examples/build --target 15_07_pcl_read
 cd vision_examples/bin
-./15_06_pcl_read                  # data/pcl_data/random_points.pcd
-./15_06_pcl_read my_cloud.pcd     # any PCD with x, y, z
+./15_07_pcl_read                  # data/pcl_data/random_points.pcd
+./15_07_pcl_read my_cloud.pcd     # any PCD with x, y, z
 ```
 
 No windows open.
@@ -518,8 +594,8 @@ And with a file that does not exist:
 Couldn't read file nofile.pcd
 ```
 
-- **They are the five points 15_05 wrote**, and the three loops give the same.
-- **The cloud comes out dense although 15_05 created it with `is_dense = false`.** The PCD has no field for that: the reader works it out from the data, and here there is no `NaN`.
+- **They are the five points 15_06 wrote**, and the three loops give the same.
+- **The cloud comes out dense although 15_06 created it with `is_dense = false`.** The PCD has no field for that: the reader works it out from the data, and here there is no `NaN`.
 - **If reading fails, the program stops.** Going on with an empty cloud causes failures much later, hard to trace.
 
 ### How it works
@@ -541,20 +617,20 @@ The cloud is handled through `pcl::PointCloud<pcl::PointXYZ>::Ptr`, a shared poi
 3. Copy `random_points.pcd`, change `POINTS 5` into `POINTS 6` and read it. What does `loadPCDFile` return?
 4. Time the three loops with `std::chrono` on `head.pcd` (100 000 points) without printing anything. Is there a difference?
 
-<a id="15_07"></a>
-## 15_07 · Simple cloud viewer
+<a id="15_08"></a>
+## 15_08 · Simple cloud viewer
 
-Code: [`15_07_pcl_simple_visualizer`](../../15_3d_and_point_clouds/15_07_pcl_simple_visualizer/main.cpp)
+Code: [`15_08_pcl_simple_visualizer`](../../15_3d_and_point_clouds/15_08_pcl_simple_visualizer/main.cpp)
 
 Loads a PCD, prints its statistics (number of points, whether it is organized, bounding box, dimensions, bounding-box center and centroid) and shows it with `pcl::visualization::CloudViewer`, which displays a cloud in three lines of code and is the quick way to check that a file holds what it should.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_07_pcl_simple_visualizer
+cmake --build vision_examples/build --target 15_08_pcl_simple_visualizer
 cd vision_examples/bin
-./15_07_pcl_simple_visualizer                                  # data/pcl_data/head.pcd
-./15_07_pcl_simple_visualizer ../../data/pcl_data/milk_carton.pcd     # any PCD
+./15_08_pcl_simple_visualizer                                  # data/pcl_data/head.pcd
+./15_08_pcl_simple_visualizer ../../data/pcl_data/milk_carton.pcd     # any PCD
 ```
 
 The *PCL Simple Cloud Viewer* window opens, with a black background and axes of length 1. Besides the mouse, `r` resets the camera, `j` saves a screenshot, `+` and `-` change the point size, and `q` or closing the window ends it. The help it prints says that `g` shows the axes, but in PCL `g` toggles a scale grid.
@@ -606,25 +682,25 @@ The viewer is created with a title, `showCloud` hands it the cloud and `runOnVis
 3. Compare the bounding-box center and the centroid of `milk_carton.pcd`. In which axis do they differ most?
 4. Press `j` in the viewer. Where is the screenshot saved, and under what name?
 
-<a id="15_08"></a>
-## 15_08 · Advanced cloud viewer
+<a id="15_09"></a>
+## 15_09 · Advanced cloud viewer
 
-Code: [`15_08_pcl_advanced_visualizer`](../../15_3d_and_point_clouds/15_08_pcl_advanced_visualizer/main.cpp)
+Code: [`15_09_pcl_advanced_visualizer`](../../15_3d_and_point_clouds/15_09_pcl_advanced_visualizer/main.cpp)
 
 Generates a synthetic cloud, an ellipse extruded along Z with a color gradient from red to green to blue, and goes through `PCLVisualizer`, the working tool of PCL, in seven modes: plain cloud, per-point color, single color, normals as arrows, geometric primitives, two side-by-side views and mouse and keyboard events.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_08_pcl_advanced_visualizer
+cmake --build vision_examples/build --target 15_09_pcl_advanced_visualizer
 cd vision_examples/bin
-./15_08_pcl_advanced_visualizer -s     # plain cloud
-./15_08_pcl_advanced_visualizer -r     # color of each point
-./15_08_pcl_advanced_visualizer -c     # single color, green
-./15_08_pcl_advanced_visualizer -n     # normals as arrows
-./15_08_pcl_advanced_visualizer -a     # line, sphere, plane and cone
-./15_08_pcl_advanced_visualizer -v     # two views, two normal radii
-./15_08_pcl_advanced_visualizer -i     # click to place labels
+./15_09_pcl_advanced_visualizer -s     # plain cloud
+./15_09_pcl_advanced_visualizer -r     # color of each point
+./15_09_pcl_advanced_visualizer -c     # single color, green
+./15_09_pcl_advanced_visualizer -n     # normals as arrows
+./15_09_pcl_advanced_visualizer -a     # line, sphere, plane and cone
+./15_09_pcl_advanced_visualizer -v     # two views, two normal radii
+./15_09_pcl_advanced_visualizer -i     # click to place labels
 ```
 
 Without an option it prints the help and exits. A *3D Viewer* window opens (*Interactive Viewer* in `-i` mode), closed with `q`. In `-i` mode, every left click places a *clicked here* label where it was pressed, and `r` removes them all (and, as in any PCL viewer, resets the camera).
@@ -691,19 +767,19 @@ The normals are computed with `pcl::NormalEstimation`, a `pcl::search::KdTree` t
 3. Change the level of `addPointCloudNormals` from 10 to 1. Can you still make out the shape?
 4. In `-a` mode, change the seven coefficients of the cone one by one. What does each one control?
 
-<a id="15_09"></a>
-## 15_09 · ICP with PCL
+<a id="15_10"></a>
+## 15_10 · ICP with PCL
 
-Code: [`15_09_pcl_icp`](../../15_3d_and_point_clouds/15_09_pcl_icp/main.cpp)
+Code: [`15_10_pcl_icp`](../../15_3d_and_point_clouds/15_10_pcl_icp/main.cpp)
 
 Generates a cloud of five points, applies a known transformation to it (a 5° rotation about Z and a translation of (0.7, 0.3, 0)) and checks whether the PCL ICP recovers it. Since the answer is known, it compares the estimated matrix with the true one and decomposes the rotation into Euler angles.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_09_pcl_icp
+cmake --build vision_examples/build --target 15_10_pcl_icp
 cd vision_examples/bin
-./15_09_pcl_icp
+./15_10_pcl_icp
 ```
 
 It takes no arguments. Two *ICP Visualization* windows open one after the other: the first with the source in blue and the target in green, and the second, after ICP, also with the aligned cloud in red, with large semi-transparent points. Each one is closed with `q`.
@@ -772,22 +848,22 @@ icp.align(pcl::PointCloud<PointSource> & output);
 3. Lower `setMaxCorrespondenceDistance` to 0.1. Does it converge? What fitness does it give?
 4. Generate 500 points and add 50 outliers to the target only. What happens to the error of the transformation?
 
-<a id="15_10"></a>
-## 15_10 · Model fitting with RANSAC
+<a id="15_11"></a>
+## 15_11 · Model fitting with RANSAC
 
-Code: [`15_10_pcl_ransac_model_fitting`](../../15_3d_and_point_clouds/15_10_pcl_ransac_model_fitting/main.cpp)
+Code: [`15_11_pcl_ransac_model_fitting`](../../15_3d_and_point_clouds/15_11_pcl_ransac_model_fitting/main.cpp)
 
 Generates a synthetic cloud of 500 points, a plane z = −(x + y) where half of the points are outliers or a sphere of radius 1 where one in five is, and recovers the model with RANSAC. The program prints nothing: the result is in the window, which shows all the points or only the inliers.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_10_pcl_ransac_model_fitting
+cmake --build vision_examples/build --target 15_11_pcl_ransac_model_fitting
 cd vision_examples/bin
-./15_10_pcl_ransac_model_fitting        # the points of the plane
-./15_10_pcl_ransac_model_fitting -f     # the inliers of the plane
-./15_10_pcl_ransac_model_fitting -s     # the points of the sphere
-./15_10_pcl_ransac_model_fitting -sf    # the inliers of the sphere
+./15_11_pcl_ransac_model_fitting        # the points of the plane
+./15_11_pcl_ransac_model_fitting -f     # the inliers of the plane
+./15_11_pcl_ransac_model_fitting -s     # the points of the sphere
+./15_11_pcl_ransac_model_fitting -sf    # the inliers of the sphere
 ```
 
 A *3D Viewer* window opens, closed with `q`.
@@ -823,20 +899,20 @@ ransac.getInliers(std::vector<int> & inliers);
 3. Print the coefficients with `ransac.getModelCoefficients()`. Do they look like those of x + y + z = 0?
 4. Fit a sphere to the points of the plane. What does RANSAC find?
 
-<a id="15_11"></a>
-## 15_11 · Incremental registration of several clouds
+<a id="15_12"></a>
+## 15_12 · Incremental registration of several clouds
 
-Code: [`15_11_pcl_registration`](../../15_3d_and_point_clouds/15_11_pcl_registration/main.cpp)
+Code: [`15_12_pcl_registration`](../../15_3d_and_point_clouds/15_12_pcl_registration/main.cpp)
 
 Chains the registration of a sequence of RGB-D captures to bring them all into the frame of the first: each cloud is aligned with the previous one by a non-linear ICP and the transformation is accumulated. Along the way it applies almost everything the chapter presents: downsampling with `VoxelGrid`, normals and curvature, and a four-dimensional point representation, (x, y, z, curvature), so that the matching takes the local shape into account and not only the position.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_11_pcl_registration
+cmake --build vision_examples/build --target 15_12_pcl_registration
 cd vision_examples/bin
-./15_11_pcl_registration                            # data/pcl_data/room_scan_*.pcd
-./15_11_pcl_registration a.pcd b.pcd c.pcd          # any sequence, in order
+./15_12_pcl_registration                            # data/pcl_data/room_scan_*.pcd
+./15_12_pcl_registration a.pcd b.pcd c.pcd          # any sequence, in order
 ```
 
 A window split in two opens: on the left, the source (red) and target (green) of each pair as they come, and on the right, the alignment iteration by iteration, colored by curvature. **Press Enter in the window** to start each pair and again to move on to the next one. Each aligned pair is saved as `data/pcl_data/result_00N.pcd` (files git ignores).
@@ -895,98 +971,6 @@ ICP aligns cloud i − 1 with cloud i, so bringing cloud i into the frame of i �
 2. Replace `IterativeClosestPointNonLinear` by `IterativeClosestPoint`. Do the time or the result change?
 3. Raise the voxel side to 0.1. How many points are left, and is the alignment still right?
 4. Pass the captures in reverse order. In the frame of which one does the model end up?
-
-<a id="15_12"></a>
-## 15_12 · Object recognition by correspondences
-
-Code: [`15_12_pcl_correspondence`](../../15_3d_and_point_clouds/15_12_pcl_correspondence/main.cpp)
-
-Finds a known object (a milk carton, `milk_carton.pcd`) inside a scene (`tabletop_scene.pcd`), with its full six-degree-of-freedom pose. It is the three-dimensional analogue of the matching of chapter 13: keypoints by uniform sampling, a SHOT descriptor for each one, nearest-neighbor matching in descriptor space and grouping of the geometrically consistent correspondences.
-
-### Build and run
-
-```bash
-cmake --build vision_examples/build --target 15_12_pcl_correspondence
-cd vision_examples/bin
-./15_12_pcl_correspondence                         # milk_carton.pcd in the scene, with Hough3D
-./15_12_pcl_correspondence --algorithm GC          # geometric consistency
-./15_12_pcl_correspondence model.pcd scene.pcd -k -c --descr_rad 0.03
-```
-
-`-k` and `-c` start with the keypoints and the correspondences on show, and `-r` scales every radius by the resolution of the model. `--model_ss`, `--scene_ss`, `--rf_rad`, `--descr_rad`, `--cg_size` and `--cg_thresh` change the parameters (the value goes after a space). A window opens with the scene and every instance found in red. `k` shows or hides the keypoints (blue) and `c`, the correspondences (green lines to a copy of the model moved to one side). `q` ends it.
-
-### What to look at
-
-```
-  Model: ../../data/pcl_data/milk_carton.pcd (12575 points)
-  Scene: ../../data/pcl_data/tabletop_scene.pcd (307200 points)
-...
-Extracting keypoints via uniform sampling...
-  Model keypoints: 686 / 12575
-  Scene keypoints: 3747 / 307200
-
-Computing SHOT352 descriptors... Done
-
-Finding correspondences with KdTree... 1798 found
-
-Performing correspondence grouping...
-  Algorithm: Hough3D
-...
-=== Recognition Results ===
-Model instances found: 1
-
-Instance 1:
-  Correspondences: 17
-
-      |  0.969 -0.112  0.219 |
-  R = |  0.108  0.994  0.031 |
-      | -0.221 -0.006  0.975 |
-
-  t = < -0.157, 0.218, -0.042 >
-```
-
-With `--algorithm GC`:
-
-```
-Model instances found: 2
-
-Instance 1:
-  Correspondences: 31
-...
-  t = < -0.146, 0.214, -0.042 >
-
-Instance 2:
-  Correspondences: 5
-
-      |  0.134 -0.829 -0.543 |
-  R = | -0.699  0.310 -0.645 |
-      |  0.703  0.465 -0.538 |
-
-  t = < -0.306, -0.412, -1.069 >
-```
-
-- **Of 1798 correspondences, only 17 survive the grouping.** Almost all of them are wrong, and the grouping is the filter: it keeps only those that agree on one pose.
-- **Both algorithms agree on the first instance**, with almost the same pose (t = (−0.157, 0.218, −0.042) against (−0.146, 0.214, −0.042)).
-- **GC finds a second instance with only five correspondences**, exactly the `cg_thresh` threshold, and a pose unrelated to the first one. Every consistent group gives an independent hypothesis, which is how several instances are detected, but weak hypotheses get through as well.
-
-### How it works
-
-The steps and their parameters:
-
-- **Normals**: `pcl::NormalEstimationOMP` with the 10 nearest neighbors, in parallel.
-- **Keypoints**: `pcl::UniformSampling` with radius `model_ss` (0.01) on the model and `scene_ss` (0.03) on the scene, coarser because the scene is much larger.
-- **Descriptors**: `pcl::SHOTEstimationOMP`, a histogram of orientations of 352 values computed in a local reference frame, with radius `descr_rad` (0.02). It must cover enough geometry to be distinctive and not so much that it takes in the background. It is the parameter that affects the result most.
-- **Matching**: a `pcl::KdTreeFLANN` on the model descriptors finds, for every scene descriptor, the nearest one, accepted if the squared distance is below 0.25.
-- **Grouping**: `pcl::Hough3DGrouping` votes in a three-dimensional accumulator of cells of side `cg_size` (0.01), like the Hough transform, and needs a reference frame per keypoint, computed by `pcl::BOARDLocalReferenceFrameEstimation` with radius `rf_rad` (0.015). `pcl::GeometricConsistencyGrouping` accepts groups of correspondences whose mutual distances agree. In both, `cg_thresh` (5) is the minimum number of correspondences in a group.
-
-`recognize()` returns a 4 × 4 transformation and the correspondences of every instance.
-
-### Things to try
-
-1. Raise `--cg_thresh` to 8 with `--algorithm GC`. Does the second instance still show up?
-2. Change `--descr_rad` to 0.01 and to 0.04. How many correspondences are left, and is the carton still found?
-3. Run with `-r`. What resolution does the model have and which radii result?
-4. Lower the matching threshold from 0.25 to 0.1. What happens to the number of correspondences and of instances?
 
 <a id="15_13"></a>
 ## 15_13 · Plane segmentation and clustering
@@ -1067,80 +1051,96 @@ ec.extract(std::vector<pcl::PointIndices> & clusters);
 4. Call `seg.segment` again on what is left after removing the table. Which second plane does it find?
 
 <a id="15_14"></a>
-## 15_14 · RGB-D visual odometry
+## 15_14 · Object recognition by correspondences
 
-Code: [`15_14_visual_odometry`](../../15_3d_and_point_clouds/15_14_visual_odometry/main.cpp)
+Code: [`15_14_pcl_correspondence`](../../15_3d_and_point_clouds/15_14_pcl_correspondence/main.cpp)
 
-Estimates the trajectory of a hand-held Kinect frame after frame, with the 3D-2D formulation of the book: ORB features, matching, 3D points from the previous frame's depth and the motion as a PnP problem with RANSAC. At the end it compares the trajectory with the one measured by a motion-capture system.
-
-### Data
-
-The sequence `freiburg1_desk` of the TUM RGB-D benchmark (Sturm, Engelhard, Endres, Burgard and Cremers, *A Benchmark for the Evaluation of RGB-D SLAM Systems*, IROS 2012), licensed CC BY 4.0: 23 s over a desk, 596 color and depth frames, and the camera pose from motion capture. It is about 350 MB and is not in the repository. Get it once:
-
-```bash
-cd 15_3d_and_point_clouds/15_14_visual_odometry
-bash download_data.sh          # -> data/tum_rgbd/rgbd_dataset_freiburg1_desk
-```
+Finds a known object (a milk carton, `milk_carton.pcd`) inside a scene (`tabletop_scene.pcd`), with its full six-degree-of-freedom pose. It is the three-dimensional analogue of the matching of chapter 13: keypoints by uniform sampling, a SHOT descriptor for each one, nearest-neighbor matching in descriptor space and grouping of the geometrically consistent correspondences.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 15_14_visual_odometry   # or: make, in the example folder
+cmake --build vision_examples/build --target 15_14_pcl_correspondence
 cd vision_examples/bin
-./15_14_visual_odometry                    # shows each frame with its inliers
-./15_14_visual_odometry --no-view          # only the result
-./15_14_visual_odometry --features=300     # fewer ORB features
-./15_14_visual_odometry --frames=100       # only the first 100 frames
+./15_14_pcl_correspondence                         # milk_carton.pcd in the scene, with Hough3D
+./15_14_pcl_correspondence --algorithm GC          # geometric consistency
+./15_14_pcl_correspondence model.pcd scene.pcd -k -c --descr_rad 0.03
 ```
 
-While it runs, the *Visual odometry (q to stop)* window shows each frame with its inliers: a green line from the position in the previous frame and a red dot in the current one. `q` or Esc stop the sequence. At the end *Trajectory from above (any key to quit)* opens, with both trajectories seen from above, the real one in green and the estimate in red. Any key closes it.
+`-k` and `-c` start with the keypoints and the correspondences on show, and `-r` scales every radius by the resolution of the model. `--model_ss`, `--scene_ss`, `--rf_rad`, `--descr_rad`, `--cg_size` and `--cg_thresh` change the parameters (the value goes after a space). A window opens with the scene and every instance found in red. `k` shows or hides the keypoints (blue) and `c`, the correspondences (green lines to a copy of the model moved to one side). `q` ends it.
 
 ### What to look at
 
 ```
-596 frames, 0 without a motion estimate; 477 PnP inliers per frame on average (min 77)
-Path length (ground truth): 9.31 m
-ATE: RMSE 0.090 m, worst 0.190 m (1.0 % of the path)
+  Model: ../../data/pcl_data/milk_carton.pcd (12575 points)
+  Scene: ../../data/pcl_data/tabletop_scene.pcd (307200 points)
+...
+Extracting keypoints via uniform sampling...
+  Model keypoints: 686 / 12575
+  Scene keypoints: 3747 / 307200
+
+Computing SHOT352 descriptors... Done
+
+Finding correspondences with KdTree... 1798 found
+
+Performing correspondence grouping...
+  Algorithm: Hough3D
+...
+=== Recognition Results ===
+Model instances found: 1
+
+Instance 1:
+  Correspondences: 17
+
+      |  0.969 -0.112  0.219 |
+  R = |  0.108  0.994  0.031 |
+      | -0.221 -0.006  0.975 |
+
+  t = < -0.157, 0.218, -0.042 >
 ```
 
-- **ATE** (absolute trajectory error): the estimate is first aligned with the ground truth by the best rigid transform (the Kabsch solution of the same chapter: an RGB-D camera is metric, so no scale), and then the RMSE of the positions is taken.
-- The **minimum** number of inliers tells where the sequence is hard: fast turns blur the image and leave fewer good matches.
-- Nothing corrects the drift here: there is no bundle adjustment and no loop closure. The final drawing shows where the two trajectories separate.
+With `--algorithm GC`:
+
+```
+Model instances found: 2
+
+Instance 1:
+  Correspondences: 31
+...
+  t = < -0.146, 0.214, -0.042 >
+
+Instance 2:
+  Correspondences: 5
+
+      |  0.134 -0.829 -0.543 |
+  R = | -0.699  0.310 -0.645 |
+      |  0.703  0.465 -0.538 |
+
+  t = < -0.306, -0.412, -1.069 >
+```
+
+- **Of 1798 correspondences, only 17 survive the grouping.** Almost all of them are wrong, and the grouping is the filter: it keeps only those that agree on one pose.
+- **Both algorithms agree on the first instance**, with almost the same pose (t = (−0.157, 0.218, −0.042) against (−0.146, 0.214, −0.042)).
+- **GC finds a second instance with only five correspondences**, exactly the `cg_thresh` threshold, and a pose unrelated to the first one. Every consistent group gives an independent hypothesis, which is how several instances are detected, but weak hypotheses get through as well.
 
 ### How it works
 
-1. `knnMatch` and the ratio test (chapter 13) pair ORB descriptors.
-2. Each matched keypoint of the previous frame becomes a 3D point: `cv::undistortPoints` gives its normalized coordinates and the depth image its distance.
-3. `cv::solvePnPRansac` finds the motion that projects those 3D points onto the current keypoints, and `cv::solvePnPRefineLM` polishes it with the inliers.
-4. PnP returns the previous camera seen from the current one, so its inverse is composed on the right of the pose: `pose = pose * T.inv()`.
+The steps and their parameters:
 
-The central function is the pose estimation of chapter 14, with the scene in the role of the chessboard:
+- **Normals**: `pcl::NormalEstimationOMP` with the 10 nearest neighbors, in parallel.
+- **Keypoints**: `pcl::UniformSampling` with radius `model_ss` (0.01) on the model and `scene_ss` (0.03) on the scene, coarser because the scene is much larger.
+- **Descriptors**: `pcl::SHOTEstimationOMP`, a histogram of orientations of 352 values computed in a local reference frame, with radius `descr_rad` (0.02). It must cover enough geometry to be distinctive and not so much that it takes in the background. It is the parameter that affects the result most.
+- **Matching**: a `pcl::KdTreeFLANN` on the model descriptors finds, for every scene descriptor, the nearest one, accepted if the squared distance is below 0.25.
+- **Grouping**: `pcl::Hough3DGrouping` votes in a three-dimensional accumulator of cells of side `cg_size` (0.01), like the Hough transform, and needs a reference frame per keypoint, computed by `pcl::BOARDLocalReferenceFrameEstimation` with radius `rf_rad` (0.015). `pcl::GeometricConsistencyGrouping` accepts groups of correspondences whose mutual distances agree. In both, `cg_thresh` (5) is the minimum number of correspondences in a group.
 
-```cpp
-bool cv::solvePnPRansac(cv::InputArray objectPoints, cv::InputArray imagePoints,
-                        cv::InputArray cameraMatrix, cv::InputArray distCoeffs,
-                        cv::OutputArray rvec, cv::OutputArray tvec,
-                        bool useExtrinsicGuess = false, int iterationsCount = 100,
-                        float reprojectionError = 8.0, double confidence = 0.99,
-                        cv::OutputArray inliers = cv::noArray(),
-                        int flags = cv::SOLVEPNP_ITERATIVE);
-```
-
-- `objectPoints` and `imagePoints`: the 3D points of the previous frame and their positions in the current one.
-- `cameraMatrix` and `distCoeffs`: the calibration TUM publishes for the freiburg1 Kinect.
-- `iterationsCount`, `reprojectionError` and `confidence`: the example uses 300 hypotheses, 3 px and 0.99.
-- `inliers`: the indices of the correspondences that fit. With fewer than 8, the frame counts as without an estimate and the pose does not move.
-- `flags`: `cv::SOLVEPNP_EPNP`, fast for each hypothesis.
-- `rvec` and `tvec`: outputs, the rotation (in Rodrigues form) and the translation that take the points from the previous frame to the current one. The function returns whether it found a solution.
-
-Details of the sequence: the depth of freiburg1 is already registered to the color, so pixel (u, v) has its depth at the same (u, v), stored in units of 1/5000 m. Only depths between 0.1 and 4 m are used, the ratio of the test is 0.8, and color, depth and ground-truth pose are paired by time stamp with a tolerance of 20 ms.
+`recognize()` returns a 4 × 4 transformation and the correspondences of every instance.
 
 ### Things to try
 
-1. Run with `--features=200`, `500` and `2000`. How do the time, the inliers and the ATE change?
-2. Estimate the motion every 2 or 3 frames instead of every frame (skip frames). Is the drift smaller or larger, and why?
-3. Replace PnP by the 3D-3D formulation: depth in both frames and the rigid transform between the two point sets. Compare the ATE.
-4. Download another TUM sequence (`freiburg1_xyz`, `freiburg1_room`) and pass its folder as the argument. Which one is hardest?
+1. Raise `--cg_thresh` to 8 with `--algorithm GC`. Does the second instance still show up?
+2. Change `--descr_rad` to 0.01 and to 0.04. How many correspondences are left, and is the carton still found?
+3. Run with `-r`. What resolution does the model have and which radii result?
+4. Lower the matching threshold from 0.25 to 0.1. What happens to the number of correspondences and of instances?
 
 ---
 

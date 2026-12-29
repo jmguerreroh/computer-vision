@@ -92,13 +92,13 @@ DEMOS = {
     '07_01': 'affine', '07_02': 'perspective', '08_01': 'sobel', '08_02': 'canny',
     '08_03': 'laplacian', '08_04': 'contours', '09_01': 'lines', '09_02': 'circles',
     '10_01': 'threshold', '10_02': 'components', '10_03': 'color', '11_01': 'morphology',
-    '11_02': 'compound', '11_03': 'outline', '11_07': 'illumination', '12_03': 'hull',
-    '13_01': 'harris', '13_02': 'shitomasi', '13_04': 'orb', '15_04': 'icp', '15_07': 'head',
+    '11_06': 'compound', '11_02': 'outline', '11_07': 'illumination', '12_01': 'hull',
+    '13_01': 'harris', '13_02': 'shitomasi', '13_04': 'orb', '15_05': 'icp', '15_08': 'head',
     '17_01': 'knn',
 }
 
 # Windows captured once and versioned in tools/site/static/, in the format of
-# --capture: 15_14 needs a 350 MB sequence that is not in the repository.
+# --capture: 15_04 needs a 350 MB sequence that is not in the repository.
 STATIC = os.path.join(HERE, 'static')
 
 # The packages of chapter 19, which do not run when the site is built: they show
@@ -377,8 +377,8 @@ def write_demo_data():
 
 # --- What the examples show, captured by tools/ci/run_examples.py --capture -------
 
-# The seven demos of 15_08, by the option that starts each one
-VIEWS_15_08 = {
+# The seven demos of 15_09, by the option that starts each one
+VIEWS_15_09 = {
     's': ('-s · plain cloud', '-s · nube simple'),
     'r': ('-r · colors of the points', '-r · colores de los puntos'),
     'c': ('-c · one custom color', '-c · un color elegido'),
@@ -450,8 +450,8 @@ def write_captures(captures):
             size = write_small(os.path.join(out, name.replace('.webp', '_small.webp')), image,
                                1200 if len(listed) == 1 else 640)   # alone, it takes the whole column
             entry['windows'].append((name, title, *size))
-        option = run.rpartition('_')[2] if example == '15_08' else ''
-        name, name_es = VIEWS_15_08.get(option, ('', ''))
+        option = run.rpartition('_')[2] if example == '15_09' else ''
+        name, name_es = VIEWS_15_09.get(option, ('', ''))
         view = {'name': name, 'name_es': name_es, 'clouds': []}
         clouds = view_clouds(folder)
         total = sum(len(c[1]) for c in clouds)
@@ -466,12 +466,12 @@ def write_captures(captures):
                                    'name_es': translate(title, 'es')})
         if clouds:
             entry['views'].append(view)
-    # 15_05 and 15_06 have no visualizer: the cloud one writes and the other reads
+    # 15_06 and 15_07 have no visualizer: the cloud one writes and the other reads
     lines = open(os.path.join(ROOT, 'data', 'pcl_data', 'random_points.pcd')).read().split('\n')
     xyz = np.array([l.split() for l in lines[lines.index('DATA ascii') + 1:] if l], float)
     with open(os.path.join(scenes, 'random_points.bin'), 'wb') as f:
         f.write(xyz.astype('<f4').tobytes() + np.tile([255, 48, 71], (len(xyz), 1)).astype('u1').tobytes())
-    for example in ('15_05', '15_06'):
+    for example in ('15_06', '15_07'):
         found.setdefault(example, {'windows': [], 'views': []})['views'] = [{'name': '', 'clouds': [
             {'file': 'scenes/random_points.bin', 'count': len(xyz), 'name': 'random_points.pcd'}]}]
     for example, entry in found.items():

@@ -266,16 +266,16 @@ def main():
     # examples were fixed, but not the loose chapter numbers, which are a
     # different thing. 22 of 33 pointed at the neighboring chapter. Two gave
     # themselves away, because the example number was right and the chapter
-    # number was not: "are chapter 11 (12_01_region_moments)" and
-    # "Chapter 10 (11_06_flood_fill)".
+    # number was not: "are chapter 11 (12_03_region_moments)" and
+    # "Chapter 10 (11_05_flood_fill)".
     #
     # Chapter N of the book is folder NN, so the vocabulary of a chapter is that
     # of all its examples together. The same criterion as in 4b applies:
     # evidence from the writing chapter itself does not count, and neither does
     # evidence found in nearly every chapter, because it tells nothing apart.
     # Words that name some folder and still do not identify a chapter:
-    # "opencv" is in 15_04_opencv_icp and in the ROS 2 opencv_demo, "model" in
-    # 15_10_pcl_ransac_model_fitting and "video" in 03_05_video_capture, but all
+    # "opencv" is in 15_05_opencv_icp and in the ROS 2 opencv_demo, "model" in
+    # 15_11_pcl_ransac_model_fitting and "video" in 03_05_video_capture, but all
     # three show up when talking about anything.
     CHAP_GENERIC = {'opencv', 'model', 'video'}
 
@@ -401,7 +401,7 @@ def main():
 
     # 6. The default data paths point at files that exist
     #
-    # Except the data an example downloads itself: the TUM sequence of 15_14
+    # Except the data an example downloads itself: the TUM sequence of 15_04
     # and the models of chapter 18 are not versioned (git ignores them) and a
     # download_*.sh in the example's folder brings them back. A fresh clone, as
     # the CI's, does not have them, and must not fail for it; a path that git
@@ -429,7 +429,7 @@ def main():
 
     # 6b. Every file name cited in the code exists under data/.
     # Separate from the previous check because some examples build the path by
-    # concatenation: 05_03 joins the directory it gets as an argument with
+    # concatenation: 05_02 joins the directory it gets as an argument with
     # "hand_base.jpg", so no string in the source holds the
     # whole path. Looking for the bare name is the only way to detect that the
     # file is gone

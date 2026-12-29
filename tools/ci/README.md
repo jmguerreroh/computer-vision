@@ -8,7 +8,7 @@
 python3 tools/check_repo.py
 ```
 
-It exits non-zero on the first inconsistency, so it can be used in CI. It only reads the sources and needs no build: data that an example downloads itself (the TUM sequence of 15_14, the models of chapter 18) may be missing.
+It exits non-zero on the first inconsistency, so it can be used in CI. It only reads the sources and needs no build: data that an example downloads itself (the TUM sequence of 15_04, the models of chapter 18) may be missing.
 
 ## Continuous integration
 

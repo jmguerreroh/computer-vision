@@ -239,7 +239,7 @@ El índice −1 pide todos los contornos, y `maxLevel` dice cuántos niveles de 
 ### Para probar
 
 1. Cambia `cv::RETR_TREE` por `cv::RETR_EXTERNAL`. ¿Cuántos contornos quedan?
-2. Sustituye Canny por `cv::threshold` con `cv::THRESH_BINARY_INV | cv::THRESH_OTSU`. ¿Cuántos contornos salen ahora, y cuántos tienen un área mayor que la de una moneda pequeña (`cv::contourArea`)?
+2. Sustituye Canny por `cv::threshold` con un umbral de 170 y `cv::THRESH_BINARY_INV`. ¿Cuántos contornos salen ahora, y cuántos tienen un área mayor que la de una moneda pequeña (`cv::contourArea`)?
 3. Recorre `hierarchy` y cuenta los contornos sin padre y los que sí lo tienen. ¿Cuadra con la idea de que cada trazo cerrado da dos?
 4. Cambia `cv::CHAIN_APPROX_SIMPLE` por `cv::CHAIN_APPROX_NONE` y suma los puntos de todos los contornos en los dos casos. ¿Cuánto ahorra la compresión?
 
@@ -259,7 +259,7 @@ cd vision_examples/bin
 ./08_05_chain_code mi_silueta.png   # cualquier imagen con objetos oscuros sobre fondo claro
 ```
 
-La imagen por defecto la genera [`tools/data/create_shapes.py`](../../tools/data/create_shapes.py). Se abren cinco ventanas: la original, la gris, la binaria (Otsu, invertida), *Contours with Landmarks* y *Chain Code Directions*. En las dos últimas, el círculo rojo es el punto de partida de cada contorno, el azul su centroide (la media de sus puntos), y las flechas rojas, una de cada pocas, las direcciones del código. Cualquier tecla las cierra.
+La imagen por defecto la genera [`tools/data/create_shapes.py`](../../tools/data/create_shapes.py). Se abren cinco ventanas: la original, la gris, la binaria (umbral de 127, invertida), *Contours with Landmarks* y *Chain Code Directions*. En las dos últimas, el círculo rojo es el punto de partida de cada contorno, el azul su centroide (la media de sus puntos), y las flechas rojas, una de cada pocas, las direcciones del código. Cualquier tecla las cierra.
 
 ### Qué mirar
 
@@ -321,7 +321,7 @@ cv::findContours(binary, contours, hierarchy, cv::RETR_EXTERNAL, cv::CHAIN_APPRO
 
 Con `cv::CHAIN_APPROX_SIMPLE`, la opción habitual, solo se guardan los extremos de cada tramo recto, los saltos dejan de ser de un píxel y el código de cadena pierde su sentido. `cv::RETR_EXTERNAL` se queda con la silueta de cada figura.
 
-`computeFirstDifference` resta cada dígito del anterior módulo 8, también de forma circular (el primero se compara con el último), y el área se calcula con la fórmula del área de Gauss (*shoelace*) sobre los mismos puntos, que es lo que hace `cv::contourArea` por dentro. Antes de todo, `cv::threshold` con `cv::THRESH_BINARY_INV | cv::THRESH_OTSU` deja las figuras en blanco, que es lo que espera `cv::findContours`.
+`computeFirstDifference` resta cada dígito del anterior módulo 8, también de forma circular (el primero se compara con el último), y el área se calcula con la fórmula del área de Gauss (*shoelace*) sobre los mismos puntos, que es lo que hace `cv::contourArea` por dentro. Antes de todo, `cv::threshold` con un umbral fijo de 127 y `cv::THRESH_BINARY_INV` deja las figuras en blanco, que es lo que espera `cv::findContours`.
 
 ### Para probar
 

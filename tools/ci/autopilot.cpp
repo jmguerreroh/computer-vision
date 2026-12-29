@@ -5,7 +5,7 @@
  *
  * Every example ends waiting for a person: a key in cv::waitKey(0), a box in
  * cv::selectROI, the window of a PCL or viz visualizer closed by hand, ENTER in
- * 15_11. With nobody there a CI run would hang, and killing it on a timeout
+ * 15_12. With nobody there a CI run would hang, and killing it on a timeout
  * would say nothing about whether the example worked.
  *
  * Loaded with LD_PRELOAD, this library replaces those calls with a user who
@@ -20,14 +20,14 @@
  *     been closed.
  *   - A PCL visualizer reports itself stopped after AUTOPILOT_SPINS calls (20 by
  *     default), and every few frames it receives a Return key press, which is
- *     what the "Press ENTER" waits of 15_11 listen to.
+ *     what the "Press ENTER" waits of 15_12 listen to.
  *
  * Closing a viz window that way has one side effect a person closing it by hand
  * does not see. When the window is destroyed, VTK still sends it a ClientMessage
  * (XSendEvent), and the X server answers BadWindow because the window no longer
  * exists. Xlib's default handler turns that into exit code 1, but only if the
  * error is read before the process ends, so it depends on timing: it never
- * showed on a workstation and it did on a GitHub runner (15_04, after the
+ * showed on a workstation and it did on a GitHub runner (15_05, after the
  * example had finished its work). The autopilot ignores exactly that error,
  * BadWindow on X_SendEvent, and says so on stderr; run_examples.py reports it.
  * Any other X error still reaches the default handler.

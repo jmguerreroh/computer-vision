@@ -2,7 +2,7 @@
 """Generate star.png and rgb_circles.png, two synthetic test images.
 
 star.png: a white five-pointed star on black, slightly rotated so that none of
-its edges is aligned with the pixel grid (11_05_skeletonization).
+its edges is aligned with the pixel grid (11_04_skeletonization).
 
 rgb_circles.png: three overlapping disks of pure red, green and blue, added as lights,
 on a white background (03_02_color_spaces).

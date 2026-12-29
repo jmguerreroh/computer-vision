@@ -16,7 +16,7 @@
  *
  * Pipeline (the classic recipe):
  *   1. Binarize (Otsu, 10_01)
- *   2. Clean noise with morphological opening (11_02)
+ *   2. Clean noise with morphological opening (11_06)
  *   3. Sure BACKGROUND = what lies outside the dilated blob (11_01)
  *   4. Sure FOREGROUND = high peaks of the distance transform
  *   5. Unknown region = dilated blob minus sure foreground

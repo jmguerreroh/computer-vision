@@ -129,7 +129,7 @@ int main(int argc, char ** argv)
   // region. A Canny edge is itself a thin white stroke: a closed stroke
   // produces TWO nested contours (its outer and inner boundary), and an open
   // one a single contour that goes around it on both sides. The
-  // alternative used in the next examples -- binarizing with Otsu instead
+  // alternative used in the next example -- binarizing with a threshold instead
   // of Canny -- yields exactly one contour per object.
   std::cout << "Total contours found: " << contours.size() << "\n" << std::endl;
 

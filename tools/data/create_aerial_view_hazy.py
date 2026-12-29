@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes aerial_view_hazy.png, the source image of 05_02_histogram_matching.
+"""Writes aerial_view_hazy.png, the source image of 05_03_histogram_matching.
 
 aerial_view.png already has nearly the same tonal distribution as
 building_facade.png, the reference of that example, so matching one to the

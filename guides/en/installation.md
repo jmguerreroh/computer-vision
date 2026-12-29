@@ -33,7 +33,7 @@ If a window opens with *The Starry Night*, everything works: go on with the [gui
 - **The reference is Ubuntu 24.04**: the book and the guides give the results obtained there. All the examples also build on 26.04.
 - **PCL is optional.** If PCL 1.10 or later is not found, the build warns and skips its nine examples; the other 74 build without it.
 - **`18_02` needs OpenCV 4.9 or later**, so with distribution packages it only runs on 26.04. On an older version it says so and exits; `18_01` covers the same ground with a model that loads anywhere.
-- **Some examples use `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_05`, `14_02`, `15_02`, `15_04` and `16_06`. The Ubuntu package includes it; when building OpenCV yourself, it has to be [added](#from-source).
+- **Some examples use `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_04`, `14_02`, `15_02`, `15_05` and `16_06`. The Ubuntu package includes it; when building OpenCV yourself, it has to be [added](#from-source).
 
 <a id="packages"></a>
 ## Install the libraries
@@ -91,9 +91,9 @@ make
 and the PCL ones, a `CMakeLists.txt`:
 
 ```bash
-cd 15_3d_and_point_clouds/15_09_pcl_icp
+cd 15_3d_and_point_clouds/15_10_pcl_icp
 cmake -B build && cmake --build build
-./build/15_09_pcl_icp
+./build/15_10_pcl_icp
 ```
 
 <a id="run"></a>
@@ -107,12 +107,12 @@ cd vision_examples/bin
 ```
 
 - **Launch them from `vision_examples/bin/` or from the folder of the example.** The default inputs are written as `../../data/...`, a path that does not exist from the root of the repository.
-- **Almost all of them run without arguments.** `15_08` is a menu and needs an option, for instance `-s`. `03_05` and `06_03` open the camera; without one, give them a file, such as `../../data/pedestrians.avi` and `../../data/starry_night.png`.
+- **Almost all of them run without arguments.** `15_09` is a menu and needs an option, for instance `-s`. `03_05` and `06_03` open the camera; without one, give them a file, such as `../../data/pedestrians.avi` and `../../data/starry_night.png`.
 - **The images are those of the book.** They are processed at full resolution and only reduced to be shown. The exception is `16_03`, which halves the frames before computing the flow (`--scale=1.0` avoids it).
-- **Some examples write files** in the current folder: `03_05` always saves `output.avi`, and `15_03` a `cloud.ply` of about 40 MB. `15_11` writes its `result_*.pcd` in `data/pcl_data/`. In `14_01`, `14_03`, `15_03` and `17_02` the destination is set with `--out`, and in `15_02` with `--dst_path`.
+- **Some examples write files** in the current folder: `03_05` always saves `output.avi`, and `15_03` a `cloud.ply` of about 40 MB. `15_12` writes its `result_*.pcd` in `data/pcl_data/`. In `14_01`, `14_03`, `15_03` and `17_02` the destination is set with `--out`, and in `15_02` with `--dst_path`.
 
 <a id="models"></a>
-## Optional: models of chapter 18 and data of `15_14`
+## Optional: models of chapter 18 and data of `15_04`
 
 The build tries to obtain the models of chapter 18 by itself. If it cannot, it warns and goes on, and the example says what is missing when it is run.
 
@@ -122,7 +122,7 @@ The build tries to obtain the models of chapter 18 by itself. If it cannot, it w
 | `18_04` | MiDaS v2.1 small, 66 MB | downloaded; needs `wget` or `curl` |
 | `18_02` | YOLO11 in ONNX | exported with Python |
 | `18_03` | DeepLabV3 in ONNX | exported with Python |
-| `15_14` | TUM RGB-D sequence, 350 MB | `bash download_data.sh` in its folder |
+| `15_04` | TUM RGB-D sequence, 350 MB | `bash download_data.sh` in its folder |
 
 For the two that are exported:
 

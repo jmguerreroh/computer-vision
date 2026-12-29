@@ -9,8 +9,8 @@ Guion de prácticas del capítulo 17 del libro. Cada apartado corresponde a un e
 | [17_01](#17_01) | Pinta las regiones de decisión de k-NN con K = 3 y K = 15 sobre puntos que pones con el ratón | *Los k vecinos más próximos* |
 | [17_02](#17_02) | Entrena una SVM lineal de margen blando sobre dos clases que se mezclan en una franja | *Máquinas de vectores soporte* |
 | [17_03](#17_03) | Clasifica los dígitos manuscritos de `digits.png` con k-NN y SVM y calcula la matriz de confusión | *Métricas de evaluación* |
-| [17_04](#17_04) | Genera nubes de puntos al azar y las agrupa con k-means++ | *k-means* |
-| [17_05](#17_05) | Compara las fronteras de diez clasificadores del módulo `ml` sobre los mismos puntos | *Aprendizaje supervisado* |
+| [17_04](#17_04) | Compara las fronteras de diez clasificadores del módulo `ml` sobre los mismos puntos | *Aprendizaje supervisado* |
+| [17_05](#17_05) | Genera nubes de puntos al azar y las agrupa con k-means++ | *k-means* |
 | [17_06](#17_06) | Implementa a mano un mapa auto-organizado de 12 × 12 neuronas sobre los dígitos | *Mapas auto-organizados* |
 
 <a id="17_01"></a>
@@ -277,80 +277,18 @@ float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results
 4. Calcula el índice κ de cada matriz de confusión con la ecuación del libro. ¿Ordena los dos clasificadores igual que la exactitud?
 
 <a id="17_04"></a>
-## 17_04 · Agrupamiento con k-means
+## 17_04 · Comparación de clasificadores
 
-Código: [`17_04_kmeans_clustering`](../../17_classical_ml/17_04_kmeans_clustering/main.cpp)
-
-Genera entre 2 y 5 nubes gaussianas de puntos en posiciones al azar, con entre 1 y 1000 puntos en total, y las agrupa con `cv::kmeans` pidiéndole tantos grupos como nubes ha generado. Dibuja cada punto del color de su grupo y un círculo alrededor de cada centroide.
-
-### Compilar y ejecutar
-
-```bash
-cmake --build vision_examples/build --target 17_04_kmeans_clustering   # o: make, en la carpeta del ejemplo
-cd vision_examples/bin
-./17_04_kmeans_clustering          # no lee ningún fichero
-```
-
-Se abre una ventana, *clusters*, de 500 × 500. Cualquier tecla genera un conjunto nuevo y lo agrupa, y `Esc` o `q` salen.
-
-### Qué mirar
-
-Cada conjunto escribe una línea con su compacidad. Estas son las tres primeras:
-
-```
-K-Means Clustering Demo
-  Press any key : generate new random clustering
-  Press ESC / q : exit
-
-Compactness: 801575
-Compactness: 171295
-Compactness: 359643
-...
-```
-
-- **La secuencia se repite en cada ejecución.** Los datos salen de `cv::RNG rng(12345)`, con semilla fija, y la siembra k-means++ usa el generador global de OpenCV, que también arranca siempre en el mismo estado.
-- **K es el número real de nubes.** Cuando dos nubes caen cerca, k-means puede fundirlas en un grupo y partir otra en dos: es el mínimo local de la figura del codo del libro. Los tres intentos (`attempts = 3`) lo hacen menos probable.
-- **La compacidad no sirve para comparar una pantalla con otra.** Es una suma sobre todos los puntos, y cada pantalla tiene un número distinto de puntos y de grupos. Sirve para comparar distintos K sobre los mismos datos.
-
-### Cómo funciona
-
-Los puntos se guardan en una matriz N × 1 de tipo `CV_32FC2`, un punto (x, y) por fila. Cada nube se rellena con `rng.fill(..., cv::RNG::NORMAL, centro, desviación)`, con una desviación típica del 5 % del lienzo (25 píxeles), y después `cv::randShuffle` baraja las filas para que el orden no delate a qué nube pertenece cada punto.
-
-```cpp
-double cv::kmeans(cv::InputArray data, int K, cv::InputOutputArray bestLabels,
-                  cv::TermCriteria criteria, int attempts, int flags,
-                  cv::OutputArray centers = cv::noArray());
-```
-
-- `data`: las muestras en `CV_32F`, una por fila (aquí, de dos canales).
-- `K`: el número de grupos, que hay que decidir de antemano con el criterio del codo o con conocimiento del problema. Aquí se le da el número de nubes.
-- `bestLabels`: el grupo asignado a cada muestra, de 0 a K − 1.
-- `criteria`: cuándo parar, por número de iteraciones o por desplazamiento mínimo de los centroides. Aquí, 10 iteraciones o menos de 1 píxel (`EPS + COUNT`).
-- `attempts`: cuántas veces se repite el agrupamiento con inicializaciones distintas, quedándose con el mejor. Es la defensa directa contra los mínimos locales. Aquí, 3.
-- `flags`: la inicialización de los centroides, aleatoria con `cv::KMEANS_RANDOM_CENTERS` o separada con `cv::KMEANS_PP_CENTERS`, que es k-means++ y la opción preferible salvo que se quiera reproducir el comportamiento clásico. El ejemplo usa k-means++.
-- `centers`: los centroides finales. Aquí, un `std::vector<cv::Point2f>`.
-- Devuelve la **compacidad**, la suma de las distancias al cuadrado de cada muestra a su centroide, que es exactamente la inercia J del libro.
-
-### Para probar
-
-1. Pídele a `cv::kmeans` un grupo más de los que se generan. ¿Qué nube parte en dos?
-2. Pon `attempts` a 1 y `flags` a `cv::KMEANS_RANDOM_CENTERS`, y recorre varias pantallas. ¿Aparece alguna con dos nubes en el mismo grupo?
-3. Escribe la compacidad dividida por el número de puntos. ¿Se parecen más los valores de una pantalla a otra?
-4. Sube la desviación típica de las nubes al 15 % del lienzo. ¿Cuándo dejan los grupos de coincidir con las nubes?
-
-<a id="17_05"></a>
-## 17_05 · Comparación de clasificadores
-
-Código: [`17_05_classifier_comparison`](../../17_classical_ml/17_05_classifier_comparison/main.cpp)
+Código: [`17_04_classifier_comparison`](../../17_classical_ml/17_04_classifier_comparison/main.cpp)
 
 Sobre el mismo conjunto de puntos dibujado con el ratón, entrena diez clasificadores del módulo `ml` y muestra la frontera de decisión de cada uno: Bayes normal, k-NN con K = 3 y K = 15, SVM con C = 1 y C = 10, árbol de decisión, *boosting*, bosque aleatorio, perceptrón multicapa y maximización de la esperanza (EM). Es la forma más rápida de formarse una intuición de qué frontera produce cada familia de métodos. Los árboles, el *boosting*, el bosque aleatorio y EM no se desarrollan en el libro: están para comparar.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 17_05_classifier_comparison   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 17_04_classifier_comparison   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./17_05_classifier_comparison          # no lee ningún fichero
+./17_04_classifier_comparison          # no lee ningún fichero
 ```
 
 Los controles son los de [17_01](#17_01): `0` y `1` eligen la clase (verde o roja), el clic izquierdo añade un punto, `i` borra todo y `Esc` sale. Al pulsar `r` se abren diez ventanas, una por clasificador: *NormalBayesClassifier*, *kNN3*, *kNN15*, *classificationSVM1*, *classificationSVM10*, *DT*, *BT*, *RF*, *ANN* y *EM*. Como en [17_01](#17_01), las regiones se pintan en una rejilla de un píxel de cada cinco.
@@ -409,6 +347,68 @@ Las macros `USE_NBC`, `USE_KNN`, etc., al principio del fichero, activan o desac
 2. Cambia la profundidad máxima del árbol de decisión a 2 y a 20. ¿Cómo cambia la escalera?
 3. Sube el número de árboles del bosque aleatorio de 5 a 100. ¿Se suaviza su frontera?
 4. Cambia el kernel de la SVM a `RBF`. ¿Qué valor de gamma necesitas, sabiendo que las coordenadas van en píxeles?
+
+<a id="17_05"></a>
+## 17_05 · Agrupamiento con k-means
+
+Código: [`17_05_kmeans_clustering`](../../17_classical_ml/17_05_kmeans_clustering/main.cpp)
+
+Genera entre 2 y 5 nubes gaussianas de puntos en posiciones al azar, con entre 1 y 1000 puntos en total, y las agrupa con `cv::kmeans` pidiéndole tantos grupos como nubes ha generado. Dibuja cada punto del color de su grupo y un círculo alrededor de cada centroide.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 17_05_kmeans_clustering   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./17_05_kmeans_clustering          # no lee ningún fichero
+```
+
+Se abre una ventana, *clusters*, de 500 × 500. Cualquier tecla genera un conjunto nuevo y lo agrupa, y `Esc` o `q` salen.
+
+### Qué mirar
+
+Cada conjunto escribe una línea con su compacidad. Estas son las tres primeras:
+
+```
+K-Means Clustering Demo
+  Press any key : generate new random clustering
+  Press ESC / q : exit
+
+Compactness: 801575
+Compactness: 171295
+Compactness: 359643
+...
+```
+
+- **La secuencia se repite en cada ejecución.** Los datos salen de `cv::RNG rng(12345)`, con semilla fija, y la siembra k-means++ usa el generador global de OpenCV, que también arranca siempre en el mismo estado.
+- **K es el número real de nubes.** Cuando dos nubes caen cerca, k-means puede fundirlas en un grupo y partir otra en dos: es el mínimo local de la figura del codo del libro. Los tres intentos (`attempts = 3`) lo hacen menos probable.
+- **La compacidad no sirve para comparar una pantalla con otra.** Es una suma sobre todos los puntos, y cada pantalla tiene un número distinto de puntos y de grupos. Sirve para comparar distintos K sobre los mismos datos.
+
+### Cómo funciona
+
+Los puntos se guardan en una matriz N × 1 de tipo `CV_32FC2`, un punto (x, y) por fila. Cada nube se rellena con `rng.fill(..., cv::RNG::NORMAL, centro, desviación)`, con una desviación típica del 5 % del lienzo (25 píxeles), y después `cv::randShuffle` baraja las filas para que el orden no delate a qué nube pertenece cada punto.
+
+```cpp
+double cv::kmeans(cv::InputArray data, int K, cv::InputOutputArray bestLabels,
+                  cv::TermCriteria criteria, int attempts, int flags,
+                  cv::OutputArray centers = cv::noArray());
+```
+
+- `data`: las muestras en `CV_32F`, una por fila (aquí, de dos canales).
+- `K`: el número de grupos, que hay que decidir de antemano con el criterio del codo o con conocimiento del problema. Aquí se le da el número de nubes.
+- `bestLabels`: el grupo asignado a cada muestra, de 0 a K − 1.
+- `criteria`: cuándo parar, por número de iteraciones o por desplazamiento mínimo de los centroides. Aquí, 10 iteraciones o menos de 1 píxel (`EPS + COUNT`).
+- `attempts`: cuántas veces se repite el agrupamiento con inicializaciones distintas, quedándose con el mejor. Es la defensa directa contra los mínimos locales. Aquí, 3.
+- `flags`: la inicialización de los centroides, aleatoria con `cv::KMEANS_RANDOM_CENTERS` o separada con `cv::KMEANS_PP_CENTERS`, que es k-means++ y la opción preferible salvo que se quiera reproducir el comportamiento clásico. El ejemplo usa k-means++.
+- `centers`: los centroides finales. Aquí, un `std::vector<cv::Point2f>`.
+- Devuelve la **compacidad**, la suma de las distancias al cuadrado de cada muestra a su centroide, que es exactamente la inercia J del libro.
+
+### Para probar
+
+1. Pídele a `cv::kmeans` un grupo más de los que se generan. ¿Qué nube parte en dos?
+2. Pon `attempts` a 1 y `flags` a `cv::KMEANS_RANDOM_CENTERS`, y recorre varias pantallas. ¿Aparece alguna con dos nubes en el mismo grupo?
+3. Escribe la compacidad dividida por el número de puntos. ¿Se parecen más los valores de una pantalla a otra?
+4. Sube la desviación típica de las nubes al 15 % del lienzo. ¿Cuándo dejan los grupos de coincidir con las nubes?
 
 <a id="17_06"></a>
 ## 17_06 · Mapa auto-organizado

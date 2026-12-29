@@ -16,7 +16,7 @@ Steps, in order (select some with --steps):
               (tools/ci/autopilot.cpp), from vision_examples/bin/ and from its
               own folder, the two places the README says it works from
   clean       what the build and the runs wrote is ignored by .gitignore, and
-              no versioned file changed (15_05 must rewrite random_points.pcd byte
+              no versioned file changed (15_06 must rewrite random_points.pcd byte
               for byte)
 
 It runs inside the image of tools/ci/Dockerfile, which provides the
@@ -54,18 +54,18 @@ RUN_ARGS = {
     '03_05_video_capture': [['../../data/pedestrians.avi']],
     '06_03_wavelet_denoising': [['../../data/starry_night.png']],
     # A menu of seven demos: all of them. With no option it prints the menu.
-    '15_08_pcl_advanced_visualizer': [['-s'], ['-c'], ['-r'], ['-n'], ['-a'], ['-v'], ['-i']],
+    '15_09_pcl_advanced_visualizer': [['-s'], ['-c'], ['-r'], ['-n'], ['-a'], ['-v'], ['-i']],
 }
 
 # With --capture, what the user of an interactive example does before leaving
-# (AUTOPILOT_SCRIPT, see autopilot.cpp): the four clicks of its guide in 11_06,
+# (AUTOPILOT_SCRIPT, see autopilot.cpp): the four clicks of its guide in 11_05,
 # and two groups of points and a training in the classifiers.
 POINTS = ('0 120,110 170,180 90,240 210,130 150,300 250,210 300,120 '
           '1 430,330 500,260 380,390 540,370 460,420 330,300 400,200 r')
 CAPTURE_SCRIPTS = {
-    '11_06_flood_fill': '256,240 100,100 400,350 50,450',
+    '11_05_flood_fill': '256,240 100,100 400,350 50,450',
     '17_01_knn_classification': POINTS,
-    '17_05_classifier_comparison': POINTS,
+    '17_04_classifier_comparison': POINTS,
 }
 
 # Runs that need another example to have run first: they go in a second pass.
@@ -104,7 +104,7 @@ class Report:
             lines = detail.splitlines()
             # The first line says how a run ended (exit code, signal, timed
             # out) and the end what it printed last: keep both. Cutting to the
-            # last lines alone once hid that 15_11 had been killed.
+            # last lines alone once hid that 15_12 had been killed.
             if len(lines) > 16:
                 lines = lines[:1] + ['...'] + lines[-14:]
             line += '\n' + '\n'.join('         ' + d for d in lines)
@@ -337,7 +337,7 @@ def run_example(root, binary, argv, cwd, args):
                LD_PRELOAD=AUTOPILOT_PCL if needs_pcl_autopilot(path) else AUTOPILOT,
                OPENCV_SAMPLES_DATA_PATH=os.path.join(root, 'data') + '/')
     if args.capture:
-        # One folder per run: 15_08 has seven, told apart by their option
+        # One folder per run: 15_09 has seven, told apart by their option
         folder = os.path.join(args.capture, '_'.join([binary] + [a.strip('-') for a in argv
                                                                  if a.startswith('-')]))
         shutil.rmtree(folder, ignore_errors=True)
@@ -365,7 +365,7 @@ def verdict(binary, code, out, cv_version):
         if code == 1 and '4.9' in out:
             return 'PASS', 'refused OpenCV %d.%d as documented' % cv_version
         return 'FAIL', 'expected the OpenCV >= 4.9 message and exit 1, got %s\n%s' % (describe(code), out)
-    if binary == '15_14_visual_odometry' and code == 1 and 'download_data.sh' in out:
+    if binary == '15_04_visual_odometry' and code == 1 and 'download_data.sh' in out:
         # README: its TUM sequence is downloaded by hand, never by the build;
         # without it the example must say how to get it and exit.
         return 'SKIP', 'TUM sequence not downloaded (download_data.sh)'
@@ -406,7 +406,7 @@ def step_run(root, report, args):
 
     # The runs of one example go one after the other, never at the same time.
     # From bin/ and from its folder, ../../data is the same folder, and an
-    # example that writes there (15_11 saves data/pcl_data/result_*.pcd) would
+    # example that writes there (15_12 saves data/pcl_data/result_*.pcd) would
     # have two processes on one file. Different examples still run in parallel.
     groups = {}
     for binary, argv, where, cwd in jobs:
@@ -464,7 +464,7 @@ def main():
     parser.add_argument('--only', help='regular expression: run only the matching binaries')
     parser.add_argument('--cwd', default='bin,example',
                         help='where to run the examples from: bin, example or both')
-    # 400 s: the slowest example (15_11) takes up to two minutes on a loaded
+    # 400 s: the slowest example (15_12) takes up to two minutes on a loaded
     # runner, and 180 s left too little margin. A hung example is still caught.
     parser.add_argument('--timeout', type=int, default=400, help='seconds per run')
     parser.add_argument('--jobs', type=int, default=available_cpus(), help='parallel compilations')

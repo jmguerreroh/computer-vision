@@ -4,16 +4,16 @@
 
 Guion de prácticas del capítulo 11 del libro. Cada apartado corresponde a un ejemplo del directorio [`11_morphological_operations`](../../11_morphological_operations/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
-Casi todos los ejemplos son interactivos: abren una ventana con barras deslizantes que controlan la operación, la forma del elemento estructurante (EE) y su tamaño. Moverlas es la forma más rápida de ver el efecto del tamaño del EE, que las figuras del libro solo pueden mostrar congelado. Las excepciones son [11_05](#11_05) y [11_08](#11_08), que hacen todo de una vez y escriben sus cifras en la consola.
+Casi todos los ejemplos son interactivos: abren una ventana con barras deslizantes que controlan la operación, la forma del elemento estructurante (EE) y su tamaño. Moverlas es la forma más rápida de ver el efecto del tamaño del EE, que las figuras del libro solo pueden mostrar congelado. Las excepciones son [11_04](#11_04) y [11_08](#11_08), que hacen todo de una vez y escriben sus cifras en la consola.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
 | [11_01](#11_01) | Erosiona o dilata una imagen con un EE de forma y tamaño ajustables | *Dilatación y erosión* |
-| [11_02](#11_02) | Recorre las cinco operaciones compuestas de `cv::morphologyEx` | *Apertura y cierre* |
-| [11_03](#11_03) | Calcula a mano el contorno interior, el exterior y el gradiente, y comprueba que cuadran | *Contornos morfológicos y gradiente* |
-| [11_04](#11_04) | Busca esquinas en ángulo recto con el Hit-or-Miss y deja girar la imagen | *Transformada Hit-or-Miss* |
-| [11_05](#11_05) | Implementa el adelgazamiento de Zhang-Suen y lo compara con el de OpenCV | *Algoritmo de Zhang-Suen* |
-| [11_06](#11_06) | Rellena con un clic la región conexa que hay bajo el ratón | *Rellenado de huecos* |
+| [11_02](#11_02) | Calcula a mano el contorno interior, el exterior y el gradiente, y comprueba que cuadran | *Contornos morfológicos y gradiente* |
+| [11_03](#11_03) | Busca esquinas en ángulo recto con el Hit-or-Miss y deja girar la imagen | *Transformada Hit-or-Miss* |
+| [11_04](#11_04) | Implementa el adelgazamiento de Zhang-Suen y lo compara con el de OpenCV | *Algoritmo de Zhang-Suen* |
+| [11_05](#11_05) | Rellena con un clic la región conexa que hay bajo el ratón | *Rellenado de huecos* |
+| [11_06](#11_06) | Recorre las cinco operaciones compuestas de `cv::morphologyEx` | *Apertura y cierre*, *Contornos morfológicos y gradiente*, *Top-hat: separar el objeto de su iluminación* |
 | [11_07](#11_07) | Quita con un black-hat la iluminación desigual de una página antes de umbralizarla | *Top-hat: separar el objeto de su iluminación* |
 | [11_08](#11_08) | Separa monedas que se tocan con la transformada de distancia y el watershed | *Segmentación watershed* |
 
@@ -90,81 +90,19 @@ if (morph_operator == 0) {
 4. Pasa a la erosión `cv::BORDER_CONSTANT` con `cv::Scalar(0)` como borde. ¿Qué le pasa al marco de la imagen a medida que crece el EE?
 
 <a id="11_02"></a>
-## 11_02 · Operaciones compuestas
+## 11_02 · Contornos morfológicos
 
-Código: [`11_02_morphology_ex`](../../11_morphological_operations/11_02_morphology_ex/main.cpp)
-
-Recorre con una barra deslizante las cinco operaciones compuestas: apertura, cierre, gradiente morfológico, top-hat y black-hat. Son las secciones de apertura y cierre, de contornos y de top-hat del libro en una sola ventana, todas construidas con `cv::morphologyEx` sobre las dos primitivas de [11_01](#11_01).
-
-### Compilar y ejecutar
-
-```bash
-cmake --build vision_examples/build --target 11_02_morphology_ex   # o: make, en la carpeta del ejemplo
-cd vision_examples/bin
-./11_02_morphology_ex                  # horse.png
-./11_02_morphology_ex mi_foto.jpg      # cualquier imagen, que se lee en color
-```
-
-Se abre una ventana, *Compound Morphological Operations Demo*, con tres barras: *Op* (0 apertura, 1 cierre, 2 gradiente, 3 top-hat, 4 black-hat), *Element* (0 rectángulo, 1 cruz, 2 elipse) y *Kernel size* (n, para un EE de lado 2n + 1). Arranca con una apertura con el rectángulo de 3 × 3. Cualquier tecla la cierra.
-
-### Qué mirar
-
-El programa no escribe nada en la consola. Sube *Kernel size* poco a poco con cada operación:
-
-- **La apertura borra lo claro que no cabe en el EE, y el cierre rellena lo oscuro que no cabe.** Las dos conservan el tamaño de lo que sobrevive, a diferencia de la erosión y la dilatación sueltas de [11_01](#11_01).
-- **El gradiente es una banda a los dos lados de la frontera**, más ancha cuanto mayor es el EE. [11_03](#11_03) la separa en sus dos mitades.
-- **El top-hat se queda justo con lo que borra la apertura, y el black-hat con lo que rellena el cierre.** Con un EE pequeño, sobre el caballo casi no queda nada, y a medida que crece aparecen las partes estrechas de la silueta (en el top-hat) y los huecos y entrantes estrechos (en el black-hat).
-
-### Cómo funciona
-
-Todo el ejemplo es una llamada:
-
-```cpp
-void cv::morphologyEx(cv::InputArray src, cv::OutputArray dst, int op,
-                      cv::InputArray kernel,
-                      cv::Point anchor = cv::Point(-1, -1),
-                      int iterations = 1,
-                      int borderType = cv::BORDER_CONSTANT,
-                      const cv::Scalar & borderValue =
-                          cv::morphologyDefaultBorderValue());
-```
-
-- `op`: la operación. Además de `cv::MORPH_ERODE` y `cv::MORPH_DILATE`, están `cv::MORPH_OPEN` (erosión y luego dilatación), `cv::MORPH_CLOSE` (al revés), `cv::MORPH_GRADIENT` (dilatación menos erosión), `cv::MORPH_TOPHAT` (original menos apertura), `cv::MORPH_BLACKHAT` (cierre menos original) y `cv::MORPH_HITMISS`, que usa [11_04](#11_04).
-- `kernel`: en top-hat y black-hat es el que define qué cuenta como «detalle». Sobrevive lo que **no** cabe dentro del EE, así que elegir su tamaño es elegir el tamaño de los objetos que se quieren extraer ([11_07](#11_07)).
-- `iterations`: en las operaciones compuestas **no** repite la operación, sino cada una de sus mitades. Con 2, la apertura erosiona dos veces y después dilata dos veces, que no es lo mismo que abrir dos veces: abrir dos veces no cambiaría nada, porque la apertura es idempotente.
-- `anchor`, `borderType`, `borderValue`: como en `cv::erode` ([11_01](#11_01)).
-
-El ejemplo traduce la posición de la barra a la operación con una tabla de constantes con nombre, en lugar de confiar en los valores numéricos del `enum`, que son un detalle de implementación de OpenCV:
-
-```cpp
-static const int OPERATIONS[] = {
-  cv::MORPH_OPEN, cv::MORPH_CLOSE, cv::MORPH_GRADIENT,
-  cv::MORPH_TOPHAT, cv::MORPH_BLACKHAT
-};
-cv::morphologyEx(app.src, app.dst, OPERATIONS[morph_operator], element);
-```
-
-### Para probar
-
-1. Aplica dos veces seguidas la misma apertura y compara el resultado con el de una sola (`cv::countNonZero` sobre su diferencia). ¿Cuántos píxeles cambian?
-2. Pasa `iterations = 2` a `cv::morphologyEx` con el EE de 3 × 3. ¿Se parece más a la apertura con el de 3 × 3 o a la del de 5 × 5?
-3. Ejecútalo sobre `../../data/page_uneven.png` con el black-hat y un EE grande. ¿Qué queda del texto? ¿Y de la sombra?
-4. Aplica una apertura y después un cierre con el mismo EE, y compáralo con hacerlo en el orden inverso. ¿Dan lo mismo?
-
-<a id="11_03"></a>
-## 11_03 · Contornos morfológicos
-
-Código: [`11_03_morphological_contours`](../../11_morphological_operations/11_03_morphological_contours/main.cpp)
+Código: [`11_02_morphological_contours`](../../11_morphological_operations/11_02_morphological_contours/main.cpp)
 
 Extrae por diferencia el contorno interior (lo que quitaría la erosión) y el exterior (lo que añadiría la dilatación), y en la tercera posición de la barra los junta en el gradiente morfológico, calculado también a mano, sin `cv::MORPH_GRADIENT`. Así se ve que las dos mitades del gradiente son operaciones distintas, que cada una vive a un lado de la frontera y que juntas lo reconstruyen.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 11_03_morphological_contours   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 11_02_morphological_contours   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./11_03_morphological_contours                  # horse.png
-./11_03_morphological_contours mi_foto.jpg      # cualquier imagen, que se lee en color
+./11_02_morphological_contours                  # horse.png
+./11_02_morphological_contours mi_foto.jpg      # cualquier imagen, que se lee en color
 ```
 
 Se abre una ventana, *Morphological Contours Demo*, con tres barras: *Operator* (0 contorno interior, 1 exterior, 2 gradiente), *Element* (0 rectángulo, 1 cruz, 2 elipse) y *Kernel size* (n, para un EE de lado 2n + 1). Arranca con el contorno interior y el rectángulo de 3 × 3. Cualquier tecla la cierra.
@@ -198,9 +136,9 @@ app.dst = dilated - eroded;            // los dos contornos juntos
 
 El orden de la resta importa: la resta de dos `cv::Mat` de 8 bits **satura** en 0, nunca produce negativos, y escrita al revés cada una de las tres daría una imagen negra. Escribir `dst = a - b` no construye la diferencia y la asigna: construye una `cv::MatExpr`, que se evalúa al asignarla y escribe el resultado en el tipo de los operandos. Con `CV_8U`, cada elemento pasa por `cv::saturate_cast<uchar>`, que recorta a [0, 255] en lugar de desbordar. Por eso 30 − 200 no da −170 ni 86 (el byte dado la vuelta), sino 0. Es una decisión deliberada: en una imagen, un valor que se sale por abajo es negro y uno que se sale por arriba es blanco, mientras que el desbordamiento daría un salto de blanco a negro en medio de un degradado.
 
-La resta saturada no se puede deshacer: una vez a 0, ya no se sabe cuánto se pasó. Cuando interesa la magnitud de la diferencia, sin signo, la función es `cv::absdiff` (la usa [11_05](#11_05)). Cuando interesa el signo, hay que salir de los 8 bits sin signo antes de restar, con `cv::subtract(a, b, dst, cv::noArray(), CV_16S)`.
+La resta saturada no se puede deshacer: una vez a 0, ya no se sabe cuánto se pasó. Cuando interesa la magnitud de la diferencia, sin signo, la función es `cv::absdiff` (la usa [11_04](#11_04)). Cuando interesa el signo, hay que salir de los 8 bits sin signo antes de restar, con `cv::subtract(a, b, dst, cv::noArray(), CV_16S)`.
 
-Aquí ninguna resta satura, porque la dilatación nunca es menor que el original ni el original menor que la erosión, y la identidad de la suma es exacta. La comprobación usa una función auxiliar, `countPixels`, que cuenta los píxeles con algún canal distinto de cero (`cv::countNonZero` solo admite un canal, y la imagen se lee en color), aplicada a `app.dst != internal + external` y a `app.dst != reference`, donde `reference` sale de `cv::MORPH_GRADIENT`.
+Aquí ninguna resta satura, porque la dilatación nunca es menor que el original ni el original menor que la erosión, y la identidad de la suma es exacta. La comprobación usa una función auxiliar, `countPixels`, que cuenta los píxeles con algún canal distinto de cero (`cv::countNonZero` solo admite un canal, y la imagen se lee en color), aplicada a `app.dst != internal + external` y a `app.dst != reference`, donde `reference` sale de `cv::morphologyEx`, que recibe la imagen, la operación (aquí `cv::MORPH_GRADIENT`) y el EE, y que [11_06](#11_06) recorre entera.
 
 ### Para probar
 
@@ -209,20 +147,20 @@ Aquí ninguna resta satura, porque la dilatación nunca es menor que el original
 3. Binariza la imagen con `cv::threshold` antes de operar y repite la cuenta anterior. ¿Cambia la respuesta?
 4. Ejecútalo sobre `../../data/building_facade.png` con el gradiente y compáralo con el módulo del gradiente de Sobel del capítulo 8. ¿En qué se parecen?
 
-<a id="11_04"></a>
-## 11_04 · Transformada Hit-or-Miss
+<a id="11_03"></a>
+## 11_03 · Transformada Hit-or-Miss
 
-Código: [`11_04_hit_or_miss`](../../11_morphological_operations/11_04_hit_or_miss/main.cpp)
+Código: [`11_03_hit_or_miss`](../../11_morphological_operations/11_03_hit_or_miss/main.cpp)
 
 Busca las cuatro esquinas en ángulo recto de la sección *Transformada Hit-or-Miss* sobre una imagen con un cuadrado, un círculo, un triángulo y un rombo, y deja girarla con una barra deslizante. La operación es una sola llamada, porque OpenCV empaqueta los dos elementos estructurantes en un único kernel con signo.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 11_04_hit_or_miss   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 11_03_hit_or_miss   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./11_04_hit_or_miss                  # shapes.png
-./11_04_hit_or_miss mis_formas.png   # formas oscuras sobre fondo claro
+./11_03_hit_or_miss                  # shapes.png
+./11_03_hit_or_miss mis_formas.png   # formas oscuras sobre fondo claro
 ```
 
 La imagen se lee en gris y se binariza con un umbral fijo de 127, invertido, así que espera formas oscuras sobre fondo claro. Se abre una ventana, *Hit-or-Miss Demo*, con la imagen binaria, un círculo rojo sobre cada coincidencia y el recuento escrito arriba. Tiene dos barras: *Corner* (0 superior izquierda, 1 superior derecha, 2 inferior izquierda, 3 inferior derecha) y *Rotation* (de 0 a 45 grados). Cualquier tecla la cierra.
@@ -283,22 +221,22 @@ El giro lo hace `cv::warpAffine` con `cv::INTER_NEAREST` (capítulo 7). Cualquie
 1. Declara la máscara como `cv::Mat_<uchar>` en lugar de `cv::Mat_<schar>`. ¿Cuántas coincidencias da ahora? ¿Con qué operación coincide el resultado?
 2. Mueve la barra de giro de grado en grado entre 0 y 10 con cada una de las cuatro máscaras. ¿En qué ángulo deja de encontrarse cada esquina del cuadrado?
 3. Cambia el centro de la máscara por un 0 (indiferente). ¿Qué coincidencias nuevas aparecen?
-4. Diseña una máscara que detecte los extremos de una línea de un píxel de grosor y pruébala sobre el esqueleto de [11_05](#11_05).
+4. Diseña una máscara que detecte los extremos de una línea de un píxel de grosor y pruébala sobre el esqueleto de [11_04](#11_04).
 
-<a id="11_05"></a>
-## 11_05 · Esqueleto por adelgazamiento
+<a id="11_04"></a>
+## 11_04 · Esqueleto por adelgazamiento
 
-Código: [`11_05_skeletonization`](../../11_morphological_operations/11_05_skeletonization/main.cpp)
+Código: [`11_04_skeletonization`](../../11_morphological_operations/11_04_skeletonization/main.cpp)
 
 Implementa a mano el algoritmo de Zhang-Suen y lo compara con el de OpenCV: mide los tiempos de las dos versiones y cuenta en cuántos píxeles difieren. Calcula además el esqueleto de Guo-Hall, una variante con otras condiciones. Contar los píxeles distintos es la forma honesta de comprobar que una implementación propia es correcta y no solo verosímil.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 11_05_skeletonization   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 11_04_skeletonization   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./11_05_skeletonization                  # star.png
-./11_05_skeletonization mi_silueta.png   # forma clara sobre fondo oscuro
+./11_04_skeletonization                  # star.png
+./11_04_skeletonization mi_silueta.png   # forma clara sobre fondo oscuro
 ```
 
 Necesita el módulo `ximgproc` de `opencv_contrib` (en Ubuntu, el paquete `libopencv-contrib-dev`). La imagen se lee en gris y se binariza con un umbral fijo de 127, así que espera una forma clara sobre fondo oscuro. Se abre una ventana, *Thinning Comparison*, con una rejilla de 2 × 2: la binaria y el esqueleto manual arriba, y los de Guo-Hall y Zhang-Suen de OpenCV abajo, con el esqueleto en rojo. Si la versión manual y la de OpenCV difieren, se abre otra ventana con los píxeles distintos. Cualquier tecla las cierra.
@@ -332,7 +270,7 @@ void cv::ximgproc::thinning(cv::InputArray src, cv::OutputArray dst,
 
 La implementación manual numera los vecinos de `P1` a `P8` en el sentido de las agujas del reloj, empezando por el de arriba, como el libro. `canRemove` comprueba las condiciones (entre 2 y 6 vecinos blancos, una sola transición 0 → 1 al recorrerlos y los dos productos de la subpasada) y `thinningStep` hace una subpasada. En ella hay un detalle que decide si el algoritmo funciona: **marca primero y borra después**. Recorre la imagen entera anotando los píxeles que cumplen las condiciones, y solo cuando ha terminado los borra todos de golpe. Si los borrara sobre la marcha, el vecindario que ve cada píxel dependería de cuáles se hubieran procesado antes, el resultado cambiaría con el orden del barrido y la conectividad podría romperse, que es justo lo que las condiciones pretenden evitar.
 
-La comparación es `cv::absdiff` entre los dos esqueletos seguida de `cv::countNonZero` (la diferencia absoluta de [11_03](#11_03)), y los tiempos salen de `std::chrono::high_resolution_clock`.
+La comparación es `cv::absdiff` entre los dos esqueletos seguida de `cv::countNonZero` (la diferencia absoluta de [11_02](#11_02)), y los tiempos salen de `std::chrono::high_resolution_clock`.
 
 ### Para probar
 
@@ -341,20 +279,20 @@ La comparación es `cv::absdiff` entre los dos esqueletos seguida de `cv::countN
 3. Llama a `zhangSuenThinning(skeleton_manual, true)` para ver el esqueleto formándose iteración a iteración. ¿Desde dónde empieza a adelgazar?
 4. Ejecuta el programa varias veces y anota los tiempos. ¿Cuánto varían? ¿Qué harías para medirlos de forma más fiable?
 
-<a id="11_06"></a>
-## 11_06 · Rellenado con `cv::floodFill`
+<a id="11_05"></a>
+## 11_05 · Rellenado con `cv::floodFill`
 
-Código: [`11_06_flood_fill`](../../11_morphological_operations/11_06_flood_fill/main.cpp)
+Código: [`11_05_flood_fill`](../../11_morphological_operations/11_05_flood_fill/main.cpp)
 
 Rellena de color la región conexa que hay bajo el ratón. Es la dilatación condicional del rellenado de huecos del libro, resuelta con una cola, y el teclado permite cambiar el modo de comparación y la conectividad para ver hasta dónde llega el relleno en cada caso. Es también el etiquetado de componentes conexas del capítulo 10 reducido a una sola región: `cv::floodFill` etiqueta la que contiene la semilla, y `cv::connectedComponents`, todas.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 11_06_flood_fill   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 11_05_flood_fill   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./11_06_flood_fill                  # fruits.jpg
-./11_06_flood_fill mi_foto.jpg      # cualquier imagen, que se lee en color
+./11_05_flood_fill                  # fruits.jpg
+./11_05_flood_fill mi_foto.jpg      # cualquier imagen, que se lee en color
 ```
 
 Se abre una ventana, *Flood Fill Demo*, con dos barras, *Lower tolerance* y *Upper tolerance* (de 0 a 255, las dos a 20 al empezar). Un clic con el botón izquierdo rellena con un color al azar la región que contiene el punto. Las teclas son:
@@ -432,6 +370,68 @@ Con la máscara activada, antes de cada llamada el ejemplo rebaja a 128 lo que y
 3. Activa la máscara con `m`, rellena una región y haz clic al lado. ¿Dónde se detiene el segundo relleno?
 4. Cambia el ejemplo para que use `cv::FLOODFILL_MASK_ONLY` y cuente regiones sin pintar la imagen. ¿Qué tendrías que hacer para etiquetar así todas las regiones de la imagen, como `cv::connectedComponents`?
 
+<a id="11_06"></a>
+## 11_06 · Operaciones compuestas
+
+Código: [`11_06_morphology_ex`](../../11_morphological_operations/11_06_morphology_ex/main.cpp)
+
+Recorre con una barra deslizante las cinco operaciones compuestas: apertura, cierre, gradiente morfológico, top-hat y black-hat. Son las secciones de apertura y cierre, de contornos y de top-hat del libro en una sola ventana, todas construidas con `cv::morphologyEx` sobre las dos primitivas de [11_01](#11_01).
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 11_06_morphology_ex   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./11_06_morphology_ex                  # horse.png
+./11_06_morphology_ex mi_foto.jpg      # cualquier imagen, que se lee en color
+```
+
+Se abre una ventana, *Compound Morphological Operations Demo*, con tres barras: *Op* (0 apertura, 1 cierre, 2 gradiente, 3 top-hat, 4 black-hat), *Element* (0 rectángulo, 1 cruz, 2 elipse) y *Kernel size* (n, para un EE de lado 2n + 1). Arranca con una apertura con el rectángulo de 3 × 3. Cualquier tecla la cierra.
+
+### Qué mirar
+
+El programa no escribe nada en la consola. Sube *Kernel size* poco a poco con cada operación:
+
+- **La apertura borra lo claro que no cabe en el EE, y el cierre rellena lo oscuro que no cabe.** Las dos conservan el tamaño de lo que sobrevive, a diferencia de la erosión y la dilatación sueltas de [11_01](#11_01).
+- **El gradiente es una banda a los dos lados de la frontera**, más ancha cuanto mayor es el EE. [11_02](#11_02) la separa en sus dos mitades.
+- **El top-hat se queda justo con lo que borra la apertura, y el black-hat con lo que rellena el cierre.** Con un EE pequeño, sobre el caballo casi no queda nada, y a medida que crece aparecen las partes estrechas de la silueta (en el top-hat) y los huecos y entrantes estrechos (en el black-hat).
+
+### Cómo funciona
+
+Todo el ejemplo es una llamada:
+
+```cpp
+void cv::morphologyEx(cv::InputArray src, cv::OutputArray dst, int op,
+                      cv::InputArray kernel,
+                      cv::Point anchor = cv::Point(-1, -1),
+                      int iterations = 1,
+                      int borderType = cv::BORDER_CONSTANT,
+                      const cv::Scalar & borderValue =
+                          cv::morphologyDefaultBorderValue());
+```
+
+- `op`: la operación. Además de `cv::MORPH_ERODE` y `cv::MORPH_DILATE`, están `cv::MORPH_OPEN` (erosión y luego dilatación), `cv::MORPH_CLOSE` (al revés), `cv::MORPH_GRADIENT` (dilatación menos erosión), `cv::MORPH_TOPHAT` (original menos apertura), `cv::MORPH_BLACKHAT` (cierre menos original) y `cv::MORPH_HITMISS`, que usa [11_03](#11_03).
+- `kernel`: en top-hat y black-hat es el que define qué cuenta como «detalle». Sobrevive lo que **no** cabe dentro del EE, así que elegir su tamaño es elegir el tamaño de los objetos que se quieren extraer ([11_07](#11_07)).
+- `iterations`: en las operaciones compuestas **no** repite la operación, sino cada una de sus mitades. Con 2, la apertura erosiona dos veces y después dilata dos veces, que no es lo mismo que abrir dos veces: abrir dos veces no cambiaría nada, porque la apertura es idempotente.
+- `anchor`, `borderType`, `borderValue`: como en `cv::erode` ([11_01](#11_01)).
+
+El ejemplo traduce la posición de la barra a la operación con una tabla de constantes con nombre, en lugar de confiar en los valores numéricos del `enum`, que son un detalle de implementación de OpenCV:
+
+```cpp
+static const int OPERATIONS[] = {
+  cv::MORPH_OPEN, cv::MORPH_CLOSE, cv::MORPH_GRADIENT,
+  cv::MORPH_TOPHAT, cv::MORPH_BLACKHAT
+};
+cv::morphologyEx(app.src, app.dst, OPERATIONS[morph_operator], element);
+```
+
+### Para probar
+
+1. Aplica dos veces seguidas la misma apertura y compara el resultado con el de una sola (`cv::countNonZero` sobre su diferencia). ¿Cuántos píxeles cambian?
+2. Pasa `iterations = 2` a `cv::morphologyEx` con el EE de 3 × 3. ¿Se parece más a la apertura con el de 3 × 3 o a la del de 5 × 5?
+3. Ejecútalo sobre `../../data/page_uneven.png` con el black-hat y un EE grande. ¿Qué queda del texto? ¿Y de la sombra?
+4. Aplica una apertura y después un cierre con el mismo EE, y compáralo con hacerlo en el orden inverso. ¿Dan lo mismo?
+
 <a id="11_07"></a>
 ## 11_07 · Top-hat e iluminación desigual
 
@@ -486,7 +486,7 @@ cv::threshold(corrected, otsu_corrected, 0, 255,
 ```
 
 - `cv::MORPH_ELLIPSE`: un EE sin dirección privilegiada, que no favorece los trazos horizontales ni los verticales. Aquí la forma importa menos de lo que parece: una cruz de 25 × 25 tiene solo 49 píxeles activos frente a los 477 de la elipse, y se comporta como un EE de menor tamaño efectivo, pero basta mientras siga siendo mayor que el grosor de los trazos. Lo que decide es el tamaño, no la forma.
-- `cv::MORPH_BLACKHAT` y `cv::MORPH_TOPHAT`: los dos de [11_02](#11_02). La barra *Op* conmuta al top-hat, que hace lo mismo con los detalles claros sobre fondo oscuro.
+- `cv::MORPH_BLACKHAT` y `cv::MORPH_TOPHAT`: los dos de [11_06](#11_06). La barra *Op* conmuta al top-hat, que hace lo mismo con los detalles claros sobre fondo oscuro.
 - El **sentido del umbral cambia** entre las dos llamadas a `cv::threshold`, y es el error más fácil de cometer: sobre la original la tinta es oscura y hace falta `cv::THRESH_BINARY_INV`, mientras que el black-hat ya la devuelve clara y se umbraliza con `cv::THRESH_BINARY`. Como el top-hat también da detalles claros sobre negro, la segunda umbralización sirve para los dos.
 
 El porcentaje marcado es `cv::countNonZero` de la binaria dividido por el número de píxeles. Los paneles se reducen antes de escribir los rótulos, para que la rejilla quepa en 800 píxeles y el texto se siga leyendo.

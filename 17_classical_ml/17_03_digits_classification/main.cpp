@@ -17,7 +17,7 @@
  *
  * The feature vector: simply the 400 raw pixel intensities of each cell.
  * No descriptors, no learning of features -- and yet KNN already exceeds
- * 90% accuracy. Deep learning (next examples) starts from this baseline.
+ * 90% accuracy. Deep learning (chapter 18) starts from this baseline.
  */
 
 #include <cstdlib>
@@ -255,7 +255,7 @@ int main(int argc, char ** argv)
             << std::endl;
   std::cout << "    real images need the descriptors of Chapters 12 and 13 or learned"
             << std::endl;
-  std::cout << "    features (CNNs, next examples)" << std::endl;
+  std::cout << "    features (CNNs, deep learning)" << std::endl;
   std::cout << "\nPress any key to exit..." << std::endl;
   cv::waitKey(0);
 

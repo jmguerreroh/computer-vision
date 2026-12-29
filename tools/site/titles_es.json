@@ -13,7 +13,7 @@
   "BGR (converted back from HSV)": "BGR (convertida de vuelta desde HSV)",
   "Binary (Otsu)": "Binaria (Otsu)",
   "Binary (Otsu) + opening + holes filled": "Binaria (Otsu), apertura y huecos rellenos",
-  "Binary (Otsu Threshold)": "Binaria (umbral de Otsu)",
+  "Binary (Inverted Threshold)": "Binaria (umbral invertido)",
   "Binary Threshold": "Umbral binario",
   "Blue Channel": "Canal azul",
   "Blurred": "Suavizada",

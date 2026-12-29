@@ -9,8 +9,8 @@ Lab guide for chapter 17 of the book. Each section covers one example of the [`1
 | [17_01](#17_01) | Paints the k-NN decision regions with K = 3 and K = 15 over points you place with the mouse | *The k nearest neighbors* |
 | [17_02](#17_02) | Trains a soft-margin linear SVM on two classes that mix in a band | *Support vector machines* |
 | [17_03](#17_03) | Classifies the handwritten digits of `digits.png` with k-NN and SVM and computes the confusion matrix | *Evaluation metrics* |
-| [17_04](#17_04) | Generates random point clouds and clusters them with k-means++ | *k-means* |
-| [17_05](#17_05) | Compares the boundaries of ten classifiers of the `ml` module on the same points | *Supervised learning* |
+| [17_04](#17_04) | Compares the boundaries of ten classifiers of the `ml` module on the same points | *Supervised learning* |
+| [17_05](#17_05) | Generates random point clouds and clusters them with k-means++ | *k-means* |
 | [17_06](#17_06) | Implements by hand a 12 × 12 self-organizing map over the digits | *Self-organizing maps* |
 
 <a id="17_01"></a>
@@ -277,80 +277,18 @@ float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results
 4. Compute the κ index of each confusion matrix with the equation of the book. Does it rank the two classifiers the same way as accuracy?
 
 <a id="17_04"></a>
-## 17_04 · Clustering with k-means
+## 17_04 · Classifier comparison
 
-Code: [`17_04_kmeans_clustering`](../../17_classical_ml/17_04_kmeans_clustering/main.cpp)
-
-Generates between 2 and 5 Gaussian point clouds at random positions, with between 1 and 1000 points in total, and clusters them with `cv::kmeans`, asking for as many clusters as clouds it generated. It draws each point in the color of its cluster and a circle around each centroid.
-
-### Build and run
-
-```bash
-cmake --build vision_examples/build --target 17_04_kmeans_clustering   # or: make, in the example folder
-cd vision_examples/bin
-./17_04_kmeans_clustering          # reads no file
-```
-
-One window opens, *clusters*, 500 × 500. Any key generates a new set and clusters it, and `Esc` or `q` exit.
-
-### What to look at
-
-Each set prints a line with its compactness. These are the first three:
-
-```
-K-Means Clustering Demo
-  Press any key : generate new random clustering
-  Press ESC / q : exit
-
-Compactness: 801575
-Compactness: 171295
-Compactness: 359643
-...
-```
-
-- **The sequence repeats on every run.** The data comes from `cv::RNG rng(12345)`, with a fixed seed, and the k-means++ seeding uses the global OpenCV generator, which also always starts in the same state.
-- **K is the real number of clouds.** When two clouds fall close together, k-means can merge them into one cluster and split another in two: it is the local minimum of the elbow figure of the book. The three attempts (`attempts = 3`) make it less likely.
-- **Compactness does not compare one screen with another.** It is a sum over all the points, and each screen has a different number of points and of clusters. It serves to compare different K on the same data.
-
-### How it works
-
-The points are stored in an N × 1 matrix of type `CV_32FC2`, one (x, y) point per row. Each cloud is filled with `rng.fill(..., cv::RNG::NORMAL, center, deviation)`, with a standard deviation of 5 % of the canvas (25 pixels), and then `cv::randShuffle` shuffles the rows so that the order does not give away which cloud each point belongs to.
-
-```cpp
-double cv::kmeans(cv::InputArray data, int K, cv::InputOutputArray bestLabels,
-                  cv::TermCriteria criteria, int attempts, int flags,
-                  cv::OutputArray centers = cv::noArray());
-```
-
-- `data`: the samples in `CV_32F`, one per row (here, with two channels).
-- `K`: the number of clusters, which has to be decided beforehand with the elbow criterion or with knowledge of the problem. Here it is given the number of clouds.
-- `bestLabels`: the cluster assigned to each sample, from 0 to K − 1.
-- `criteria`: when to stop, by number of iterations or by minimum displacement of the centroids. Here, 10 iterations or less than 1 pixel (`EPS + COUNT`).
-- `attempts`: how many times the clustering is repeated with different initializations, keeping the best. It is the direct defense against local minima. Here, 3.
-- `flags`: the initialization of the centroids, random with `cv::KMEANS_RANDOM_CENTERS` or spread out with `cv::KMEANS_PP_CENTERS`, which is k-means++ and the preferable option unless you want to reproduce the classic behavior. The example uses k-means++.
-- `centers`: the final centroids. Here, a `std::vector<cv::Point2f>`.
-- It returns the **compactness**, the sum of squared distances from each sample to its centroid, which is exactly the inertia J of the book.
-
-### Things to try
-
-1. Ask `cv::kmeans` for one cluster more than the clouds generated. Which cloud does it split in two?
-2. Set `attempts` to 1 and `flags` to `cv::KMEANS_RANDOM_CENTERS`, and go through several screens. Does any of them put two clouds in the same cluster?
-3. Print the compactness divided by the number of points. Are the values of different screens more alike?
-4. Raise the standard deviation of the clouds to 15 % of the canvas. When do the clusters stop matching the clouds?
-
-<a id="17_05"></a>
-## 17_05 · Classifier comparison
-
-Code: [`17_05_classifier_comparison`](../../17_classical_ml/17_05_classifier_comparison/main.cpp)
+Code: [`17_04_classifier_comparison`](../../17_classical_ml/17_04_classifier_comparison/main.cpp)
 
 On the same set of points drawn with the mouse, it trains ten classifiers of the `ml` module and shows the decision boundary of each one: normal Bayes, k-NN with K = 3 and K = 15, SVM with C = 1 and C = 10, decision tree, boosting, random forest, multilayer perceptron and expectation maximization (EM). It is the quickest way to build an intuition of which boundary each family of methods produces. Trees, boosting, random forests and EM are not developed in the book: they are there for comparison.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 17_05_classifier_comparison   # or: make, in the example folder
+cmake --build vision_examples/build --target 17_04_classifier_comparison   # or: make, in the example folder
 cd vision_examples/bin
-./17_05_classifier_comparison          # reads no file
+./17_04_classifier_comparison          # reads no file
 ```
 
 The controls are those of [17_01](#17_01): `0` and `1` choose the class (green or red), the left click adds a point, `i` clears everything and `Esc` exits. Pressing `r` opens ten windows, one per classifier: *NormalBayesClassifier*, *kNN3*, *kNN15*, *classificationSVM1*, *classificationSVM10*, *DT*, *BT*, *RF*, *ANN* and *EM*. As in [17_01](#17_01), the regions are painted on a grid of one pixel in every five.
@@ -409,6 +347,68 @@ The `USE_NBC`, `USE_KNN`, etc. macros at the top of the file enable or disable e
 2. Change the maximum depth of the decision tree to 2 and to 20. How does the staircase change?
 3. Raise the number of trees of the random forest from 5 to 100. Does its boundary become smoother?
 4. Change the SVM kernel to `RBF`. Which value of gamma do you need, knowing that the coordinates are in pixels?
+
+<a id="17_05"></a>
+## 17_05 · Clustering with k-means
+
+Code: [`17_05_kmeans_clustering`](../../17_classical_ml/17_05_kmeans_clustering/main.cpp)
+
+Generates between 2 and 5 Gaussian point clouds at random positions, with between 1 and 1000 points in total, and clusters them with `cv::kmeans`, asking for as many clusters as clouds it generated. It draws each point in the color of its cluster and a circle around each centroid.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 17_05_kmeans_clustering   # or: make, in the example folder
+cd vision_examples/bin
+./17_05_kmeans_clustering          # reads no file
+```
+
+One window opens, *clusters*, 500 × 500. Any key generates a new set and clusters it, and `Esc` or `q` exit.
+
+### What to look at
+
+Each set prints a line with its compactness. These are the first three:
+
+```
+K-Means Clustering Demo
+  Press any key : generate new random clustering
+  Press ESC / q : exit
+
+Compactness: 801575
+Compactness: 171295
+Compactness: 359643
+...
+```
+
+- **The sequence repeats on every run.** The data comes from `cv::RNG rng(12345)`, with a fixed seed, and the k-means++ seeding uses the global OpenCV generator, which also always starts in the same state.
+- **K is the real number of clouds.** When two clouds fall close together, k-means can merge them into one cluster and split another in two: it is the local minimum of the elbow figure of the book. The three attempts (`attempts = 3`) make it less likely.
+- **Compactness does not compare one screen with another.** It is a sum over all the points, and each screen has a different number of points and of clusters. It serves to compare different K on the same data.
+
+### How it works
+
+The points are stored in an N × 1 matrix of type `CV_32FC2`, one (x, y) point per row. Each cloud is filled with `rng.fill(..., cv::RNG::NORMAL, center, deviation)`, with a standard deviation of 5 % of the canvas (25 pixels), and then `cv::randShuffle` shuffles the rows so that the order does not give away which cloud each point belongs to.
+
+```cpp
+double cv::kmeans(cv::InputArray data, int K, cv::InputOutputArray bestLabels,
+                  cv::TermCriteria criteria, int attempts, int flags,
+                  cv::OutputArray centers = cv::noArray());
+```
+
+- `data`: the samples in `CV_32F`, one per row (here, with two channels).
+- `K`: the number of clusters, which has to be decided beforehand with the elbow criterion or with knowledge of the problem. Here it is given the number of clouds.
+- `bestLabels`: the cluster assigned to each sample, from 0 to K − 1.
+- `criteria`: when to stop, by number of iterations or by minimum displacement of the centroids. Here, 10 iterations or less than 1 pixel (`EPS + COUNT`).
+- `attempts`: how many times the clustering is repeated with different initializations, keeping the best. It is the direct defense against local minima. Here, 3.
+- `flags`: the initialization of the centroids, random with `cv::KMEANS_RANDOM_CENTERS` or spread out with `cv::KMEANS_PP_CENTERS`, which is k-means++ and the preferable option unless you want to reproduce the classic behavior. The example uses k-means++.
+- `centers`: the final centroids. Here, a `std::vector<cv::Point2f>`.
+- It returns the **compactness**, the sum of squared distances from each sample to its centroid, which is exactly the inertia J of the book.
+
+### Things to try
+
+1. Ask `cv::kmeans` for one cluster more than the clouds generated. Which cloud does it split in two?
+2. Set `attempts` to 1 and `flags` to `cv::KMEANS_RANDOM_CENTERS`, and go through several screens. Does any of them put two clouds in the same cluster?
+3. Print the compactness divided by the number of points. Are the values of different screens more alike?
+4. Raise the standard deviation of the clouds to 15 % of the canvas. When do the clusters stop matching the clouds?
 
 <a id="17_06"></a>
 ## 17_06 · Self-organizing map

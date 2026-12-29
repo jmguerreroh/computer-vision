@@ -7,7 +7,7 @@ hundreds of megabytes, too much for building a website. These few files,
 versioned, stand for them: the color and depth pair that the guide feeds to
 launch_demo and pcl_demo, from TUM RGB-D's freiburg1_desk (CC BY 4.0), the
 cloud depth_image_proc computes from it, and a map built by slam_demo with its
-trajectory. It needs the data of 15_14 and a run of slam_demo:
+trajectory. It needs the data of 15_04 and a run of slam_demo:
 
   python3 tools/site/make_ros2_data.py [map folder, by default the latest]
 
@@ -33,7 +33,7 @@ DEMO = os.path.join(os.path.dirname(os.path.dirname(HERE)), '19_vision_ros2', 's
 OUT = os.path.join(HERE, 'ros2')
 TUM = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'data', 'tum_rgbd',
                    'rgbd_dataset_freiburg1_desk')
-K = (517.3, 516.5, 318.6, 255.3)   # fx, fy, cx, cy of freiburg1, as in 15_14
+K = (517.3, 516.5, 318.6, 255.3)   # fx, fy, cx, cy of freiburg1, as in 15_04
 
 
 def save_cloud(name, xyz, rgb):

@@ -108,8 +108,8 @@ add_cv_example(04_pixel_and_filtering/04_05_smoothing)
 
 # --- 05 The histogram ----------------------------------------------------------
 add_cv_example(05_histogram/05_01_histogram_equalization)
-add_cv_example(05_histogram/05_02_histogram_matching)
-add_cv_example(05_histogram/05_03_histogram_comparison)
+add_cv_example(05_histogram/05_02_histogram_comparison)
+add_cv_example(05_histogram/05_03_histogram_matching)
 
 # --- 06 Frequency-domain transforms --------------------------------------------
 # 06_01_dft has two sources -> 06_01_dft + 06_01_dft_frequencies
@@ -143,19 +143,19 @@ add_cv_example(10_region_segmentation/10_03_color_segmentation)
 
 # --- 11 Morphological operations -----------------------------------------------
 add_cv_example(11_morphological_operations/11_01_erode_dilate)
-add_cv_example(11_morphological_operations/11_02_morphology_ex)
-add_cv_example(11_morphological_operations/11_03_morphological_contours)
-add_cv_example(11_morphological_operations/11_04_hit_or_miss)
-add_cv_example(11_morphological_operations/11_05_skeletonization)
-add_cv_example(11_morphological_operations/11_06_flood_fill)
+add_cv_example(11_morphological_operations/11_02_morphological_contours)
+add_cv_example(11_morphological_operations/11_03_hit_or_miss)
+add_cv_example(11_morphological_operations/11_04_skeletonization)
+add_cv_example(11_morphological_operations/11_05_flood_fill)
+add_cv_example(11_morphological_operations/11_06_morphology_ex)
 add_cv_example(11_morphological_operations/11_07_tophat_illumination)
 add_cv_example(11_morphological_operations/11_08_distance_watershed)
 
 # --- 12 Region descriptors -----------------------------------------------------
-add_cv_example(12_region_descriptors/12_01_region_moments)
-add_cv_example(12_region_descriptors/12_02_hu_moments)
-add_cv_example(12_region_descriptors/12_03_convex_hull)
-add_cv_example(12_region_descriptors/12_04_texture)
+add_cv_example(12_region_descriptors/12_01_convex_hull)
+add_cv_example(12_region_descriptors/12_02_texture)
+add_cv_example(12_region_descriptors/12_03_region_moments)
+add_cv_example(12_region_descriptors/12_04_hu_moments)
 
 # --- 13 Keypoints --------------------------------------------------------------
 add_cv_example(13_keypoints/13_01_harris_corners)
@@ -173,21 +173,21 @@ add_cv_example(14_camera_calibration/14_03_stereo_calibration)
 add_cv_example(15_3d_and_point_clouds/15_01_epipolar_geometry)
 add_cv_example(15_3d_and_point_clouds/15_02_stereo_disparity)
 add_cv_example(15_3d_and_point_clouds/15_03_stereo_to_pointcloud)
-add_cv_example(15_3d_and_point_clouds/15_04_opencv_icp)
-if(PCL_FOUND)
-  add_pcl_example(15_3d_and_point_clouds/15_05_pcl_write)
-  add_pcl_example(15_3d_and_point_clouds/15_06_pcl_read)
-  add_pcl_example(15_3d_and_point_clouds/15_07_pcl_simple_visualizer)
-  add_pcl_example(15_3d_and_point_clouds/15_08_pcl_advanced_visualizer)
-  add_pcl_example(15_3d_and_point_clouds/15_09_pcl_icp)
-  add_pcl_example(15_3d_and_point_clouds/15_10_pcl_ransac_model_fitting)
-  add_pcl_example(15_3d_and_point_clouds/15_11_pcl_registration)
-  add_pcl_example(15_3d_and_point_clouds/15_12_pcl_correspondence)
-  add_pcl_example(15_3d_and_point_clouds/15_13_pcl_plane_clustering)
-endif()
-# 15_14 reads a TUM RGB-D sequence that is not in the repository and is too
+# 15_04 reads a TUM RGB-D sequence that is not in the repository and is too
 # large to fetch on every build: download_data.sh in its folder gets it once
-add_cv_example(15_3d_and_point_clouds/15_14_visual_odometry)
+add_cv_example(15_3d_and_point_clouds/15_04_visual_odometry)
+add_cv_example(15_3d_and_point_clouds/15_05_opencv_icp)
+if(PCL_FOUND)
+  add_pcl_example(15_3d_and_point_clouds/15_06_pcl_write)
+  add_pcl_example(15_3d_and_point_clouds/15_07_pcl_read)
+  add_pcl_example(15_3d_and_point_clouds/15_08_pcl_simple_visualizer)
+  add_pcl_example(15_3d_and_point_clouds/15_09_pcl_advanced_visualizer)
+  add_pcl_example(15_3d_and_point_clouds/15_10_pcl_icp)
+  add_pcl_example(15_3d_and_point_clouds/15_11_pcl_ransac_model_fitting)
+  add_pcl_example(15_3d_and_point_clouds/15_12_pcl_registration)
+  add_pcl_example(15_3d_and_point_clouds/15_13_pcl_plane_clustering)
+  add_pcl_example(15_3d_and_point_clouds/15_14_pcl_correspondence)
+endif()
 
 # --- 16 Optical flow and tracking ----------------------------------------------
 add_cv_example(16_optical_flow_and_tracking/16_01_frame_difference)
@@ -202,8 +202,8 @@ add_cv_example(16_optical_flow_and_tracking/16_07_ekf_fusion)
 add_cv_example(17_classical_ml/17_01_knn_classification)
 add_cv_example(17_classical_ml/17_02_svm_classification)
 add_cv_example(17_classical_ml/17_03_digits_classification)
-add_cv_example(17_classical_ml/17_04_kmeans_clustering)
-add_cv_example(17_classical_ml/17_05_classifier_comparison)
+add_cv_example(17_classical_ml/17_04_classifier_comparison)
+add_cv_example(17_classical_ml/17_05_kmeans_clustering)
 add_cv_example(17_classical_ml/17_06_som_digits)
 
 # --- 18 Deep learning ----------------------------------------------------------

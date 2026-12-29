@@ -10,7 +10,7 @@ Lab guide for chapter 10 of the book. Each section covers one example of the [`1
 | [10_02](#10_02) | Binarizes with Otsu, labels the connected components and discards the noise by area | *Connected component labeling* |
 | [10_03](#10_03) | Segments colors by hue with `cv::inRange`, using two ranges for red | *Color segmentation* |
 
-The other route of the chapter, growing a region from a seed, is in [11_06](11_morphological_operations.md#11_06): `cv::floodFill` does it, with a mouse click as the seed.
+The other route of the chapter, growing a region from a seed, is in [11_05](11_morphological_operations.md#11_05): `cv::floodFill` does it, with a mouse click as the seed.
 
 <a id="10_01"></a>
 ## 10_01 · Thresholding

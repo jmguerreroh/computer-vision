@@ -7,8 +7,8 @@ Guion de prácticas del capítulo 5 del libro. Cada apartado corresponde a un ej
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
 | [05_01](#05_01) | Ecualiza una imagen en color de tres formas y cuenta los niveles que deja cada una | *Ecualización de histograma* |
-| [05_02](#05_02) | Hace corresponder el histograma de una imagen con el de otra y mide si se acercan | *Correspondencia de histogramas* |
-| [05_03](#05_03) | Compara histogramas de color con las cuatro métricas del libro | *Comparación de histogramas* |
+| [05_02](#05_02) | Compara histogramas de color con las cuatro métricas del libro | *Comparación de histogramas* |
+| [05_03](#05_03) | Hace corresponder el histograma de una imagen con el de otra y mide si se acercan | *Correspondencia de histogramas* |
 
 <a id="05_01"></a>
 ## 05_01 · Ecualización de histograma
@@ -88,81 +88,19 @@ clahe->apply(v_channel, v_channel);
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira las cuñas de gris (fila 2, columna 1 de la carta): dieciséis escalones arriba y una rampa continua abajo. ¿Qué le hace la ecualización global a cada mitad, y qué hace CLAHE?
 
 <a id="05_02"></a>
-## 05_02 · Correspondencia de histogramas
+## 05_02 · Comparación de histogramas
 
-Código: [`05_02_histogram_matching`](../../05_histogram/05_02_histogram_matching/main.cpp)
-
-Transforma una imagen fuente para que su histograma se acerque al de una imagen de referencia, y después mide con las cuatro métricas de `cv::compareHist` si el resultado se parece de verdad más a la referencia que la fuente. OpenCV no trae la correspondencia hecha, así que el ejemplo la construye con tres piezas que sí trae.
-
-### Compilar y ejecutar
-
-```bash
-cmake --build vision_examples/build --target 05_02_histogram_matching   # o: make, en la carpeta del ejemplo
-cd vision_examples/bin
-./05_02_histogram_matching                               # aerial_view_hazy.png hacia building_facade.png
-./05_02_histogram_matching fuente.png referencia.png     # cualquier par de imágenes
-```
-
-Las dos imágenes se leen en gris. Se abren tres ventanas (fuente, referencia y resultado), y cualquier tecla las cierra.
-
-### Qué mirar
-
-```
-Distance to the reference histogram:
-----------------------------------------------------------
-Metric          Source        Result        Better
-----------------------------------------------------------
-Correlation     0.0116        0.7028        higher
-Chi-Square      145.4816      0.2276        lower
-Intersection    0.3931        0.6407        higher
-Bhattacharyya   0.6222        0.4419        lower
-----------------------------------------------------------
-
-Distinct gray levels: source 150 -> result 135 (reference has 249)
-```
-
-Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 95 a 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)). Imagen aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
-
-- **Las cuatro métricas coinciden en que el resultado se acerca a la referencia, pero no en cuánto.** El chi-cuadrado se divide por más de 600, porque la fuente tiene casi vacíos muchos niveles que la referencia sí ocupa, mientras que la distancia de Bhattacharyya solo pasa de 0,62 a 0,44. Esta compara raíces de probabilidades, así que los bins vacíos que deja la correspondencia (el peine del histograma del resultado) le pesan mucho.
-- **La correspondencia junta niveles y nunca crea otros nuevos**: 150 niveles en la fuente, 135 en el resultado.
-
-### Cómo funciona
-
-La correspondencia es `T = CDF_ref⁻¹ ∘ CDF_src`, construida en tres pasos:
-
-1. `cv::calcHist` da el histograma de cada imagen. Los dos se dividen por su número de píxeles antes de acumularlos, para poder comparar imágenes de distinto tamaño.
-2. Para cada nivel `r` de la fuente, la tabla toma el nivel `z` de la referencia cuyo valor acumulado está más cerca del de `r`. Los histogramas acumulados discretos son funciones escalonadas sin inversa exacta: de ahí lo de «más cerca».
-3. `cv::LUT` aplica la tabla, una consulta por píxel.
-
-```cpp
-cv::Mat buildMatchingLUT(const cv::Mat & source, const cv::Mat & reference);
-```
-
-Devuelve una tabla de 1 × 256 de tipo `CV_8U`, la que espera `cv::LUT`. Como el resultado es una tabla, transformar la imagen cuesta lo mismo que cualquier otra operación píxel a píxel, por mucho que haya costado calcularla.
-
-La comparación usa `cv::compareHist` con los cuatro métodos (`cv::HISTCMP_CORREL`, `cv::HISTCMP_CHISQR`, `cv::HISTCMP_INTERSECT` y `cv::HISTCMP_BHATTACHARYYA`). Sus parámetros se explican en [05_03](#05_03).
-
-### Para probar
-
-1. Usa la vista aérea original, sin neblina, que ya se parece a la referencia: `./05_02_histogram_matching ../../data/aerial_view.png ../../data/building_facade.png`. ¿Coinciden ahora las cuatro métricas? ¿Por qué la de Bhattacharyya es la que más se resiente?
-2. Intercambia las imágenes: haz corresponder la fachada con la vista aérea. ¿Es la tabla la inversa de la anterior?
-3. Haz corresponder una imagen consigo misma. ¿Qué tabla sale, y por qué?
-4. Sustituye el «nivel más cercano» del paso 2 por el primer nivel de la referencia cuyo valor acumulado no sea menor (`>=`). ¿Cambia el resultado?
-
-<a id="05_03"></a>
-## 05_03 · Comparación de histogramas
-
-Código: [`05_03_histogram_comparison`](../../05_histogram/05_03_histogram_comparison/main.cpp)
+Código: [`05_02_histogram_comparison`](../../05_histogram/05_02_histogram_comparison/main.cpp)
 
 Compara el histograma de color de una imagen con el de ella misma, con el de su propia mitad inferior y con el de otras dos imágenes, con las cuatro métricas del libro, e imprime los resultados en forma de tabla.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 05_03_histogram_comparison   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 05_02_histogram_comparison   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./05_03_histogram_comparison                 # las tres hand_*.jpg de data/
-./05_03_histogram_comparison mi_carpeta/     # una carpeta con tres imágenes con esos nombres
+./05_02_histogram_comparison                 # las tres hand_*.jpg de data/
+./05_02_histogram_comparison mi_carpeta/     # una carpeta con tres imágenes con esos nombres
 ```
 
 Se abren cinco ventanas: las cuatro imágenes y sus histogramas de matiz lado a lado. Cualquier tecla las cierra.
@@ -211,6 +149,68 @@ double cv::compareHist(cv::InputArray H1, cv::InputArray H2, int method);
 2. Usa solo el matiz (un histograma de una dimensión con 50 bins). ¿Cambia el orden de las imágenes?
 3. Aclara la imagen base (`convertTo` con `beta = 60`) y compárala con la original, primero con el histograma H-S y después con uno de gris. ¿Cuál de los dos aguanta mejor el cambio de luz?
 4. Cambia el número de bins a 10 × 10 y a 180 × 256. ¿Qué le pasa al chi-cuadrado de la mitad inferior?
+
+<a id="05_03"></a>
+## 05_03 · Correspondencia de histogramas
+
+Código: [`05_03_histogram_matching`](../../05_histogram/05_03_histogram_matching/main.cpp)
+
+Transforma una imagen fuente para que su histograma se acerque al de una imagen de referencia, y después mide con las cuatro métricas de `cv::compareHist` si el resultado se parece de verdad más a la referencia que la fuente. OpenCV no trae la correspondencia hecha, así que el ejemplo la construye con tres piezas que sí trae.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 05_03_histogram_matching   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./05_03_histogram_matching                               # aerial_view_hazy.png hacia building_facade.png
+./05_03_histogram_matching fuente.png referencia.png     # cualquier par de imágenes
+```
+
+Las dos imágenes se leen en gris. Se abren tres ventanas (fuente, referencia y resultado), y cualquier tecla las cierra.
+
+### Qué mirar
+
+```
+Distance to the reference histogram:
+----------------------------------------------------------
+Metric          Source        Result        Better
+----------------------------------------------------------
+Correlation     0.0116        0.7028        higher
+Chi-Square      145.4816      0.2276        lower
+Intersection    0.3931        0.6407        higher
+Bhattacharyya   0.6222        0.4419        lower
+----------------------------------------------------------
+
+Distinct gray levels: source 150 -> result 135 (reference has 249)
+```
+
+Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 95 a 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)). Imagen aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
+
+- **Las cuatro métricas coinciden en que el resultado se acerca a la referencia, pero no en cuánto.** El chi-cuadrado se divide por más de 600, porque la fuente tiene casi vacíos muchos niveles que la referencia sí ocupa, mientras que la distancia de Bhattacharyya solo pasa de 0,62 a 0,44. Esta compara raíces de probabilidades, así que los bins vacíos que deja la correspondencia (el peine del histograma del resultado) le pesan mucho.
+- **La correspondencia junta niveles y nunca crea otros nuevos**: 150 niveles en la fuente, 135 en el resultado.
+
+### Cómo funciona
+
+La correspondencia es `T = CDF_ref⁻¹ ∘ CDF_src`, construida en tres pasos:
+
+1. `cv::calcHist` da el histograma de cada imagen. Los dos se dividen por su número de píxeles antes de acumularlos, para poder comparar imágenes de distinto tamaño.
+2. Para cada nivel `r` de la fuente, la tabla toma el nivel `z` de la referencia cuyo valor acumulado está más cerca del de `r`. Los histogramas acumulados discretos son funciones escalonadas sin inversa exacta: de ahí lo de «más cerca».
+3. `cv::LUT` aplica la tabla, una consulta por píxel.
+
+```cpp
+cv::Mat buildMatchingLUT(const cv::Mat & source, const cv::Mat & reference);
+```
+
+Devuelve una tabla de 1 × 256 de tipo `CV_8U`, la que espera `cv::LUT`. Como el resultado es una tabla, transformar la imagen cuesta lo mismo que cualquier otra operación píxel a píxel, por mucho que haya costado calcularla.
+
+La comparación usa `cv::compareHist` con los cuatro métodos (`cv::HISTCMP_CORREL`, `cv::HISTCMP_CHISQR`, `cv::HISTCMP_INTERSECT` y `cv::HISTCMP_BHATTACHARYYA`). Sus parámetros se explican en [05_02](#05_02).
+
+### Para probar
+
+1. Usa la vista aérea original, sin neblina, que ya se parece a la referencia: `./05_03_histogram_matching ../../data/aerial_view.png ../../data/building_facade.png`. ¿Coinciden ahora las cuatro métricas? ¿Por qué la de Bhattacharyya es la que más se resiente?
+2. Intercambia las imágenes: haz corresponder la fachada con la vista aérea. ¿Es la tabla la inversa de la anterior?
+3. Haz corresponder una imagen consigo misma. ¿Qué tabla sale, y por qué?
+4. Sustituye el «nivel más cercano» del paso 2 por el primer nivel de la referencia cuyo valor acumulado no sea menor (`>=`). ¿Cambia el resultado?
 
 ---
 

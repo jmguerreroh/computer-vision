@@ -24,7 +24,7 @@
 namespace Config
 {
 // Binary thresholding
-constexpr int THRESH_VALUE = 0;
+constexpr int THRESH_VALUE = 127;
 constexpr int THRESH_MAX_VALUE = 255;
 
 // Contour filtering
@@ -246,13 +246,13 @@ int main(int argc, char ** argv)
   cv::Mat gray, binary;
   cv::cvtColor(src, gray, cv::COLOR_BGR2GRAY);
 
-  // Use Otsu's method for automatic threshold. Binarizing is unavoidable
-  // before tracing a contour; cv::threshold and Otsu are the subject of
-  // 10_01, here they are just the step that gets us a silhouette
+  // Binarizing is unavoidable before tracing a contour. A fixed threshold is
+  // enough here: the shapes are black on white. 10_01 shows how to choose it
+  // automatically when they are not
   cv::threshold(gray, binary,
                Config::THRESH_VALUE,
                Config::THRESH_MAX_VALUE,
-               cv::THRESH_BINARY_INV | cv::THRESH_OTSU);
+               cv::THRESH_BINARY_INV);
 
   // ========================================
   // Find Contours
@@ -289,7 +289,7 @@ int main(int argc, char ** argv)
 
     // Contour statistics computed from the traversed boundary itself, so this
     // example stays within chapter 8. Moments and the OpenCV shape descriptors
-    // are chapter 12 (12_01_region_moments).
+    // are chapter 12 (12_03_region_moments).
     //
     // Centroid: mean of the contour points, used only to place the label.
     cv::Point2f centroid(0.f, 0.f);
@@ -370,7 +370,7 @@ int main(int argc, char ** argv)
   // ========================================
   cv::imshow("Original Image", src);
   cv::imshow("Grayscale", gray);
-  cv::imshow("Binary (Otsu Threshold)", binary);
+  cv::imshow("Binary (Inverted Threshold)", binary);
   cv::imshow("Contours with Landmarks", contours_colored);
   cv::imshow("Chain Code Directions", chain_code_visualization);
 

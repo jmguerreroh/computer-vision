@@ -2,24 +2,24 @@
 
 [English version](../en/15_3d_and_point_clouds.md) · [Índice de guiones](README.md)
 
-Guion de prácticas del capítulo 15 del libro. Cada apartado corresponde a un ejemplo del directorio [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Los ejemplos de PCL (de 15_05 a 15_13) no traen `Makefile`: se compilan con el resto o, cada uno por su cuenta, con su propio `CMakeLists.txt`, como explica la [guía de instalación](installation.md#build). Sus ventanas son de PCL (VTK): se manejan con el ratón (arrastrar con el botón izquierdo gira, la rueda acerca, arrastrar con el central desplaza) y se cierran con `q` o cerrando la ventana.
+Guion de prácticas del capítulo 15 del libro. Cada apartado corresponde a un ejemplo del directorio [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Los ejemplos de PCL (de 15_06 a 15_14) no traen `Makefile`: se compilan con el resto o, cada uno por su cuenta, con su propio `CMakeLists.txt`, como explica la [guía de instalación](installation.md#build). Sus ventanas son de PCL (VTK): se manejan con el ratón (arrastrar con el botón izquierdo gira, la rueda acerca, arrastrar con el central desplaza) y se cierran con `q` o cerrando la ventana.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
 | [15_01](#15_01) | Estima la matriz fundamental de un par y mide la restricción epipolar en píxeles | *Geometría epipolar* |
 | [15_02](#15_02) | Calcula la disparidad de un par rectificado con BM o SGBM, la refina con el filtro WLS y la compara con la de referencia | *Algoritmos densos y el mapa de disparidad* |
 | [15_03](#15_03) | Convierte la disparidad en una nube de puntos PLY, con un equipo supuesto o con la calibración de 14_03 | *De la disparidad a la nube de puntos* |
-| [15_04](#15_04) | Alinea dos nubes con el ICP de OpenCV | *El algoritmo ICP* |
-| [15_05](#15_05) | Crea una nube de cinco puntos y la guarda en PCD | *Estructuras básicas* |
-| [15_06](#15_06) | Lee ese PCD y recorre sus puntos de tres maneras | *Estructuras básicas* |
-| [15_07](#15_07) | Muestra una nube con `CloudViewer` e imprime su caja envolvente y su centroide | *Módulos principales* |
-| [15_08](#15_08) | Recorre `PCLVisualizer` en siete modos: color, normales, primitivas, dos vistas y eventos | *Módulos principales* |
-| [15_09](#15_09) | Aplica a una nube una transformación conocida y comprueba si el ICP de PCL la recupera | *El algoritmo ICP* |
-| [15_10](#15_10) | Ajusta un plano o una esfera con RANSAC a una nube con puntos espurios | *El pipeline de percepción 3D* |
-| [15_11](#15_11) | Registra por parejas una secuencia de cinco capturas con ICP no lineal | *Registro 3D* |
-| [15_12](#15_12) | Reconoce un objeto en una escena con descriptores SHOT y agrupamiento de correspondencias | *Con las correspondencias desconocidas* |
+| [15_04](#15_04) | Estima la trayectoria de una cámara RGB-D sobre una secuencia TUM y la compara con la real | *El pipeline de la odometría visual* |
+| [15_05](#15_05) | Alinea dos nubes con el ICP de OpenCV | *El algoritmo ICP* |
+| [15_06](#15_06) | Crea una nube de cinco puntos y la guarda en PCD | *Estructuras básicas* |
+| [15_07](#15_07) | Lee ese PCD y recorre sus puntos de tres maneras | *Estructuras básicas* |
+| [15_08](#15_08) | Muestra una nube con `CloudViewer` e imprime su caja envolvente y su centroide | *Módulos principales* |
+| [15_09](#15_09) | Recorre `PCLVisualizer` en siete modos: color, normales, primitivas, dos vistas y eventos | *Módulos principales* |
+| [15_10](#15_10) | Aplica a una nube una transformación conocida y comprueba si el ICP de PCL la recupera | *El algoritmo ICP* |
+| [15_11](#15_11) | Ajusta un plano o una esfera con RANSAC a una nube con puntos espurios | *El pipeline de percepción 3D* |
+| [15_12](#15_12) | Registra por parejas una secuencia de cinco capturas con ICP no lineal | *Registro 3D* |
 | [15_13](#15_13) | Submuestrea una captura real, quita el plano de la mesa y agrupa los objetos | *El pipeline de percepción 3D* |
-| [15_14](#15_14) | Estima la trayectoria de una cámara RGB-D sobre una secuencia TUM y la compara con la real | *El pipeline de la odometría visual* |
+| [15_14](#15_14) | Reconoce un objeto en una escena con descriptores SHOT y agrupamiento de correspondencias | *Con las correspondencias desconocidas* |
 
 <a id="15_01"></a>
 ## 15_01 · Geometría epipolar
@@ -315,19 +315,95 @@ El SGBM es mínimo: ventana de 5, 160 disparidades, P1 y P2 recomendados para tr
 4. Pon `handleMissingValues` a `false` y quita el filtro de `valid_mask`. ¿Qué valores de Z aparecen en el PLY?
 
 <a id="15_04"></a>
-## 15_04 · ICP con OpenCV
+## 15_04 · Odometría visual RGB-D
 
-Código: [`15_04_opencv_icp`](../../15_3d_and_point_clouds/15_04_opencv_icp/main.cpp)
+Código: [`15_04_visual_odometry`](../../15_3d_and_point_clouds/15_04_visual_odometry/main.cpp)
+
+Estima fotograma a fotograma la trayectoria de una Kinect llevada a mano, con la formulación 3D-2D del libro: características ORB, emparejamiento, puntos 3D tomados de la profundidad del fotograma anterior y el movimiento como un problema PnP con RANSAC. Al terminar, compara la trayectoria con la que midió un sistema de captura de movimiento.
+
+### Datos
+
+La secuencia `freiburg1_desk` del banco de pruebas TUM RGB-D (Sturm, Engelhard, Endres, Burgard y Cremers, *A Benchmark for the Evaluation of RGB-D SLAM Systems*, IROS 2012), con licencia CC BY 4.0: 23 s sobre una mesa, 596 fotogramas de color y profundidad, y la pose de la cámara medida por captura de movimiento. Ocupa unos 350 MB y no está en el repositorio. Se descarga una vez:
+
+```bash
+cd 15_3d_and_point_clouds/15_04_visual_odometry
+bash download_data.sh          # -> data/tum_rgbd/rgbd_dataset_freiburg1_desk
+```
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 15_04_visual_odometry   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./15_04_visual_odometry                    # enseña cada fotograma con sus inliers
+./15_04_visual_odometry --no-view          # solo el resultado
+./15_04_visual_odometry --features=300     # menos características ORB
+./15_04_visual_odometry --frames=100       # solo los 100 primeros fotogramas
+```
+
+Mientras corre, la ventana *Visual odometry (q to stop)* enseña cada fotograma con sus *inliers*: una línea verde desde la posición en el fotograma anterior y un punto rojo en el actual. `q` o Esc paran la secuencia. Al final se abre *Trajectory from above (any key to quit)*, con las dos trayectorias vistas desde arriba, la real en verde y la estimada en rojo. Cualquier tecla la cierra.
+
+### Qué mirar
+
+```
+596 frames, 0 without a motion estimate; 477 PnP inliers per frame on average (min 77)
+Path length (ground truth): 9.31 m
+ATE: RMSE 0.090 m, worst 0.190 m (1.0 % of the path)
+```
+
+- **ATE** (error absoluto de trayectoria): la estimación se alinea primero con la real mediante la mejor transformación rígida (la solución de Kabsch del mismo capítulo: una cámara RGB-D es métrica, así que sin escala), y después se toma el RMSE de las posiciones.
+- El **mínimo** de *inliers* dice dónde es difícil la secuencia: los giros rápidos emborronan la imagen y dejan menos emparejamientos buenos.
+- Aquí nada corrige la deriva: no hay ajuste de haces ni cierre de bucle. El dibujo final enseña dónde se separan las dos trayectorias.
+
+### Cómo funciona
+
+1. `knnMatch` y el test del cociente (capítulo 13) emparejan los descriptores ORB.
+2. Cada punto clave emparejado del fotograma anterior se convierte en un punto 3D: `cv::undistortPoints` da sus coordenadas normalizadas y la imagen de profundidad, su distancia.
+3. `cv::solvePnPRansac` encuentra el movimiento que proyecta esos puntos 3D sobre los puntos clave actuales, y `cv::solvePnPRefineLM` lo pule con los *inliers*.
+4. PnP devuelve la cámara anterior vista desde la actual, así que su inversa se compone por la derecha de la pose: `pose = pose * T.inv()`.
+
+La función central es la de la estimación de pose del capítulo 14, con la escena en el papel del tablero:
+
+```cpp
+bool cv::solvePnPRansac(cv::InputArray objectPoints, cv::InputArray imagePoints,
+                        cv::InputArray cameraMatrix, cv::InputArray distCoeffs,
+                        cv::OutputArray rvec, cv::OutputArray tvec,
+                        bool useExtrinsicGuess = false, int iterationsCount = 100,
+                        float reprojectionError = 8.0, double confidence = 0.99,
+                        cv::OutputArray inliers = cv::noArray(),
+                        int flags = cv::SOLVEPNP_ITERATIVE);
+```
+
+- `objectPoints` e `imagePoints`: los puntos 3D del fotograma anterior y sus posiciones en el actual.
+- `cameraMatrix` y `distCoeffs`: la calibración que TUM publica para la Kinect de freiburg1.
+- `iterationsCount`, `reprojectionError` y `confidence`: el ejemplo usa 300 hipótesis, 3 px y 0,99.
+- `inliers`: los índices de las correspondencias que encajan. Con menos de 8, el fotograma cuenta como sin estimación y la pose no se mueve.
+- `flags`: `cv::SOLVEPNP_EPNP`, rápido para cada hipótesis.
+- `rvec` y `tvec`: salidas, el giro (en forma de Rodrigues) y la traslación que llevan los puntos del sistema anterior al actual. La función devuelve si ha encontrado solución.
+
+Los detalles de la secuencia: la profundidad de freiburg1 ya está registrada con el color, así que el píxel (u, v) tiene su profundidad en el mismo (u, v), guardada en unidades de 1/5000 m. Solo se usan profundidades entre 0,1 y 4 m, el cociente del test es 0,8, y el color, la profundidad y la pose real se emparejan por marca de tiempo con una tolerancia de 20 ms.
+
+### Para probar
+
+1. Ejecútalo con `--features=200`, `500` y `2000`. ¿Cómo cambian el tiempo, los *inliers* y el ATE?
+2. Estima el movimiento cada 2 o 3 fotogramas en lugar de en cada uno (saltando fotogramas). ¿La deriva es menor o mayor, y por qué?
+3. Sustituye PnP por la formulación 3D-3D: profundidad en los dos fotogramas y la transformación rígida entre los dos conjuntos de puntos. Compara el ATE.
+4. Descarga otra secuencia TUM (`freiburg1_xyz`, `freiburg1_room`) y pasa su carpeta como argumento. ¿Cuál es la más difícil?
+
+<a id="15_05"></a>
+## 15_05 · ICP con OpenCV
+
+Código: [`15_05_opencv_icp`](../../15_3d_and_point_clouds/15_05_opencv_icp/main.cpp)
 
 Alinea dos nubes PLY con la implementación de ICP del módulo `surface_matching` de OpenCV y enseña el antes y el después con `cv::viz`. Los dos módulos están en `opencv_contrib`, que en Ubuntu instala el paquete `libopencv-contrib-dev`. Las nubes por defecto son las del parasaurolophus, el objeto de las figuras del ICP del libro, pero aquí la nube destino es la de origen solo trasladada.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_04_opencv_icp   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 15_05_opencv_icp   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./15_04_opencv_icp                          # parasaurolophus_source.ply hacia parasaurolophus_target.ply
-./15_04_opencv_icp origen.ply destino.ply   # PLY con normales y sin caras
+./15_05_opencv_icp                          # parasaurolophus_source.ply hacia parasaurolophus_target.ply
+./15_05_opencv_icp origen.ply destino.ply   # PLY con normales y sin caras
 ```
 
 Se abren dos ventanas 3D seguidas, *Before ICP* y *After ICP*, con el origen en rojo y el destino en verde. Cada una se cierra cerrando la ventana o con `q`. La nube alineada se guarda en `parasaurolophus_aligned_output.ply`, en la carpeta desde la que se ejecuta.
@@ -392,20 +468,20 @@ El ejemplo aplica la pose con `cv::ppf_match_3d::transformPCPose` y guarda el re
 3. Pasa la misma nube como origen y como destino. ¿Qué pose y qué residuo devuelve?
 4. Baja `rejectionScale` a 1. ¿Qué le pasa al residuo con las nubes por defecto?
 
-<a id="15_05"></a>
-## 15_05 · Escritura de nubes en PCD
+<a id="15_06"></a>
+## 15_06 · Escritura de nubes en PCD
 
-Código: [`15_05_pcl_write`](../../15_3d_and_point_clouds/15_05_pcl_write/main.cpp)
+Código: [`15_06_pcl_write`](../../15_3d_and_point_clouds/15_06_pcl_write/main.cpp)
 
-El ejemplo más simple de PCL: crea una nube de cinco puntos con coordenadas pseudoaleatorias en [0, 1024) y la guarda en PCD ASCII. El generador lleva una semilla fija, así que el fichero sale idéntico byte a byte en cualquier máquina: por eso `data/pcl_data/random_points.pcd` está en el repositorio y [15_06](#15_06) funciona sin haber ejecutado antes este ejemplo.
+El ejemplo más simple de PCL: crea una nube de cinco puntos con coordenadas pseudoaleatorias en [0, 1024) y la guarda en PCD ASCII. El generador lleva una semilla fija, así que el fichero sale idéntico byte a byte en cualquier máquina: por eso `data/pcl_data/random_points.pcd` está en el repositorio y [15_07](#15_07) funciona sin haber ejecutado antes este ejemplo.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_05_pcl_write
+cmake --build vision_examples/build --target 15_06_pcl_write
 cd vision_examples/bin
-./15_05_pcl_write                  # reescribe data/pcl_data/random_points.pcd, idéntico
-./15_05_pcl_write mi_nube.pcd      # en otro sitio
+./15_06_pcl_write                  # reescribe data/pcl_data/random_points.pcd, idéntico
+./15_06_pcl_write mi_nube.pcd      # en otro sitio
 ```
 
 No abre ventanas.
@@ -471,20 +547,20 @@ La nube se configura antes de llenarla: `width` = 5 y `height` = 1 la declaran n
 3. Haz la nube organizada, con diez puntos en `width` = 5 y `height` = 2. ¿Qué cambia en la cabecera?
 4. Pon un punto a `NaN`. ¿Qué escribe el fichero en esa línea?
 
-<a id="15_06"></a>
-## 15_06 · Lectura de nubes en PCD
+<a id="15_07"></a>
+## 15_07 · Lectura de nubes en PCD
 
-Código: [`15_06_pcl_read`](../../15_3d_and_point_clouds/15_06_pcl_read/main.cpp)
+Código: [`15_07_pcl_read`](../../15_3d_and_point_clouds/15_07_pcl_read/main.cpp)
 
-Lee el PCD que escribe [15_05](#15_05), imprime su anchura, su altura y si es densa, y recorre los puntos de las tres maneras que admite `pcl::PointCloud`: un bucle de rango, iteradores e índices.
+Lee el PCD que escribe [15_06](#15_06), imprime su anchura, su altura y si es densa, y recorre los puntos de las tres maneras que admite `pcl::PointCloud`: un bucle de rango, iteradores e índices.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_06_pcl_read
+cmake --build vision_examples/build --target 15_07_pcl_read
 cd vision_examples/bin
-./15_06_pcl_read                  # data/pcl_data/random_points.pcd
-./15_06_pcl_read mi_nube.pcd      # cualquier PCD con x, y, z
+./15_07_pcl_read                  # data/pcl_data/random_points.pcd
+./15_07_pcl_read mi_nube.pcd      # cualquier PCD con x, y, z
 ```
 
 No abre ventanas.
@@ -518,8 +594,8 @@ Y con un fichero que no existe:
 Couldn't read file nofile.pcd
 ```
 
-- **Son los cinco puntos que escribió 15_05**, y los tres recorridos dan lo mismo.
-- **La nube sale densa aunque 15_05 la creó con `is_dense = false`.** El PCD no tiene un campo para eso: el lector lo deduce de los datos, y aquí no hay ningún `NaN`.
+- **Son los cinco puntos que escribió 15_06**, y los tres recorridos dan lo mismo.
+- **La nube sale densa aunque 15_06 la creó con `is_dense = false`.** El PCD no tiene un campo para eso: el lector lo deduce de los datos, y aquí no hay ningún `NaN`.
 - **Si la lectura falla, el programa para.** Seguir con una nube vacía produce fallos mucho más adelante, difíciles de rastrear.
 
 ### Cómo funciona
@@ -541,20 +617,20 @@ La nube se maneja con `pcl::PointCloud<pcl::PointXYZ>::Ptr`, un puntero comparti
 3. Copia `random_points.pcd`, cambia `POINTS 5` por `POINTS 6` y léelo. ¿Qué devuelve `loadPCDFile`?
 4. Mide con `std::chrono` los tres recorridos sobre `head.pcd` (100 000 puntos) sin imprimir nada. ¿Hay diferencia?
 
-<a id="15_07"></a>
-## 15_07 · Visualización simple de nubes
+<a id="15_08"></a>
+## 15_08 · Visualización simple de nubes
 
-Código: [`15_07_pcl_simple_visualizer`](../../15_3d_and_point_clouds/15_07_pcl_simple_visualizer/main.cpp)
+Código: [`15_08_pcl_simple_visualizer`](../../15_3d_and_point_clouds/15_08_pcl_simple_visualizer/main.cpp)
 
 Carga un PCD, imprime sus estadísticas (número de puntos, si está organizada, caja envolvente, dimensiones, centro de la caja y centroide) y lo muestra con `pcl::visualization::CloudViewer`, que enseña una nube con tres líneas de código y sirve para comprobar de un vistazo que un fichero contiene lo que se espera.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_07_pcl_simple_visualizer
+cmake --build vision_examples/build --target 15_08_pcl_simple_visualizer
 cd vision_examples/bin
-./15_07_pcl_simple_visualizer                                  # data/pcl_data/head.pcd
-./15_07_pcl_simple_visualizer ../../data/pcl_data/milk_carton.pcd     # cualquier PCD
+./15_08_pcl_simple_visualizer                                  # data/pcl_data/head.pcd
+./15_08_pcl_simple_visualizer ../../data/pcl_data/milk_carton.pcd     # cualquier PCD
 ```
 
 Se abre la ventana *PCL Simple Cloud Viewer*, con fondo negro y unos ejes de longitud 1. Además del ratón, `r` recoloca la cámara, `j` guarda una captura de pantalla, `+` y `-` cambian el tamaño de los puntos, y `q` o cerrar la ventana terminan. La ayuda que imprime dice que `g` muestra los ejes, pero en PCL `g` muestra u oculta una rejilla de escala.
@@ -606,25 +682,25 @@ El visor se crea con un título, `showCloud` le pasa la nube y `runOnVisualizati
 3. Compara el centro de la caja y el centroide de `milk_carton.pcd`. ¿En qué eje difieren más?
 4. Pulsa `j` en el visor. ¿Dónde guarda la captura y con qué nombre?
 
-<a id="15_08"></a>
-## 15_08 · Visualización avanzada de nubes
+<a id="15_09"></a>
+## 15_09 · Visualización avanzada de nubes
 
-Código: [`15_08_pcl_advanced_visualizer`](../../15_3d_and_point_clouds/15_08_pcl_advanced_visualizer/main.cpp)
+Código: [`15_09_pcl_advanced_visualizer`](../../15_3d_and_point_clouds/15_09_pcl_advanced_visualizer/main.cpp)
 
 Genera una nube sintética, una elipse extruida a lo largo de Z con un degradado de color de rojo a verde y a azul, y recorre `PCLVisualizer`, la herramienta de trabajo de PCL, en siete modos: nube simple, color por punto, color único, normales como flechas, primitivas geométricas, dos vistas lado a lado y eventos de ratón y teclado.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_08_pcl_advanced_visualizer
+cmake --build vision_examples/build --target 15_09_pcl_advanced_visualizer
 cd vision_examples/bin
-./15_08_pcl_advanced_visualizer -s     # nube simple
-./15_08_pcl_advanced_visualizer -r     # color de cada punto
-./15_08_pcl_advanced_visualizer -c     # color único, verde
-./15_08_pcl_advanced_visualizer -n     # normales como flechas
-./15_08_pcl_advanced_visualizer -a     # recta, esfera, plano y cono
-./15_08_pcl_advanced_visualizer -v     # dos vistas, dos radios de normales
-./15_08_pcl_advanced_visualizer -i     # clic para poner etiquetas
+./15_09_pcl_advanced_visualizer -s     # nube simple
+./15_09_pcl_advanced_visualizer -r     # color de cada punto
+./15_09_pcl_advanced_visualizer -c     # color único, verde
+./15_09_pcl_advanced_visualizer -n     # normales como flechas
+./15_09_pcl_advanced_visualizer -a     # recta, esfera, plano y cono
+./15_09_pcl_advanced_visualizer -v     # dos vistas, dos radios de normales
+./15_09_pcl_advanced_visualizer -i     # clic para poner etiquetas
 ```
 
 Sin opción, imprime la ayuda y termina. Se abre una ventana *3D Viewer* (*Interactive Viewer* en el modo `-i`) que se cierra con `q`. En el modo `-i`, cada clic izquierdo pone una etiqueta *clicked here* donde se ha pulsado, y `r` las borra todas (y, como en cualquier visor de PCL, recoloca la cámara).
@@ -691,19 +767,19 @@ Las normales se calculan con `pcl::NormalEstimation`, un `pcl::search::KdTree` p
 3. Cambia el nivel de `addPointCloudNormals` de 10 a 1. ¿Se sigue entendiendo la figura?
 4. En el modo `-a`, cambia los siete coeficientes del cono uno a uno. ¿Qué controla cada uno?
 
-<a id="15_09"></a>
-## 15_09 · ICP con PCL
+<a id="15_10"></a>
+## 15_10 · ICP con PCL
 
-Código: [`15_09_pcl_icp`](../../15_3d_and_point_clouds/15_09_pcl_icp/main.cpp)
+Código: [`15_10_pcl_icp`](../../15_3d_and_point_clouds/15_10_pcl_icp/main.cpp)
 
 Genera una nube de cinco puntos, le aplica una transformación conocida (un giro de 5° alrededor de Z y una traslación de (0,7, 0,3, 0)) y comprueba si el ICP de PCL la recupera. Como se conoce la respuesta, compara la matriz estimada con la verdadera y descompone la rotación en ángulos de Euler.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_09_pcl_icp
+cmake --build vision_examples/build --target 15_10_pcl_icp
 cd vision_examples/bin
-./15_09_pcl_icp
+./15_10_pcl_icp
 ```
 
 No admite argumentos. Se abren dos ventanas *ICP Visualization* seguidas: la primera con el origen en azul y el destino en verde, y la segunda, tras el ICP, con además la nube alineada en rojo, con puntos grandes y semitransparentes. Cada una se cierra con `q`.
@@ -772,22 +848,22 @@ icp.align(pcl::PointCloud<PointSource> & output);
 3. Baja `setMaxCorrespondenceDistance` a 0,1. ¿Converge? ¿Qué *fitness* da?
 4. Genera 500 puntos y añade 50 espurios solo al destino. ¿Qué le pasa al error de la transformación?
 
-<a id="15_10"></a>
-## 15_10 · Ajuste de modelos con RANSAC
+<a id="15_11"></a>
+## 15_11 · Ajuste de modelos con RANSAC
 
-Código: [`15_10_pcl_ransac_model_fitting`](../../15_3d_and_point_clouds/15_10_pcl_ransac_model_fitting/main.cpp)
+Código: [`15_11_pcl_ransac_model_fitting`](../../15_3d_and_point_clouds/15_11_pcl_ransac_model_fitting/main.cpp)
 
 Genera una nube sintética de 500 puntos, un plano z = −(x + y) en el que la mitad de los puntos son espurios o una esfera de radio 1 en la que lo es uno de cada cinco, y recupera el modelo con RANSAC. El programa no imprime nada: el resultado se ve en la ventana, que enseña todos los puntos o solo los *inliers*.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_10_pcl_ransac_model_fitting
+cmake --build vision_examples/build --target 15_11_pcl_ransac_model_fitting
 cd vision_examples/bin
-./15_10_pcl_ransac_model_fitting        # los puntos del plano
-./15_10_pcl_ransac_model_fitting -f     # los inliers del plano
-./15_10_pcl_ransac_model_fitting -s     # los puntos de la esfera
-./15_10_pcl_ransac_model_fitting -sf    # los inliers de la esfera
+./15_11_pcl_ransac_model_fitting        # los puntos del plano
+./15_11_pcl_ransac_model_fitting -f     # los inliers del plano
+./15_11_pcl_ransac_model_fitting -s     # los puntos de la esfera
+./15_11_pcl_ransac_model_fitting -sf    # los inliers de la esfera
 ```
 
 Se abre una ventana *3D Viewer* que se cierra con `q`.
@@ -823,20 +899,20 @@ ransac.getInliers(std::vector<int> & inliers);
 3. Imprime los coeficientes con `ransac.getModelCoefficients()`. ¿Se parecen a los de x + y + z = 0?
 4. Ajusta una esfera a los puntos del plano. ¿Qué encuentra RANSAC?
 
-<a id="15_11"></a>
-## 15_11 · Registro incremental de varias nubes
+<a id="15_12"></a>
+## 15_12 · Registro incremental de varias nubes
 
-Código: [`15_11_pcl_registration`](../../15_3d_and_point_clouds/15_11_pcl_registration/main.cpp)
+Código: [`15_12_pcl_registration`](../../15_3d_and_point_clouds/15_12_pcl_registration/main.cpp)
 
 Encadena el registro de una secuencia de capturas RGB-D para llevarlas todas al sistema de la primera: cada nube se alinea con la anterior con un ICP no lineal y la transformación se acumula. Por el camino aplica casi todo lo que el capítulo presenta: submuestreo con `VoxelGrid`, normales y curvatura, y una representación del punto en cuatro dimensiones, (x, y, z, curvatura), para que el emparejamiento tenga en cuenta la forma local y no solo la posición.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_11_pcl_registration
+cmake --build vision_examples/build --target 15_12_pcl_registration
 cd vision_examples/bin
-./15_11_pcl_registration                            # data/pcl_data/room_scan_*.pcd
-./15_11_pcl_registration a.pcd b.pcd c.pcd          # cualquier secuencia, en orden
+./15_12_pcl_registration                            # data/pcl_data/room_scan_*.pcd
+./15_12_pcl_registration a.pcd b.pcd c.pcd          # cualquier secuencia, en orden
 ```
 
 Se abre una ventana partida en dos: a la izquierda, el origen (rojo) y el destino (verde) de cada pareja tal como llegan, y a la derecha, la alineación iteración a iteración, coloreada por curvatura. **Hay que pulsar Intro en la ventana** para empezar cada pareja y otra vez para pasar a la siguiente. Cada pareja alineada se guarda en `data/pcl_data/result_00N.pcd` (ficheros que git ignora).
@@ -895,98 +971,6 @@ El ICP alinea la nube i − 1 con la i, así que para llevar la i al sistema de 
 2. Cambia `IterativeClosestPointNonLinear` por `IterativeClosestPoint`. ¿Cambian el tiempo o el resultado?
 3. Sube el lado del vóxel a 0,1. ¿Cuántos puntos quedan, y sigue saliendo bien la alineación?
 4. Pasa las capturas en orden inverso. ¿En el sistema de cuál acaba el modelo?
-
-<a id="15_12"></a>
-## 15_12 · Reconocimiento de objetos por correspondencias
-
-Código: [`15_12_pcl_correspondence`](../../15_3d_and_point_clouds/15_12_pcl_correspondence/main.cpp)
-
-Localiza un objeto conocido (un cartón de leche, `milk_carton.pcd`) dentro de una escena (`tabletop_scene.pcd`), con su pose completa de seis grados de libertad. Es el análogo tridimensional del emparejamiento del capítulo 13: puntos clave por muestreo uniforme, un descriptor SHOT para cada uno, emparejamiento por vecino más cercano en el espacio de descriptores y agrupamiento de las correspondencias geométricamente consistentes.
-
-### Compilar y ejecutar
-
-```bash
-cmake --build vision_examples/build --target 15_12_pcl_correspondence
-cd vision_examples/bin
-./15_12_pcl_correspondence                         # milk_carton.pcd en la escena, con Hough3D
-./15_12_pcl_correspondence --algorithm GC          # consistencia geométrica
-./15_12_pcl_correspondence modelo.pcd escena.pcd -k -c --descr_rad 0.03
-```
-
-`-k` y `-c` arrancan con los puntos clave y las correspondencias a la vista, y `-r` escala todos los radios por la resolución del modelo. `--model_ss`, `--scene_ss`, `--rf_rad`, `--descr_rad`, `--cg_size` y `--cg_thresh` cambian los parámetros (el valor va separado por un espacio). Se abre una ventana con la escena y cada instancia encontrada en rojo. `k` muestra u oculta los puntos clave (azules) y `c`, las correspondencias (líneas verdes hacia una copia del modelo desplazada a un lado). `q` termina.
-
-### Qué mirar
-
-```
-  Model: ../../data/pcl_data/milk_carton.pcd (12575 points)
-  Scene: ../../data/pcl_data/tabletop_scene.pcd (307200 points)
-...
-Extracting keypoints via uniform sampling...
-  Model keypoints: 686 / 12575
-  Scene keypoints: 3747 / 307200
-
-Computing SHOT352 descriptors... Done
-
-Finding correspondences with KdTree... 1798 found
-
-Performing correspondence grouping...
-  Algorithm: Hough3D
-...
-=== Recognition Results ===
-Model instances found: 1
-
-Instance 1:
-  Correspondences: 17
-
-      |  0.969 -0.112  0.219 |
-  R = |  0.108  0.994  0.031 |
-      | -0.221 -0.006  0.975 |
-
-  t = < -0.157, 0.218, -0.042 >
-```
-
-Con `--algorithm GC`:
-
-```
-Model instances found: 2
-
-Instance 1:
-  Correspondences: 31
-...
-  t = < -0.146, 0.214, -0.042 >
-
-Instance 2:
-  Correspondences: 5
-
-      |  0.134 -0.829 -0.543 |
-  R = | -0.699  0.310 -0.645 |
-      |  0.703  0.465 -0.538 |
-
-  t = < -0.306, -0.412, -1.069 >
-```
-
-- **De 1798 correspondencias, solo 17 sobreviven al agrupamiento.** Casi todas son falsas, y el agrupamiento es el filtro: solo se queda con las que concuerdan en una misma pose.
-- **Los dos algoritmos coinciden en la primera instancia**, con poses casi iguales (t = (−0,157, 0,218, −0,042) frente a (−0,146, 0,214, −0,042)).
-- **GC encuentra una segunda instancia con solo cinco correspondencias**, justo el umbral `cg_thresh`, y una pose sin relación con la primera. Cada grupo consistente da una hipótesis independiente, y así se detectan varias instancias, pero también se cuelan hipótesis débiles.
-
-### Cómo funciona
-
-Los pasos y sus parámetros:
-
-- **Normales**: `pcl::NormalEstimationOMP` con los 10 vecinos más cercanos, en paralelo.
-- **Puntos clave**: `pcl::UniformSampling` con radio `model_ss` (0,01) en el modelo y `scene_ss` (0,03) en la escena, más grueso porque la escena es mucho mayor.
-- **Descriptores**: `pcl::SHOTEstimationOMP`, un histograma de orientaciones de 352 valores calculado en un sistema de referencia local, con radio `descr_rad` (0,02). Debe abarcar geometría suficiente para ser distintivo y no tanta que incluya el fondo. Es el parámetro que más afecta al resultado.
-- **Emparejamiento**: un `pcl::KdTreeFLANN` sobre los descriptores del modelo busca, para cada descriptor de la escena, el más cercano, y se acepta si la distancia al cuadrado es menor que 0,25.
-- **Agrupamiento**: `pcl::Hough3DGrouping` vota en un acumulador tridimensional de celdas de lado `cg_size` (0,01), igual que la transformada de Hough, y necesita un sistema de referencia por punto clave, que calcula `pcl::BOARDLocalReferenceFrameEstimation` con radio `rf_rad` (0,015). `pcl::GeometricConsistencyGrouping` acepta grupos de correspondencias cuyas distancias mutuas concuerdan. En los dos, `cg_thresh` (5) es el mínimo de correspondencias de un grupo.
-
-`recognize()` devuelve una transformación 4 × 4 y las correspondencias de cada instancia.
-
-### Para probar
-
-1. Sube `--cg_thresh` a 8 con `--algorithm GC`. ¿Sigue apareciendo la segunda instancia?
-2. Cambia `--descr_rad` a 0,01 y a 0,04. ¿Cuántas correspondencias quedan, y se sigue encontrando el cartón?
-3. Ejecuta con `-r`. ¿Qué resolución tiene el modelo y qué radios resultan?
-4. Baja el umbral de emparejamiento de 0,25 a 0,1. ¿Qué le pasa al número de correspondencias y al de instancias?
 
 <a id="15_13"></a>
 ## 15_13 · Segmentación de plano y agrupamiento
@@ -1067,80 +1051,96 @@ ec.extract(std::vector<pcl::PointIndices> & clusters);
 4. Llama otra vez a `seg.segment` sobre lo que queda tras quitar la mesa. ¿Qué segundo plano encuentra?
 
 <a id="15_14"></a>
-## 15_14 · Odometría visual RGB-D
+## 15_14 · Reconocimiento de objetos por correspondencias
 
-Código: [`15_14_visual_odometry`](../../15_3d_and_point_clouds/15_14_visual_odometry/main.cpp)
+Código: [`15_14_pcl_correspondence`](../../15_3d_and_point_clouds/15_14_pcl_correspondence/main.cpp)
 
-Estima fotograma a fotograma la trayectoria de una Kinect llevada a mano, con la formulación 3D-2D del libro: características ORB, emparejamiento, puntos 3D tomados de la profundidad del fotograma anterior y el movimiento como un problema PnP con RANSAC. Al terminar, compara la trayectoria con la que midió un sistema de captura de movimiento.
-
-### Datos
-
-La secuencia `freiburg1_desk` del banco de pruebas TUM RGB-D (Sturm, Engelhard, Endres, Burgard y Cremers, *A Benchmark for the Evaluation of RGB-D SLAM Systems*, IROS 2012), con licencia CC BY 4.0: 23 s sobre una mesa, 596 fotogramas de color y profundidad, y la pose de la cámara medida por captura de movimiento. Ocupa unos 350 MB y no está en el repositorio. Se descarga una vez:
-
-```bash
-cd 15_3d_and_point_clouds/15_14_visual_odometry
-bash download_data.sh          # -> data/tum_rgbd/rgbd_dataset_freiburg1_desk
-```
+Localiza un objeto conocido (un cartón de leche, `milk_carton.pcd`) dentro de una escena (`tabletop_scene.pcd`), con su pose completa de seis grados de libertad. Es el análogo tridimensional del emparejamiento del capítulo 13: puntos clave por muestreo uniforme, un descriptor SHOT para cada uno, emparejamiento por vecino más cercano en el espacio de descriptores y agrupamiento de las correspondencias geométricamente consistentes.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 15_14_visual_odometry   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 15_14_pcl_correspondence
 cd vision_examples/bin
-./15_14_visual_odometry                    # enseña cada fotograma con sus inliers
-./15_14_visual_odometry --no-view          # solo el resultado
-./15_14_visual_odometry --features=300     # menos características ORB
-./15_14_visual_odometry --frames=100       # solo los 100 primeros fotogramas
+./15_14_pcl_correspondence                         # milk_carton.pcd en la escena, con Hough3D
+./15_14_pcl_correspondence --algorithm GC          # consistencia geométrica
+./15_14_pcl_correspondence modelo.pcd escena.pcd -k -c --descr_rad 0.03
 ```
 
-Mientras corre, la ventana *Visual odometry (q to stop)* enseña cada fotograma con sus *inliers*: una línea verde desde la posición en el fotograma anterior y un punto rojo en el actual. `q` o Esc paran la secuencia. Al final se abre *Trajectory from above (any key to quit)*, con las dos trayectorias vistas desde arriba, la real en verde y la estimada en rojo. Cualquier tecla la cierra.
+`-k` y `-c` arrancan con los puntos clave y las correspondencias a la vista, y `-r` escala todos los radios por la resolución del modelo. `--model_ss`, `--scene_ss`, `--rf_rad`, `--descr_rad`, `--cg_size` y `--cg_thresh` cambian los parámetros (el valor va separado por un espacio). Se abre una ventana con la escena y cada instancia encontrada en rojo. `k` muestra u oculta los puntos clave (azules) y `c`, las correspondencias (líneas verdes hacia una copia del modelo desplazada a un lado). `q` termina.
 
 ### Qué mirar
 
 ```
-596 frames, 0 without a motion estimate; 477 PnP inliers per frame on average (min 77)
-Path length (ground truth): 9.31 m
-ATE: RMSE 0.090 m, worst 0.190 m (1.0 % of the path)
+  Model: ../../data/pcl_data/milk_carton.pcd (12575 points)
+  Scene: ../../data/pcl_data/tabletop_scene.pcd (307200 points)
+...
+Extracting keypoints via uniform sampling...
+  Model keypoints: 686 / 12575
+  Scene keypoints: 3747 / 307200
+
+Computing SHOT352 descriptors... Done
+
+Finding correspondences with KdTree... 1798 found
+
+Performing correspondence grouping...
+  Algorithm: Hough3D
+...
+=== Recognition Results ===
+Model instances found: 1
+
+Instance 1:
+  Correspondences: 17
+
+      |  0.969 -0.112  0.219 |
+  R = |  0.108  0.994  0.031 |
+      | -0.221 -0.006  0.975 |
+
+  t = < -0.157, 0.218, -0.042 >
 ```
 
-- **ATE** (error absoluto de trayectoria): la estimación se alinea primero con la real mediante la mejor transformación rígida (la solución de Kabsch del mismo capítulo: una cámara RGB-D es métrica, así que sin escala), y después se toma el RMSE de las posiciones.
-- El **mínimo** de *inliers* dice dónde es difícil la secuencia: los giros rápidos emborronan la imagen y dejan menos emparejamientos buenos.
-- Aquí nada corrige la deriva: no hay ajuste de haces ni cierre de bucle. El dibujo final enseña dónde se separan las dos trayectorias.
+Con `--algorithm GC`:
+
+```
+Model instances found: 2
+
+Instance 1:
+  Correspondences: 31
+...
+  t = < -0.146, 0.214, -0.042 >
+
+Instance 2:
+  Correspondences: 5
+
+      |  0.134 -0.829 -0.543 |
+  R = | -0.699  0.310 -0.645 |
+      |  0.703  0.465 -0.538 |
+
+  t = < -0.306, -0.412, -1.069 >
+```
+
+- **De 1798 correspondencias, solo 17 sobreviven al agrupamiento.** Casi todas son falsas, y el agrupamiento es el filtro: solo se queda con las que concuerdan en una misma pose.
+- **Los dos algoritmos coinciden en la primera instancia**, con poses casi iguales (t = (−0,157, 0,218, −0,042) frente a (−0,146, 0,214, −0,042)).
+- **GC encuentra una segunda instancia con solo cinco correspondencias**, justo el umbral `cg_thresh`, y una pose sin relación con la primera. Cada grupo consistente da una hipótesis independiente, y así se detectan varias instancias, pero también se cuelan hipótesis débiles.
 
 ### Cómo funciona
 
-1. `knnMatch` y el test del cociente (capítulo 13) emparejan los descriptores ORB.
-2. Cada punto clave emparejado del fotograma anterior se convierte en un punto 3D: `cv::undistortPoints` da sus coordenadas normalizadas y la imagen de profundidad, su distancia.
-3. `cv::solvePnPRansac` encuentra el movimiento que proyecta esos puntos 3D sobre los puntos clave actuales, y `cv::solvePnPRefineLM` lo pule con los *inliers*.
-4. PnP devuelve la cámara anterior vista desde la actual, así que su inversa se compone por la derecha de la pose: `pose = pose * T.inv()`.
+Los pasos y sus parámetros:
 
-La función central es la de la estimación de pose del capítulo 14, con la escena en el papel del tablero:
+- **Normales**: `pcl::NormalEstimationOMP` con los 10 vecinos más cercanos, en paralelo.
+- **Puntos clave**: `pcl::UniformSampling` con radio `model_ss` (0,01) en el modelo y `scene_ss` (0,03) en la escena, más grueso porque la escena es mucho mayor.
+- **Descriptores**: `pcl::SHOTEstimationOMP`, un histograma de orientaciones de 352 valores calculado en un sistema de referencia local, con radio `descr_rad` (0,02). Debe abarcar geometría suficiente para ser distintivo y no tanta que incluya el fondo. Es el parámetro que más afecta al resultado.
+- **Emparejamiento**: un `pcl::KdTreeFLANN` sobre los descriptores del modelo busca, para cada descriptor de la escena, el más cercano, y se acepta si la distancia al cuadrado es menor que 0,25.
+- **Agrupamiento**: `pcl::Hough3DGrouping` vota en un acumulador tridimensional de celdas de lado `cg_size` (0,01), igual que la transformada de Hough, y necesita un sistema de referencia por punto clave, que calcula `pcl::BOARDLocalReferenceFrameEstimation` con radio `rf_rad` (0,015). `pcl::GeometricConsistencyGrouping` acepta grupos de correspondencias cuyas distancias mutuas concuerdan. En los dos, `cg_thresh` (5) es el mínimo de correspondencias de un grupo.
 
-```cpp
-bool cv::solvePnPRansac(cv::InputArray objectPoints, cv::InputArray imagePoints,
-                        cv::InputArray cameraMatrix, cv::InputArray distCoeffs,
-                        cv::OutputArray rvec, cv::OutputArray tvec,
-                        bool useExtrinsicGuess = false, int iterationsCount = 100,
-                        float reprojectionError = 8.0, double confidence = 0.99,
-                        cv::OutputArray inliers = cv::noArray(),
-                        int flags = cv::SOLVEPNP_ITERATIVE);
-```
-
-- `objectPoints` e `imagePoints`: los puntos 3D del fotograma anterior y sus posiciones en el actual.
-- `cameraMatrix` y `distCoeffs`: la calibración que TUM publica para la Kinect de freiburg1.
-- `iterationsCount`, `reprojectionError` y `confidence`: el ejemplo usa 300 hipótesis, 3 px y 0,99.
-- `inliers`: los índices de las correspondencias que encajan. Con menos de 8, el fotograma cuenta como sin estimación y la pose no se mueve.
-- `flags`: `cv::SOLVEPNP_EPNP`, rápido para cada hipótesis.
-- `rvec` y `tvec`: salidas, el giro (en forma de Rodrigues) y la traslación que llevan los puntos del sistema anterior al actual. La función devuelve si ha encontrado solución.
-
-Los detalles de la secuencia: la profundidad de freiburg1 ya está registrada con el color, así que el píxel (u, v) tiene su profundidad en el mismo (u, v), guardada en unidades de 1/5000 m. Solo se usan profundidades entre 0,1 y 4 m, el cociente del test es 0,8, y el color, la profundidad y la pose real se emparejan por marca de tiempo con una tolerancia de 20 ms.
+`recognize()` devuelve una transformación 4 × 4 y las correspondencias de cada instancia.
 
 ### Para probar
 
-1. Ejecútalo con `--features=200`, `500` y `2000`. ¿Cómo cambian el tiempo, los *inliers* y el ATE?
-2. Estima el movimiento cada 2 o 3 fotogramas en lugar de en cada uno (saltando fotogramas). ¿La deriva es menor o mayor, y por qué?
-3. Sustituye PnP por la formulación 3D-3D: profundidad en los dos fotogramas y la transformación rígida entre los dos conjuntos de puntos. Compara el ATE.
-4. Descarga otra secuencia TUM (`freiburg1_xyz`, `freiburg1_room`) y pasa su carpeta como argumento. ¿Cuál es la más difícil?
+1. Sube `--cg_thresh` a 8 con `--algorithm GC`. ¿Sigue apareciendo la segunda instancia?
+2. Cambia `--descr_rad` a 0,01 y a 0,04. ¿Cuántas correspondencias quedan, y se sigue encontrando el cartón?
+3. Ejecuta con `-r`. ¿Qué resolución tiene el modelo y qué radios resultan?
+4. Baja el umbral de emparejamiento de 0,25 a 0,1. ¿Qué le pasa al número de correspondencias y al de instancias?
 
 ---
 

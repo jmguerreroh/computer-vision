@@ -33,7 +33,7 @@ __pycache__/
 # ---------------------------------------------------------------------------
 data/models/
 
-# The TUM RGB-D sequence of 15_14 (CC BY 4.0, ~350 MB): download_data.sh in
+# The TUM RGB-D sequence of 15_04 (CC BY 4.0, ~350 MB): download_data.sh in
 # that example's folder brings it back.
 data/tum_rgbd/
 
@@ -109,8 +109,8 @@ data/pcl_data/result_*.pcd
 /*/04_04_intensity_transforms/04_04_intensity_transforms
 /*/04_05_smoothing/04_05_smoothing
 /*/05_01_histogram_equalization/05_01_histogram_equalization
-/*/05_02_histogram_matching/05_02_histogram_matching
-/*/05_03_histogram_comparison/05_03_histogram_comparison
+/*/05_02_histogram_comparison/05_02_histogram_comparison
+/*/05_03_histogram_matching/05_03_histogram_matching
 /*/06_01_dft/06_01_dft
 /*/06_02_dct/06_02_dct
 /*/06_03_wavelet_denoising/06_03_wavelet_denoising
@@ -131,17 +131,17 @@ data/pcl_data/result_*.pcd
 /*/10_02_connected_components/10_02_connected_components
 /*/10_03_color_segmentation/10_03_color_segmentation
 /*/11_01_erode_dilate/11_01_erode_dilate
-/*/11_02_morphology_ex/11_02_morphology_ex
-/*/11_03_morphological_contours/11_03_morphological_contours
-/*/11_04_hit_or_miss/11_04_hit_or_miss
-/*/11_05_skeletonization/11_05_skeletonization
-/*/11_06_flood_fill/11_06_flood_fill
+/*/11_02_morphological_contours/11_02_morphological_contours
+/*/11_03_hit_or_miss/11_03_hit_or_miss
+/*/11_04_skeletonization/11_04_skeletonization
+/*/11_05_flood_fill/11_05_flood_fill
+/*/11_06_morphology_ex/11_06_morphology_ex
 /*/11_07_tophat_illumination/11_07_tophat_illumination
 /*/11_08_distance_watershed/11_08_distance_watershed
-/*/12_01_region_moments/12_01_region_moments
-/*/12_02_hu_moments/12_02_hu_moments
-/*/12_03_convex_hull/12_03_convex_hull
-/*/12_04_texture/12_04_texture
+/*/12_01_convex_hull/12_01_convex_hull
+/*/12_02_texture/12_02_texture
+/*/12_03_region_moments/12_03_region_moments
+/*/12_04_hu_moments/12_04_hu_moments
 /*/13_01_harris_corners/13_01_harris_corners
 /*/13_02_shi_tomasi_corners/13_02_shi_tomasi_corners
 /*/13_03_sift_features/13_03_sift_features
@@ -153,17 +153,17 @@ data/pcl_data/result_*.pcd
 /*/15_01_epipolar_geometry/15_01_epipolar_geometry
 /*/15_02_stereo_disparity/15_02_stereo_disparity
 /*/15_03_stereo_to_pointcloud/15_03_stereo_to_pointcloud
-/*/15_04_opencv_icp/15_04_opencv_icp
-/*/15_05_pcl_write/15_05_pcl_write
-/*/15_06_pcl_read/15_06_pcl_read
-/*/15_07_pcl_simple_visualizer/15_07_pcl_simple_visualizer
-/*/15_08_pcl_advanced_visualizer/15_08_pcl_advanced_visualizer
-/*/15_09_pcl_icp/15_09_pcl_icp
-/*/15_10_pcl_ransac_model_fitting/15_10_pcl_ransac_model_fitting
-/*/15_11_pcl_registration/15_11_pcl_registration
-/*/15_12_pcl_correspondence/15_12_pcl_correspondence
+/*/15_04_visual_odometry/15_04_visual_odometry
+/*/15_05_opencv_icp/15_05_opencv_icp
+/*/15_06_pcl_write/15_06_pcl_write
+/*/15_07_pcl_read/15_07_pcl_read
+/*/15_08_pcl_simple_visualizer/15_08_pcl_simple_visualizer
+/*/15_09_pcl_advanced_visualizer/15_09_pcl_advanced_visualizer
+/*/15_10_pcl_icp/15_10_pcl_icp
+/*/15_11_pcl_ransac_model_fitting/15_11_pcl_ransac_model_fitting
+/*/15_12_pcl_registration/15_12_pcl_registration
 /*/15_13_pcl_plane_clustering/15_13_pcl_plane_clustering
-/*/15_14_visual_odometry/15_14_visual_odometry
+/*/15_14_pcl_correspondence/15_14_pcl_correspondence
 /*/16_01_frame_difference/16_01_frame_difference
 /*/16_02_sparse_flow/16_02_sparse_flow
 /*/16_03_dense_flow/16_03_dense_flow
@@ -174,8 +174,8 @@ data/pcl_data/result_*.pcd
 /*/17_01_knn_classification/17_01_knn_classification
 /*/17_02_svm_classification/17_02_svm_classification
 /*/17_03_digits_classification/17_03_digits_classification
-/*/17_04_kmeans_clustering/17_04_kmeans_clustering
-/*/17_05_classifier_comparison/17_05_classifier_comparison
+/*/17_04_classifier_comparison/17_04_classifier_comparison
+/*/17_05_kmeans_clustering/17_05_kmeans_clustering
 /*/17_06_som_digits/17_06_som_digits
 /*/18_01_yolov4_darknet/18_01_yolov4_darknet
 /*/18_02_yolo_ultralytics/18_02_yolo_ultralytics

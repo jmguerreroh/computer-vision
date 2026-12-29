@@ -9,8 +9,8 @@ Guion de prácticas del capítulo 19 del libro. Cada apartado corresponde a un p
 | [opencv_demo](#opencv_demo) | Pasa cada imagen de ROS a `cv::Mat` con `cv_bridge`, la convierte a gris y la vuelve a publicar | *Ejemplo completo: un nodo de procesamiento de imagen* |
 | [transport_demo](#transport_demo) | El mismo nodo con `image_transport`: un publicador y un tópico por cada formato | *Publicador y suscriptor* (image_transport) |
 | [sync_demo](#sync_demo) | Empareja dos cámaras con `message_filters` y las procesa en un solo *callback* | *Ejemplo completo: sincronizar un par estéreo* |
-| [pcl_demo](#pcl_demo) | Pasa una `PointCloud2` a `pcl::PointCloud` y de vuelta, con el hueco para un algoritmo de PCL | *De PointCloud2 a pcl::PointCloud* |
 | [launch_demo](#launch_demo) | Encadena los nodos de `depth_image_proc` que producen la nube que consume `pcl_demo` | *Combinar nodos con un fichero de lanzamiento* |
+| [pcl_demo](#pcl_demo) | Pasa una `PointCloud2` a `pcl::PointCloud` y de vuelta, con el hueco para un algoritmo de PCL | *De PointCloud2 a pcl::PointCloud* |
 | [slam_demo](#slam_demo) | Mapea un robot simulado con StrataSLAM y compara qué ayuda a la cámara: nada, las ruedas o un EKF | *Localización, mapeado y fusión de sensores* |
 
 **Antes de empezar.** El espacio de trabajo de `colcon` es la raíz del repositorio: la carpeta que crea `git clone` (`computer-vision`, salvo que se le dé otro nombre), la que contiene `README.md`, `data/` y `19_vision_ros2/`. No es `19_vision_ros2`, ni hace falta crear una carpeta `src/` aparte. Todos los comandos de este guion se escriben desde ahí, y `colcon` deja allí sus carpetas `build/`, `install/` y `log/`, que git ignora. Los paquetes se construyen todos a la vez, o uno a uno con `--packages-select`:
@@ -285,6 +285,74 @@ message_filters::Synchronizer<SyncPolicy>(const SyncPolicy & policy, F0 & f0, F1
 3. Publica la izquierda a 10 Hz y la derecha a 3 Hz. ¿A qué ritmo se ejecuta el *callback*, y qué imágenes de la izquierda se descartan?
 4. Limita la separación máxima de una pareja con `setMaxIntervalDuration` de la política. ¿Qué valor deja de emparejar las imágenes del punto anterior?
 
+<a id="launch_demo"></a>
+## launch_demo · Un lanzador para la cadena de profundidad
+
+Código: [`launch_demo`](../../19_vision_ros2/launch_demo/launch/depth_processing.launch.py)
+
+No tiene código propio: es un fichero de lanzamiento que arranca dos nodos de `depth_image_proc` con sus remapeos ya escritos. `convert_metric` pasa la profundidad de milímetros (`16UC1`) a metros (`32FC1`), y `point_cloud_xyzrgb` retroproyecta cada píxel con la matriz *K* de la cámara y le pone el color del píxel homólogo. El resultado es la nube de `/stereo/points` que consume [pcl_demo](#pcl_demo).
+
+### Compilar y ejecutar
+
+```bash
+colcon build --base-paths 19_vision_ros2 --packages-select launch_demo --symlink-install
+source install/setup.bash
+ros2 launch launch_demo depth_processing.launch.py
+ros2 launch launch_demo depth_processing.launch.py --show-args    # sus argumentos
+```
+
+Espera la profundidad en bruto en `/stereo/depth` con su `CameraInfo` en `/stereo/camera_info`, y el color, rectificado y registrado sobre la profundidad, en `/color/image` con `/color/camera_info`. Si la cámara usa otros nombres, se cambian con los argumentos `depth_topic`, `depth_info_topic`, `rgb_topic`, `rgb_info_topic` y `points_topic` (por ejemplo, `depth_topic:=/camera/depth/image_raw`). Ctrl+C para los dos nodos.
+
+### Qué mirar
+
+En esta prueba, un pequeño *script* publicaba a 5 Hz, como lo haría un controlador, el primer par color y profundidad de `data/tum_rgbd/rgbd_dataset_freiburg1_desk`, con la profundidad pasada a milímetros (TUM la guarda con 5000 unidades por metro) y su `CameraInfo`.
+
+```
+[INFO] [launch]: All log files can be found below /home/.../.ros/log/...
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [convert_metric_node-1]: process started with pid [...]
+[INFO] [point_cloud_xyzrgb_node-2]: process started with pid [...]
+[convert_metric_node-1] [INFO] [...] [FFMPEGPublisher]: using libav encoder: libx264
+[convert_metric_node-1] [WARN] [...] [convert_metric]: gop_size not set, defaulting to 10. This may severely affect lag and performance!
+```
+
+Y la primera vez, con el color publicado en *best effort*:
+
+```
+[point_cloud_xyzrgb_node-2] [WARN] [...] [point_cloud_xyzrgb]: New publisher discovered on topic '/color/image', offering incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+[point_cloud_xyzrgb_node-2] [WARN] [...] [point_cloud_xyzrgb]: New publisher discovered on topic '/color/camera_info', offering incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
+```
+
+- **Un fichero, dos procesos.** Cada nodo arranca en su propio proceso, con su `pid`, y `output='screen'` antepone a cada línea el nombre del proceso.
+- **El aviso de `gop_size` vuelve a aparecer.** `convert_metric` publica con `image_transport`, como [transport_demo](#transport_demo), y el complemento `ffmpeg` se crea con él.
+- **`point_cloud_xyzrgb` se suscribe al color en *reliable*.** Con el color en *best effort* no salió ninguna nube, solo estos avisos. Con el color en *reliable*, la nube de 640 × 480 llegó a `pcl_demo`. Es la combinación que falla en la figura de QoS del libro, ahora entre nodos que no son nuestros.
+
+### Cómo funciona
+
+Cada nodo es una acción `Node` de `launch_ros`:
+
+```python
+launch_ros.actions.Node(package='depth_image_proc',
+                        executable='convert_metric_node',
+                        name='convert_metric',
+                        remappings=[('image_raw', depth_topic), ...],
+                        output='screen')
+```
+
+- `package`, `executable`: lo mismo que se escribiría en `ros2 run`.
+- `name`: el nombre del nodo, que sustituye al que trae el ejecutable.
+- `remappings`: pares (nombre interno, nombre real), lo que en `ros2 run` sería `-r image_raw:=/stereo/depth`. La conexión entre los dos nodos es el tópico intermedio `/stereo/converted_depth`: salida (`image`) de `convert_metric` y entrada (`depth_registered/image_rect`) de `point_cloud_xyzrgb`.
+- `output='screen'`: el registro del nodo va al terminal y no solo al fichero de `~/.ros/log`.
+
+Los nombres reales de los tópicos son argumentos (`DeclareLaunchArgument`), que se leen con `LaunchConfiguration` y se pueden cambiar al lanzar sin tocar el fichero. El orden importa: el resto de nodos de `depth_image_proc` trabajan con profundidad en metros (`32FC1`), y por eso `convert_metric` va primero.
+
+### Para probar
+
+1. Lanza los dos nodos a mano con `ros2 run ... --ros-args -r ...`, como en el libro. ¿Qué remapeo es más fácil olvidar, y qué síntoma da?
+2. Añade un tercer nodo, `point_cloud_xyz_node`, que publique la nube sin color en `/stereo/points_xyz`. ¿Qué remapeos necesita, y cuánto pesa su nube frente a la de color?
+3. Si la cámara ya diera la profundidad en metros (`32FC1`), ¿qué nodo sobraría y qué habría que cambiar en el fichero?
+4. Mete los dos nodos en un `ComposableNodeContainer`. ¿Qué ventaja tendría para una nube de casi 10 MB por mensaje?
+
 <a id="pcl_demo"></a>
 ## pcl_demo · De la nube al procesado
 
@@ -305,7 +373,7 @@ La nube de entrada la produce [launch_demo](#launch_demo) a partir de una cámar
 
 ### Qué mirar
 
-En esta prueba, un pequeño *script* publicaba a 5 Hz, como lo haría un controlador, el primer par color y profundidad de `data/tum_rgbd/rgbd_dataset_freiburg1_desk`, con la profundidad pasada a milímetros (TUM la guarda con 5000 unidades por metro) y su `CameraInfo`.
+Con los mismos datos que en [launch_demo](#launch_demo):
 
 ```
 [INFO] [...] [pcl_processing]: PCL processing node initialized
@@ -357,74 +425,6 @@ Después de `toROSMsg`, el nodo copia la cabecera original en la salida (`output
 2. Después de ese filtro, ¿sigue siendo organizada la nube? Mira `height` y `width` en la salida.
 3. Cambia el tipo de punto a `pcl::PointXYZ`. ¿Qué hace `fromROSMsg` con el campo `rgb`, y cuánto ocupa ahora cada punto?
 4. Quita la línea que copia la cabecera. ¿Qué cambia en `ros2 topic echo --once /pcl_processed --field header`?
-
-<a id="launch_demo"></a>
-## launch_demo · Un lanzador para la cadena de profundidad
-
-Código: [`launch_demo`](../../19_vision_ros2/launch_demo/launch/depth_processing.launch.py)
-
-No tiene código propio: es un fichero de lanzamiento que arranca dos nodos de `depth_image_proc` con sus remapeos ya escritos. `convert_metric` pasa la profundidad de milímetros (`16UC1`) a metros (`32FC1`), y `point_cloud_xyzrgb` retroproyecta cada píxel con la matriz *K* de la cámara y le pone el color del píxel homólogo. El resultado es la nube de `/stereo/points` que consume [pcl_demo](#pcl_demo).
-
-### Compilar y ejecutar
-
-```bash
-colcon build --base-paths 19_vision_ros2 --packages-select launch_demo --symlink-install
-source install/setup.bash
-ros2 launch launch_demo depth_processing.launch.py
-ros2 launch launch_demo depth_processing.launch.py --show-args    # sus argumentos
-```
-
-Espera la profundidad en bruto en `/stereo/depth` con su `CameraInfo` en `/stereo/camera_info`, y el color, rectificado y registrado sobre la profundidad, en `/color/image` con `/color/camera_info`. Si la cámara usa otros nombres, se cambian con los argumentos `depth_topic`, `depth_info_topic`, `rgb_topic`, `rgb_info_topic` y `points_topic` (por ejemplo, `depth_topic:=/camera/depth/image_raw`). Ctrl+C para los dos nodos.
-
-### Qué mirar
-
-Con los mismos datos que en [pcl_demo](#pcl_demo):
-
-```
-[INFO] [launch]: All log files can be found below /home/.../.ros/log/...
-[INFO] [launch]: Default logging verbosity is set to INFO
-[INFO] [convert_metric_node-1]: process started with pid [...]
-[INFO] [point_cloud_xyzrgb_node-2]: process started with pid [...]
-[convert_metric_node-1] [INFO] [...] [FFMPEGPublisher]: using libav encoder: libx264
-[convert_metric_node-1] [WARN] [...] [convert_metric]: gop_size not set, defaulting to 10. This may severely affect lag and performance!
-```
-
-Y la primera vez, con el color publicado en *best effort*:
-
-```
-[point_cloud_xyzrgb_node-2] [WARN] [...] [point_cloud_xyzrgb]: New publisher discovered on topic '/color/image', offering incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
-[point_cloud_xyzrgb_node-2] [WARN] [...] [point_cloud_xyzrgb]: New publisher discovered on topic '/color/camera_info', offering incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY_QOS_POLICY
-```
-
-- **Un fichero, dos procesos.** Cada nodo arranca en su propio proceso, con su `pid`, y `output='screen'` antepone a cada línea el nombre del proceso.
-- **El aviso de `gop_size` vuelve a aparecer.** `convert_metric` publica con `image_transport`, como [transport_demo](#transport_demo), y el complemento `ffmpeg` se crea con él.
-- **`point_cloud_xyzrgb` se suscribe al color en *reliable*.** Con el color en *best effort* no salió ninguna nube, solo estos avisos. Con el color en *reliable*, la nube de 640 × 480 llegó a `pcl_demo`. Es la combinación que falla en la figura de QoS del libro, ahora entre nodos que no son nuestros.
-
-### Cómo funciona
-
-Cada nodo es una acción `Node` de `launch_ros`:
-
-```python
-launch_ros.actions.Node(package='depth_image_proc',
-                        executable='convert_metric_node',
-                        name='convert_metric',
-                        remappings=[('image_raw', depth_topic), ...],
-                        output='screen')
-```
-
-- `package`, `executable`: lo mismo que se escribiría en `ros2 run`.
-- `name`: el nombre del nodo, que sustituye al que trae el ejecutable.
-- `remappings`: pares (nombre interno, nombre real), lo que en `ros2 run` sería `-r image_raw:=/stereo/depth`. La conexión entre los dos nodos es el tópico intermedio `/stereo/converted_depth`: salida (`image`) de `convert_metric` y entrada (`depth_registered/image_rect`) de `point_cloud_xyzrgb`.
-- `output='screen'`: el registro del nodo va al terminal y no solo al fichero de `~/.ros/log`.
-
-Los nombres reales de los tópicos son argumentos (`DeclareLaunchArgument`), que se leen con `LaunchConfiguration` y se pueden cambiar al lanzar sin tocar el fichero. El orden importa: el resto de nodos de `depth_image_proc` trabajan con profundidad en metros (`32FC1`), y por eso `convert_metric` va primero.
-
-### Para probar
-
-1. Lanza los dos nodos a mano con `ros2 run ... --ros-args -r ...`, como en el libro. ¿Qué remapeo es más fácil olvidar, y qué síntoma da?
-2. Añade un tercer nodo, `point_cloud_xyz_node`, que publique la nube sin color en `/stereo/points_xyz`. ¿Qué remapeos necesita, y cuánto pesa su nube frente a la de color?
-3. Si la cámara ya diera la profundidad en metros (`32FC1`), ¿qué nodo sobraría y qué habría que cambiar en el fichero?
-4. Mete los dos nodos en un `ComposableNodeContainer`. ¿Qué ventaja tendría para una nube de casi 10 MB por mensaje?
 
 <a id="slam_demo"></a>
 ## slam_demo · robot_localization y StrataSLAM sobre un robot simulado

@@ -4,16 +4,16 @@
 
 Lab guide for chapter 11 of the book. Each section covers one example of the [`11_morphological_operations`](../../11_morphological_operations/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
-Almost every example is interactive: it opens a window with trackbars that control the operation, the shape of the structuring element (SE) and its size. Moving them is the fastest way to see the effect of the SE size, which the figures of the book can only show frozen. The exceptions are [11_05](#11_05) and [11_08](#11_08), which run everything at once and print their figures to the console.
+Almost every example is interactive: it opens a window with trackbars that control the operation, the shape of the structuring element (SE) and its size. Moving them is the fastest way to see the effect of the SE size, which the figures of the book can only show frozen. The exceptions are [11_04](#11_04) and [11_08](#11_08), which run everything at once and print their figures to the console.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
 | [11_01](#11_01) | Erodes or dilates an image with an SE of adjustable shape and size | *Dilation and erosion* |
-| [11_02](#11_02) | Steps through the five compound operations of `cv::morphologyEx` | *Opening and closing* |
-| [11_03](#11_03) | Computes the inner contour, the outer contour and the gradient by hand, and checks that they add up | *Morphological contours and gradient* |
-| [11_04](#11_04) | Looks for right-angle corners with Hit-or-Miss and lets you rotate the image | *Hit-or-Miss transform* |
-| [11_05](#11_05) | Implements Zhang-Suen thinning and compares it with OpenCV's | *Zhang-Suen algorithm* |
-| [11_06](#11_06) | Fills the connected region under the mouse with one click | *Hole filling* |
+| [11_02](#11_02) | Computes the inner contour, the outer contour and the gradient by hand, and checks that they add up | *Morphological contours and gradient* |
+| [11_03](#11_03) | Looks for right-angle corners with Hit-or-Miss and lets you rotate the image | *Hit-or-Miss transform* |
+| [11_04](#11_04) | Implements Zhang-Suen thinning and compares it with OpenCV's | *Zhang-Suen algorithm* |
+| [11_05](#11_05) | Fills the connected region under the mouse with one click | *Hole filling* |
+| [11_06](#11_06) | Steps through the five compound operations of `cv::morphologyEx` | *Opening and closing*, *Morphological contours and gradient*, *Top-hat: separating the object from its illumination* |
 | [11_07](#11_07) | Removes the uneven lighting of a page with a black-hat before thresholding it | *Top-hat: separating the object from its illumination* |
 | [11_08](#11_08) | Separates touching coins with the distance transform and watershed | *Watershed segmentation* |
 
@@ -90,81 +90,19 @@ if (morph_operator == 0) {
 4. Pass `cv::BORDER_CONSTANT` with `cv::Scalar(0)` as the border to the erosion. What happens to the frame of the image as the SE grows?
 
 <a id="11_02"></a>
-## 11_02 · Compound operations
+## 11_02 · Morphological contours
 
-Code: [`11_02_morphology_ex`](../../11_morphological_operations/11_02_morphology_ex/main.cpp)
-
-Steps with a trackbar through the five compound operations: opening, closing, morphological gradient, top-hat and black-hat. These are the book's sections on opening and closing, on contours and on top-hat in a single window, all built with `cv::morphologyEx` on top of the two primitives of [11_01](#11_01).
-
-### Build and run
-
-```bash
-cmake --build vision_examples/build --target 11_02_morphology_ex   # or: make, in the example folder
-cd vision_examples/bin
-./11_02_morphology_ex                  # horse.png
-./11_02_morphology_ex my_photo.jpg     # any image, read in color
-```
-
-A window opens, *Compound Morphological Operations Demo*, with three trackbars: *Op* (0 opening, 1 closing, 2 gradient, 3 top-hat, 4 black-hat), *Element* (0 rectangle, 1 cross, 2 ellipse) and *Kernel size* (n, for an SE of side 2n + 1). It starts with an opening with the 3 × 3 rectangle. Any key closes it.
-
-### What to look at
-
-The program prints nothing to the console. Raise *Kernel size* step by step with each operation:
-
-- **Opening removes the bright parts that do not fit in the SE, and closing fills the dark parts that do not fit.** Both keep the size of what survives, unlike the plain erosion and dilation of [11_01](#11_01).
-- **The gradient is a band on both sides of the boundary**, wider as the SE grows. [11_03](#11_03) splits it into its two halves.
-- **Top-hat keeps exactly what the opening removes, and black-hat what the closing fills.** With a small SE almost nothing is left on the horse, and as it grows the narrow parts of the silhouette (in the top-hat) and the narrow holes and inlets (in the black-hat) appear.
-
-### How it works
-
-The whole example is one call:
-
-```cpp
-void cv::morphologyEx(cv::InputArray src, cv::OutputArray dst, int op,
-                      cv::InputArray kernel,
-                      cv::Point anchor = cv::Point(-1, -1),
-                      int iterations = 1,
-                      int borderType = cv::BORDER_CONSTANT,
-                      const cv::Scalar & borderValue =
-                          cv::morphologyDefaultBorderValue());
-```
-
-- `op`: the operation. Besides `cv::MORPH_ERODE` and `cv::MORPH_DILATE`, there are `cv::MORPH_OPEN` (erosion then dilation), `cv::MORPH_CLOSE` (the other way round), `cv::MORPH_GRADIENT` (dilation minus erosion), `cv::MORPH_TOPHAT` (original minus opening), `cv::MORPH_BLACKHAT` (closing minus original) and `cv::MORPH_HITMISS`, used by [11_04](#11_04).
-- `kernel`: in top-hat and black-hat it defines what counts as a "detail". What survives is what does **not** fit inside the SE, so choosing its size is choosing the size of the objects to extract ([11_07](#11_07)).
-- `iterations`: in the compound operations it does **not** repeat the operation, but each of its halves. With 2, the opening erodes twice and then dilates twice, which is not the same as opening twice: opening twice would change nothing, because opening is idempotent.
-- `anchor`, `borderType`, `borderValue`: as in `cv::erode` ([11_01](#11_01)).
-
-The example maps the trackbar position to the operation with a table of named constants, instead of relying on the numeric values of the `enum`, which are an implementation detail of OpenCV:
-
-```cpp
-static const int OPERATIONS[] = {
-  cv::MORPH_OPEN, cv::MORPH_CLOSE, cv::MORPH_GRADIENT,
-  cv::MORPH_TOPHAT, cv::MORPH_BLACKHAT
-};
-cv::morphologyEx(app.src, app.dst, OPERATIONS[morph_operator], element);
-```
-
-### Things to try
-
-1. Apply the same opening twice in a row and compare the result with a single one (`cv::countNonZero` on their difference). How many pixels change?
-2. Pass `iterations = 2` to `cv::morphologyEx` with the 3 × 3 SE. Does it look more like the opening with the 3 × 3 one or with the 5 × 5 one?
-3. Run it on `../../data/page_uneven.png` with black-hat and a large SE. What is left of the text? And of the shadow?
-4. Apply an opening and then a closing with the same SE, and compare it with the reverse order. Do they give the same result?
-
-<a id="11_03"></a>
-## 11_03 · Morphological contours
-
-Code: [`11_03_morphological_contours`](../../11_morphological_operations/11_03_morphological_contours/main.cpp)
+Code: [`11_02_morphological_contours`](../../11_morphological_operations/11_02_morphological_contours/main.cpp)
 
 Extracts by difference the inner contour (what erosion would remove) and the outer contour (what dilation would add), and at the third trackbar position joins them into the morphological gradient, also computed by hand, without `cv::MORPH_GRADIENT`. This shows that the two halves of the gradient are different operations, that each one lives on one side of the boundary and that together they rebuild it.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 11_03_morphological_contours   # or: make, in the example folder
+cmake --build vision_examples/build --target 11_02_morphological_contours   # or: make, in the example folder
 cd vision_examples/bin
-./11_03_morphological_contours                  # horse.png
-./11_03_morphological_contours my_photo.jpg     # any image, read in color
+./11_02_morphological_contours                  # horse.png
+./11_02_morphological_contours my_photo.jpg     # any image, read in color
 ```
 
 A window opens, *Morphological Contours Demo*, with three trackbars: *Operator* (0 inner contour, 1 outer contour, 2 gradient), *Element* (0 rectangle, 1 cross, 2 ellipse) and *Kernel size* (n, for an SE of side 2n + 1). It starts with the inner contour and the 3 × 3 rectangle. Any key closes it.
@@ -198,9 +136,9 @@ app.dst = dilated - eroded;            // both contours together
 
 The order of the subtraction matters: subtracting two 8-bit `cv::Mat` **saturates** at 0 and never produces negatives, and written the other way round each of the three would give a black image. Writing `dst = a - b` does not build the difference and assign it: it builds a `cv::MatExpr`, which is evaluated on assignment and writes the result in the type of the operands. With `CV_8U`, each element goes through `cv::saturate_cast<uchar>`, which clips to [0, 255] instead of overflowing. That is why 30 − 200 gives neither −170 nor 86 (the wrapped-around byte), but 0. It is a deliberate choice: in an image, a value that falls below the range is black and one that goes above it is white, whereas overflow would produce a jump from white to black in the middle of a gradient.
 
-A saturated subtraction cannot be undone: once at 0, there is no telling how far below it went. When the magnitude of the difference matters, regardless of sign, the function is `cv::absdiff` (used in [11_05](#11_05)). When the sign matters, you have to leave unsigned 8 bits before subtracting, with `cv::subtract(a, b, dst, cv::noArray(), CV_16S)`.
+A saturated subtraction cannot be undone: once at 0, there is no telling how far below it went. When the magnitude of the difference matters, regardless of sign, the function is `cv::absdiff` (used in [11_04](#11_04)). When the sign matters, you have to leave unsigned 8 bits before subtracting, with `cv::subtract(a, b, dst, cv::noArray(), CV_16S)`.
 
-Here no subtraction saturates, because the dilation is never smaller than the original nor the original smaller than the erosion, and the sum identity is exact. The check uses a helper, `countPixels`, which counts the pixels with any non-zero channel (`cv::countNonZero` only accepts one channel, and the image is read in color), applied to `app.dst != internal + external` and to `app.dst != reference`, where `reference` comes from `cv::MORPH_GRADIENT`.
+Here no subtraction saturates, because the dilation is never smaller than the original nor the original smaller than the erosion, and the sum identity is exact. The check uses a helper, `countPixels`, which counts the pixels with any non-zero channel (`cv::countNonZero` only accepts one channel, and the image is read in color), applied to `app.dst != internal + external` and to `app.dst != reference`, where `reference` comes from `cv::morphologyEx`, which takes the image, the operation (here `cv::MORPH_GRADIENT`) and the SE, and which [11_06](#11_06) covers in full.
 
 ### Things to try
 
@@ -209,20 +147,20 @@ Here no subtraction saturates, because the dilation is never smaller than the or
 3. Binarize the image with `cv::threshold` before operating and repeat the previous count. Does the answer change?
 4. Run it on `../../data/building_facade.png` with the gradient and compare it with the Sobel gradient magnitude of chapter 8. How are they alike?
 
-<a id="11_04"></a>
-## 11_04 · Hit-or-Miss transform
+<a id="11_03"></a>
+## 11_03 · Hit-or-Miss transform
 
-Code: [`11_04_hit_or_miss`](../../11_morphological_operations/11_04_hit_or_miss/main.cpp)
+Code: [`11_03_hit_or_miss`](../../11_morphological_operations/11_03_hit_or_miss/main.cpp)
 
 Looks for the four right-angle corners of the *Hit-or-Miss transform* section on an image with a square, a circle, a triangle and a diamond, and lets you rotate it with a trackbar. The operation is a single call, because OpenCV packs the two structuring elements into one signed kernel.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 11_04_hit_or_miss   # or: make, in the example folder
+cmake --build vision_examples/build --target 11_03_hit_or_miss   # or: make, in the example folder
 cd vision_examples/bin
-./11_04_hit_or_miss                  # shapes.png
-./11_04_hit_or_miss my_shapes.png    # dark shapes on a light background
+./11_03_hit_or_miss                  # shapes.png
+./11_03_hit_or_miss my_shapes.png    # dark shapes on a light background
 ```
 
 The image is read in gray and binarized with a fixed, inverted threshold of 127, so it expects dark shapes on a light background. A window opens, *Hit-or-Miss Demo*, with the binary image, a red circle on every match and the count written at the top. It has two trackbars: *Corner* (0 top left, 1 top right, 2 bottom left, 3 bottom right) and *Rotation* (0 to 45 degrees). Any key closes it.
@@ -283,22 +221,22 @@ The rotation is done by `cv::warpAffine` with `cv::INTER_NEAREST` (chapter 7). A
 1. Declare the mask as `cv::Mat_<uchar>` instead of `cv::Mat_<schar>`. How many matches does it give now? Which operation does the result match?
 2. Move the rotation trackbar one degree at a time between 0 and 10 with each of the four masks. At what angle does each corner of the square stop being found?
 3. Change the center of the mask to 0 (don't care). What new matches appear?
-4. Design a mask that detects the end points of a one-pixel-thick line and try it on the skeleton of [11_05](#11_05).
+4. Design a mask that detects the end points of a one-pixel-thick line and try it on the skeleton of [11_04](#11_04).
 
-<a id="11_05"></a>
-## 11_05 · Skeleton by thinning
+<a id="11_04"></a>
+## 11_04 · Skeleton by thinning
 
-Code: [`11_05_skeletonization`](../../11_morphological_operations/11_05_skeletonization/main.cpp)
+Code: [`11_04_skeletonization`](../../11_morphological_operations/11_04_skeletonization/main.cpp)
 
 Implements the Zhang-Suen algorithm by hand and compares it with OpenCV's: it times both versions and counts how many pixels they differ in. It also computes the Guo-Hall skeleton, a variant with different conditions. Counting the differing pixels is the honest way to check that your own implementation is correct and not just plausible.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 11_05_skeletonization   # or: make, in the example folder
+cmake --build vision_examples/build --target 11_04_skeletonization   # or: make, in the example folder
 cd vision_examples/bin
-./11_05_skeletonization                   # star.png
-./11_05_skeletonization my_silhouette.png # bright shape on a dark background
+./11_04_skeletonization                   # star.png
+./11_04_skeletonization my_silhouette.png # bright shape on a dark background
 ```
 
 It needs the `ximgproc` module of `opencv_contrib` (on Ubuntu, the `libopencv-contrib-dev` package). The image is read in gray and binarized with a fixed threshold of 127, so it expects a bright shape on a dark background. A window opens, *Thinning Comparison*, with a 2 × 2 grid: the binary image and the manual skeleton at the top, and OpenCV's Guo-Hall and Zhang-Suen skeletons at the bottom, with the skeleton in red. If the manual and OpenCV versions differ, another window shows the differing pixels. Any key closes them.
@@ -332,7 +270,7 @@ void cv::ximgproc::thinning(cv::InputArray src, cv::OutputArray dst,
 
 The manual implementation numbers the neighbors `P1` to `P8` clockwise, starting from the top one, as the book does. `canRemove` checks the conditions (between 2 and 6 white neighbors, a single 0 → 1 transition around them and the two products of the sub-pass) and `thinningStep` runs one sub-pass. One detail there decides whether the algorithm works: **mark first, delete afterwards**. It scans the whole image noting the pixels that meet the conditions, and only when it has finished does it delete them all at once. If it deleted them on the fly, the neighborhood each pixel sees would depend on which ones had been processed before, the result would change with the scan order and connectivity could break, which is exactly what the conditions are meant to prevent.
 
-The comparison is `cv::absdiff` between the two skeletons followed by `cv::countNonZero` (the absolute difference of [11_03](#11_03)), and the times come from `std::chrono::high_resolution_clock`.
+The comparison is `cv::absdiff` between the two skeletons followed by `cv::countNonZero` (the absolute difference of [11_02](#11_02)), and the times come from `std::chrono::high_resolution_clock`.
 
 ### Things to try
 
@@ -341,20 +279,20 @@ The comparison is `cv::absdiff` between the two skeletons followed by `cv::count
 3. Call `zhangSuenThinning(skeleton_manual, true)` to watch the skeleton form iteration by iteration. Where does the thinning start?
 4. Run the program several times and write down the timings. How much do they vary? What would you do to measure them more reliably?
 
-<a id="11_06"></a>
-## 11_06 · Filling with `cv::floodFill`
+<a id="11_05"></a>
+## 11_05 · Filling with `cv::floodFill`
 
-Code: [`11_06_flood_fill`](../../11_morphological_operations/11_06_flood_fill/main.cpp)
+Code: [`11_05_flood_fill`](../../11_morphological_operations/11_05_flood_fill/main.cpp)
 
 Fills with color the connected region under the mouse. It is the conditional dilation of the book's hole filling, solved with a queue, and the keyboard lets you change the comparison mode and the connectivity to see how far the fill reaches in each case. It is also the connected component labeling of chapter 10 reduced to a single region: `cv::floodFill` labels the one that contains the seed, and `cv::connectedComponents`, all of them.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 11_06_flood_fill   # or: make, in the example folder
+cmake --build vision_examples/build --target 11_05_flood_fill   # or: make, in the example folder
 cd vision_examples/bin
-./11_06_flood_fill                  # fruits.jpg
-./11_06_flood_fill my_photo.jpg     # any image, read in color
+./11_05_flood_fill                  # fruits.jpg
+./11_05_flood_fill my_photo.jpg     # any image, read in color
 ```
 
 A window opens, *Flood Fill Demo*, with two trackbars, *Lower tolerance* and *Upper tolerance* (0 to 255, both at 20 at the start). A left click fills the region containing the point with a random color. The keys are:
@@ -432,6 +370,68 @@ With the mask on, before each call the example lowers whatever is already in it 
 3. Turn the mask on with `m`, fill a region and click next to it. Where does the second fill stop?
 4. Change the example to use `cv::FLOODFILL_MASK_ONLY` and count regions without painting the image. What would you have to do to label every region of the image this way, like `cv::connectedComponents`?
 
+<a id="11_06"></a>
+## 11_06 · Compound operations
+
+Code: [`11_06_morphology_ex`](../../11_morphological_operations/11_06_morphology_ex/main.cpp)
+
+Steps with a trackbar through the five compound operations: opening, closing, morphological gradient, top-hat and black-hat. These are the book's sections on opening and closing, on contours and on top-hat in a single window, all built with `cv::morphologyEx` on top of the two primitives of [11_01](#11_01).
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 11_06_morphology_ex   # or: make, in the example folder
+cd vision_examples/bin
+./11_06_morphology_ex                  # horse.png
+./11_06_morphology_ex my_photo.jpg     # any image, read in color
+```
+
+A window opens, *Compound Morphological Operations Demo*, with three trackbars: *Op* (0 opening, 1 closing, 2 gradient, 3 top-hat, 4 black-hat), *Element* (0 rectangle, 1 cross, 2 ellipse) and *Kernel size* (n, for an SE of side 2n + 1). It starts with an opening with the 3 × 3 rectangle. Any key closes it.
+
+### What to look at
+
+The program prints nothing to the console. Raise *Kernel size* step by step with each operation:
+
+- **Opening removes the bright parts that do not fit in the SE, and closing fills the dark parts that do not fit.** Both keep the size of what survives, unlike the plain erosion and dilation of [11_01](#11_01).
+- **The gradient is a band on both sides of the boundary**, wider as the SE grows. [11_02](#11_02) splits it into its two halves.
+- **Top-hat keeps exactly what the opening removes, and black-hat what the closing fills.** With a small SE almost nothing is left on the horse, and as it grows the narrow parts of the silhouette (in the top-hat) and the narrow holes and inlets (in the black-hat) appear.
+
+### How it works
+
+The whole example is one call:
+
+```cpp
+void cv::morphologyEx(cv::InputArray src, cv::OutputArray dst, int op,
+                      cv::InputArray kernel,
+                      cv::Point anchor = cv::Point(-1, -1),
+                      int iterations = 1,
+                      int borderType = cv::BORDER_CONSTANT,
+                      const cv::Scalar & borderValue =
+                          cv::morphologyDefaultBorderValue());
+```
+
+- `op`: the operation. Besides `cv::MORPH_ERODE` and `cv::MORPH_DILATE`, there are `cv::MORPH_OPEN` (erosion then dilation), `cv::MORPH_CLOSE` (the other way round), `cv::MORPH_GRADIENT` (dilation minus erosion), `cv::MORPH_TOPHAT` (original minus opening), `cv::MORPH_BLACKHAT` (closing minus original) and `cv::MORPH_HITMISS`, used by [11_03](#11_03).
+- `kernel`: in top-hat and black-hat it defines what counts as a "detail". What survives is what does **not** fit inside the SE, so choosing its size is choosing the size of the objects to extract ([11_07](#11_07)).
+- `iterations`: in the compound operations it does **not** repeat the operation, but each of its halves. With 2, the opening erodes twice and then dilates twice, which is not the same as opening twice: opening twice would change nothing, because opening is idempotent.
+- `anchor`, `borderType`, `borderValue`: as in `cv::erode` ([11_01](#11_01)).
+
+The example maps the trackbar position to the operation with a table of named constants, instead of relying on the numeric values of the `enum`, which are an implementation detail of OpenCV:
+
+```cpp
+static const int OPERATIONS[] = {
+  cv::MORPH_OPEN, cv::MORPH_CLOSE, cv::MORPH_GRADIENT,
+  cv::MORPH_TOPHAT, cv::MORPH_BLACKHAT
+};
+cv::morphologyEx(app.src, app.dst, OPERATIONS[morph_operator], element);
+```
+
+### Things to try
+
+1. Apply the same opening twice in a row and compare the result with a single one (`cv::countNonZero` on their difference). How many pixels change?
+2. Pass `iterations = 2` to `cv::morphologyEx` with the 3 × 3 SE. Does it look more like the opening with the 3 × 3 one or with the 5 × 5 one?
+3. Run it on `../../data/page_uneven.png` with black-hat and a large SE. What is left of the text? And of the shadow?
+4. Apply an opening and then a closing with the same SE, and compare it with the reverse order. Do they give the same result?
+
 <a id="11_07"></a>
 ## 11_07 · Top-hat and uneven illumination
 
@@ -486,7 +486,7 @@ cv::threshold(corrected, otsu_corrected, 0, 255,
 ```
 
 - `cv::MORPH_ELLIPSE`: an SE with no privileged direction, which favors neither horizontal nor vertical strokes. Here the shape matters less than it seems: a 25 × 25 cross has only 49 active pixels against the ellipse's 477, and it behaves like an SE of smaller effective size, but it is enough as long as it stays larger than the stroke width. What decides is the size, not the shape.
-- `cv::MORPH_BLACKHAT` and `cv::MORPH_TOPHAT`: the two of [11_02](#11_02). The *Op* trackbar switches to top-hat, which does the same with bright details on a dark background.
+- `cv::MORPH_BLACKHAT` and `cv::MORPH_TOPHAT`: the two of [11_06](#11_06). The *Op* trackbar switches to top-hat, which does the same with bright details on a dark background.
 - The **sense of the threshold changes** between the two calls to `cv::threshold`, and it is the easiest mistake to make: on the original the ink is dark and `cv::THRESH_BINARY_INV` is needed, whereas the black-hat already returns it bright and it is thresholded with `cv::THRESH_BINARY`. Since the top-hat also gives bright details on black, the second threshold works for both.
 
 The marked percentage is `cv::countNonZero` of the binary image divided by the number of pixels. The panels are reduced before the captions are written, so that the grid fits in 800 pixels and the text stays readable.
