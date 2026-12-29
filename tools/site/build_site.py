@@ -62,23 +62,22 @@ TEXT = {
     'en': {
         'chapter': 'Chapter', 'example': 'example', 'examples': 'examples',
         'kicker': 'The code of the book', 'title': 'Computer Vision for Robotics',
-        'lead': 'One folder per chapter, with C++ examples on OpenCV and PCL and the ROS 2 '
-                'packages of the last one. Each chapter has a lab guide: how to build and run '
-                'every example, what output to expect, how it works and what to try next.',
+        'lead': '{n} examples in C++ with OpenCV, PCL and ROS 2. See what each one does, try many '
+                'of them in the browser, and follow the lab guides to run them and change them '
+                'on your own computer.',
         'guides': 'Lab guides', 'code': 'Code', 'github': 'See the code on GitHub',
-        'start': 'Start with chapter 2', 'install': 'Installation', 'demo': 'Try it here',
+        'start': 'See the chapters', 'install': 'Installation', 'demo': 'Try it here',
         'windows': 'What it shows', 'ros2_windows': 'What goes in and what comes out', 'scene': 'Its clouds in 3D',
         'ros2_scene': 'Its result in 3D',
     },
     'es': {
         'chapter': 'Capítulo', 'example': 'ejemplo', 'examples': 'ejemplos',
         'kicker': 'El código del libro', 'title': 'Visión Artificial para Robótica',
-        'lead': 'Una carpeta por capítulo, con ejemplos en C++ sobre OpenCV y PCL y los '
-                'paquetes de ROS 2 del último. Cada capítulo tiene su guion de prácticas: cómo '
-                'compilar y ejecutar cada ejemplo, qué salida esperar, cómo funciona y qué '
-                'probar después.',
+        'lead': '{n} ejemplos en C++ con OpenCV, PCL y ROS 2. Mira qué hace cada uno, prueba '
+                'muchos en el navegador y sigue los guiones para ejecutarlos y modificarlos en '
+                'tu equipo.',
         'guides': 'Guiones de prácticas', 'code': 'Código', 'github': 'Ver el código en GitHub',
-        'start': 'Empezar por el capítulo 2', 'install': 'Instalación', 'demo': 'Pruébalo aquí',
+        'start': 'Ver los capítulos', 'install': 'Instalación', 'demo': 'Pruébalo aquí',
         'windows': 'Lo que muestra',
         'ros2_windows': 'Lo que entra y lo que sale', 'scene': 'Sus nubes en 3D',
         'ros2_scene': 'Su resultado en 3D',
@@ -251,16 +250,16 @@ def home(text, lang):
     intro = '\n'.join(intro.split('\n')[1:])            # without its "# " title
     after = text.split('\n')
     tail = '\n'.join(l for l in after[[i for i, l in enumerate(after) if l.startswith('|')][-1] + 1:])
-    first = page_url(rows[0][2]) if rows else ''
+    lead = t['lead'].format(n=sum(int(row[3]) for row in rows))
     front = (f'---\ntemplate: home.html\ntitle: {t["title"]}\nhide:\n  - navigation\n  - toc\n'
-             f'hero_kicker: "{t["kicker"]}"\nhero_title: "{t["title"]}"\nhero_lead: "{t["lead"]}"\n'
-             f'hero_github: "{t["github"]}"\nhero_start: "{t["start"]}"\nhero_first: "{first}"\n'
+             f'hero_kicker: "{t["kicker"]}"\nhero_title: "{t["title"]}"\nhero_lead: "{lead}"\n'
+             f'hero_github: "{t["github"]}"\nhero_start: "{t["start"]}"\nhero_first: "#chapters"\n'
              f'hero_install: "{t["install"]}"\nhero_install_page: "{page_url("installation.md")}"\n---\n')
     # The index's own title opens the content: the cover already shows the
     # book's, and without a heading of its own MkDocs would repeat it here.
     title = text.split('\n', 1)[0].lstrip('# ').strip()
     body = (f'# {title}\n' + adapt(intro, lang, 'README.md') + '\n\n'
-            '<div class="chapter-grid">\n' + '\n'.join(cards) + '\n</div>\n\n'
+            '<div class="chapter-grid" id="chapters">\n' + '\n'.join(cards) + '\n</div>\n\n'
             + adapt(tail, lang, 'README.md'))
     return front + body
 

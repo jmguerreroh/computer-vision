@@ -109,6 +109,7 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 /* --- Home page: one card per chapter ---------------------------------------- */
 
 .md-typeset .chapter-grid {
+  scroll-margin-top: 4rem;   /* the button of the cover leads here, under the header */
   display: grid; gap: 0.8rem; margin: 1rem 0 2rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
 }
