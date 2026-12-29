@@ -9,6 +9,7 @@ Lab guide for chapter 12 of the book. Each section covers one example of the [`1
 | [12_01](#12_01) | Extracts contours with Canny and computes their moments, centroid, area and perimeter | *Moments and Hu invariants* |
 | [12_02](#12_02) | Checks the invariance of the seven Hu moments and compares four shapes with `cv::matchShapes` | *Moments and Hu invariants* |
 | [12_03](#12_03) | Computes the convex hull, the solidity and the convexity defects of a silhouette | *Convex hull and solidity* |
+| [12_04](#12_04) | Describes three textures with their histogram, their co-occurrence matrix and their local binary patterns | *Texture* |
 
 <a id="12_01"></a>
 ## 12_01 · Moments of a region
@@ -306,6 +307,81 @@ The example only calls it when the hull has more than three vertices, and discar
 2. Run it on `../../data/shapes.png`, which has black shapes on a white background. Which region does it take as the largest, and what solidity does it give? What changes if you use `cv::THRESH_BINARY_INV`?
 3. Remove the division by 256 and run it with the default threshold. How many defects pass now?
 4. Change `cv::CHAIN_APPROX_NONE` to `cv::CHAIN_APPROX_SIMPLE`. Do the area, the solidity and the number of discarded defects change?
+
+<a id="12_04"></a>
+## 12_04 · Texture
+
+Code: [`12_04_texture`](../../12_region_descriptors/12_04_texture/main.cpp)
+
+Describes three textures (sky, façade and aerial view) in three ways: with the statistics of their histogram, with the co-occurrence matrix (GLCM) and with the histogram of local binary patterns (LBP). They are the same 256 × 256 crops the book uses, and they show what each descriptor tells apart and what it misses. The main modules of OpenCV have neither the GLCM nor the LBP, so the example writes both.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 12_04_texture   # or: make, in the example folder
+cd vision_examples/bin
+./12_04_texture                       # neighbor 1 pixel away
+./12_04_texture --distance=16         # neighbor 16 pixels away
+./12_04_texture my_texture.png        # adds the center of your image as a fourth texture
+```
+
+Three windows open: *Textures*, with the crops; *Co-occurrence matrices*, with the matrix of each one in false color and logarithmic scale; and *LBP codes and histograms*, with the code of every pixel as a gray level and, below, the histogram of the codes. Any key closes them. Aerial view: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
+
+### What to look at
+
+```
+First-order statistics (from the histogram)
+                  mean   sigma   entropy
+  sky             88.5     6.0      4.32
+  facade         107.5    47.4      7.47
+  aerial view    104.3    47.1      7.43
+
+Co-occurrence matrix, neighbor 1 px to the right (32 levels)
+                energy  contrast  homogeneity  correlation  entropy
+  sky           0.3690       0.1        0.958        0.934     1.96
+  facade        0.0124       9.1        0.486        0.871     7.72
+  aerial view   0.0083       9.1        0.499        0.869     7.62
+
+Correlation against the distance of the neighbor
+  distance           1       2       4       8      16      32
+  sky            0.934   0.914   0.877   0.800   0.696   0.563
+  facade         0.871   0.716   0.656   0.581   0.481   0.419
+  aerial view    0.869   0.705   0.531   0.379   0.237   0.174
+
+Chi-square distance between LBP histograms (0 = same texture)
+  sky - facade              0.210
+  sky - aerial view         0.206
+  facade - aerial view      0.041
+
+Press any key to exit...
+```
+
+- **The histogram does not tell the façade from the aerial view.** They have almost the same mean, deviation and entropy, although to the eye they look nothing alike. The sky does stand apart: it has hardly any contrast.
+- **Neither does the GLCM at one pixel.** The contrast is 9.1 in both: from one pixel to the next they are equally rough. In the window, the two matrices spread around the diagonal, while that of the sky stays in a few cells next to it, because its neighbors almost always have equal levels.
+- **Distance is what separates them.** At 16 pixels the correlation of the façade is 0.481 and that of the aerial view 0.237, half as much. The façade keeps structure at that scale, because its elements repeat. The offset is the question put to the texture.
+- **The LBP separates them without choosing a distance**, though not by much: 0.041, against the 0.21 that separates them from the sky.
+
+### How it works
+
+```cpp
+cv::Mat cooccurrence(const cv::Mat & gray, const cv::Point & offset);
+Haralick describe(const cv::Mat & glcm);
+cv::Mat localBinaryPatterns(const cv::Mat & gray);
+double chiSquare(const cv::Mat & a, const cv::Mat & b);
+```
+
+- `cooccurrence` reduces the image from 256 to 32 levels and goes through the pixels. For each one it takes the level `i` of the pixel and the level `j` of the neighbor at `offset`, and adds one to cell (i, j) and another to (j, i): that makes the matrix symmetric, and counting to the right is the same as counting to the left. At the end it divides by the total, and every cell becomes a probability. With all 256 levels the matrix would have 65 536 cells for about as many pairs, and would come out almost empty.
+- `describe` sums the matrix up in the descriptors of the book. Contrast weighs each cell by its squared distance to the diagonal, and homogeneity does the opposite. Correlation says how much is known about the neighbor from knowing the pixel.
+- `localBinaryPatterns` compares each pixel with its eight neighbors and writes a 1 for every neighbor greater than or equal to it. The eight bits, clockwise from the top-left corner, form a code from 0 to 255. As it only uses comparisons, making the image lighter or darker does not change the codes as long as the order of the levels is kept.
+- `chiSquare` compares two histograms of codes and goes from 0 (equal) to 1 (no code in common). It is the symmetric version: `cv::compareHist` with `cv::HISTCMP_CHISQR` divides by the first histogram only, and gives another value if they are swapped ([05_03](05_histogram.md#05_03)).
+
+### Things to try
+
+1. Run it with `--distance=16` and compare the matrices with those at one pixel. Where does the mass of each one move?
+2. Change `cv::Point(distance, 0)` to `cv::Point(0, distance)` to look vertically. Which texture changes the most? What does it have that the others do not?
+3. Take a photo of a wall, a fabric or a floor and give it to the program. Which of the three is it closest to according to the LBP? And according to the contrast?
+4. Add 40 to one of the crops before computing its LBP (`t.gray + 40`). Does the histogram of codes change? Repeat it multiplying by 0.5: why does it change now, if the order should be kept?
+5. Raise `Config::LEVELS` to 256 and lower it to 8. Which descriptors move just because the number of levels changes? Can matrices with different quantizations be compared?
 
 ---
 

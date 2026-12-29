@@ -10,6 +10,8 @@ Guion de prácticas del capítulo 10 del libro. Cada apartado corresponde a un e
 | [10_02](#10_02) | Binariza con Otsu, etiqueta las componentes conexas y descarta por área las que son ruido | *Etiquetado de componentes conexas* |
 | [10_03](#10_03) | Segmenta colores por su matiz con `cv::inRange`, con dos rangos para el rojo | *Segmentación por color* |
 
+El otro camino del capítulo, el crecimiento de regiones desde una semilla, está en [11_06](11_morphological_operations.md#11_06): lo hace `cv::floodFill`, con un clic del ratón como semilla.
+
 <a id="10_01"></a>
 ## 10_01 · Umbralización
 

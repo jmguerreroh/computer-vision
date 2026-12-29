@@ -9,6 +9,7 @@ Guion de prácticas del capítulo 12 del libro. Cada apartado corresponde a un e
 | [12_01](#12_01) | Extrae contornos con Canny y calcula sus momentos, su centroide, su área y su perímetro | *Momentos e invariantes de Hu* |
 | [12_02](#12_02) | Comprueba la invarianza de los siete momentos de Hu y compara cuatro figuras con `cv::matchShapes` | *Momentos e invariantes de Hu* |
 | [12_03](#12_03) | Calcula la envolvente convexa, la solidez y los defectos de convexidad de una silueta | *Envolvente convexa y solidez* |
+| [12_04](#12_04) | Describe tres texturas con su histograma, su matriz de co-ocurrencia y sus patrones binarios locales | *Textura* |
 
 <a id="12_01"></a>
 ## 12_01 · Momentos de una región
@@ -306,6 +307,81 @@ El ejemplo solo la llama si la envolvente tiene más de tres vértices, y descar
 2. Ejecútalo sobre `../../data/shapes.png`, que tiene figuras negras sobre fondo blanco. ¿Qué región toma como la mayor, y qué solidez da? ¿Qué cambia si usas `cv::THRESH_BINARY_INV`?
 3. Quita la división entre 256 y ejecútalo con el umbral por defecto. ¿Cuántos defectos pasan ahora?
 4. Cambia `cv::CHAIN_APPROX_NONE` por `cv::CHAIN_APPROX_SIMPLE`. ¿Cambian el área, la solidez y el número de defectos descartados?
+
+<a id="12_04"></a>
+## 12_04 · Textura
+
+Código: [`12_04_texture`](../../12_region_descriptors/12_04_texture/main.cpp)
+
+Describe tres texturas (cielo, fachada y vista aérea) de tres maneras: con los estadísticos de su histograma, con la matriz de co-ocurrencia (GLCM) y con el histograma de patrones binarios locales (LBP). Son los mismos recortes de 256 × 256 que usa el libro, y sirven para ver qué distingue cada descriptor y qué se le escapa. Los módulos principales de OpenCV no traen ni la GLCM ni el LBP, así que el ejemplo programa los dos.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 12_04_texture   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./12_04_texture                       # vecino a 1 píxel
+./12_04_texture --distance=16         # vecino a 16 píxeles
+./12_04_texture mi_textura.png        # añade el centro de tu imagen como cuarta textura
+```
+
+Se abren tres ventanas: *Textures*, con los recortes; *Co-occurrence matrices*, con la matriz de cada uno en falso color y escala logarítmica, y *LBP codes and histograms*, con el código de cada píxel como nivel de gris y, debajo, el histograma de los códigos. Cualquier tecla las cierra. Vista aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
+
+### Qué mirar
+
+```
+First-order statistics (from the histogram)
+                  mean   sigma   entropy
+  sky             88.5     6.0      4.32
+  facade         107.5    47.4      7.47
+  aerial view    104.3    47.1      7.43
+
+Co-occurrence matrix, neighbor 1 px to the right (32 levels)
+                energy  contrast  homogeneity  correlation  entropy
+  sky           0.3690       0.1        0.958        0.934     1.96
+  facade        0.0124       9.1        0.486        0.871     7.72
+  aerial view   0.0083       9.1        0.499        0.869     7.62
+
+Correlation against the distance of the neighbor
+  distance           1       2       4       8      16      32
+  sky            0.934   0.914   0.877   0.800   0.696   0.563
+  facade         0.871   0.716   0.656   0.581   0.481   0.419
+  aerial view    0.869   0.705   0.531   0.379   0.237   0.174
+
+Chi-square distance between LBP histograms (0 = same texture)
+  sky - facade              0.210
+  sky - aerial view         0.206
+  facade - aerial view      0.041
+
+Press any key to exit...
+```
+
+- **El histograma no distingue la fachada de la vista aérea.** Tienen casi la misma media, desviación y entropía, aunque a simple vista no se parecen en nada. El cielo sí se separa: apenas tiene contraste.
+- **La GLCM a un píxel tampoco.** El contraste es 9.1 en las dos: de un píxel al siguiente son igual de ásperas. En la ventana, las dos matrices se reparten alrededor de la diagonal, y la del cielo se queda en unas pocas casillas pegadas a ella, porque sus vecinos casi siempre tienen niveles iguales.
+- **La distancia es la que las separa.** A 16 píxeles la correlación de la fachada es 0.481 y la de la vista aérea, 0.237, la mitad. La fachada conserva estructura a esa escala, porque sus elementos se repiten. El desplazamiento es la pregunta que se le hace a la textura.
+- **El LBP las separa sin elegir distancia**, aunque por poco: 0.041, frente a los 0.21 que las separan del cielo.
+
+### Cómo funciona
+
+```cpp
+cv::Mat cooccurrence(const cv::Mat & gray, const cv::Point & offset);
+Haralick describe(const cv::Mat & glcm);
+cv::Mat localBinaryPatterns(const cv::Mat & gray);
+double chiSquare(const cv::Mat & a, const cv::Mat & b);
+```
+
+- `cooccurrence` reduce la imagen de 256 a 32 niveles y recorre los píxeles. Por cada uno mira el nivel `i` del píxel y el nivel `j` del vecino que está en `offset`, y suma uno en la casilla (i, j) y otro en la (j, i): así la matriz es simétrica y da igual contar hacia la derecha que hacia la izquierda. Al final divide por el total, y cada casilla queda como una probabilidad. Con los 256 niveles la matriz tendría 65 536 casillas para otras tantas parejas, y saldría casi vacía.
+- `describe` resume la matriz en los descriptores del libro. El contraste pesa cada casilla por su distancia al cuadrado a la diagonal, y la homogeneidad hace lo contrario. La correlación dice cuánto se sabe del vecino conociendo el píxel.
+- `localBinaryPatterns` compara cada píxel con sus ocho vecinos y escribe un 1 por cada vecino mayor o igual. Los ocho bits, en sentido horario desde la esquina superior izquierda, forman un código de 0 a 255. Como solo usa comparaciones, aclarar u oscurecer la imagen no cambia los códigos mientras se conserve el orden de los niveles.
+- `chiSquare` compara dos histogramas de códigos y va de 0 (iguales) a 1 (sin ningún código en común). Es la versión simétrica: `cv::compareHist` con `cv::HISTCMP_CHISQR` divide solo por el primer histograma, y da otro valor si se intercambian ([05_03](05_histogram.md#05_03)).
+
+### Para probar
+
+1. Ejecútalo con `--distance=16` y compara las matrices con las de un píxel. ¿Hacia dónde se mueve la masa de cada una?
+2. Cambia `cv::Point(distance, 0)` por `cv::Point(0, distance)` para mirar en vertical. ¿Cuál de las texturas cambia más? ¿Qué tiene esa textura que no tengan las otras?
+3. Haz una foto de una pared, un tejido o un suelo y pásasela al programa. ¿A cuál de las tres se parece más según el LBP? ¿Y según el contraste?
+4. Suma 40 a uno de los recortes antes de calcular su LBP (`t.gray + 40`). ¿Cambia el histograma de códigos? Repítelo multiplicando por 0.5: ¿por qué ahora sí cambia, si el orden debería conservarse?
+5. Sube `Config::LEVELS` a 256 y bájalo a 8. ¿Qué descriptores se mueven solo por cambiar el número de niveles? ¿Se pueden comparar matrices con cuantizaciones distintas?
 
 ---
 

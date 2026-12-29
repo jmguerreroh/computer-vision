@@ -11,7 +11,7 @@
 
 <p align="center">
   The code of the book <em>Computer Vision for Robotics</em> (<em>Visión Artificial para Robótica</em>), by José Miguel Guerrero:<br>
-  89 examples in C++ with OpenCV, PCL and ROS 2, and a lab guide for each chapter.
+  90 examples in C++ with OpenCV, PCL and ROS 2, and a lab guide for each chapter.
 </p>
 
 <p align="center">
@@ -91,7 +91,7 @@ One folder per chapter of the book, and one folder per example inside it. Chapte
 | 9 | [Model fitting](https://jmguerreroh.github.io/computer-vision/09_model_fitting/) | Hough lines and circles, RANSAC, active contours | [4](09_model_fitting/) |
 | 10 | [Region segmentation](https://jmguerreroh.github.io/computer-vision/10_region_segmentation/) | thresholds, connected components, color | [3](10_region_segmentation/) |
 | 11 | [Morphological operations](https://jmguerreroh.github.io/computer-vision/11_morphological_operations/) | erode/dilate, opening/closing, gradient, hit-or-miss, skeletonization, flood fill, top-hat illumination, distance + watershed | [8](11_morphological_operations/) |
-| 12 | [Region descriptors](https://jmguerreroh.github.io/computer-vision/12_region_descriptors/) | region moments, Hu moments, convex hull | [3](12_region_descriptors/) |
+| 12 | [Region descriptors](https://jmguerreroh.github.io/computer-vision/12_region_descriptors/) | region moments, Hu moments, convex hull, texture (GLCM and LBP) | [4](12_region_descriptors/) |
 | 13 | [Keypoints](https://jmguerreroh.github.io/computer-vision/13_keypoints/) | Harris, Shi-Tomasi, SIFT, ORB, RANSAC matching | [5](13_keypoints/) |
 | 14 | [Camera geometry and calibration](https://jmguerreroh.github.io/computer-vision/14_camera_calibration/) | chessboard calibration, pose estimation (PnP), stereo calibration + rectification | [3](14_camera_calibration/) |
 | 15 | [3D vision and point clouds](https://jmguerreroh.github.io/computer-vision/15_3d_and_point_clouds/) | epipolar geometry, disparity, disparity to point cloud, OpenCV ICP, PCL I/O, visualizers, PCL ICP, RANSAC model fitting, registration, correspondence, plane + clustering, RGB-D visual odometry (TUM) | [14](15_3d_and_point_clouds/) |

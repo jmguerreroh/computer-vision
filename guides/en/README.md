@@ -18,7 +18,7 @@ Before starting, install the dependencies and build the examples as the [install
 | 9 | [Model fitting](09_model_fitting.md) | 4 | [`09_model_fitting`](../../09_model_fitting/) |
 | 10 | [Region segmentation](10_region_segmentation.md) | 3 | [`10_region_segmentation`](../../10_region_segmentation/) |
 | 11 | [Morphological operations](11_morphological_operations.md) | 8 | [`11_morphological_operations`](../../11_morphological_operations/) |
-| 12 | [Region descriptors](12_region_descriptors.md) | 3 | [`12_region_descriptors`](../../12_region_descriptors/) |
+| 12 | [Region descriptors](12_region_descriptors.md) | 4 | [`12_region_descriptors`](../../12_region_descriptors/) |
 | 13 | [Keypoints](13_keypoints.md) | 5 | [`13_keypoints`](../../13_keypoints/) |
 | 14 | [Camera geometry and calibration](14_camera_calibration.md) | 3 | [`14_camera_calibration`](../../14_camera_calibration/) |
 | 15 | [3D vision and point clouds](15_3d_and_point_clouds.md) | 14 | [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/) |

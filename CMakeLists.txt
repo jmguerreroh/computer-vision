@@ -155,6 +155,7 @@ add_cv_example(11_morphological_operations/11_08_distance_watershed)
 add_cv_example(12_region_descriptors/12_01_region_moments)
 add_cv_example(12_region_descriptors/12_02_hu_moments)
 add_cv_example(12_region_descriptors/12_03_convex_hull)
+add_cv_example(12_region_descriptors/12_04_texture)
 
 # --- 13 Keypoints --------------------------------------------------------------
 add_cv_example(13_keypoints/13_01_harris_corners)

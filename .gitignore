@@ -141,6 +141,7 @@ data/pcl_data/result_*.pcd
 /*/12_01_region_moments/12_01_region_moments
 /*/12_02_hu_moments/12_02_hu_moments
 /*/12_03_convex_hull/12_03_convex_hull
+/*/12_04_texture/12_04_texture
 /*/13_01_harris_corners/13_01_harris_corners
 /*/13_02_shi_tomasi_corners/13_02_shi_tomasi_corners
 /*/13_03_sift_features/13_03_sift_features
