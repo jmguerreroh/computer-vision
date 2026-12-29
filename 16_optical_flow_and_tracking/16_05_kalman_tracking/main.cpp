@@ -10,7 +10,7 @@
  *
  * Move the mouse over the window: the cursor position (corrupted with
  * synthetic noise) is the MEASUREMENT; the filter maintains an estimate of
- * position AND velocity. Press 'h' to "hide" the target: with no
+ * position AND velocity. Press 'h' to "hide" the target, and again to show it: with no
  * measurements the filter keeps predicting along the last velocity --
  * exactly what a tracker does when its object is briefly occluded.
  *
@@ -18,7 +18,7 @@
  * Measurement (2D): z = [px, py]           (we only observe the position)
  *
  * Transition model (constant velocity, time step dt folded into the matrix):
- *   px' = px + vx        F = [1 0 1 0]
+ *   px' = px + vx        A = [1 0 1 0]
  *   py' = py + vy            [0 1 0 1]
  *   vx' = vx                 [0 0 1 0]
  *   vy' = vy                 [0 0 0 1]
@@ -59,7 +59,7 @@ static void onMouse(int /*event*/, int x, int y, int /*flags*/, void *)
 }
 
 /**
- * @brief Draws the last points of a trajectory as a fading polyline
+ * @brief Draws the last points of a trajectory as a polyline
  */
 void drawTrail(
   cv::Mat & canvas, const std::vector<cv::Point> & trail, const cv::Scalar & color)
@@ -86,7 +86,7 @@ int main(int argc, char ** argv)
   // KalmanFilter(stateDims, measurementDims, controlDims)
   cv::KalmanFilter kalman(4, 2, 0);
 
-  // F: transition matrix of the constant-velocity model (header diagram)
+  // A: transition matrix of the constant-velocity model (header diagram)
   kalman.transitionMatrix = (cv::Mat_<float>(4, 4) <<
     1, 0, 1, 0,
     0, 1, 0, 1,
@@ -99,8 +99,10 @@ int main(int argc, char ** argv)
     0, 1, 0, 0);
 
   // Q (process noise): how much we DISTRUST the constant-velocity model.
-  // Larger Q = the filter follows measurements more nervously.
-  cv::setIdentity(kalman.processNoiseCov, cv::Scalar::all(1e-3));
+  // Larger Q = the filter follows measurements more nervously. A smaller one
+  // smooths more, but lags behind when the target turns: with 1e-3 the
+  // estimate can end up farther from the target than the noisy measurement.
+  cv::setIdentity(kalman.processNoiseCov, cv::Scalar::all(1e-2));
 
   // R (measurement noise): how much we distrust the sensor. We set it to
   // the variance of the synthetic noise we inject, the "honest" value.
@@ -109,7 +111,7 @@ int main(int argc, char ** argv)
                                   Config::MEASUREMENT_NOISE_PX));
 
   // P: initial uncertainty of the state (1 px²: the state starts at the
-  // window centre, and the first measurements quickly take over)
+  // window center, and the first measurements quickly take over)
   cv::setIdentity(kalman.errorCovPost, cv::Scalar::all(1.0));
 
   // Initial state: center of the window, zero velocity
@@ -125,7 +127,7 @@ int main(int argc, char ** argv)
 
   std::cout << "=== Kalman Filter Tracking ===" << std::endl;
   std::cout << "Move the mouse over the window." << std::endl;
-  std::cout << "  h : hold 'hidden' mode (predict without measurements)" << std::endl;
+  std::cout << "  h : toggle 'hidden' mode (predict without measurements)" << std::endl;
   std::cout << "  c : clear trails" << std::endl;
   std::cout << "  q/ESC : quit" << std::endl;
 
@@ -186,7 +188,7 @@ int main(int argc, char ** argv)
     cv::circle(canvas, filtered_point, 6, cv::Scalar(0, 255, 0), 2);
 
     cv::putText(canvas,
-                hidden ? "HIDDEN: predicting without measurements ('h' to release)"
+                hidden ? "HIDDEN: predicting without measurements ('h' to show it)"
                        : "Red: noisy measurement | Green: Kalman estimate",
                 cv::Point(10, 25), cv::FONT_HERSHEY_SIMPLEX, 0.6,
                 cv::Scalar(255, 255, 255), 1);

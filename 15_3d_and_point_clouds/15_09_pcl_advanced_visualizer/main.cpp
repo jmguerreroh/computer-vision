@@ -10,15 +10,15 @@
  * - Surface normal computation and visualization
  * - Geometric primitive rendering (spheres, planes, cones, lines)
  * - Custom color handlers for point clouds
- * - Dynamic point cloud generation (elliptical helix)
+ * - Dynamic point cloud generation (elliptic cylinder)
  *
  * Visualization Modes:
  * - Simple (-s):    Basic XYZ point cloud rendering
  * - RGB (-r):       Color gradient visualization (red-green-blue)
  * - Custom (-c):    Single color rendering (green)
- * - Normals (-n):   Surface normals as arrows with color by curvature
+ * - Normals (-n):   Surface normals as arrows
  * - Shapes (-a):    Geometric primitives overlay
- * - Viewports (-v): Dual viewport with different normal radii (0.01 vs 0.1)
+ * - Viewports (-v): Dual viewport with different normal radii (0.05 vs 0.1)
  * - Interactive (-i): Click to add labels, 'r' to clear all
  *
  * @see https://pointclouds.org/documentation/tutorials/pcl_visualizer.html
@@ -106,7 +106,7 @@ printUsage(const char * prog_name)
             << "  Middle drag             : Pan view\n"
             << "  r/R                     : Reset camera\n"
             << "  q/Q                     : Quit\n"
-            << "  g/G                     : Toggle axes\n"
+            << "  g/G                     : Toggle a scale grid\n"
             << "  +/-                     : Adjust point size\n\n";
 }
 
@@ -260,7 +260,7 @@ pcl::visualization::PCLVisualizer::Ptr viewportsVis(
   int v1(0);
   viewer->createViewPort(0.0, 0.0, 0.5, 1.0, v1);
   viewer->setBackgroundColor(0, 0, 0, v1);
-  viewer->addText("Radius: 0.01", 10, 10, "v1 text", v1);
+  viewer->addText("Radius: 0.05", 10, 10, "v1 text", v1);
   pcl::visualization::PointCloudColorHandlerRGBField<pcl::PointXYZRGB> rgb(cloud);
   viewer->addPointCloud<pcl::PointXYZRGB>(cloud, rgb, "sample cloud1", v1);
 
@@ -426,7 +426,7 @@ int main(int argc, char ** argv)
   pcl::PointCloud<pcl::PointXYZRGB>::Ptr point_cloud_ptr(new pcl::PointCloud<pcl::PointXYZRGB>);
 
   std::cout << "Generating synthetic point cloud..." << std::endl;
-  std::cout << "    Creating 3D elliptical helix" << std::endl;
+  std::cout << "    Creating 3D elliptic cylinder" << std::endl;
   std::cout << "    Applying color gradient (R-G-B)" << std::endl;
   // We're going to make an ellipse extruded along the z-axis. The color for
   // the XYZRGB cloud will gradually go from red to green to blue.

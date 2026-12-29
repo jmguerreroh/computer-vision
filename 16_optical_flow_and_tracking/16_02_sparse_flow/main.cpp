@@ -148,7 +148,7 @@ int main(int argc, char ** argv)
     );
 
     std::vector<cv::Point2f> good_new;
-    std::vector<cv::Scalar> good_colors;   // each point keeps its colour
+    std::vector<cv::Scalar> good_colors;   // each point keeps its color
     for (size_t i = 0; i < p0.size(); i++) {
       // Select good points where tracking was successful
       if (status[i] == 1) {

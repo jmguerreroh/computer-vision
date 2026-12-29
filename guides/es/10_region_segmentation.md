@@ -73,7 +73,7 @@ void cv::adaptiveThreshold(cv::InputArray src, cv::OutputArray dst,
 - `blockSize`: lado del vecindario, impar y mayor que 1. Aquí, 11. Debe ser mayor que los objetos que se quieren separar, o el objeto se convierte en su propio fondo.
 - `C`: constante que se resta al umbral local. Aquí, 2. Ajusta cuánto hay que destacar sobre el entorno para contar como objeto.
 
-Los paneles se juntan con `cv::hconcat` (en fila) y `cv::vconcat` (una fila sobre otra), y la rejilla se reduce a 1600 píxeles de ancho para que quepa en la pantalla. El umbral se aplica siempre a la imagen a tamaño completo.
+El umbral se aplica siempre a la imagen a tamaño completo. Después, cada resultado se reduce una sola vez, con `cv::INTER_AREA`, para que la rejilla no pase de 1600 píxeles de ancho, y el rótulo se escribe sobre el panel ya reducido: escrito antes, encogería con él y no se leería. Los paneles se juntan con `cv::hconcat` (en fila) y `cv::vconcat` (una fila sobre otra).
 
 ### Para probar
 
@@ -98,7 +98,7 @@ cd vision_examples/bin
 ./10_02_connected_components mi_foto.png 500          # otra imagen y otra área mínima
 ```
 
-El segundo argumento, el área mínima en píxeles, no aparece en `--help`: el programa lo lee directamente de `argv[2]`, sin declararlo en el analizador de argumentos. Se abren seis ventanas numeradas: la original (1), la imagen en gris (2), la binaria (3), las etiquetas con el mapa de color *jet* (4), cada componente con un color al azar (5) y la original con las cajas, los centroides (círculos rojos), el nombre `C<n>` y el área de las componentes que pasan el filtro (6). Cualquier tecla las cierra.
+El segundo argumento es el área mínima en píxeles. Se abren seis ventanas numeradas: la original (1), la imagen en gris (2), la binaria (3), las etiquetas con el mapa de color *jet* (4), cada componente con un color al azar (5) y la original con las cajas, los centroides (círculos rojos), el nombre `C<n>` y el área de las componentes que pasan el filtro (6). Cualquier tecla las cierra.
 
 ### Qué mirar
 

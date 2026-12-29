@@ -71,10 +71,10 @@ int main(int argc, char ** argv)
   const cv::Size image_size(400, 400);
   const int radius = 100;
 
-  // Circle 1: centered
+  // Circle 1: 20 pixels to the left of the center
   cv::Mat circle1 = createCircleImage(image_size, cv::Point(180, 200), radius);
 
-  // Circle 2: offset by 40 pixels to the right
+  // Circle 2: 40 pixels to the right of circle 1
   cv::Mat circle2 = createCircleImage(image_size, cv::Point(220, 200), radius);
 
   std::cout << "Created two overlapping circles (offset: 40px)" << std::endl;

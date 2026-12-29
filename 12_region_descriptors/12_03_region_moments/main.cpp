@@ -62,15 +62,7 @@ namespace Config
 constexpr int GAUSSIAN_KERNEL_SIZE = 5;
 constexpr double GAUSSIAN_SIGMA = 0.0;
 
-// Edge detection parameters
-constexpr double CANNY_THRESHOLD_LOW = 50.0;
-constexpr double CANNY_THRESHOLD_HIGH = 100.0;
-constexpr int CANNY_APERTURE_SIZE = 3;
-
-// Contour filtering
-// Canny returns thin strokes, so a contour area grows with the perimeter and
-// not with the square of the scale: on data/coins.png, 150 keeps 49 of the 549
-// contours
+// Contour filtering: drops the specks that the threshold may leave
 constexpr double MIN_CONTOUR_AREA = 150.0;
 
 // Display parameters
@@ -112,10 +104,14 @@ void displayMoments(const cv::Moments & moments)
             << ", mu12 = " << moments.mu12 << ", mu03 = " << moments.mu03 << std::endl;
 
   std::cout << "  Normalized central moments:" << std::endl;
+  // Dividing by a power of the area leaves values far below 0.01, which would
+  // all print as 0.00 with the two decimals used above
+  std::cout << std::scientific;
   std::cout << "    nu20 = " << moments.nu20 << ", nu11 = " << moments.nu11
             << ", nu02 = " << moments.nu02 << std::endl;
   std::cout << "    nu30 = " << moments.nu30 << ", nu21 = " << moments.nu21
             << ", nu12 = " << moments.nu12 << ", nu03 = " << moments.nu03 << std::endl;
+  std::cout << std::fixed;
 }
 
 /**
@@ -197,17 +193,17 @@ int main(int argc, char ** argv)
                    Config::GAUSSIAN_SIGMA);
 
   // ========================================
-  // Edge Detection and Contour Finding
+  // Segmentation and Contour Finding
   // ========================================
-  cv::Mat edges;
-  cv::Canny(blurred, edges,
-            Config::CANNY_THRESHOLD_LOW,
-            Config::CANNY_THRESHOLD_HIGH,
-            Config::CANNY_APERTURE_SIZE);
+  // The moments describe a region, so the contours come from a segmentation and
+  // not from an edge detector, whose strokes enclose only themselves. Otsu picks
+  // the threshold, inverted because the coins are darker than the background,
+  // and RETR_EXTERNAL keeps the outer contour of each region: one per coin
+  cv::Mat binary;
+  cv::threshold(blurred, binary, 0, 255, cv::THRESH_BINARY_INV | cv::THRESH_OTSU);
 
   std::vector<std::vector<cv::Point>> contours;
-  std::vector<cv::Vec4i> hierarchy;
-  cv::findContours(edges, contours, hierarchy, cv::RETR_TREE, cv::CHAIN_APPROX_SIMPLE);
+  cv::findContours(binary, contours, cv::RETR_EXTERNAL, cv::CHAIN_APPROX_SIMPLE);
   std::cout << "Total contours found: " << contours.size() << std::endl;
 
   // Filter out small contours to remove noise
@@ -231,7 +227,7 @@ int main(int argc, char ** argv)
   // Visualization
   // ========================================
   // Draw colored contours on black background
-  cv::Mat contours_colored = cv::Mat::zeros(edges.size(), CV_8UC3);
+  cv::Mat contours_colored = cv::Mat::zeros(binary.size(), CV_8UC3);
   // cv::RNG with a fixed seed: same colors on every run (reproducible
   // figures for the book, unlike rand() without srand())
   cv::RNG rng(12345);
@@ -310,7 +306,7 @@ int main(int argc, char ** argv)
   showFit("Original Image", src);
   showFit("Grayscale", gray);
   showFit("Gaussian Blur", blurred);
-  showFit("Canny Edges", edges);
+  showFit("Binary (Otsu)", binary);
   showFit("Colored Contours", contours_colored);
   showFit("Contours with Centroids", image_with_centroids);
 

@@ -294,7 +294,7 @@ Then `cv::threshold` at 200 keeps the foreground, an opening removes the loose p
 
 Code: [`16_05_kalman_tracking`](../../16_optical_flow_and_tracking/16_05_kalman_tracking/main.cpp)
 
-Follows the mouse position, deliberately corrupted with 8-pixel Gaussian noise, that of the book figure, with a constant-velocity Kalman filter. A key hides the target: with no measurements, the filter keeps predicting, which is the situation of an occlusion.
+Follows the mouse position, deliberately corrupted with 8-pixel Gaussian noise, with a constant-velocity Kalman filter. A key hides the target: with no measurements, the filter keeps predicting, which is the situation of an occlusion.
 
 ### Build and run
 
@@ -311,7 +311,7 @@ It reads no file. A black 800 × 600 window opens, *Kalman Tracking*, and the mo
 ```
 === Kalman Filter Tracking ===
 Move the mouse over the window.
-  h : hold 'hidden' mode (predict without measurements)
+  h : toggle 'hidden' mode (predict without measurements)
   c : clear trails
   q/ESC : quit
 ```
@@ -319,8 +319,8 @@ Move the mouse over the window.
 Pressing `h` writes `Measurements suppressed (pure prediction)`, and pressing it again, `Measurements restored`.
 
 - **Until the mouse enters the window there are no measurements.** The filter predicts from the center, with zero velocity, and the estimate does not move.
-- **The green trail is smoother than the red one**: it is the smoothing of the book figure, with a noise of 8 pixels of standard deviation on each axis.
-- **With `h`, the red trail freezes and the green one goes on.** With no measurements, the estimate moves in a straight line with the last estimated velocity, and drifts away from the mouse as soon as the mouse changes direction. When `h` is released, the first correction pulls it back towards the measurement.
+- **The green trail is smoother than the red one**: it is the smoothing of the book figure, which uses the same Q and a slightly smaller noise, 7 pixels of standard deviation on each axis instead of 8.
+- **With `h`, the red trail freezes and the green one goes on.** With no measurements, the estimate moves in a straight line with the last estimated velocity, and drifts away from the mouse as soon as the mouse changes direction. When `h` is pressed again, the first correction pulls it back towards the measurement.
 
 ### How it works
 
@@ -335,7 +335,7 @@ In the constructor, `dynamParams` and `measureParams` are the dimensions of the 
 
 - `transitionMatrix` (A): the motion model. For constant velocity, the position row adds the velocity, which amounts to taking Δt = 1 between iterations. The velocity is therefore measured in pixels per loop iteration.
 - `measurementMatrix` (H): selects the position, the first two components of the state.
-- `processNoiseCov` (Q): how much the model is distrusted. Here, 10⁻³ on the diagonal. Raising it lets the filter follow sharp manoeuvres at the cost of less smoothing.
+- `processNoiseCov` (Q): how much the model is distrusted. Here, 10⁻² on the diagonal, as in the book figure. Raising it lets the filter follow sharp maneuvers at the cost of less smoothing. Lowering it carries a greater risk: with 10⁻³ the filter trusts the straight line so much that, if the mouse goes around a circle every 6 seconds, the estimate falls behind and is more wrong than the measurement itself.
 - `measurementNoiseCov` (R): how much the measurement is distrusted. Here, 64 on the diagonal, the variance of the noise added. The ratio between Q and R is the only tuning that matters, because it is what sets the Kalman gain.
 - `errorCovPost` (P) and `statePost`: the initial uncertainty and state, the identity and the center of the window at rest.
 
@@ -343,7 +343,7 @@ The implementation detail that decides how the filter behaves is this: `predict(
 
 ### Things to try
 
-1. Change Q to 10⁻¹ and to 10⁻⁵. With which one does it follow sharp turns better? With which one does it smooth more?
+1. Change Q to 1 and to 10⁻⁴. With which one does it follow sharp turns better? With which one does it smooth more?
 2. Set R to 1, as if the sensor were very precise. Which trail looks like the red one now?
 3. While the target is hidden, call `correct()` with the last measurement instead of not calling it. What does the estimate do?
 4. Draw an ellipse with the position uncertainty (the first two diagonal components of `errorCovPre`). How does it grow while the target is hidden?
@@ -380,8 +380,8 @@ Initial box: [30 x 86 from (272, 200)] at frame 400
 Press 'q' or ESC to stop early
 
 Frames tracked: 90
-CamShift: 0.405821 ms/frame
-CSRT:     9.71065 ms/frame  (23.9284x slower)
+CamShift: 0.892187 ms/frame
+CSRT:     12.2657 ms/frame  (13.7479x slower)
 CSRT reported a loss in 0 frames
 Mean distance between the two centers: 88.5502 px
 CamShift window: 2580 px2 at the start, 8519.15 px2 at the end (3.30199x)
@@ -396,16 +396,14 @@ family of tracker.
 Press any key to exit...
 ```
 
-- **The times depend on the machine, and the rest does not.** In four runs, CamShift took between 0.37 and 0.42 ms per frame and CSRT between 8.9 and 10.8 ms, about twenty-five times more. The distance and the area came out identical all four times.
+- **The times depend on the machine, and the rest does not.** In four runs, CamShift took between 0.88 and 0.90 ms per frame, including the conversion to HSV because only CamShift needs it, and CSRT between 11.7 and 12.5 ms, about fourteen times more. The distance and the area came out identical all four times.
 - **CamShift abandons the person in less than ten frames.** Its window slides to the gravel pile behind, grows from 2580 to 8519 square pixels, 3.3 times, and never leaves it. The back-projection window shows why: whatever is bright in it is what CamShift believes to be the object. The jeans are the brightest, but the box also had warm hues, and the gravel and the brick wall share those. It is not a defect of the implementation but its assumption failing: color is enough when the color of the object is rare in the scene, and only then.
 - **CSRT does not declare itself lost in any frame** and follows the person to the end. The two centers are 88.6 pixels apart on average.
 - **The closing paragraph is written for the default video.** It is printed the same with `--select` or with another video, even when there is no gravel.
 
 ### How it works
 
-The color model of the object is the histogram of its hue, with 30 bins, which `hueHistogram` computes with `cv::calcHist` (as in [05_01](05_histogram.md#05_01)) and normalizes to [0, 255]. A `cv::inRange` mask leaves out the pixels with saturation under 60 or brightness outside
-[40, 250]: their hue is numerical noise and poisons the model. In every frame,
-the histogram is read backwards:
+The color model of the object is the histogram of its hue, with 30 bins, which `hueHistogram` computes with `cv::calcHist` (as in [05_01](05_histogram.md#05_01)) and normalizes to [0, 255]. A `cv::inRange` mask leaves out the pixels with saturation under 60 or brightness outside [40, 250]: their hue is numerical noise and poisons the model. In every frame, the histogram is read backwards:
 
 ```cpp
 void cv::calcBackProject(const cv::Mat * images, int nimages,

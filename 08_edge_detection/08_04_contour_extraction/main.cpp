@@ -142,16 +142,17 @@ int main(int argc, char ** argv)
   // cv::drawContours draws detected contours
   // Parameters:
   // - contourIdx: -1 draws all contours
-  // - maxLevel: how many levels of the hierarchy are drawn below the outermost
-  //   contours. 1 would only draw the outline of each coin; 4 reaches the
-  //   deepest contours of data/coins.png, those of the relief
+  // - maxLevel: how many levels of the hierarchy are drawn, the outermost
+  //   contours being the first one. 1 would only draw the outline of each coin;
+  //   data/coins.png has 5, the deepest being those of the relief. (With
+  //   contourIdx = -1, recent versions of OpenCV draw them all anyway)
   cv::drawContours(contours_only, contours, -1, cv::Scalar(0, 0, 255),
-                   Config::CONTOUR_THICKNESS, cv::LINE_8, hierarchy, 4);
+                   Config::CONTOUR_THICKNESS, cv::LINE_8, hierarchy, 5);
 
   // Draw contours overlaid on original image
   cv::Mat contours_overlay = src.clone();
   cv::drawContours(contours_overlay, contours, -1, cv::Scalar(0, 255, 0),
-                   Config::CONTOUR_THICKNESS, cv::LINE_8, hierarchy, 4);
+                   Config::CONTOUR_THICKNESS, cv::LINE_8, hierarchy, 5);
 
   // ========================================
   // Display Results

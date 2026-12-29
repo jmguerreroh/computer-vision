@@ -163,7 +163,11 @@ int main(int argc, char ** argv)
   // cv::moments() also accepts a single-channel image directly,
   // treating pixel intensities as the "mass" distribution.
   // This computes a global shape descriptor for the entire image.
-  const cv::Moments image_moments = cv::moments(gray, false);
+  // The gray level is inverted first: the figures are dark on a white canvas,
+  // and without the inversion the mass would be that of the canvas
+  cv::Mat mass;
+  cv::bitwise_not(gray, mass);
+  const cv::Moments image_moments = cv::moments(mass, false);
   double hu_image[7];
   cv::HuMoments(image_moments, hu_image);
 
@@ -171,11 +175,12 @@ int main(int argc, char ** argv)
   // Rotated + Resized Image for Comparison
   // ========================================
   // Rotate ROTATION_ANGLE around center and resize to RESIZE_SCALE to demonstrate
-  // that Hu moments are invariant to rotation and scale.
+  // that Hu moments are invariant to rotation and scale. warpAffine fills the
+  // area it uncovers with 0, which here means no mass.
   const cv::Point2f center(gray.cols / 2.0f, gray.rows / 2.0f);
   const cv::Mat rot_matrix = cv::getRotationMatrix2D(center, Config::ROTATION_ANGLE, 1.0);
   cv::Mat rotated;
-  cv::warpAffine(gray, rotated, rot_matrix, gray.size());
+  cv::warpAffine(mass, rotated, rot_matrix, gray.size());
 
   cv::Mat rotated_resized;
   cv::resize(rotated, rotated_resized, cv::Size(), Config::RESIZE_SCALE, Config::RESIZE_SCALE);
@@ -219,7 +224,7 @@ int main(int argc, char ** argv)
   // It internally computes Hu moments for each image and compares them.
   // A value close to 0 means the two shapes are very similar.
   const double image_similarity = cv::matchShapes(
-    gray, rotated_resized, cv::CONTOURS_MATCH_I1, 0.0);
+    mass, rotated_resized, cv::CONTOURS_MATCH_I1, 0.0);
   std::cout << "Image similarity (cv::matchShapes): "
             << std::fixed << std::setprecision(6) << std::setw(12)
             << image_similarity << std::endl;

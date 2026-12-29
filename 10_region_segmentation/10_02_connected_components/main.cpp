@@ -12,7 +12,7 @@
  *   - Computes statistics: area, centroid, bounding box
  *   - Supports 4-connectivity (cross) or 8-connectivity (square)
  *
- * Note: connectedComponents labels ALL regions automatically in one pass.
+ * Note: connectedComponents labels ALL regions automatically with a single call.
  * Chapter 11 (11_05_flood_fill) presents the complementary interactive tool,
  * floodFill(), which fills ONE region starting from a chosen seed pixel.
  */
@@ -69,8 +69,7 @@ void showFit(const std::string & window, const cv::Mat & image)
 
 namespace Config
 {
-// Default parameters
-constexpr int DEFAULT_MIN_AREA = 100;
+// Colors of the components
 constexpr int RNG_SEED_MULTIPLIER = 12345;
 
 // Binary threshold parameters
@@ -148,12 +147,14 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@input | ../../data/coins.png | Input file}");
+    "{@input | ../../data/coins.png | Input file}"
+    "{@min_area | 100 | Components with fewer pixels are filtered out}");
   if (parser.has("help")) {
     parser.printMessage();
     return EXIT_SUCCESS;
   }
   const std::string filename = parser.get<std::string>("@input");
+  const int min_area = parser.get<int>("@min_area");
 
   // Without this, a malformed value (--frames=xyz) is reported by the parser
   // but the example carries on with the default, which is the hardest kind
@@ -163,7 +164,6 @@ int main(int argc, char ** argv)
     parser.printErrors();
     return EXIT_FAILURE;
   }
-  const int min_area = argc >= 3 ? std::atoi(argv[2]) : Config::DEFAULT_MIN_AREA;
 
   std::cout << "========================================" << std::endl;
   std::cout << "Connected Components Analysis" << std::endl;
@@ -182,8 +182,8 @@ int main(int argc, char ** argv)
   // ========================================
   // Convert to Binary Image
   // ========================================
-  // The grey image is decoded as such, like the figures of the book do. Reading
-  // it in colour and converting with cv::cvtColor rounds differently (about
+  // The gray image is decoded as such, like the figures of the book do. Reading
+  // it in color and converting with cv::cvtColor rounds differently (about
   // 800 000 pixels of coins.png change by one level), and that is enough to
   // move Otsu's threshold from 171 to 172, so the output would not match the
   // book
@@ -271,7 +271,7 @@ int main(int argc, char ** argv)
     const cv::Point centroid_pt(static_cast<int>(cx), static_cast<int>(cy));
     const cv::Scalar centroid_color_red(0, 0, 255);
     const cv::Scalar centroid_color_white(255, 255, 255);
-    const cv::Scalar label_color_yellow(255, 255, 0);
+    const cv::Scalar label_color_cyan(255, 255, 0);
 
     cv::circle(overlay, centroid_pt, Config::CENTROID_RADIUS,
               centroid_color_red, Config::CENTROID_THICKNESS);
@@ -284,7 +284,7 @@ int main(int argc, char ** argv)
 
     cv::putText(overlay, label_text, centroid_pt + label_offset,
                cv::FONT_HERSHEY_SIMPLEX, fontFor(overlay, Config::LABEL_FONT_SCALE),
-               label_color_yellow, Config::LABEL_THICKNESS);
+               label_color_cyan, Config::LABEL_THICKNESS);
     cv::putText(colored, label_text, centroid_pt + label_offset,
                cv::FONT_HERSHEY_SIMPLEX, fontFor(colored, Config::LABEL_FONT_SCALE),
                centroid_color_white, Config::LABEL_THICKNESS);

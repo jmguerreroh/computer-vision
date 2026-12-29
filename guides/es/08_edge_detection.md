@@ -37,7 +37,7 @@ El programa no escribe nada en la consola: todo está en las ventanas.
 - **Las dos vías dan exactamente lo mismo.** Las ventanas *Manual* y *Sobel* son idénticas, píxel a píxel. Detrás de `cv::Sobel` no hay nada distinto de una convolución con la máscara del libro, solo una implementación más rápida (separable).
 - **Cada derivada ve una orientación.** En *Gradient X* solo aparecen los bordes verticales de la fachada, como los laterales de las ventanas, y en *Gradient Y* solo los horizontales. La combinación responde a los dos.
 - **Los bordes claro-oscuro y oscuro-claro salen igual de blancos.** El gradiente tiene signo, pero `cv::convertScaleAbs` toma el valor absoluto antes de pasar a 8 bits. También satura: en esta imagen Gx va de −756 a 786, y todo lo que pasa de 255 se ve igual de blanco.
-- **La derivada cruzada se enciende en las esquinas**, donde la intensidad cambia en los dos ejes a la vez, y se apaga a lo largo de los bordes horizontales y verticales.
+- **La derivada cruzada se anula en los bordes horizontales y verticales, y responde en las esquinas y en los bordes inclinados.** Por eso no sirve de detector de esquinas ni de bordes diagonales: no distingue unas de otros.
 
 ### Cómo funciona
 
@@ -231,10 +231,10 @@ void cv::findContours(cv::InputArray image,
 El algoritmo es el seguimiento de bordes de Suzuki y Abe (1985), que además de trazar cada contorno establece la jerarquía de anidamiento. Para dibujarlos:
 
 ```cpp
-cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 4);
+cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 5);
 ```
 
-El índice −1 pide todos los contornos, y `maxLevel` dice cuántos niveles de la jerarquía se dibujan por debajo de los contornos más externos. Con 4 salen los 549 de `coins.png`. Con 1 solo se verían los círculos de las monedas: su borde exterior es un trazo cerrado, y los contornos del relieve quedan anidados más adentro.
+El índice −1 pide todos los contornos, y `maxLevel` dice cuántos niveles de la jerarquía se dibujan, contando como primero el de los contornos más externos. En `coins.png` hay cinco, así que con 5 salen los 549. Con 4 faltarían los siete más profundos, y con 1 solo se verían los círculos de las monedas: su borde exterior es un trazo cerrado, y los contornos del relieve quedan anidados más adentro. Eso es lo que hace OpenCV 4.6. En la 4.10, el índice −1 los dibuja todos y `maxLevel` no influye.
 
 ### Para probar
 

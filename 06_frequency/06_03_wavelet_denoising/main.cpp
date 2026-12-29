@@ -1,6 +1,6 @@
 /**
  * @file main.cpp
- * @brief Haar Wavelet Transform for real-time video denoising
+ * @brief Haar wavelet transform for image and real-time video denoising
  * @author José Miguel Guerrero Hernández
  *
  * This example demonstrates:
@@ -10,29 +10,29 @@
  *   - Hard shrinkage: threshold small coefficients to zero
  *   - Soft shrinkage: threshold and reduce magnitude
  *   - Garrot shrinkage: non-linear shrinkage function
- * - Real-time video processing with denoising
+ * - Measuring with the PSNR what the denoising gains, against a Gaussian blur
  *
- * Haar Wavelet Decomposition:
- * - Approximation (LL): low-pass in both directions (top-left)
- * - Horizontal detail (HL): vertical edges (top-right)
- * - Vertical detail (LH): horizontal edges (bottom-left)
- * The first letter is the filter along x and the second the filter along y,
- * as in the book (HL = PA/PB, LH = PB/PA).
- * - Diagonal detail (HH): diagonal edges (bottom-right)
+ * Haar Wavelet Decomposition, laid out as in the book:
+ * - Approximation (LL = PB/PB): low-pass in both directions (top-left)
+ * - Horizontal detail (LH = PB/PA): horizontal edges (top-right)
+ * - Vertical detail (HL = PA/PB): vertical edges (bottom-left)
+ * - Diagonal detail (HH = PA/PA): diagonal edges (bottom-right)
+ * The first letter is the filter along x and the second the filter along y.
  *
- * Mathematical basis (unnormalized Haar, block p00..p11):
- * - Forward:  LL = (p00 + p01 + p10 + p11) / 2   (approximation)
- *             details = signed half-sums of the same four pixels
- * - Inverse:  reconstructs the original exactly from the coefficients
+ * Mathematical basis (orthonormal Haar, block p00..p11):
+ * - Forward:  LL = (p00 + p01 + p10 + p11) / 2, and the details are signed
+ *             half-sums of the same four pixels
+ * - Inverse:  the same four combinations, with the same factor 1/2
  *
- * Note on normalization: LL is TWICE the block average. The orthonormal
- * Haar transform uses a 1/2 factor in both directions; here the extra x2
- * of the forward pass is compensated by the 0.5 factor of the inverse,
- * so forward+inverse is still an identity (a common practical convention).
+ * That 1/2 is the 1/sqrt(2) of each axis, twice. An orthonormal transform keeps
+ * the energy: Gaussian noise of a given sigma in the image is noise of the same
+ * sigma in the coefficients, so the threshold can be chosen from it.
  *
- * @note Requires a connected camera for real-time processing
+ * With an image, the example adds synthetic noise to it, removes it and
+ * compares the result with the clean image. --camera denoises the live video.
  */
 
+#include <algorithm>
 #include <cstdlib>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
@@ -44,6 +44,36 @@
 #include <iomanip>
 #include <cmath>
 #include <cassert>
+
+namespace
+{
+// Wavelet denoising
+constexpr int NUM_LEVELS = 3;         // Decomposition levels
+constexpr float THRESHOLD = 30.0f;    // Shrinkage threshold, 1.5 times the sigma of the noise
+
+// Synthetic noise added to the image, with a fixed seed: reproducible runs
+constexpr double NOISE_SIGMA = 20.0;
+constexpr int NOISE_SEED = 42;
+
+// The images this example works on are about 1400 px on the long side, and
+// several windows at that size do not fit on a normal screen. The processing
+// always runs at full resolution: only the copy sent to the screen is reduced,
+// with INTER_AREA, which is the interpolation meant for shrinking
+constexpr int MAX_DISPLAY_SIDE = 800;
+
+void showFit(const std::string & window, const cv::Mat & image)
+{
+  const int side = std::max(image.cols, image.rows);
+  if (side <= MAX_DISPLAY_SIDE) {
+    cv::imshow(window, image);
+    return;
+  }
+  const double factor = static_cast<double>(MAX_DISPLAY_SIDE) / side;
+  cv::Mat reduced;
+  cv::resize(image, reduced, cv::Size(), factor, factor, cv::INTER_AREA);
+  cv::imshow(window, reduced);
+}
+}  // namespace
 
 /**
  * @brief Enumeration of wavelet coefficient shrinkage methods
@@ -70,8 +100,9 @@ void printHelp(char ** argv)
             << "===========================\n"
             << "This program applies Haar wavelet transform for image denoising.\n\n"
             << "Usage: " << argv[0] << " [options]\n"
-            << "  No arguments: Use camera (real-time video processing)\n"
-            << "  <image_path>: Process static image\n\n"
+            << "  No arguments: Add noise to building_facade.png and remove it\n"
+            << "  <image_path>: The same with another image\n"
+            << "  --camera:     Denoise the default camera, in real time\n\n"
             << "Controls (video mode):\n"
             << "  SPACE - Save current frame\n"
             << "  Q/ESC - Quit\n\n";
@@ -179,17 +210,17 @@ static cv::Mat padForWavelet(const cv::Mat & src, int nIterations)
  * @brief Perform 2D Haar Wavelet Transform (forward DWT)
  *
  * Decomposes the image into four sub-bands at each level:
- * - LL (Approximation): Average of 2x2 block - top-left quadrant
- * - HL (Horizontal detail): Vertical edge info - top-right quadrant
- * - LH (Vertical detail): Horizontal edge info - bottom-left quadrant
+ * - LL (Approximation): twice the average of the 2x2 block - top-left quadrant
+ * - LH (Horizontal detail): Horizontal edge info - top-right quadrant
+ * - HL (Vertical detail): Vertical edge info - bottom-left quadrant
  * - HH (Diagonal detail): Diagonal edge info - bottom-right quadrant
  *
  * Layout after transform (NIter=1):
  * +-------+-------+
- * |  LL   |  HL   |
+ * |  LL   |  LH   |
  * | (c)   | (dh)  |
  * +-------+-------+
- * |  LH   |  HH   |
+ * |  HL   |  HH   |
  * | (dv)  | (dd)  |
  * +-------+-------+
  *
@@ -221,16 +252,15 @@ static void haarWaveletTransform(cv::Mat & src, cv::Mat & dst, int nIterations)
         float p11 = src.at<float>(2 * y + 1, 2 * x + 1);          // bottom-right
 
         // Approximation (LL): 2x the average of the four pixels
-        // (see the normalization note in the file header)
         float c = (p00 + p01 + p10 + p11) * 0.5f;
         dst.at<float>(y, x) = c;
 
-        // Horizontal detail (HL): difference between columns
-        float dh = (p00 + p10 - p01 - p11) * 0.5f;
+        // Horizontal detail (LH): difference between rows
+        float dh = (p00 + p01 - p10 - p11) * 0.5f;
         dst.at<float>(y, x + half_width) = dh;
 
-        // Vertical detail (LH): difference between rows
-        float dv = (p00 + p01 - p10 - p11) * 0.5f;
+        // Vertical detail (HL): difference between columns
+        float dv = (p00 - p01 + p10 - p11) * 0.5f;
         dst.at<float>(y + half_height, x) = dv;
 
         // Diagonal detail (HH): diagonal difference
@@ -249,7 +279,7 @@ static void haarWaveletTransform(cv::Mat & src, cv::Mat & dst, int nIterations)
  * Reconstructs the image from wavelet coefficients while optionally
  * applying shrinkage to detail coefficients for denoising.
  *
- * The shrinkage is applied only to detail coefficients (HL, LH, HH),
+ * The shrinkage is applied only to detail coefficients (LH, HL, HH),
  * not to the approximation (LL), as noise primarily affects high-frequency
  * components.
  *
@@ -279,8 +309,8 @@ static void inverseHaarWavelet(
       for (int x = 0; x < half_width; x++) {
         // Extract coefficients from the four quadrants
         float c = src.at<float>(y, x);                                 // LL (approximation)
-        float dh = src.at<float>(y, x + half_width);                   // HL (horizontal detail)
-        float dv = src.at<float>(y + half_height, x);                  // LH (vertical detail)
+        float dh = src.at<float>(y, x + half_width);                   // LH (horizontal detail)
+        float dv = src.at<float>(y + half_height, x);                  // HL (vertical detail)
         float dd = src.at<float>(y + half_height, x + half_width);     // HH (diagonal detail)
 
         // Apply shrinkage to detail coefficients for denoising
@@ -308,8 +338,8 @@ static void inverseHaarWavelet(
 
         // Reconstruct 2x2 block from coefficients
         dst.at<float>(y * 2, x * 2) = 0.5f * (c + dh + dv + dd);
-        dst.at<float>(y * 2, x * 2 + 1) = 0.5f * (c - dh + dv - dd);
-        dst.at<float>(y * 2 + 1, x * 2) = 0.5f * (c + dh - dv - dd);
+        dst.at<float>(y * 2, x * 2 + 1) = 0.5f * (c + dh - dv - dd);
+        dst.at<float>(y * 2 + 1, x * 2) = 0.5f * (c - dh + dv - dd);
         dst.at<float>(y * 2 + 1, x * 2 + 1) = 0.5f * (c - dh - dv + dd);
       }
     }
@@ -338,20 +368,39 @@ void normalizeForDisplay(cv::Mat & mat)
 }
 
 /**
- * @brief Process a static image with Haar wavelet denoising
- * @param image_path Path to the input image
- * @param NUM_ITERATIONS Number of Haar decomposition levels
- * @return 0 on success, negative on error
+ * @brief Scales the coefficients to [0, 1] for visualization
+ *
+ * The approximation of n levels reaches 255 * 2^n and the details are much
+ * smaller: with a single scale for all of them they would not be seen. The
+ * approximation gets its own range, and the details are drawn around mid-gray,
+ * which is zero.
+ *
+ * @param coeffs Wavelet coefficients (CV_32FC1)
+ * @param nIterations Number of decomposition levels
+ * @return Image in [0, 1]
  */
-int processImage(const std::string & image_path, const int NUM_ITERATIONS)
+cv::Mat coefficientsForDisplay(const cv::Mat & coeffs, int nIterations)
 {
-  // Configuration parameters
-  const ShrinkageType FILTER_TYPE = SHRINK_GARROT;  // Denoising method
-  const float THRESHOLD = 30.0f;                    // Shrinkage threshold
+  constexpr double DETAIL_RANGE = 100.0;  // A detail of +-100 reaches white or black
+  cv::Mat display;
+  coeffs.convertTo(display, CV_32F, 0.5 / DETAIL_RANGE, 0.5);
 
+  const int levels = 1 << nIterations;
+  const cv::Rect approximation(0, 0, coeffs.cols / levels, coeffs.rows / levels);
+  cv::Mat(coeffs(approximation) / (255.0 * levels)).copyTo(display(approximation));
+  return display;
+}
+
+/**
+ * @brief Adds noise to an image, removes it with the Haar wavelet and measures it
+ * @param image_path Path to the input image
+ * @return EXIT_SUCCESS, or EXIT_FAILURE if the image cannot be read
+ */
+int processImage(const std::string & image_path)
+{
   std::cout << "=== Haar Wavelet Image Denoising ===" << std::endl;
   std::cout << "Image: " << image_path << std::endl;
-  std::cout << "Decomposition levels: " << NUM_ITERATIONS << std::endl;
+  std::cout << "Decomposition levels: " << NUM_LEVELS << std::endl;
   std::cout << "Shrinkage type: Garrot" << std::endl;
   std::cout << "Threshold: " << THRESHOLD << std::endl;
 
@@ -364,43 +413,48 @@ int processImage(const std::string & image_path, const int NUM_ITERATIONS)
 
   std::cout << "Original size: " << image.cols << "x" << image.rows << " pixels" << std::endl;
 
-  // Pad image if necessary
-  cv::Mat padded_image = padForWavelet(image, NUM_ITERATIONS);
+  // Add Gaussian noise. The sum is done in float and rounded back to 8 bits,
+  // as a camera would deliver it
+  cv::Mat noise(image.size(), CV_32FC1), noisy;
+  cv::RNG rng(NOISE_SEED);
+  rng.fill(noise, cv::RNG::NORMAL, 0.0, NOISE_SIGMA);
+  cv::add(image, noise, noisy, cv::noArray(), CV_8U);
 
-  // Convert to float
+  // Pad the image if necessary and convert it to float
   cv::Mat src_float;
-  padded_image.convertTo(src_float, CV_32FC1);
+  padForWavelet(noisy, NUM_LEVELS).convertTo(src_float, CV_32FC1);
 
   // Allocate working matrices
-  cv::Mat wavelet_coeffs(src_float.rows, src_float.cols, CV_32FC1);
-  cv::Mat temp_coeffs(src_float.rows, src_float.cols, CV_32FC1);
-  cv::Mat filtered_result(src_float.rows, src_float.cols, CV_32FC1);
+  cv::Mat wavelet_coeffs = cv::Mat::zeros(src_float.size(), CV_32FC1);
+  cv::Mat temp_coeffs;
+  cv::Mat filtered_result(src_float.size(), CV_32FC1);
 
-  // Perform forward wavelet transform
-  wavelet_coeffs = 0;
-  haarWaveletTransform(src_float, wavelet_coeffs, NUM_ITERATIONS);
-
-  // Copy coefficients for inverse transform
+  // Forward transform, and inverse transform with denoising. The inverse
+  // modifies its input, so it works on a copy of the coefficients
+  haarWaveletTransform(src_float, wavelet_coeffs, NUM_LEVELS);
   wavelet_coeffs.copyTo(temp_coeffs);
+  inverseHaarWavelet(temp_coeffs, filtered_result, NUM_LEVELS, SHRINK_GARROT, THRESHOLD);
 
-  // Perform inverse transform with denoising
-  inverseHaarWavelet(temp_coeffs, filtered_result, NUM_ITERATIONS,
-                     FILTER_TYPE, THRESHOLD);
+  // Back to 8 bits, without the padding
+  cv::Mat denoised, blurred;
+  filtered_result(cv::Rect(cv::Point(0, 0), image.size())).convertTo(denoised, CV_8U);
+
+  // The reference to beat: a Gaussian blur averages the noise away as well,
+  // but it blurs the edges with it
+  cv::GaussianBlur(noisy, blurred, cv::Size(5, 5), 0);
+
+  std::cout << "\nPSNR against the clean image (higher is better):" << std::endl;
+  std::cout << "  noisy (sigma " << NOISE_SIGMA << "): " << cv::PSNR(image, noisy) << " dB"
+            << std::endl;
+  std::cout << "  wavelet:          " << cv::PSNR(image, denoised) << " dB" << std::endl;
+  std::cout << "  Gaussian 5x5:     " << cv::PSNR(image, blurred) << " dB" << std::endl;
 
   // Display results
-  cv::Mat original_display;
-  padded_image.convertTo(original_display, CV_32FC1);
-  normalizeForDisplay(original_display);
-
-  cv::Mat coeff_display = wavelet_coeffs.clone();
-  normalizeForDisplay(coeff_display);
-
-  cv::Mat filtered_display = filtered_result.clone();
-  normalizeForDisplay(filtered_display);
-
-  cv::imshow("Original Image", original_display);
-  cv::imshow("Wavelet Coefficients", coeff_display);
-  cv::imshow("Denoised Image", filtered_display);
+  showFit("Original Image", image);
+  showFit("Noisy Image", noisy);
+  showFit("Wavelet Coefficients", coefficientsForDisplay(wavelet_coeffs, NUM_LEVELS));
+  showFit("Denoised Image", denoised);
+  showFit("Gaussian 5x5", blurred);
 
   std::cout << "\nPress any key to exit..." << std::endl;
   cv::waitKey(0);
@@ -417,19 +471,14 @@ int processImage(const std::string & image_path, const int NUM_ITERATIONS)
  * 3. Filtered/denoised result
  *
  * @param capture OpenCV video capture object
- * @param NUM_ITERATIONS Number of Haar decomposition levels
  * @return 0 on success
  */
-int processVideo(cv::VideoCapture & capture, const int NUM_ITERATIONS)
+int processVideo(cv::VideoCapture & capture)
 {
-  // Configuration parameters
-  const ShrinkageType FILTER_TYPE = SHRINK_GARROT;  // Denoising method
-  const float THRESHOLD = 30.0f;                    // Shrinkage threshold
-
   int frame_count = 0;
 
   std::cout << "=== Haar Wavelet Video Denoising ===" << std::endl;
-  std::cout << "Decomposition levels: " << NUM_ITERATIONS << std::endl;
+  std::cout << "Decomposition levels: " << NUM_LEVELS << std::endl;
   std::cout << "Shrinkage type: Garrot" << std::endl;
   std::cout << "Threshold: " << THRESHOLD << std::endl;
   std::cout << "\nControls:" << std::endl;
@@ -450,7 +499,7 @@ int processVideo(cv::VideoCapture & capture, const int NUM_ITERATIONS)
   }
 
   // Determine required dimensions for wavelet transform
-  int divisor = 1 << NUM_ITERATIONS;  // 2^NUM_ITERATIONS
+  int divisor = 1 << NUM_LEVELS;  // 2^NUM_LEVELS
   int required_cols = ((frame.cols + divisor - 1) / divisor) * divisor;
   int required_rows = ((frame.rows + divisor - 1) / divisor) * divisor;
 
@@ -471,7 +520,8 @@ int processVideo(cv::VideoCapture & capture, const int NUM_ITERATIONS)
     // Capture frame
     capture >> frame;
     if (frame.empty()) {
-      continue;
+      std::cerr << "Error: The camera stopped delivering frames" << std::endl;
+      return EXIT_FAILURE;
     }
 
     // Convert to grayscale
@@ -492,22 +542,20 @@ int processVideo(cv::VideoCapture & capture, const int NUM_ITERATIONS)
 
     // Initialize output and perform forward wavelet transform
     wavelet_coeffs = 0;
-    haarWaveletTransform(src_float, wavelet_coeffs, NUM_ITERATIONS);
+    haarWaveletTransform(src_float, wavelet_coeffs, NUM_LEVELS);
 
     // Copy coefficients for inverse transform
     wavelet_coeffs.copyTo(temp_coeffs);
 
     // Perform inverse transform with denoising
-    inverseHaarWavelet(temp_coeffs, filtered_result, NUM_ITERATIONS,
-                           FILTER_TYPE, THRESHOLD);
+    inverseHaarWavelet(temp_coeffs, filtered_result, NUM_LEVELS,
+                           SHRINK_GARROT, THRESHOLD);
 
     // Display original frame
     cv::imshow("Original", frame);
 
-    // Display normalized wavelet coefficients
-    cv::Mat coeff_display = wavelet_coeffs.clone();
-    normalizeForDisplay(coeff_display);
-    cv::imshow("Wavelet Coefficients", coeff_display);
+    // Display the wavelet coefficients
+    cv::imshow("Wavelet Coefficients", coefficientsForDisplay(wavelet_coeffs, NUM_LEVELS));
 
     // Display normalized filtered result
     cv::Mat filtered_display = filtered_result.clone();
@@ -541,19 +589,17 @@ int processVideo(cv::VideoCapture & capture, const int NUM_ITERATIONS)
 
 int main(int argc, char ** argv)
 {
-  const int NUM_ITERATIONS = 1;  // Decomposition levels
-
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@input | | Image file; if omitted, the default camera is used}");
+    "{camera | | Denoise the default camera instead of an image}"
+    "{@input | ../../data/building_facade.png | Image file}");
   if (parser.has("help")) {
     parser.printMessage();
     printHelp(argv);
     return EXIT_SUCCESS;
   }
 
-  // If image path provided, process static image
   const std::string image_path = parser.get<std::string>("@input");
 
   // Without this, a malformed value (--frames=xyz) is reported by the parser
@@ -564,20 +610,18 @@ int main(int argc, char ** argv)
     parser.printErrors();
     return EXIT_FAILURE;
   }
-  if (!image_path.empty()) {
-    return processImage(image_path, NUM_ITERATIONS);
+  if (!parser.has("camera")) {
+    return processImage(image_path);
   }
 
-  // Otherwise, use camera for real-time processing
-  std::cout << "No image specified, using camera..." << std::endl;
+  // Otherwise, use the camera for real-time processing
   cv::VideoCapture capture(0);
 
   if (!capture.isOpened()) {
     std::cerr << "Error: Could not open camera" << std::endl;
     std::cerr << "Make sure a camera is connected and accessible" << std::endl;
-    std::cerr << "\nAlternatively, provide an image path as argument." << std::endl;
     return EXIT_FAILURE;
   }
 
-  return processVideo(capture, NUM_ITERATIONS);
+  return processVideo(capture);
 }

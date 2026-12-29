@@ -139,7 +139,7 @@ cd vision_examples/bin
 ./15_02_stereo_disparity --window_size=11 --max_disparity=128
 ```
 
-Other options: `--wls_lambda` and `--wls_sigma` tune the filter, `--dst_path`, `--dst_raw_path` and `--dst_conf_path` save the filtered, raw and confidence maps, `--vis_mult` scales their display and `--no-display` opens no windows. The comparison with the ground truth (`--GT`) is only done with the Aloe pair: with other images it is skipped. Leave `--filter` at its default (`wls_conf`) to start with. With `wls_no_conf` the filter has no confidence map, and with BM the result gets worse (MSE 17.463 → 19.455 and bad pixels 18.3 → 25.3%). `fbs_conf` needs an OpenCV built with Eigen: without it, it says so and shows the WLS result only.
+Other options: `--wls_lambda` and `--wls_sigma` tune the filter, `--dst_path`, `--dst_raw_path` and `--dst_conf_path` save the filtered, raw and confidence maps, `--vis_mult` scales their display and `--no-display` opens no windows. The comparison with the ground truth (`--GT`) is only done with the Aloe pair: with other images it is skipped. Leave `--filter` at its default (`wls_conf`) to start with. With `wls_no_conf` the filter has no confidence map, and with BM the result gets worse (MSE 17.463 → 20.155 and bad pixels 18.3 → 30.5%).
 
 Five windows open at half scale: the two views, the ground-truth disparity, the raw one and the filtered one. Any key closes them.
 
@@ -150,7 +150,6 @@ With BM (the default):
 ```
 Matching time:  0.02s
 Filtering time: 0.053s
-Solving time: 0s
 
 MSE before filtering: 21.267
 MSE after filtering:  15.067
@@ -164,7 +163,6 @@ With `--algorithm=sgbm`:
 ```
 Matching time:  0.072s
 Filtering time: 0.11s
-Solving time: 0s
 
 MSE before filtering: 15.544
 MSE after filtering:  10.104
@@ -633,7 +631,7 @@ cd vision_examples/bin
 ./15_08_pcl_simple_visualizer ../../data/pcl_data/milk_carton.pcd     # any PCD
 ```
 
-The *PCL Simple Cloud Viewer* window opens, with a black background and axes of length 1. Besides the mouse, `r` resets the camera, `j` saves a screenshot, `+` and `-` change the point size, and `q` or closing the window ends it. The help it prints says that `g` shows the axes, but in PCL `g` toggles a scale grid.
+The *PCL Simple Cloud Viewer* window opens, with a black background and axes of length 1. Besides the mouse, `r` resets the camera, `j` saves a screenshot, `+` and `-` change the point size, and `q` or closing the window ends it. `g` toggles a scale grid.
 
 ### What to look at
 
@@ -714,7 +712,7 @@ Mode: Dual Viewports
     Side-by-side comparison with different normal radii
 
 Generating synthetic point cloud...
-    Creating 3D elliptical helix
+    Creating 3D elliptic cylinder
     Applying color gradient (R-G-B)
   Point cloud generated successfully!
 
@@ -736,9 +734,9 @@ Computing surface normals...
   Normal computation complete!
 ```
 
-- **It is not a helix, as the message says, but an elliptic cylinder**: rings with semi-axes 0.5 and 1 stacked from Z = −1 upwards.
+- **The shape is an elliptic cylinder**: rings with semi-axes 0.5 and 1 stacked from Z = −1 upwards.
 - **The maximum Z is 0.95, not 1**: the loop adds 0.05 in `float`, and through rounding the last step overshoots 1 and is left out.
-- **The two views compare two normal radii, 0.05 and 0.10.** The label of the left view says `Radius: 0.01`, but its normals were computed with 0.05. The `-n` mode uses those of radius 0.10.
+- **The two views compare two normal radii, 0.05 and 0.10.** The `-n` mode uses those of radius 0.10.
 
 ### How it works
 
@@ -915,7 +913,7 @@ cd vision_examples/bin
 ./15_12_pcl_registration a.pcd b.pcd c.pcd          # any sequence, in order
 ```
 
-A window split in two opens: on the left, the source (red) and target (green) of each pair as they come, and on the right, the alignment iteration by iteration, colored by curvature. **Press Enter in the window** to start each pair and again to move on to the next one. Each aligned pair is saved as `data/pcl_data/result_00N.pcd` (files git ignores).
+A window split in two opens: on the left, the source (red) and target (green) of each pair as they come, and on the right, the alignment iteration by iteration, colored by curvature. **Press Enter in the window** to start each pair and again to move on to the next one. Closing the window or pressing `q` ends the program at any time. Each aligned pair is saved in the current folder as `result_00N.pcd` (files git ignores).
 
 ### What to look at
 
@@ -940,9 +938,9 @@ Processing Pair 1 of 4
     Max Correspondence Distance: 0.1
   - Applying final transformation... Done
 
-   Saved: ../../data/pcl_data/result_001.pcd (499578 points)
+   Saved: result_001.pcd (499578 points)
 ...
-   Saved: ../../data/pcl_data/result_004.pcd (489550 points)
+   Saved: result_004.pcd (489550 points)
 
 Registration Complete!
 Total pairs processed: 4

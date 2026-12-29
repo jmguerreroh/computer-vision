@@ -281,7 +281,7 @@ float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results
 
 Code: [`17_04_classifier_comparison`](../../17_classical_ml/17_04_classifier_comparison/main.cpp)
 
-On the same set of points drawn with the mouse, it trains ten classifiers of the `ml` module and shows the decision boundary of each one: normal Bayes, k-NN with K = 3 and K = 15, SVM with C = 1 and C = 10, decision tree, boosting, random forest, multilayer perceptron and expectation maximization (EM). It is the quickest way to build an intuition of which boundary each family of methods produces. Trees, boosting, random forests and EM are not developed in the book: they are there for comparison.
+On the same set of points drawn with the mouse, it trains six classifiers of the `ml` module and shows the decision boundary of each one: normal Bayes, k-NN with K = 3 and K = 15, SVM with C = 1 and C = 10, and multilayer perceptron. It is the quickest way to build an intuition of which boundary each family of methods produces.
 
 ### Build and run
 
@@ -291,7 +291,7 @@ cd vision_examples/bin
 ./17_04_classifier_comparison          # reads no file
 ```
 
-The controls are those of [17_01](#17_01): `0` and `1` choose the class (green or red), the left click adds a point, `i` clears everything and `Esc` exits. Pressing `r` opens ten windows, one per classifier: *NormalBayesClassifier*, *kNN3*, *kNN15*, *classificationSVM1*, *classificationSVM10*, *DT*, *BT*, *RF*, *ANN* and *EM*. As in [17_01](#17_01), the regions are painted on a grid of one pixel in every five.
+The controls are those of [17_01](#17_01): `0` and `1` choose the class (green or red), the left click adds a point, `i` clears everything and `Esc` exits. Pressing `r` opens six windows, one per classifier: *NormalBayesClassifier*, *kNN3*, *kNN15*, *classificationSVM1*, *classificationSVM10* and *ANN*. As in [17_01](#17_01), the regions are painted on a grid of one pixel in every five.
 
 ### What to look at
 
@@ -307,8 +307,9 @@ Use:
   ESC - to quit the demo.
 ```
 
-- **Trees draw staircases.** Each node of a decision tree splits the plane with a cut parallel to an axis, so the boundaries of *DT*, *BT* and *RF* are made of horizontal and vertical segments.
 - **Normal Bayes draws a conic.** It models each class with a single Gaussian, and the boundary between two Gaussians is an ellipse, a parabola or a hyperbola. If a class forms two separate groups, it cannot represent it well.
+- **The SVM and the perceptron close the boundary around a class.** The RBF kernel and the hidden layer let them surround a group, and also separate two classes placed crosswise (XOR), each in two opposite corners.
+- **With K = 15, k-NN needs many points.** The neighbors of the larger class end up winning, and a class with fewer than eight points wins nowhere.
 - **The white dots of the SVMs are the support vectors.** Compare how many there are with C = 1 and with C = 10.
 
 ### How it works
@@ -332,21 +333,17 @@ The configuration of each classifier:
 
 - **Normal Bayes**: no parameters, trained with `cv::ml::StatModel::train<cv::ml::NormalBayesClassifier>(data)`.
 - **k-NN**: as in [17_01](#17_01), with K = 3 and K = 15.
-- **SVM**: `C_SVC` with a polynomial kernel (`POLY`) of degree 0.5, `gamma = 1` and `coef0 = 1`, that is, K(x, y) = (x·y + 1)^0.5, with C = 1 and C = 10.
-- **Decision tree** (`cv::ml::DTrees`): maximum depth 8, at least 2 samples to split a node and no cross-validation pruning (`setCVFolds(0)`).
-- **Boosting** (`cv::ml::Boost`): discrete AdaBoost with 100 trees of depth 2, each one a weak classifier, and `setWeightTrimRate(0.95)`, which drops the lowest-weight samples in each round.
-- **Random forest** (`cv::ml::RTrees`): 5 trees of depth 4, each trained on a bootstrap sample and with a single random feature at each split (`setActiveVarCount(1)`).
-- **Multilayer perceptron** (`cv::ml::ANN_MLP`): layers 2-5-2, symmetric sigmoid, backpropagation with rate 0.001 and 300 iterations. It needs the labels one-hot encoded: an N × 2 matrix with a 1 in the column of the class.
-- **EM** (`cv::ml::EM`): it is unsupervised, so a mixture of 3 diagonal-covariance Gaussians is trained per class, each with the points of its class only, and each pixel goes to the class whose mixture gives it the highest likelihood (`predict2()` returns the log-likelihood in its first element).
+- **SVM**: `C_SVC` with a Gaussian kernel (`RBF`), K(x, y) = exp(−γ·‖x − y‖²), with C = 1 and C = 10. `gamma` depends on the scale of the data: the coordinates are in pixels, and with γ = 10⁻⁴ the kernel falls to 1/e at 100 pixels, the size of the groups that are drawn.
+- **Multilayer perceptron** (`cv::ml::ANN_MLP`): layers 2-5-2, symmetric sigmoid, backpropagation with rate 0.1, momentum 0.1 and 300 iterations. It needs the labels one-hot encoded: an N × 2 matrix with a 1 in the column of the class.
 
 The `USE_NBC`, `USE_KNN`, etc. macros at the top of the file enable or disable each classifier.
 
 ### Things to try
 
 1. Draw one class in a ring around the other. Which classifiers manage to separate them?
-2. Change the maximum depth of the decision tree to 2 and to 20. How does the staircase change?
-3. Raise the number of trees of the random forest from 5 to 100. Does its boundary become smoother?
-4. Change the SVM kernel to `RBF`. Which value of gamma do you need, knowing that the coordinates are in pixels?
+2. Change `gamma` to 10⁻⁶ and to 10⁻². How do the boundary and the number of support vectors change?
+3. Lower the learning rate of the perceptron to 0.001 without touching the iterations. Does it still separate the ring?
+4. Draw two overlapping groups. What does raising C from 1 to 10 change?
 
 <a id="17_05"></a>
 ## 17_05 · Clustering with k-means

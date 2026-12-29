@@ -294,7 +294,7 @@ Después, `cv::threshold` en 200 se queda con el primer plano, una apertura elim
 
 Código: [`16_05_kalman_tracking`](../../16_optical_flow_and_tracking/16_05_kalman_tracking/main.cpp)
 
-Sigue la posición del ratón, contaminada a propósito con ruido gaussiano de 8 píxeles, el de la figura del libro, con un filtro de Kalman de velocidad constante. Una tecla oculta el objetivo: sin medidas, el filtro sigue prediciendo, que es la situación de una oclusión.
+Sigue la posición del ratón, contaminada a propósito con ruido gaussiano de 8 píxeles, con un filtro de Kalman de velocidad constante. Una tecla oculta el objetivo: sin medidas, el filtro sigue prediciendo, que es la situación de una oclusión.
 
 ### Compilar y ejecutar
 
@@ -311,7 +311,7 @@ No lee ningún archivo. Se abre una ventana negra de 800 × 600, *Kalman Trackin
 ```
 === Kalman Filter Tracking ===
 Move the mouse over the window.
-  h : hold 'hidden' mode (predict without measurements)
+  h : toggle 'hidden' mode (predict without measurements)
   c : clear trails
   q/ESC : quit
 ```
@@ -319,8 +319,8 @@ Move the mouse over the window.
 Al pulsar `h` se escribe `Measurements suppressed (pure prediction)`, y al volver a pulsarla, `Measurements restored`.
 
 - **Hasta que el ratón entra en la ventana no hay medidas.** El filtro predice desde el centro, con velocidad nula, y la estimación no se mueve.
-- **El rastro verde es más suave que el rojo**: es el suavizado de la figura del libro, con un ruido de 8 píxeles de desviación típica en cada eje.
-- **Con `h`, el rastro rojo se congela y el verde sigue.** Sin medidas, la estimación avanza en línea recta con la última velocidad estimada, y se aleja del ratón en cuanto este cambia de dirección. Al soltar `h`, la primera corrección la devuelve hacia la medida.
+- **El rastro verde es más suave que el rojo**: es el suavizado de la figura del libro, que usa el mismo Q y un ruido algo menor, de 7 píxeles de desviación típica en cada eje en lugar de 8.
+- **Con `h`, el rastro rojo se congela y el verde sigue.** Sin medidas, la estimación avanza en línea recta con la última velocidad estimada, y se aleja del ratón en cuanto este cambia de dirección. Al volver a pulsar `h`, la primera corrección la devuelve hacia la medida.
 
 ### Cómo funciona
 
@@ -331,12 +331,11 @@ const cv::Mat & cv::KalmanFilter::predict(const cv::Mat & control = cv::Mat());
 const cv::Mat & cv::KalmanFilter::correct(const cv::Mat & measurement);
 ```
 
-En el constructor, `dynamParams` y `measureParams` son las dimensiones del estado y de la medida. Aquí, 4 y 2: se estiman posición y velocidad, (x, y, vx, vy), pero solo se mide la posición. Sin control, `controlParams` es
-0. El resto del modelo se fija asignando las matrices miembro del filtro:
+En el constructor, `dynamParams` y `measureParams` son las dimensiones del estado y de la medida. Aquí, 4 y 2: se estiman posición y velocidad, (x, y, vx, vy), pero solo se mide la posición. Sin control, `controlParams` es 0. El resto del modelo se fija asignando las matrices miembro del filtro:
 
 - `transitionMatrix` (A): el modelo de movimiento. Para velocidad constante, la fila de la posición suma la velocidad, lo que equivale a tomar Δt = 1 entre iteraciones. La velocidad se mide, por tanto, en píxeles por vuelta del bucle.
 - `measurementMatrix` (H): selecciona la posición, las dos primeras componentes del estado.
-- `processNoiseCov` (Q): cuánto se desconfía del modelo. Aquí, 10⁻³ en la diagonal. Subirlo permite seguir maniobras bruscas a costa de un filtrado menos suave.
+- `processNoiseCov` (Q): cuánto se desconfía del modelo. Aquí, 10⁻² en la diagonal, como en la figura del libro. Subirlo permite seguir maniobras bruscas a costa de un filtrado menos suave. Bajarlo tiene un riesgo mayor: con 10⁻³, el filtro confía tanto en la línea recta que, si el ratón describe un círculo cada 6 segundos, la estimación se queda atrás y se equivoca más que la propia medida.
 - `measurementNoiseCov` (R): cuánto se desconfía de la medida. Aquí, 64 en la diagonal, la varianza del ruido que se añade. La relación entre Q y R es el único ajuste que importa, porque es la que fija la ganancia de Kalman.
 - `errorCovPost` (P) y `statePost`: la incertidumbre y el estado iniciales, la identidad y el centro de la ventana en reposo.
 
@@ -344,7 +343,7 @@ El detalle de implementación que decide el comportamiento del filtro es este: `
 
 ### Para probar
 
-1. Cambia Q a 10⁻¹ y a 10⁻⁵. ¿Con cuál sigue mejor los giros bruscos? ¿Con cuál suaviza más?
+1. Cambia Q a 1 y a 10⁻⁴. ¿Con cuál sigue mejor los giros bruscos? ¿Con cuál suaviza más?
 2. Pon R a 1, como si el sensor fuera muy preciso. ¿Qué rastro se parece ahora al rojo?
 3. Durante la ocultación, llama a `correct()` con la última medida en lugar de no llamarla. ¿Qué hace la estimación?
 4. Dibuja una elipse con la incertidumbre de la posición (las dos primeras componentes de la diagonal de `errorCovPre`). ¿Cómo crece mientras el objetivo está oculto?
@@ -381,8 +380,8 @@ Initial box: [30 x 86 from (272, 200)] at frame 400
 Press 'q' or ESC to stop early
 
 Frames tracked: 90
-CamShift: 0.405821 ms/frame
-CSRT:     9.71065 ms/frame  (23.9284x slower)
+CamShift: 0.892187 ms/frame
+CSRT:     12.2657 ms/frame  (13.7479x slower)
 CSRT reported a loss in 0 frames
 Mean distance between the two centers: 88.5502 px
 CamShift window: 2580 px2 at the start, 8519.15 px2 at the end (3.30199x)
@@ -397,7 +396,7 @@ family of tracker.
 Press any key to exit...
 ```
 
-- **Los tiempos dependen de la máquina, y lo demás no.** En cuatro ejecuciones, CamShift tardó entre 0,37 y 0,42 ms por fotograma y CSRT, entre 8,9 y 10,8 ms, unas veinticinco veces más. La distancia y el área salieron idénticas las cuatro veces.
+- **Los tiempos dependen de la máquina, y lo demás no.** En cuatro ejecuciones, CamShift tardó entre 0,88 y 0,90 ms por fotograma, con la conversión a HSV incluida porque solo la necesita él, y CSRT, entre 11,7 y 12,5 ms, unas catorce veces más. La distancia y el área salieron idénticas las cuatro veces.
 - **CamShift abandona a la persona en menos de diez fotogramas.** Su ventana se desliza hasta el montón de grava que hay detrás, crece de 2580 a 8519 píxeles cuadrados, 3,3 veces, y ya no se mueve de allí. La ventana de la retroproyección enseña por qué: lo que brilla en ella es lo que CamShift cree que es el objeto. Los vaqueros son lo más brillante, pero la caja tenía también tonos cálidos, y esos los comparten la grava y la fachada de ladrillo. No es un defecto de la implementación, sino su hipótesis fallando: el color basta cuando el del objeto es raro en la escena, y solo entonces.
 - **CSRT no se da por perdido en ningún fotograma** y sigue a la persona hasta el final. Los dos centros están separados 88,6 píxeles de media.
 - **El párrafo final está escrito para el vídeo por omisión.** Se imprime igual con `--select` o con otro vídeo, aunque ya no haya grava.

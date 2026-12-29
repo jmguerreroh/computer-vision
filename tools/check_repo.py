@@ -284,7 +284,7 @@ def main():
         # The sentence makes two claims: that THIS example belongs to chapter 8,
         # and that moments belong to chapter 12. The evidence of the second one
         # falls on the citation of the first.
-        ('08_edge_detection/08_05_chain_code/main.cpp', 291),
+        ('08_edge_detection/08_05_chain_code/main.cpp', 292),
     }
 
     chap_source, chap_tokens = {}, {}

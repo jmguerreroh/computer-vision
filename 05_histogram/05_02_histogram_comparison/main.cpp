@@ -65,7 +65,7 @@ const std::array<ComparisonMethod, 4> COMPARISON_METHODS = {{
 /**
  * @brief Calculate normalized HS histogram from BGR image
  * @param bgr_image Input BGR image
- * @return Normalized 2D histogram (Hue x Saturation)
+ * @return 2D histogram (Hue x Saturation) whose bins add up to 1
  */
 cv::Mat calculateHSHistogram(const cv::Mat & bgr_image)
 {
@@ -84,7 +84,12 @@ cv::Mat calculateHSHistogram(const cv::Mat & bgr_image)
   //   A 2D histogram captures the relationship between H and S,
   //   providing a better "color signature" than 1D histograms
   cv::calcHist(&hsv, 1, Config::HS_CHANNELS, cv::Mat(), hist, 2, hist_size, ranges, true, false);
-  cv::normalize(hist, hist, 0, 1, cv::NORM_MINMAX);
+
+  // NORM_L1 divides by the number of pixels: the bins add up to 1, so images of
+  // different sizes can be compared and the intersection of an image with
+  // itself is exactly 1. NORM_MINMAX divides by the tallest bin instead, and
+  // the scores then depend on how tall that bin is
+  cv::normalize(hist, hist, 1, 0, cv::NORM_L1);
   return hist;
 }
 

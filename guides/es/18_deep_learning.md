@@ -88,7 +88,7 @@ La supresión se aplica a todas las cajas juntas, sin mirar la clase: una caja d
 1. Baja `CONF_THRESHOLD` a 0,25, el de [18_02](#18_02), y súbelo a 0,7. ¿Qué detecciones aparecen o desaparecen?
 2. Cambia `NMS_THRESHOLD` a 0,1 y a 0,9. ¿En qué caso ves cajas duplicadas sobre la misma persona, y en cuál se pierde una de dos personas que se cruzan?
 3. Cambia la entrada a 320 × 320 y a 608 × 608 (múltiplos de 32). ¿Cómo cambian el tiempo y las detecciones de las personas pequeñas del fondo?
-4. Haz que el bucle espere una tecla cuando la entrada tiene un solo fotograma, como hace [18_03](#18_03) con `cap.get(cv::CAP_PROP_FRAME_COUNT)`. ¿Qué detecta entonces en `fruits.jpg`?
+4. Ejecútalo sobre `../../data/fruits.jpg`. ¿Qué detecta, y qué frutas no puede nombrar porque no están en `coco.names`?
 
 <a id="18_02"></a>
 ## 18_02 · Detección con YOLO11

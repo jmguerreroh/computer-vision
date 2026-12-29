@@ -170,8 +170,8 @@ int main(int argc, char ** argv)
   // distortion coefficients (k1, k2, p1, p2, k3):
   //    k1: radial distortion coefficient first order
   //    k2: radial distortion coefficient second order
-  //    p1: tangential distortion coefficient horizontal deviation
-  //    p2: tangential distortion coefficient vertical deviation
+  //    p1: tangential distortion coefficient vertical deviation (p1 * (r^2 + 2y^2) in y)
+  //    p2: tangential distortion coefficient horizontal deviation (p2 * (r^2 + 2x^2) in x)
   //    k3: radial distortion coefficient third order
   cv::Vec<float, 5> dist_coeffs(0, 0, 0, 0, 0);
 
@@ -193,9 +193,9 @@ int main(int argc, char ** argv)
 
   std::cout << "Calibrating..." << std::endl;
   // Calibrate the camera using the detected 2D and 3D points.
-  // The return value is the RMS reprojection error in pixels: the average
-  // distance between the detected corners and the same corners re-projected
-  // with the estimated parameters. Below ~0.5 px is an excellent calibration.
+  // The return value is the RMS reprojection error in pixels: the root of the
+  // mean SQUARED distance between the detected corners and the same corners
+  // re-projected with the estimated parameters. Below ~0.5 px is an excellent calibration.
   double error = cv::calibrateCamera(
     chess_board_3d,  // 3D points (object points) in the world coordinate system
     chess_board_2d,  // 2D points: their pixel coordinates in each image
@@ -214,8 +214,8 @@ int main(int argc, char ** argv)
   // ========================================
   // Per-view reprojection error
   // ========================================
-  // The value returned by calibrateCamera is a GLOBAL average and, like any
-  // average, it hides what happens in the extreme cases. Recomputing the
+  // The value returned by calibrateCamera is a GLOBAL RMS and, like any single
+  // figure, it hides what happens in the extreme cases. Recomputing the
   // error image by image is the most useful check of the whole process: it
   // tells WHICH captures are dragging the calibration down. The usual causes
   // are visible in the image itself -- motion blur, an out-of-focus board, a

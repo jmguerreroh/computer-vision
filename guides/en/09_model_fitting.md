@@ -194,7 +194,7 @@ The number of iterations comes from the options: the integer part of `log(1 - p)
 
 1. Run it with `--threshold=1` and with `--threshold=40`. Is the consensus still exactly the cornice?
 2. Change the seed `12345` to others. Does the result change with 17 iterations? And with far fewer, for instance with `--confidence=0.5`?
-3. Run it with `--outliers=0.8`. How many iterations does it ask for now? Compare it with the fourth exercise of the chapter.
+3. Run it with `--outliers=0.8`. How many iterations does it ask for now? Compare it with the second exercise of the chapter.
 4. Replace the vertical residual by the perpendicular distance, for instance with `cv::fitLine` and `cv::DIST_L2`. Does the line of the cornice change? And the one the bird drags?
 
 <a id="09_04"></a>

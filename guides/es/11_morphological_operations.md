@@ -52,7 +52,7 @@ cv::Mat cv::getStructuringElement(int shape, cv::Size ksize,
                                   cv::Point anchor = cv::Point(-1, -1));
 ```
 
-- `shape`: `cv::MORPH_RECT`, `cv::MORPH_CROSS` o `cv::MORPH_ELLIPSE`, los elementos de la sección *Elementos estructurantes*. El ejemplo pasa directamente la posición de la barra, que coincide con el valor de esas constantes (0, 1 y 2).
+- `shape`: `cv::MORPH_RECT`, `cv::MORPH_CROSS` o `cv::MORPH_ELLIPSE`, los elementos de la sección *Elementos estructurantes*. El ejemplo la elige con la posición de la barra, que es el índice de la tabla `SHAPES`: así no depende del valor numérico de esas constantes.
 - `ksize`: el ejemplo lo construye como 2n + 1 a partir de la barra. El lado impar no es una manía: garantiza que el EE tiene un centro exacto y que la operación no desplaza el objeto medio píxel.
 - `anchor`: el origen del EE. Con `cv::Point(-1, -1)`, el valor por omisión, se toma el centro. El ejemplo pasa explícitamente `cv::Point(n, n)`, que es el mismo punto. Conviene releer el cuadro del libro sobre el anclaje antes de moverlo de sitio.
 
@@ -529,8 +529,7 @@ blob in the binary image are now separated objects.
 Press any key to exit...
 ```
 
-- **Diez objetos a partir de cinco manchas.** En la ventana 2, las monedas que se tocan forman una sola región conexa. La transformada de distancia (ventana
-  3) pone un máximo en el centro de cada moneda, y al umbralizarla quedan diez islas (ventana 4), una por moneda: son los diez marcadores.
+- **Diez objetos a partir de cinco manchas.** En la ventana 2, las monedas que se tocan forman una sola región conexa. La transformada de distancia (ventana 3) pone un máximo en el centro de cada moneda, y al umbralizarla quedan diez islas (ventana 4), una por moneda: son los diez marcadores.
 - **694 huecos rellenados.** El relieve de las monedas deja la binaria llena de agujeros. Cada agujero es fondo, así que sin rellenarlos la transformada de distancia encontraría varias crestas dentro de una misma moneda y el recuento saldría mal: 15 objetos en lugar de 10.
 - **Las fronteras caen sobre el borde real entre monedas** (ventana 6), porque el watershed inunda la imagen en color, no la binaria.
 

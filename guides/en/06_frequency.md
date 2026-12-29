@@ -27,14 +27,15 @@ cd vision_examples/bin
 ./06_01_dft                                      # starry_night.png
 ./06_01_dft my_photo.jpg                         # any image, read in gray
 ./06_01_dft_frequencies --u=3 --v=1              # only the basis wave of (u, v) = (3, 1)
-./06_01_dft_frequencies --size=64 --maxfreq=8    # progressive reconstruction at 64 × 64
+./06_01_dft_frequencies                          # progressive reconstruction at 64 × 64
+./06_01_dft_frequencies --maxfreq=8              # only with the frequencies up to 8
 ```
 
 `06_01_dft` opens five windows: *Original Image*, *Spectrum Before DC Shift*, *Spectrum After DC Shift*, *Spectrum After Rearrangement* and *Reconstructed (IDFT)*. Any key closes them.
 
 `06_01_dft_frequencies` has two modes. With `--u` and `--v` (always both) it draws only that basis wave, 256 × 256 unless `--size` is given, in a window that any key closes. Without them, it resizes the image to a square of side `--size` and opens one window with three panels: the image, the basis wave of the current frequency and the reconstruction with the frequencies added so far. The title shows `(u, v)`, how many frequencies have been added and the magnitude of the coefficient. The space bar pauses and resumes, and Q or Esc quit. When it reaches the last frequency it stops, and any key closes it.
 
-Two warnings about this second mode. By default `--size` is the long side of the image (1405 for `starry_night.png`), and every frame computes an inverse DFT of that size: pass a small `--size`. Also, without `--maxfreq` it goes through the whole spectrum, as the `Using full DFT spectrum` line of the output says.
+This second mode works at 64 × 64 by default, because every frame adds one frequency and computes an inverse DFT: with `--size=256` there are already 129 × 129 frames. `--maxfreq` limits `u` and `v`. Without it they reach half the size, which is the whole spectrum, because from there on the coefficients are the conjugates of those already added.
 
 ### What to look at
 
@@ -53,15 +54,14 @@ Windows displayed:
 Press any key to exit...
 ```
 
-Output of `./06_01_dft_frequencies --size=64`:
+Output of `./06_01_dft_frequencies`:
 
 ```
 Reference image loaded: 1405x1120
-Max frequency: 702
 Basis wave size: 64x64
 Computing DFT...
 DFT size: 64x64
-Using full DFT spectrum, max_freq updated to: 63
+Max frequency: 32
 
 Starting animation loop...
 Press SPACE to pause/resume, Q or ESC to quit
@@ -70,7 +70,7 @@ Press SPACE to pause/resume, Q or ESC to quit
 - **Without centering, the low frequencies sit in the four corners.** Compare *Spectrum Before DC Shift* with *Spectrum After DC Shift*: after swapping the quadrants they gather in the center, which is how the spectrum is usually drawn.
 - **Shifting twice leaves the spectrum as it was.** *Spectrum After Rearrangement* has the DC component back in the corners, which is where `cv::idft` expects it.
 - **The spectrum on screen is only the magnitude**, compressed with a logarithm. The phase is not drawn, but it is still in the complex matrix, and it is what makes the reconstruction possible.
-- **In the progressive reconstruction, the first frequencies weigh the most.** Watch the magnitude in the title as it runs: that of `(0, 0)` is the sum of all the pixels.
+- **In the progressive reconstruction, the first frequencies weigh the most.** Watch the magnitude in the title as it runs: that of `(0, 0)` is the sum of all the pixels, and its wave is white because it is 1 everywhere.
 
 ### How it works
 
@@ -106,14 +106,14 @@ void cv::idft(cv::InputArray src, cv::OutputArray dst,
 
 To filter in frequency, the product by a mask `H` would be done with `cv::mulSpectrums`, which multiplies two spectra element by element with complex arithmetic.
 
-`frequencies.cpp` uses the same pieces. `basicWave` evaluates the basis wave `cos(2π(ux/W + vy/H))` pixel by pixel. In the reconstruction mode, each frame copies the coefficient `F(u, v)` into a spectrum that starts at zero, together with its conjugate at `(W − u, H − v)`, because a real image has a conjugate symmetric spectrum and without the pair the inverse would not be real. It then inverts with `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, with the scale this time, because the reconstruction is shown in gray levels without normalizing.
+`frequencies.cpp` uses the same pieces. `basicWave` evaluates the basis wave `cos(2π(ux/W + vy/H))` pixel by pixel. In the reconstruction mode, each frame copies the coefficient `F(u, v)` into a spectrum that starts at zero, together with its conjugate at `(W − u, H − v)`, because a real image has a conjugate symmetric spectrum and without the pair the inverse would not be real. Since the scan only visits positive `u` and `v`, it adds at the same time the wave that leans the other way, `(u, H − v)`, with its own pair at `(W − u, v)`: without them almost half of the spectrum would be missing. It then inverts with `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, with the scale this time, because the reconstruction is shown in gray levels without normalizing.
 
 ### Things to try
 
 1. Pass `cv::DFT_SCALE` to `cv::idft` and remove the normalization to [0, 1]. Do the gray levels of the original image come out?
 2. Reconstruct from `shifted_complex`, the centered spectrum, instead of `rearranged`. What appears in the image?
 3. Remove the even-size adjustment from `computeDFT`. `fftShift` will then crop the last row of the spectrum of `starry_night.png` (1125 rows). What does the reconstruction look like, and why?
-4. With `./06_01_dft_frequencies --size=64`, pause with the space bar as soon as the reconstruction is recognizable. How many frequencies have been added, according to the title?
+4. With `./06_01_dft_frequencies`, pause with the space bar as soon as the reconstruction is recognizable. How many frequencies have been added, according to the title?
 
 <a id="06_02"></a>
 ## 06_02 · Cosine transform
@@ -189,7 +189,7 @@ double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
 
 1. Remove the third argument of `cv::PSNR`. How much does the printed value change?
 2. Instead of the square block, keep the coefficients with `u + v < K`, a triangle like the zigzag scan of JPEG. With a similar number of coefficients, does the PSNR go up or down?
-3. Apply the DCT in 8 × 8 blocks, as JPEG does, and keep only the 2 × 2 corner of each block. What artefact appears?
+3. Apply the DCT in 8 × 8 blocks, as JPEG does, and keep only the 2 × 2 corner of each block. What artifact appears?
 4. Run it on `../../data/test_chart.png`. Which areas of the chart suffer most from the cropping?
 
 <a id="06_03"></a>
@@ -197,47 +197,52 @@ double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
 
 Code: [`06_03_wavelet_denoising`](../../06_frequency/06_03_wavelet_denoising/main.cpp)
 
-OpenCV has no wavelet transform, so this example implements the Haar transform by hand, going through the 2 × 2 blocks of the image and placing each subband in its quadrant. It uses it to remove noise: it attenuates the small detail coefficients, which is where the noise spreads, and reconstructs with the inverse transform. It works on an image or, with no arguments, on the camera video.
+OpenCV has no wavelet transform, so this example implements the Haar transform by hand, going through the 2 × 2 blocks of the image and placing each subband in its quadrant. It uses it to remove noise: it attenuates the small detail coefficients, which is where the noise spreads, and reconstructs with the inverse transform. To know whether it works, it starts from a clean image, adds a known noise to it and measures with the PSNR how close the result gets to the original, next to a Gaussian filter as a reference. It can also work on the camera video.
 
 ### Build and run
 
 ```bash
 cmake --build vision_examples/build --target 06_03_wavelet_denoising   # or: make, in the example folder
 cd vision_examples/bin
-./06_03_wavelet_denoising                                # camera 0, in real time
-./06_03_wavelet_denoising ../../data/starry_night.png    # one image, in gray
+./06_03_wavelet_denoising                  # building_facade.png, with added noise
+./06_03_wavelet_denoising my_photo.jpg     # any image, read in gray
+./06_03_wavelet_denoising --camera         # camera 0, in real time and with no added noise
 ```
 
-With an image, three windows open: *Original Image*, *Wavelet Coefficients* and *Denoised Image*, and any key closes them. With the camera, the windows are *Original*, *Wavelet Coefficients* and *Denoised*, resizable. The space bar saves the current frame as `frame_000.jpg`, `frame_001.jpg` and so on, and Q or Esc quit. There is no option to read a video file.
+With an image, five windows open: *Original Image*, *Noisy Image*, *Wavelet Coefficients*, *Denoised Image* and *Gaussian 5x5*, and any key closes them. With the camera, the windows are *Original*, *Wavelet Coefficients* and *Denoised*. The space bar saves the current frame as `frame_000.jpg`, `frame_001.jpg` and so on, and Q or Esc quit. There is no option to read a video file.
 
 ### What to look at
 
 ```
 === Haar Wavelet Image Denoising ===
-Image: ../../data/starry_night.png
-Decomposition levels: 1
+Image: ../../data/building_facade.png
+Decomposition levels: 3
 Shrinkage type: Garrot
 Threshold: 30
-Original size: 1405x1120 pixels
-Padded from 1405x1120 to 1406x1120 (divisible by 2)
+Original size: 1448x1086 pixels
+Padded from 1448x1086 to 1448x1088 (divisible by 8)
 
-Press any key to exit...
+PSNR against the clean image (higher is better):
+  noisy (sigma 20): 22.1815 dB
+  wavelet:          26.1201 dB
+  Gaussian 5x5:     25.5089 dB
 ```
 
-- **A single decomposition level.** `NUM_ITERATIONS` is a constant in `main` set to 1. *Wavelet Coefficients* then shows four quadrants: the approximation at the top left and the three details in the other three. To see the pyramid of the book you have to change it and rebuild.
-- **The image is padded until it is divisible by 2 to the number of levels**: with one level, one more column is enough.
-- **The method is the garrote, with threshold 30**, although the code also implements hard and soft shrinkage. The image has no added noise, so what the threshold removes is fine detail of the image itself.
+- **The wavelet recovers about 4 dB and beats the Gaussian filter**, by a little in decibels and clearly to the eye: compare the edges of the windows in *Denoised Image* and in *Gaussian 5x5*. The Gaussian averages the edges just as it does the noise, while the threshold keeps the large coefficients, which are those of the edges.
+- **The advantage depends on the image.** A facade is almost all smooth areas with sharp edges. In *starry_night.png*, full of fine texture, the details of the image are as small as the noise, and the Gaussian wins.
+- ***Wavelet Coefficients* shows the three-level pyramid.** The approximation sits in the top left corner, at 1/8 of the size, and the details are drawn around mid gray, which is zero.
+- **The image is padded until it is divisible by 2 to the number of levels**: with three levels, the 1086 rows become 1088.
 
 ### How it works
 
 `haarWaveletTransform` takes each 2 × 2 block (`p00`, `p01`, `p10`, `p11`) and computes four coefficients, each in its own quadrant:
 
 - approximation (LL, top left): `(p00 + p01 + p10 + p11) / 2`,
-- horizontal detail (HL, top right): `(p00 + p10 − p01 − p11) / 2`, the difference between columns,
-- vertical detail (LH, bottom left): `(p00 + p01 − p10 − p11) / 2`, the difference between rows,
+- horizontal detail (LH, top right): `(p00 + p01 − p10 − p11) / 2`, the difference between rows, which responds at the horizontal edges,
+- vertical detail (HL, bottom left): `(p00 − p01 + p10 − p11) / 2`, the difference between columns, which responds at the vertical ones,
 - diagonal detail (HH, bottom right): `(p00 − p01 − p10 + p11) / 2`.
 
-The approximation is twice the block average, not the average: the extra factor is compensated by the 0.5 of the inverse, so forward and back is still the identity. With several levels, each iteration transforms the approximation quadrant again, at half the size, which produces the pyramid.
+The factor 1/2, the same forward and back, makes the transform orthonormal: it preserves the energy, the noise has the same standard deviation in the four subbands as in the image, and a single threshold works for all of them. In exchange, the approximation is twice the block average, not the average. With several levels, each iteration transforms the approximation quadrant again, at half the size, which produces the pyramid.
 
 The inverse, `inverseHaarWavelet`, goes through the levels from the coarsest to the finest, and it is where the noise is removed:
 
@@ -251,21 +256,21 @@ static void inverseHaarWavelet(cv::Mat & src, cv::Mat & dst, int nIterations,
 - `dst`: the reconstructed image, of the same size.
 - `nIterations`: number of levels, the same as in the forward transform.
 - `shrinkageType`: how the three detail coefficients of each block are shrunk before reconstructing it. The approximation is never touched.
-- `threshold`: the threshold `T`. The example uses `SHRINK_GARROT` and `T = 30`.
+- `threshold`: the threshold `T`. The example uses `SHRINK_GARROT` and `T = 30`, one and a half times the standard deviation of the noise (20).
 
 The three methods zero the coefficients with `|d| ≤ T` and differ in what they do with the rest:
 
-- **Hard** (`SHRINK_HARD`): keeps them unchanged. It is the simplest, but the jump at `T` introduces artefacts.
+- **Hard** (`SHRINK_HARD`): keeps them unchanged. It is the simplest, but the jump at `T` introduces artifacts.
 - **Soft** (`SHRINK_SOFT`): subtracts `T` from them, `sgn(d) · (|d| − T)`. It gives more natural results at the cost of slightly attenuating the edges.
 - **Garrote** (`SHRINK_GARROT`): `d − T²/d`, a middle ground that shrinks the coefficients close to `T` a lot and barely touches the large ones.
 
-The threshold sets the trade-off: too low and the noise stays, too high and the texture of the image goes with it. The three windows are normalized to [0, 1] with their minimum and maximum before being shown.
+The threshold sets the trade-off: too low and the noise stays, too high and the texture of the image goes with it.
 
 ### Things to try
 
-1. Change `NUM_ITERATIONS` to 3. Which quadrants are split again in *Wavelet Coefficients*?
-2. Add Gaussian noise to the image with `cv::randn` before transforming it, and compare `SHRINK_HARD`, `SHRINK_SOFT` and `SHRINK_GARROT` with the same threshold. Which one leaves more artefacts?
-3. Raise the threshold to 60 and to 100. From which value does the brushstroke texture disappear?
+1. Change `NUM_LEVELS` to 1 and to 5. How do the PSNR and *Wavelet Coefficients* change, and why does a single level remove less noise?
+2. Compare `SHRINK_HARD`, `SHRINK_SOFT` and `SHRINK_GARROT` with the same threshold. Which one gives the best PSNR, and which one leaves more visible artifacts?
+3. Try `THRESHOLD` with 15, 60 and 100. Where is the maximum of the PSNR, and what disappears from the facade beyond it?
 4. With `SHRINK_NONE`, measure with `cv::norm` the difference between the padded image and the reconstructed one. Is it exactly zero?
 
 <a id="06_04"></a>
@@ -280,7 +285,7 @@ Builds four Gabor filters at 0°, 45°, 90° and 135°, applies them to a graysc
 ```bash
 cmake --build vision_examples/build --target 06_04_gabor_bank   # or: make, in the example folder
 cd vision_examples/bin
-./06_04_gabor_bank                  # starry_night.png
+./06_04_gabor_bank                  # building_facade.png
 ./06_04_gabor_bank my_photo.jpg     # any image, read in gray
 ```
 
@@ -300,7 +305,8 @@ Orientations: 4 (0, 45, 90, 135 degrees)
 ```
 
 - **`theta` is the normal to the stripes, not their direction.** The 0° filter responds to structures at 90°, that is, vertical ones. Compare each kernel with its response.
-- **The responses are signed.** They are shown as 0.5 · r + 0.5, so mid gray is a zero response, and the four share the same scale, so their brightness can be compared with each other.
+- **The facade lights up two filters above all**: the 0° one, on the vertical lines, and the 90° one, on the horizontal ones. The two slanted ones respond less than half as strongly as the 0° one.
+- **The responses are signed.** They are shown as 0.5 + r / (2 · max), with the maximum of the four, so mid gray is a zero response and the brightness of the four windows can be compared.
 - **With `psi = 0` the filter is even**, and its response oscillates with the stripes of the texture themselves. The example does not compute the energy (see the next section).
 
 ### How it works
@@ -318,6 +324,8 @@ cv::Mat cv::getGaborKernel(cv::Size ksize, double sigma, double theta,
 - `theta`: orientation **in radians**, not degrees. The loop sweeps it as `i · π / 4`.
 - `psi`: phase. With 0 you get the even filter and with `CV_PI/2` the odd one. The default is the odd one, and the example passes 0. Combining both responses with `cv::magnitude` gives the energy of the filter, which, unlike the direct response, does not oscillate with the stripes.
 - `ktype`: kernel type, `CV_32F` or `CV_64F`. It should match that of the image, converted here to `CV_32F` in [0, 1], to avoid conversions at every filtering.
+
+With `psi = 0` the kernel does not add up to zero, and it would also respond to flat areas, more strongly the brighter they are. That is why the example subtracts its mean. It then divides it by the sum of its absolute values, `cv::norm(kernel, cv::NORM_L1)`, so that the response stays within [−1, 1].
 
 The filtering is `cv::filter2D(src, response, CV_32F, kernel)`, the same convolution (correlation, in fact) that is taken apart in the [`04_02_convolution`](../../04_pixel_and_filtering/04_02_convolution/main.cpp) example.
 

@@ -8,7 +8,7 @@
  * - cv::dnn::readNetFromONNX() with a depth network: the output is not a
  *   list of boxes nor a class per pixel, but one number per pixel
  * - What that number is: a relative inverse depth (a disparity up to an
- *   unknown scale s and shift t), not a distance in metres
+ *   unknown scale s and shift t), not a distance in meters
  * - Fitting s and t by least squares against a measured disparity, and
  *   measuring how far the network still is once they are fitted
  *
@@ -21,7 +21,7 @@
  * By default it runs on the left image of the Middlebury Aloe pair, whose
  * measured disparity (aloe_disparity.png) is the reference, at half resolution like
  * the book's chapter 15 and 18 figures. The model is MiDaS v2.1 small
- * (MIT licence), which download_model.sh fetches (CMake runs it on build).
+ * (MIT license), which download_model.sh fetches (CMake runs it on build).
  */
 
 #include <algorithm>
@@ -87,7 +87,7 @@ cv::Vec2d fitScaleShift(const cv::Mat & pred, const cv::Mat & ref, const cv::Mat
   return {(spr * n - sp * sr) / det, (spp * sr - sp * spr) / det};
 }
 
-/** @brief Grey or colour image reduced for the screen, with a title */
+/** @brief Gray or color image reduced for the screen, with a title */
 cv::Mat panel(const cv::Mat & image, const std::string & title)
 {
   cv::Mat out = image.clone();
@@ -190,7 +190,7 @@ int main(int argc, char ** argv)
     gt = cv::imread(cv::samples::findFile(gt_path, false), cv::IMREAD_GRAYSCALE);
   }
   if (!gt.empty() && scale != 1.0) {
-    // Nearest neighbour, so no invented disparities appear next to the
+    // Nearest neighbor, so no invented disparities appear next to the
     // unknown (0) pixels, and the values scale with the image
     cv::resize(gt, gt, cv::Size(), scale, scale, cv::INTER_NEAREST);
   }

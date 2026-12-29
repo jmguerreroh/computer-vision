@@ -72,7 +72,7 @@ void TransportProcessing::initialize()
       rclcpp::SubscriptionOptions());
 #endif
     RCLCPP_INFO(
-      node->get_logger(), "Image received: unwrapping using '%s' transport.",
+      node->get_logger(), "Subscribed using '%s' transport.",
       image_sub_.getTransport().c_str());
   } catch (image_transport::TransportLoadException & e) {
     RCLCPP_ERROR(

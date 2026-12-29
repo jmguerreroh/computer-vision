@@ -134,8 +134,9 @@ int main(int argc, char ** argv)
   cv::Sobel(src, sobel_grad_x, CV_16S, 1, 0, 3);    // Gradient in X (detects vertical edges)
   cv::Sobel(src, sobel_grad_y, CV_16S, 0, 1, 3);    // Gradient in Y (detects horizontal edges)
   // dx=1, dy=1 computes the MIXED second derivative d2f/dxdy -- note that
-  // this is NOT a "diagonal edge detector" (a common misconception); it
-  // responds strongly at corners, where intensity changes in both axes
+  // this is NOT a "diagonal edge detector" (a common misconception): it is
+  // zero along horizontal and vertical edges, and it responds at corners as
+  // well as along slanted edges
   cv::Sobel(src, sobel_grad_xy, CV_16S, 1, 1, 3);
 
   // Convert gradients to absolute values (8-bit unsigned)
@@ -150,7 +151,7 @@ int main(int argc, char ** argv)
   // Display results from OpenCV Sobel method
   showFit("Sobel: Gradient X (vertical edges)", sobel_abs_grad_x);
   showFit("Sobel: Gradient Y (horizontal edges)", sobel_abs_grad_y);
-  showFit("Sobel: Mixed derivative d2/dxdy (responds at corners)", sobel_abs_grad_xy);
+  showFit("Sobel: Mixed derivative d2/dxdy (corners and slanted edges)", sobel_abs_grad_xy);
   showFit("Sobel: Combined Edges (horizontal + vertical)", sobel_grad_combined);
 
   // Wait for user input and exit

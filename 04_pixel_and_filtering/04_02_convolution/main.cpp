@@ -7,7 +7,8 @@
  * depends on a neighborhood of input pixels (spatial filtering).
  *
  * Convolution operation:
- *   g(x,y) = Σ Σ K(i,j) * f(x-i, y-j)
+ *   g(x,y) = Σ Σ K(i,j) * f(x-j, y-i)
+ * with i the row of the kernel and j its column, as in cv::Mat
  *
  * Kernels demonstrated:
  * 1. Box filter (averaging): Blurs the image by averaging neighbors
@@ -110,8 +111,8 @@ cv::Mat createBoxKernel()
  * The bottom row is the positive one because the image y axis points DOWN, so
  * a positive response means the intensity grows downwards. This is the sign
  * convention of cv::Sobel, and filter2D applies the kernel as written (it
- * correlates, it does not flip). Turning the two rows around, which is what
- * this example used to do, negates every vertical gradient.
+ * correlates, it does not flip). Swapping the top and bottom rows negates
+ * every vertical gradient.
  *
  * @return 3x3 Sobel Y kernel
  */

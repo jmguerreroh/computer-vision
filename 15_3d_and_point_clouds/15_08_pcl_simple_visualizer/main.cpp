@@ -105,7 +105,7 @@ void displayUsageInstructions()
   std::cout << "    - r/R: Reset camera view" << std::endl;
   std::cout << "    - q/Q: Quit viewer" << std::endl;
   std::cout << "    - j/J: Take screenshot" << std::endl;
-  std::cout << "    - g/G: Display/hide coordinate axes" << std::endl;
+  std::cout << "    - g/G: Display/hide a scale grid" << std::endl;
   std::cout << "    - +/-: Increase/decrease point size" << std::endl;
   std::cout << "============================\n" << std::endl;
 }

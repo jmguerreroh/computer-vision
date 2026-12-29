@@ -73,12 +73,11 @@ void cv::adaptiveThreshold(cv::InputArray src, cv::OutputArray dst,
 - `blockSize`: side of the neighborhood, odd and greater than 1. Here, 11. It must be larger than the objects to separate, or the object becomes its own background.
 - `C`: constant subtracted from the local threshold. Here, 2. It sets how much a pixel has to stand out from its surroundings to count as object.
 
-The panels are joined with `cv::hconcat` (in a row) and `cv::vconcat` (one row on top of another), and the grid is reduced to 1600 pixels wide so that it fits on the screen. The thresholds are always applied to the full-size image.
+The thresholds are always applied to the full-size image. Each result is then reduced only once, with `cv::INTER_AREA`, so that the grid is no wider than 1600 pixels, and the label is written on the reduced panel: written before, it would shrink with it and be unreadable. The panels are joined with `cv::hconcat` (in a row) and `cv::vconcat` (one row on top of another).
 
 ### Things to try
 
-1. Give `cv::adaptiveThreshold` a `blockSize` larger than a coin (for example,
-   301) and raise `C` to 10. Are the coins filled now? What happens to the dots in the background?
+1. Give `cv::adaptiveThreshold` a `blockSize` larger than a coin (for example, 301) and raise `C` to 10. Are the coins filled now? What happens to the dots in the background?
 2. Replace `cv::ADAPTIVE_THRESH_GAUSSIAN_C` with `cv::ADAPTIVE_THRESH_MEAN_C`. Can you see any difference?
 3. Make a version of `coins.png` with uneven lighting (multiply it by a left-to-right ramp) and run the example on it. Does any global threshold keep all the coins? And the adaptive one?
 4. Run it on `../../data/building_facade.png`, whose histogram has no two clear modes. Which threshold does Otsu choose, and what does it separate?
@@ -99,7 +98,7 @@ cd vision_examples/bin
 ./10_02_connected_components my_photo.png 500         # another image and another minimum area
 ```
 
-The second argument, the minimum area in pixels, does not appear in `--help`: the program reads it straight from `argv[2]`, without declaring it in the argument parser. Six numbered windows open: the original (1), the gray image (2), the binary one (3), the labels with the *jet* color map (4), each component in a random color (5) and the original with the boxes, the centroids (red circles), the name `C<n>` and the area of the components that pass the filter (6). Any key closes them.
+The second argument is the minimum area in pixels. Six numbered windows open: the original (1), the gray image (2), the binary one (3), the labels with the *jet* color map (4), each component in a random color (5) and the original with the boxes, the centroids (red circles), the name `C<n>` and the area of the components that pass the filter (6). Any key closes them.
 
 ### What to look at
 

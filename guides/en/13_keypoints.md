@@ -28,7 +28,7 @@ cd vision_examples/bin
 ./13_01_harris_corners my_photo.jpg     # any image, converted to gray
 ```
 
-Four windows open. *Harris Corner Detector - Controls* holds the *Threshold* trackbar (0 to 255, starts at 200) over the original image. *Corner Response Map* is the normalized response, and *Detected Corners (on Response)* and *Detected Corners (on Original)* mark with a circle every pixel above the threshold. The last one carries the label `Corners: N | Threshold: T`. Every move of the trackbar recomputes everything, and any key closes the windows.
+Four windows open. *Harris Corner Detector - Controls* holds the *Threshold* trackbar (0 to 255, starts at 120) over the original image. *Corner Response Map* is the normalized response, and *Detected Corners (on Response)* and *Detected Corners (on Original)* mark with a circle every pixel above the threshold. The last one carries the label `Pixels above threshold: N | Threshold: T`. Every move of the trackbar recomputes everything, and any key closes the windows.
 
 ### What to look at
 
@@ -52,11 +52,11 @@ Instructions:
 Press any key to exit...
 ```
 
-The console does not give the number of corners, which goes on the window label: with the initial threshold of 200 on `chess.png`, `Corners: 1 | Threshold: 200`.
+The console does not give the count, which goes on the window label: with the initial threshold of 120 on `chess.png`, `Pixels above threshold: 328 | Threshold: 120`.
 
-- **What is counted are pixels, not corners.** The example thresholds the response but does not look for its local maxima, the step the book requires to go from the response to a list of corners. As the threshold goes down, each corner becomes a cluster of marked pixels, and the label grows much faster than the number of real corners.
+- **What is counted are pixels, not corners.** The example thresholds the response but does not look for its local maxima, the step the book requires to go from the response to a list of corners. Each corner gives a cluster of marked pixels: the 328 form 115 clusters. As the threshold goes down, the clusters grow and the label rises much faster than the number of real corners.
 - **The threshold is not on R but on normalized R.** `cv::NORM_MINMAX` takes the most negative value of R to 0 and the highest to 255. Edges give a negative R, so in *Corner Response Map* they come out darker than the background, and flat areas (R ≈ 0) land on an intermediate gray, around 104 with this image. With a threshold below that value almost the whole image is marked.
-- **The same threshold means something else on another image.** Since the scale is set by the minimum and maximum of each image, 200 is "78 % of the way between the worst and the best response", not a value of R.
+- **The same threshold means something else on another image.** Since the scale is set by the minimum and maximum of each image, 120 is "47 % of the way between the worst and the best response", not a value of R.
 
 ### How it works
 
@@ -78,7 +78,7 @@ Then `cv::normalize` with `cv::NORM_MINMAX` takes R to [0, 255] in floating poin
 
 ### Things to try
 
-1. Lower the threshold little by little from 200. When do clusters of circles start to appear around the same corner? And at what value does the whole image fill with circles?
+1. Raise the threshold little by little up to 200. Which corners are left at the end? Then lower it from 120. At what value does the whole image fill with circles?
 2. Add the search for local maxima: dilate the response with `cv::dilate` and keep only the pixels where the response equals its dilated version. How many corners are left now with each threshold?
 3. Change `Config::BLOCK_SIZE` to 5 and `Config::K_VALUE` to `0.06`. Which corners disappear with the same threshold?
 4. `cv::cornerHarris` is recomputed every time the trackbar moves, although it does not depend on the threshold. How would you take it out of the callback?
@@ -263,7 +263,7 @@ cd vision_examples/bin
 ./13_04_orb_features my_photo.jpg     # any image, converted to gray
 ```
 
-A single window opens, *ORB Features*, with two trackbars: *Max Features* (10 to 2000, starts at 500) and *Pyramid Levels* (1 to 16). A semi-transparent panel at the top left sums up the detection and gives the keypoints of the first four levels. The `i` key writes to the console the data and the first bytes of the descriptor of the first five keypoints, `r` restores the initial values and `ESC` closes the window.
+A single window opens, *ORB Features*, with two trackbars: *Max Features* (10 to 2000, starts at 500) and *Pyramid Levels* (1 to 16). A semi-transparent panel at the top left sums up the detection and gives the keypoints of each level. The `i` key writes to the console the data and the first bytes of the descriptor of the first five keypoints, `r` restores the initial values and `ESC` closes the window.
 
 ### What to look at
 
@@ -279,8 +279,8 @@ ORB Feature Detector Demo
 [ORB] Features: 500 | Levels: 8 | Scale: 1.2
 ```
 
-- **The keypoints spread over the 8 levels of the pyramid.** Lower *Pyramid Levels* to 1 and compare: with a single level all the keypoints are at the original scale.
-- **Exactly 500 keypoints come out**, the value of `nfeatures`. ORB detects more candidates and keeps the 500 with the highest Harris response.
+- **The keypoints spread over the 8 levels of the pyramid with a fixed quota.** The panel counts 109, 90, 75, 63, 52, 44, 36 and 31: each level gets 1.2 times fewer than the previous one, the same ratio as between their sizes, whatever the content of the image. Lower *Pyramid Levels* to 1 and compare: with a single level all the keypoints are at the original scale.
+- **Exactly 500 keypoints come out**, the value of `nfeatures`. ORB detects more candidates and keeps, at each level, those with the highest Harris response until its quota is full. They are not, therefore, the 500 with the highest response of the whole pyramid.
 - **The descriptor takes 32 bytes**, as the panel says: the 256 bits of rBRIEF packed eight at a time.
 
 ### How it works
@@ -294,7 +294,7 @@ cv::Ptr<cv::ORB> cv::ORB::create(int nfeatures = 500,
                                  int patchSize = 31, int fastThreshold = 20);
 ```
 
-- `nfeatures`: maximum number of keypoints kept, the best ones according to `scoreType`. It comes from the *Max Features* trackbar.
+- `nfeatures`: maximum number of keypoints kept. It is shared out among the levels, and each one keeps the best according to `scoreType`. It comes from the *Max Features* trackbar.
 - `scaleFactor`, `nlevels`: ratio between pyramid levels and how many levels are built. They set the range of scales over which ORB still recognizes the same keypoint. `nlevels` comes from the *Pyramid Levels* trackbar.
 - `edgeThreshold`, `patchSize`: margin discarded at the border of the image and side of the descriptor patch. They should match, because a patch sticking out of the image could not be computed.
 - `WTA_K`: how many points are compared to produce each element of the descriptor. With 2, each comparison gives one bit.

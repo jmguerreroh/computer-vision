@@ -35,13 +35,13 @@ Se abren seis ventanas: la imagen y su histograma, antes y después de ecualizar
 Image: 1448x1086 pixels
 
 Distinct gray levels
-  original: 250
+  original: 249
   global equalization: 162
   CLAHE: 256
 ```
 
 - **Ecualizar los tres canales desvía los colores.** Cada canal recibe su propia transformación, así que cambian las proporciones entre ellos y se desplazan los matices. Compara *Equalized Image* con *Equalized V channel only*: la segunda gana el mismo contraste y conserva los colores.
-- **La ecualización pierde niveles.** La transformación es monótona, pero no inyectiva: varios niveles de entrada acaban en el mismo de salida, y los 250 niveles se quedan en 162. El histograma ocupa todo el rango, con huecos entre las barras.
+- **La ecualización pierde niveles.** La transformación es monótona, pero no inyectiva: varios niveles de entrada acaban en el mismo de salida, y los 249 niveles se quedan en 162. El histograma ocupa todo el rango, con huecos entre las barras.
 - **CLAHE no es una transformación, sino muchas.** Cada bloque recibe la suya, de modo que un mismo nivel de entrada puede acabar en niveles de salida distintos, y la cuenta puede incluso crecer (256 aquí).
 
 ### Cómo funciona
@@ -76,7 +76,7 @@ cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE(2.0, cv::Size(8, 8));
 clahe->apply(v_channel, v_channel);
 ```
 
-- `clipLimit` (2,0): los recuentos que pasan de este valor se recortan y se reparten antes de calcular el histograma acumulado, para que una zona plana (un cielo, una pared) no se estire sin límite. Valores habituales: de 2 a 4.
+- `clipLimit` (2,0): no es un recuento, sino un múltiplo de la altura media de las barras del bloque. Con 2, lo que pasa del doble de esa media se recorta y se reparte antes de calcular el histograma acumulado, para que una zona plana (un cielo, una pared) no se estire sin límite. Valores habituales: de 2 a 4.
 - `tileGridSize` (8 × 8): número de bloques. Con más bloques, la adaptación es más local.
 
 ### Para probar
@@ -113,16 +113,17 @@ Comparison Results (Base vs Others):
 Method         Self        Half        Test1       Test2
 -----------------------------------------------------------------
 Correlation    1.0000      0.8804      0.2046      0.0665
-Chi-Square     0.0000      4.6834      2697.9818   4763.8027
-Intersection   18.8947     13.0220     5.4409      2.5817
+Chi-Square     0.0000      0.3284      181.6744    80.1495
+Intersection   1.0000      0.7500      0.3151      0.0908
 Bhattacharyya  0.0000      0.2379      0.6798      0.8742
 -----------------------------------------------------------------
 ```
 
-- **La imagen frente a sí misma es el control**: cada métrica da su valor perfecto (correlación 1, chi-cuadrado y Bhattacharyya 0).
+- **La imagen frente a sí misma es el control**: cada métrica da su valor perfecto (correlación e intersección 1, chi-cuadrado y Bhattacharyya 0).
 - **Su mitad inferior da un valor alto, pero no perfecto**: dos fragmentos de la misma escena comparten colores sin ser idénticos.
-- **Dos métricas mejoran al crecer y dos al decrecer.** Aquí las cuatro ordenan las imágenes igual (ella misma, la mitad, la prueba 1 y la prueba 2), pero en escalas muy distintas: el chi-cuadrado no tiene techo.
-- **La intersección de la imagen consigo misma no es 1**, sino 18,89, la suma de sus bins. Los histogramas se normalizan para que su bin más alto valga 1 (`cv::NORM_MINMAX`), no para que sumen 1.
+- **Dos métricas mejoran al crecer y dos al decrecer**, y en escalas muy distintas: el chi-cuadrado no tiene techo.
+- **Tres de las cuatro ordenan las imágenes igual** (ella misma, la mitad, la prueba 1 y la prueba 2). El chi-cuadrado intercambia las dos últimas porque divide cada diferencia por el bin de la imagen base. En un solo bin, que en la base tiene un píxel y en la prueba 1 reúne el 6 % de la imagen, se acumulan 142 de los 182 puntos: un bin casi vacío basta para dominar la suma.
+- **La intersección se lee como un porcentaje.** Con los histogramas normalizados para sumar 1, es la parte de los píxeles cuyo color comparten las dos imágenes: el 75 % con la mitad inferior y el 9 % con la prueba 2.
 
 ### Cómo funciona
 
@@ -130,7 +131,7 @@ Los histogramas no son de intensidad, sino bidimensionales de matiz y saturació
 
 ```cpp
 cv::calcHist(&hsv, 1, channels /* {0, 1} */, cv::Mat(), hist, 2, hist_size, ranges);
-cv::normalize(hist, hist, 0, 1, cv::NORM_MINMAX);
+cv::normalize(hist, hist, 1, 0, cv::NORM_L1);     // los bins suman 1
 ```
 
 La comparación es una sola llamada:
@@ -145,7 +146,7 @@ double cv::compareHist(cv::InputArray H1, cv::InputArray H2, int method);
 
 ### Para probar
 
-1. Normaliza los histogramas para que sumen 1 (`cv::NORM_L1`) y vuelve a ejecutarlo. ¿Qué métricas cambian y cuáles no?
+1. Normaliza los histogramas por su bin más alto (`cv::normalize(hist, hist, 0, 1, cv::NORM_MINMAX)`) y vuelve a ejecutarlo. ¿Qué métricas cambian y cuáles no?
 2. Usa solo el matiz (un histograma de una dimensión con 50 bins). ¿Cambia el orden de las imágenes?
 3. Aclara la imagen base (`convertTo` con `beta = 60`) y compárala con la original, primero con el histograma H-S y después con uno de gris. ¿Cuál de los dos aguanta mejor el cambio de luz?
 4. Cambia el número de bins a 10 × 10 y a 180 × 256. ¿Qué le pasa al chi-cuadrado de la mitad inferior?

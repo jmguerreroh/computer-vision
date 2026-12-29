@@ -58,7 +58,7 @@ CASES = [
     ('08_01', 'sobel', {}, 'Sobel: Combined Edges (horizontal + vertical)', None),
     ('08_01', 'sobel', {'dir': 0}, 'Sobel: Gradient X (vertical edges)', None),
     ('08_01', 'sobel', {'dir': 1}, 'Sobel: Gradient Y (horizontal edges)', None),
-    ('08_01', 'sobel', {'dir': 3}, 'Sobel: Mixed derivative d2/dxdy (responds at corners)', None),
+    ('08_01', 'sobel', {'dir': 3}, 'Sobel: Mixed derivative d2/dxdy (corners and slanted edges)', None),
     ('08_02', 'canny', {}, '3. Canny Edges (Direct)', None),
     ('08_02', 'canny', {'blur': 1}, '5. Canny Edges (After Blur)', None),
     ('08_03', 'laplacian', {}, 'Manual: Laplacian 4-connected', None),

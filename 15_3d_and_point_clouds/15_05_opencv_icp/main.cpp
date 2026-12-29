@@ -174,7 +174,7 @@ int main(int argc, char ** argv)
   showComparison("Before ICP", source, target, true);
 
   // Configure ICP
-  // cv::ppf_match_3d::ICP(iterations, tolerence, rejectionScale, numLevels)
+  // cv::ppf_match_3d::ICP(iterations, tolerance, rejectionScale, numLevels)
   //   iterations: Maximum number of ICP iterations (100)
   //   tolerance: Convergence threshold - stops when error change < tolerance (0.005)
   //   rejectionScale: Points with distance > rejectionScale * stddev are rejected (2.5)

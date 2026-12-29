@@ -17,7 +17,7 @@
  * pose measured by a motion-capture system. It is not in the repository
  * (about 350 MB): run 'bash download_data.sh' in this folder once.
  *
- * The depth images of freiburg1 are already registered to the colour ones,
+ * The depth images of freiburg1 are already registered to the color ones,
  * so a pixel (u, v) has its depth at the same (u, v), stored in units of
  * 1/5000 m. The intrinsics and distortion are the ones TUM gives for fr1.
  */
@@ -41,12 +41,12 @@
 namespace Config
 {
 const char * SEQUENCE = "../../data/tum_rgbd/rgbd_dataset_freiburg1_desk";
-// TUM's calibration of the freiburg1 Kinect (colour camera)
+// TUM's calibration of the freiburg1 Kinect (color camera)
 const cv::Matx33d K(517.3, 0.0, 318.6, 0.0, 516.5, 255.3, 0.0, 0.0, 1.0);
 const cv::Vec<double, 5> DIST(0.2624, -0.9531, -0.0054, 0.0026, 1.1633);
-constexpr double DEPTH_FACTOR = 5000.0;  // depth PNG units per metre
+constexpr double DEPTH_FACTOR = 5000.0;  // depth PNG units per meter
 constexpr double MIN_DEPTH = 0.1, MAX_DEPTH = 4.0;  // m, trusted range
-constexpr double MAX_DT = 0.02;          // s, to pair colour, depth, truth
+constexpr double MAX_DT = 0.02;          // s, to pair color, depth, truth
 constexpr float RATIO = 0.8f;            // Lowe's ratio test (chapter 13)
 constexpr double REPROJ_PX = 3.0;        // RANSAC inlier threshold
 constexpr int MIN_INLIERS = 8;
@@ -88,7 +88,7 @@ int closest(const std::vector<double> & times, double t)
   return best;
 }
 
-/** @brief Features of one frame, and its depth in metres */
+/** @brief Features of one frame, and its depth in meters */
 struct Frame
 {
   double stamp;
@@ -100,7 +100,7 @@ struct Frame
 /**
  * @brief Best rigid transform (no scale: RGB-D is metric) taking A onto B
  *
- * The Kabsch/Umeyama solution of chapter 15: centre both sets, SVD of the
+ * The Kabsch/Umeyama solution of chapter 15: center both sets, SVD of the
  * cross-covariance, and the sign fix that keeps it a rotation.
  */
 void alignRigid(const std::vector<cv::Point3d> & A, const std::vector<cv::Point3d> & B,
@@ -155,7 +155,7 @@ int main(int argc, char ** argv)
   }
 
   // ========================================
-  // The sequence: colour, depth and ground truth paired by time stamp
+  // The sequence: color, depth and ground truth paired by time stamp
   // ========================================
   const auto rgb = readList(folder + "/rgb.txt");
   const auto depth = readList(folder + "/depth.txt");

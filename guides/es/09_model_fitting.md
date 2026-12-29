@@ -194,7 +194,7 @@ El número de iteraciones sale de las opciones: la parte entera de `log(1 - p) /
 
 1. Ejecútalo con `--threshold=1` y con `--threshold=40`. ¿Sigue el consenso siendo exactamente la cornisa?
 2. Cambia la semilla `12345` por otras. ¿Cambia el resultado con 17 iteraciones? ¿Y con muchas menos, por ejemplo con `--confidence=0.5`?
-3. Ejecútalo con `--outliers=0.8`. ¿Cuántas iteraciones pide ahora? Compáralo con el cuarto ejercicio del capítulo.
+3. Ejecútalo con `--outliers=0.8`. ¿Cuántas iteraciones pide ahora? Compáralo con el segundo ejercicio del capítulo.
 4. Sustituye el residuo vertical por la distancia perpendicular, por ejemplo con `cv::fitLine` y `cv::DIST_L2`. ¿Cambia la recta de la cornisa? ¿Y la que arrastra el pájaro?
 
 <a id="09_04"></a>

@@ -76,10 +76,10 @@ old*
 # Point clouds written by the examples
 #
 # data/pcl_data/ holds the input clouds, which are versioned. The registration
-# example writes its aligned result next to them, one file per iteration, and
-# those are output: regenerating them is one run of the example.
+# example writes each aligned pair in the folder it is run from, one file per
+# pair, and those are output: regenerating them is one run of the example.
 # ---------------------------------------------------------------------------
-data/pcl_data/result_*.pcd
+result_*.pcd
 
 # ---------------------------------------------------------------------------
 # The binary each example builds

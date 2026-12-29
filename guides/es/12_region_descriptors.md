@@ -170,7 +170,7 @@ double chiSquare(const cv::Mat & a, const cv::Mat & b);
 
 Código: [`12_03_region_moments`](../../12_region_descriptors/12_03_region_moments/main.cpp)
 
-Pasa la imagen de monedas a gris, la suaviza, extrae sus bordes con Canny y busca los contornos. Descarta los que encierran 150 píxeles o menos y calcula, para cada uno de los demás, los momentos espaciales, centrales y centrales normalizados, el centroide, el área y el perímetro.
+Pasa la imagen de monedas a gris, la suaviza, la binariza con el umbral de Otsu y busca el contorno exterior de cada región. Descarta los que encierran 150 píxeles o menos y calcula, para cada uno de los demás, los momentos espaciales, centrales y centrales normalizados, el centroide, el área y el perímetro.
 
 ### Compilar y ejecutar
 
@@ -181,7 +181,7 @@ cd vision_examples/bin
 ./12_03_region_moments mi_foto.jpg       # cualquier imagen, que se pasa a gris
 ```
 
-Se abren seis ventanas: la original, la imagen en gris, la suavizada, los bordes de Canny, cada contorno relleno de un color (*Colored Contours*) y la original con los contornos en verde, los centroides en rojo y sus coordenadas (*Contours with Centroids*). Las imágenes de más de 800 píxeles de lado se reducen al mostrarlas, pero todo se calcula a resolución completa. Cualquier tecla las cierra.
+Se abren seis ventanas: la original, la imagen en gris, la suavizada, la binaria (*Binary (Otsu)*), cada contorno relleno de un color (*Colored Contours*) y la original con los contornos en verde, los centroides en rojo y sus coordenadas (*Contours with Centroids*). Las imágenes de más de 800 píxeles de lado se reducen al mostrarlas, pero todo se calcula a resolución completa. Cualquier tecla las cierra.
 
 ### Qué mirar
 
@@ -190,47 +190,46 @@ Se reproduce solo el primero de los tres contornos que se detallan, y unas pocas
 ```
 Image loaded: 1448x1086 pixels
 
-Total contours found: 549
-Contours after filtering (area > 150): 49
+Total contours found: 8
+Contours after filtering (area > 150): 8
 
 ========================================
 Detailed Moments Information
 ========================================
 
 Contour #0:
-  Centroid: (867.05, 769.19)
+  Centroid: (867.97, 770.56)
   Spatial moments:
-    m00 = 24182.50, m10 = 20967400.83, m01 = 18600859.83
-    m20 = 18226297905.75, m11 = 16127736854.71, m02 = 14354068558.08
-    m30 = 15883794773265.45, m21 = 14019235953389.15, m12 = 12445504693779.98, m03 = 11112543843272.95
+    m00 = 24558.50, m10 = 21316136.33, m01 = 18923764.83
+    m20 = 18549667321.25, m11 = 16425877329.71, m02 = 14630051969.42
+    m30 = 16183630504709.20, m21 = 14294552498869.23, m12 = 12699346652632.73, m03 = 11347564570074.45
   Central moments:
-    mu20 = 46544046.32, mu11 = -111133.31, mu02 = 46532673.07
-    mu30 = -1742760.40, mu21 = 875448.54, mu12 = 1759989.22, mu03 = -878980.29
+    mu20 = 47817933.82, mu11 = 543896.18, mu02 = 48181111.37
+    mu30 = -5497107.71, mu21 = 1542816.98, mu12 = 5590650.24, mu03 = -1405481.48
   Normalized central moments:
-    nu20 = 0.08, nu11 = -0.00, nu02 = 0.08
-    nu30 = -0.00, nu21 = 0.00, nu12 = 0.00, nu03 = -0.00
+    nu20 = 7.93e-02, nu11 = 9.02e-04, nu02 = 7.99e-02
+    nu30 = -5.82e-05, nu21 = 1.63e-05, nu12 = 5.92e-05, nu03 = -1.49e-05
 ...
-(Showing only first 3 of 49 contours)
+(Showing only first 3 of 8 contours)
 
 ========================================
 Area and Perimeter Summary
 ========================================
-Contour # 0 | Area (m00): 24182.50 | Area (cv): 24182.50 | Perimeter:   583.91
-Contour # 1 | Area (m00): 24035.50 | Area (cv): 24035.50 | Perimeter:   581.57
+Contour # 0 | Area (m00): 24558.50 | Area (cv): 24558.50 | Perimeter:   585.91
+Contour # 1 | Area (m00): 40794.00 | Area (cv): 40794.00 | Perimeter:   755.35
 ...
-Contour # 6 | Area (m00):   186.50 | Area (cv):   186.50 | Perimeter:  1656.97
-...
-Contour #48 | Area (m00):   585.50 | Area (cv):   585.50 | Perimeter:   210.33
+Contour # 6 | Area (m00): 45757.50 | Area (cv): 45757.50 | Perimeter:   798.57
+Contour # 7 | Area (m00): 18486.50 | Area (cv): 18486.50 | Perimeter:   508.32
 ========================================
 ```
 
-- **Los contornos no son las monedas, sino sus bordes.** Canny deja trazos finos que no siempre se cierran, y `cv::findContours` rodea cada trazo por sus dos lados. El borde exterior de cada moneda sí se cierra y da dos contornos casi iguales, uno por cada lado del trazo: son los 16 que pasan de 18 000 píxeles. Los otros 33 rodean trazos del relieve, y encierran entre 169 y 1284 píxeles con perímetros de hasta 2255. Son 49 contornos para ocho monedas.
-- **`m00` y `cv::contourArea` coinciden en los 49 contornos.** Sobre un contorno, `cv::moments` no cuenta píxeles: calcula los momentos del polígono que forman sus puntos, el mismo que mide `cv::contourArea`. De ahí las áreas como 24182.50, que ningún recuento de píxeles puede dar: un polígono de vértices enteros tiene un área múltiplo de 0,5.
-- **Los momentos normalizados de un trazo fino son muy grandes.** El contorno 0 es una moneda entera y da `nu20 + nu02` de 0,16, lo mismo que el `h1` del círculo relleno de [12_04](#12_04). El contorno 2, que el programa detalla después, es un trazo del relieve y da 1,05. La normalización divide por una potencia del área, y un trazo tiene muy poca área para lo repartida que está.
+- **Ocho contornos para ocho monedas.** Los momentos describen una región, así que el contorno tiene que salir de una segmentación. `cv::RETR_EXTERNAL` devuelve solo la frontera exterior de cada región, y los huecos que el relieve deja en la binaria no cuentan. En [08_04](08_edge_detection.md#08_04), que parte de los bordes de Canny, la misma imagen da 549.
+- **`m00` y `cv::contourArea` coinciden en los ocho.** Sobre un contorno, `cv::moments` no cuenta píxeles: calcula los momentos del polígono que forman sus puntos, el mismo que mide `cv::contourArea`. De ahí las áreas como 24558.50, que ningún recuento de píxeles puede dar: un polígono de vértices enteros tiene un área múltiplo de 0,5.
+- **Los momentos normalizados no dependen del tamaño.** Las tres monedas que se detallan tienen áreas de 24 559, 40 794 y 27 200 píxeles, y las tres dan `nu20 + nu02` = 0,159. Es el valor de un círculo, 1/(2π), y el mínimo posible: cualquier otra forma está más repartida para la misma área. En los momentos centrales, `mu20` pasa del simple a casi el triple.
 
 ### Cómo funciona
 
-El preprocesado es el del Capítulo 8: gris, un suavizado gaussiano de 5 × 5 (con σ calculada a partir del tamaño) y Canny con umbrales 50 y 100. Los contornos salen de `cv::findContours` con `cv::RETR_TREE` (todos, con su jerarquía) y `cv::CHAIN_APPROX_SIMPLE`, y se quedan los de área mayor que 150. Los momentos de cada uno salen de una sola llamada:
+Tras pasar a gris y un suavizado gaussiano de 5 × 5 (con σ calculada a partir del tamaño), la imagen se binariza con Otsu como en [10_02](10_region_segmentation.md#10_02), invertida porque las monedas son lo oscuro. Los contornos salen de `cv::findContours` con `cv::RETR_EXTERNAL` y `cv::CHAIN_APPROX_SIMPLE`, y se quedan los de área mayor que 150. Los momentos de cada uno salen de una sola llamada:
 
 ```cpp
 cv::Moments cv::moments(cv::InputArray array, bool binaryImage = false);
@@ -254,9 +253,9 @@ Sobre una máscara binaria, el área es el recuento de píxeles a 1, que da `cv:
 
 ### Para probar
 
-1. Sustituye Canny por la binarización de Otsu invertida de [10_02](10_region_segmentation.md#10_02) (`cv::threshold` con `cv::THRESH_BINARY_INV | cv::THRESH_OTSU`). ¿Cuántos contornos pasan ahora el filtro, y se parecen sus áreas a las de las monedas?
-2. Con esos contornos, rellena cada uno en una máscara (`cv::drawContours` con `cv::FILLED`) y compara `cv::countNonZero` con `cv::contourArea`. ¿Cuál da más, y por qué?
-3. Cambia `cv::RETR_TREE` por `cv::RETR_EXTERNAL`. ¿Cuántos contornos quedan tras el filtro?
+1. Ejecútalo sobre `../../data/coins_overlap.png`. ¿Cuántos contornos salen, y qué vale `nu20 + nu02` en uno que junta dos monedas?
+2. Rellena cada contorno en una máscara (`cv::drawContours` con `cv::FILLED`) y compara `cv::countNonZero` con `cv::contourArea`. ¿Cuál da más, y por qué?
+3. Cambia `cv::RETR_EXTERNAL` por `cv::RETR_LIST`. ¿Cuántos contornos salen antes y después del filtro, y qué rodean los nuevos?
 4. Calcula `cv::moments` sobre la imagen en gris con `binaryImage` a `true` y a `false`. ¿Qué momentos cambian, y en qué proporción?
 
 <a id="12_04"></a>
@@ -289,18 +288,18 @@ Hu Moments: Original vs Rotated+Resized
 (Rotated 90° + Resized to 25%)
 ========================================
   Original image:
-    h1 = 7.072777e-04  (log: 3.1504)
+    h1 = 7.598126e-03  (log: 2.1193)
     ...
   Comparison (log-scale difference):
-    h1: orig=3.1504  trans=3.1505  |diff|=0.0001  ✓ similar
-    h2: orig=10.3879  trans=10.3908  |diff|=0.0029  ✓ similar
-    h3: orig=14.5757  trans=14.6264  |diff|=0.0507  ✓ similar
-    h4: orig=13.7781  trans=13.7870  |diff|=0.0089  ✓ similar
-    h5: orig=-27.9762  trans=-28.0078  |diff|=0.0316  ✓ similar
-    h6: orig=18.9731  trans=18.9831  |diff|=0.0100  ✓ similar
-    h7: orig=-28.4697  trans=-28.5936  |diff|=0.1239  ✓ similar
+    h1: orig=2.1193  trans=2.1199  |diff|=0.0006  ✓ similar
+    h2: orig=5.4954  trans=5.4887  |diff|=0.0067  ✓ similar
+    h3: orig=7.9741  trans=7.9876  |diff|=0.0135  ✓ similar
+    h4: orig=8.5019  trans=8.5255  |diff|=0.0237  ✓ similar
+    h5: orig=-16.7609  trans=-16.7945  |diff|=0.0336  ✓ similar
+    h6: orig=-11.2537  trans=-11.2722  |diff|=0.0186  ✓ similar
+    h7: orig=-17.2571  trans=-17.4098  |diff|=0.1526  ✓ similar
 
-Image similarity (cv::matchShapes):     0.000009
+Image similarity (cv::matchShapes):     0.000125
 Total contours found: 4
 Contours after filtering (area > 500): 4
 
@@ -346,13 +345,14 @@ Method: CONTOURS_MATCH_I1 (lower = more similar)
 
 Por sus centroides y por [`tools/data/create_shapes.py`](../../tools/data/create_shapes.py), el contorno 0 es el triángulo, el 1 el cuadrado girado 45° (un rombo), el 2 el círculo y el 3 el cuadrado.
 
-- **La imagen girada y reducida conserva los siete invariantes**: la mayor diferencia en escala logarítmica es la de h7, 0,12, y `cv::matchShapes` entre las dos imágenes da 0.000009. Pero mira qué se mide: la imagen es un lienzo blanco con cuatro figuras negras, así que con la intensidad como masa los momentos describen sobre todo el lienzo, no las figuras. Y como cada píxel pesa hasta 255, h1 sale 255 veces menor que sobre una máscara de ceros y unos: el numerador de η20 crece con la intensidad y el denominador, con su cuadrado.
+- **La imagen girada y reducida conserva los siete invariantes**: la mayor diferencia en escala logarítmica es la de h7, 0,15, y `cv::matchShapes` entre las dos imágenes da 0.000125. Las diferencias vienen de los bordes, que la reducción a la cuarta parte vuelve a muestrear.
+- **La masa son las figuras.** La imagen original es un lienzo blanco con cuatro figuras negras, y sin invertirla los momentos describirían el lienzo. Como cada píxel de las figuras pesa 255, h1 sale 255 veces menor que sobre una máscara de ceros y unos: el numerador de η20 crece con la intensidad y el denominador, con su cuadrado.
 - **El rombo y el cuadrado son la misma forma para `cv::matchShapes`**: su distancia es 0.000412, frente a unos 0,03 de cualquiera de los dos con el círculo y más de 0,11 con el triángulo. La matriz es simétrica, con ceros en la diagonal.
 - **Un invariante que debería ser cero da un logaritmo sin sentido.** El rombo es simétrico, y sus invariantes de tercer orden deberían anularse, como los del rectángulo del libro. Salen valores como `-1.514826e-53`, restos del redondeo, cuyo logaritmo es -52.8196. Su signo y su tamaño no dicen nada de la forma. Lo mismo vale para el h7 del triángulo, `5.070675e-25`.
 
 ### Cómo funciona
 
-La primera parte trabaja sobre la imagen en gris, sin binarizar. `cv::moments(gray, false)` toma la intensidad de cada píxel como masa, y la versión girada sale de `cv::getRotationMatrix2D` (90° alrededor del centro, escala 1) y `cv::warpAffine` con el mismo tamaño, seguidos de `cv::resize` con un factor 0,25. Como la imagen es cuadrada, el giro de 90° no deja nada fuera. Los invariantes salen de los momentos con:
+La primera parte trabaja sobre la imagen en gris invertida con `cv::bitwise_not`, sin binarizar. `cv::moments(mass, false)` toma la intensidad de cada píxel como masa, y la versión girada sale de `cv::getRotationMatrix2D` (90° alrededor del centro, escala 1) y `cv::warpAffine` con el mismo tamaño, seguidos de `cv::resize` con un factor 0,25. Como la imagen es cuadrada, el giro de 90° no deja nada fuera. Los invariantes salen de los momentos con:
 
 ```cpp
 void cv::HuMoments(const cv::Moments & m, double hu[7]);
@@ -377,9 +377,9 @@ double cv::matchShapes(cv::InputArray contour1, cv::InputArray contour2,
 
 ### Para probar
 
-1. Invierte la imagen en gris (`cv::bitwise_not`) antes de la primera parte, para que la masa sean las figuras y no el lienzo. ¿Siguen siendo tan pequeñas las diferencias?
-2. Pasa `true` como segundo argumento de `cv::moments(gray, ...)`. ¿Qué invariantes cambian, y por qué?
-3. Cambia `ROTATION_ANGLE` a 45. ¿Qué pasa con las esquinas del lienzo que `cv::warpAffine` deja fuera, y cómo afecta a la comparación?
+1. Quita la inversión (`cv::bitwise_not`), para que la masa sea el lienzo blanco y no las figuras. ¿Siguen siendo pequeñas las diferencias? ¿Qué forma describen ahora los invariantes?
+2. Pasa `true` como segundo argumento de `cv::moments(mass, ...)`. ¿Qué invariantes cambian, y por qué?
+3. Cambia `ROTATION_ANGLE` a 45. ¿Se queda alguna figura cortada por el borde del lienzo, y cómo afecta a la comparación?
 4. Cambia `cv::CONTOURS_MATCH_I1` por `I2` y por `I3`. ¿Sigue siendo el rombo la figura más parecida al cuadrado? ¿Cambia el orden de las demás?
 5. Recorta de `../../data/test_chart.png`, la carta de prueba del libro, la casilla de las formas canónicas (fila 3, columna 1: x de 0 a 255, y de 512 a 767), que tiene un círculo, un cuadrado girado, un triángulo y una estrella, y pásasela al ejemplo. ¿Qué pareja de formas da el valor más bajo de `cv::matchShapes`, y te lo esperabas?
 

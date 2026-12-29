@@ -61,20 +61,6 @@ cv::Mat fitToScreen(const cv::Mat & image)
   return reduced;
 }
 
-// Text drawn on the full-resolution image shrinks with the on-screen reduction.
-// Raising the font by the same factor makes it land at the size it was written
-// for. Labels anchored to a region cannot simply be drawn after the reduction,
-// because their position comes from the coordinates of the full-size image
-double fontFor(const cv::Mat & image, double base)
-{
-  const int side = std::max(image.cols, image.rows);
-  return side <= MAX_DISPLAY_SIDE ? base : base * side / MAX_DISPLAY_SIDE;
-}
-
-void showFit(const std::string & window, const cv::Mat & image)
-{
-  cv::imshow(window, fitToScreen(image));
-}
 }  // namespace
 
 namespace Config
@@ -98,8 +84,7 @@ constexpr int MIN_LEVELS = 1;
 // Visualization parameters
 constexpr int OVERLAY_X1 = 5;
 constexpr int OVERLAY_Y1 = 5;
-constexpr int OVERLAY_X2 = 400;
-constexpr int OVERLAY_Y2 = 200;
+constexpr int OVERLAY_X2 = 330;
 constexpr double OVERLAY_ALPHA = 0.7;
 constexpr double OVERLAY_BETA = 0.3;
 constexpr int TEXT_START_Y = 25;
@@ -114,7 +99,6 @@ constexpr int TEXT_THICKNESS_MAIN = 1;
 constexpr int TEXT_MARGIN_X = 10;
 
 // Analysis parameters
-constexpr int MAX_LEVELS_TO_DISPLAY = 4;
 constexpr int MAX_KEYPOINTS_INFO = 5;
 constexpr int DESCRIPTOR_BYTES_TO_SHOW = 8;
 
@@ -156,7 +140,8 @@ void detectAndDrawORB()
   // ========================================
   // cv::ORB::create() creates an ORB feature detector/descriptor
   // Parameters:
-  //   - n_features: Maximum number of features to retain (best N features)
+  //   - n_features: Maximum number of features to retain, shared out among
+  //     the pyramid levels: the best ones of each level
   //   - scale_factor: Pyramid decimation ratio (>1, typically 1.2)
   //   - n_levels: Number of pyramid levels (scale invariance)
   //   - edge_threshold: Size of border ignored (should match patch_size)
@@ -204,14 +189,11 @@ void detectAndDrawORB()
 
   // Calculate statistics
   float avg_size = 0.0f;
-  float avg_response = 0.0f;
   for (const auto & kp : keypoints) {
     avg_size += kp.size;
-    avg_response += kp.response;
   }
   if (!keypoints.empty()) {
     avg_size /= static_cast<float>(keypoints.size());
-    avg_response /= static_cast<float>(keypoints.size());
   }
 
   // ========================================
@@ -236,11 +218,18 @@ void detectAndDrawORB()
   // drawKeypoints(); skip to the console output if you are only
   // interested in ORB itself.
   // ========================================
-  // Create semi-transparent black box for text
+  // The panel is drawn on the copy already reduced for the screen: written at
+  // full resolution, the text would shrink with the image
+  output = fitToScreen(output);
+
+  // Create semi-transparent black box for text, as tall as its lines: six
+  // of them and one per pyramid level
+  const int overlay_bottom = Config::TEXT_START_Y + 6 * Config::TEXT_LINE_HEIGHT +
+    app.n_levels * (Config::TEXT_LINE_HEIGHT + Config::TEXT_REDUCED_SPACING);
   cv::Mat overlay = output.clone();
   cv::rectangle(overlay,
                cv::Point(Config::OVERLAY_X1, Config::OVERLAY_Y1),
-               cv::Point(Config::OVERLAY_X2, Config::OVERLAY_Y2),
+               cv::Point(Config::OVERLAY_X2, overlay_bottom),
                cv::Scalar(0, 0, 0), cv::FILLED);
   cv::addWeighted(overlay, Config::OVERLAY_ALPHA, output, Config::OVERLAY_BETA, 0, output);
 
@@ -251,62 +240,54 @@ void detectAndDrawORB()
 
   cv::putText(output, "ORB Feature Detection",
              cv::Point(Config::TEXT_MARGIN_X, y),
-             cv::FONT_HERSHEY_SIMPLEX, fontFor(output, Config::TEXT_FONT_SCALE_TITLE),
+             cv::FONT_HERSHEY_SIMPLEX, Config::TEXT_FONT_SCALE_TITLE,
              text_color, Config::TEXT_THICKNESS_TITLE);
   y += dy + Config::TEXT_EXTRA_SPACING;
 
   cv::putText(output, "Keypoints detected: " + std::to_string(keypoints.size()),
              cv::Point(Config::TEXT_MARGIN_X, y),
-             cv::FONT_HERSHEY_SIMPLEX, fontFor(output, Config::TEXT_FONT_SCALE_MAIN),
+             cv::FONT_HERSHEY_SIMPLEX, Config::TEXT_FONT_SCALE_MAIN,
              text_color, Config::TEXT_THICKNESS_MAIN);
   y += dy;
 
   cv::putText(output, "Descriptor size: " +
              std::to_string(descriptors.cols) + " bytes (256 bits)",
              cv::Point(Config::TEXT_MARGIN_X, y),
-             cv::FONT_HERSHEY_SIMPLEX, fontFor(output, Config::TEXT_FONT_SCALE_MAIN),
+             cv::FONT_HERSHEY_SIMPLEX, Config::TEXT_FONT_SCALE_MAIN,
              text_color, Config::TEXT_THICKNESS_MAIN);
   y += dy;
 
   cv::putText(output, "Avg keypoint size: " +
              std::to_string(static_cast<int>(avg_size)) + " pixels",
              cv::Point(Config::TEXT_MARGIN_X, y),
-             cv::FONT_HERSHEY_SIMPLEX, fontFor(output, Config::TEXT_FONT_SCALE_MAIN),
-             text_color, Config::TEXT_THICKNESS_MAIN);
-  y += dy;
-
-  cv::putText(output, "Avg response: " +
-             std::to_string(static_cast<int>(avg_response)),
-             cv::Point(Config::TEXT_MARGIN_X, y),
-             cv::FONT_HERSHEY_SIMPLEX, fontFor(output, Config::TEXT_FONT_SCALE_MAIN),
+             cv::FONT_HERSHEY_SIMPLEX, Config::TEXT_FONT_SCALE_MAIN,
              text_color, Config::TEXT_THICKNESS_MAIN);
   y += dy;
 
   cv::putText(output, "Pyramid levels: " + std::to_string(app.n_levels),
              cv::Point(Config::TEXT_MARGIN_X, y),
-             cv::FONT_HERSHEY_SIMPLEX, fontFor(output, Config::TEXT_FONT_SCALE_MAIN),
+             cv::FONT_HERSHEY_SIMPLEX, Config::TEXT_FONT_SCALE_MAIN,
              text_color, Config::TEXT_THICKNESS_MAIN);
   y += dy;
 
   // Show distribution across pyramid levels
   cv::putText(output, "Distribution by level:",
              cv::Point(Config::TEXT_MARGIN_X, y),
-             cv::FONT_HERSHEY_SIMPLEX, fontFor(output, Config::TEXT_FONT_SCALE_MAIN),
+             cv::FONT_HERSHEY_SIMPLEX, Config::TEXT_FONT_SCALE_MAIN,
              text_color, Config::TEXT_THICKNESS_MAIN);
   y += dy + Config::TEXT_REDUCED_SPACING;
 
-  const int max_levels_display = std::min(app.n_levels, Config::MAX_LEVELS_TO_DISPLAY);
-  for (int i = 0; i < max_levels_display; ++i) {
+  for (int i = 0; i < app.n_levels; ++i) {
     const std::string level_text = "  L" + std::to_string(i) + ": " +
       std::to_string(levels_count[i]);
     cv::putText(output, level_text,
                cv::Point(Config::TEXT_MARGIN_X, y),
-               cv::FONT_HERSHEY_SIMPLEX, fontFor(output, Config::TEXT_FONT_SCALE_SMALL),
+               cv::FONT_HERSHEY_SIMPLEX, Config::TEXT_FONT_SCALE_SMALL,
                text_color, Config::TEXT_THICKNESS_MAIN);
     y += dy + Config::TEXT_REDUCED_SPACING;
   }
 
-  showFit(app.window_name, output);
+  cv::imshow(app.window_name, output);
 
   // ========================================
   // Console Output

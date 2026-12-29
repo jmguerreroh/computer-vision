@@ -14,8 +14,8 @@
  *          4. For each center candidate, determine radius by voting
  *
  *          This is cheaper than voting in 3D: the accumulator only holds
- *          the centres (2D), and the radius is found afterwards for each
- *          candidate centre.
+ *          the centers (2D), and the radius is found afterwards for each
+ *          candidate center.
  */
 
 #include <string>

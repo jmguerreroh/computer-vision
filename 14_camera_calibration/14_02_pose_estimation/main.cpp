@@ -1,18 +1,20 @@
 /**
  * @file main.cpp
- * @brief Camera pose estimation (PnP) from a ChArUco board
+ * @brief Pose of a ChArUco board with respect to the camera (PnP)
  * @author José Miguel Guerrero Hernández
  *
  * This example demonstrates:
  * - Loading a camera calibration (K + distortion) from a YAML file
  * - Detecting ArUco markers and interpolating ChArUco chessboard corners
- * - Solving the Perspective-n-Point (PnP) problem to get the camera pose
+ * - Solving the Perspective-n-Point (PnP) problem to get the board pose
  * - Drawing the estimated 3D reference frame on the image
  *
  * The PnP problem: given (a) N points with KNOWN 3D coordinates in some
  * world frame, (b) their 2D projections in the image, and (c) the intrinsic
  * calibration K (obtained in 14_01), estimate the rotation and translation
- * that place the camera with respect to that world frame. This is the basis
+ * that take a point from that world frame to the camera frame, that is, the
+ * pose of the board with respect to the camera. The pose of the camera in the
+ * world is the inverse transformation. This is the basis
  * of augmented reality, robot localization and camera-in-hand systems.
  *
  * A ChArUco board is a chessboard with ArUco markers printed inside the

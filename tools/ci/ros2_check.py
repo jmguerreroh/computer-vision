@@ -48,7 +48,7 @@ SLAM_DIR = os.path.join(PKG_DIR, 'slam_demo')
 
 # The book and the guide quote about 0.02 m for odometry:=wheels; a run measured
 # 0.018 m. The margin is for the machine, not for a regression: a broken prior or
-# a lost track gives metres.
+# a lost track gives meters.
 SLAM_MAX_ATE = 0.05
 
 

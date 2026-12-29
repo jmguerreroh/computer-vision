@@ -52,7 +52,7 @@ cv::Mat cv::getStructuringElement(int shape, cv::Size ksize,
                                   cv::Point anchor = cv::Point(-1, -1));
 ```
 
-- `shape`: `cv::MORPH_RECT`, `cv::MORPH_CROSS` or `cv::MORPH_ELLIPSE`, the elements of the *Structuring elements* section. The example passes the trackbar position directly, which matches the value of those constants (0, 1 and 2).
+- `shape`: `cv::MORPH_RECT`, `cv::MORPH_CROSS` or `cv::MORPH_ELLIPSE`, the elements of the *Structuring elements* section. The example picks it with the trackbar position, which is the index into the `SHAPES` table: that way it does not depend on the numeric value of those constants.
 - `ksize`: the example builds it as 2n + 1 from the trackbar. The odd side is no whim: it guarantees that the SE has an exact center and that the operation does not shift the object by half a pixel.
 - `anchor`: the origin of the SE. With `cv::Point(-1, -1)`, the default, the center is used. The example explicitly passes `cv::Point(n, n)`, which is the same point. Reread the book's box on the anchor before moving it.
 

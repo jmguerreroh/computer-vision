@@ -74,7 +74,7 @@ constexpr int TEXT_X_MARGIN = 10;
 
 // Trackbar parameters
 constexpr int MAX_THRESHOLD = 255;
-constexpr int DEFAULT_THRESHOLD = 200;
+constexpr int DEFAULT_THRESHOLD = 120;
 }
 
 /**
@@ -127,9 +127,10 @@ void cornerHarris_callback(int thresh, void * userdata)
   cv::Mat corners_on_response = response_scaled.clone();
   cv::Mat corners_on_original = data->src.clone();
 
-  int corner_count = 0;
+  int pixel_count = 0;
 
-  // Iterate through response map and mark corners above threshold
+  // Mark every pixel above the threshold. There is no non-maximum suppression,
+  // so each corner gives a group of pixels and the count is not one of corners
   for (int y = 0; y < response_norm.rows; ++y) {
     for (int x = 0; x < response_norm.cols; ++x) {
       if (static_cast<int>(response_norm.at<float>(y, x)) > thresh) {
@@ -148,7 +149,7 @@ void cornerHarris_callback(int thresh, void * userdata)
                   Config::CORNER_CENTER_RADIUS, cv::Scalar(0, 0, 255),
                   cv::FILLED);
 
-        ++corner_count;
+        ++pixel_count;
       }
     }
   }
@@ -156,7 +157,7 @@ void cornerHarris_callback(int thresh, void * userdata)
   // ========================================
   // Display Information and Results
   // ========================================
-  const std::string info = "Corners: " + std::to_string(corner_count) +
+  const std::string info = "Pixels above threshold: " + std::to_string(pixel_count) +
     " | Threshold: " + std::to_string(thresh);
   cv::putText(corners_on_original, info,
               cv::Point(Config::TEXT_X_MARGIN, Config::TEXT_Y_OFFSET),

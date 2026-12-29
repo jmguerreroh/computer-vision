@@ -107,9 +107,9 @@ cd vision_examples/bin
 ```
 
 - **Launch them from `vision_examples/bin/` or from the folder of the example.** The default inputs are written as `../../data/...`, a path that does not exist from the root of the repository.
-- **Almost all of them run without arguments.** `15_09` is a menu and needs an option, for instance `-s`. `03_05` and `06_03` open the camera; without one, give them a file, such as `../../data/pedestrians.avi` and `../../data/starry_night.png`.
+- **Almost all of them run without arguments.** `15_09` is a menu and needs an option, for instance `-s`. `03_05` opens the camera; without one, give it a file, such as `../../data/pedestrians.avi`.
 - **The images are those of the book.** They are processed at full resolution and only reduced to be shown. The exception is `16_03`, which halves the frames before computing the flow (`--scale=1.0` avoids it).
-- **Some examples write files** in the current folder: `03_05` always saves `output.avi`, and `15_03` a `cloud.ply` of about 40 MB. `15_12` writes its `result_*.pcd` in `data/pcl_data/`. In `14_01`, `14_03`, `15_03` and `17_02` the destination is set with `--out`, and in `15_02` with `--dst_path`.
+- **Some examples write files** in the current folder: `03_05` always saves `output.avi`, and `15_03` a `cloud.ply` of about 40 MB. `15_12` writes one `result_*.pcd` per pair of clouds. In `14_01`, `14_03`, `15_03` and `17_02` the destination is set with `--out`, and in `15_02` with `--dst_path`.
 
 <a id="models"></a>
 ## Optional: models of chapter 18 and data of `15_04`

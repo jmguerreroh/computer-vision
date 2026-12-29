@@ -164,7 +164,7 @@ std::vector<cv::Mat> equalizeChannels(const std::vector<cv::Mat> & channels)
     //
     // Algorithm:
     //   1. Calculate histogram of input image
-    //   2. Normalize histogram so sum = number of pixels
+    //   2. Divide by the number of pixels, so that the histogram adds up to 1
     //   3. Compute cumulative distribution function (CDF)
     //   4. Map original pixel values using normalized CDF as lookup table
     //
@@ -187,8 +187,8 @@ int main(int argc, char ** argv)
     parser.printMessage();
     return EXIT_SUCCESS;
   }
-  cv::Mat src = cv::imread(cv::samples::findFile(parser.get<cv::String>("@input"), false),
-    cv::IMREAD_COLOR);
+  const std::string path = cv::samples::findFile(parser.get<cv::String>("@input"), false);
+  const cv::Mat src = cv::imread(path, cv::IMREAD_COLOR);
 
   // Without this, a malformed value (--frames=xyz) is reported by the parser
   // but the example carries on with the default, which is the hardest kind
@@ -259,9 +259,11 @@ int main(int argc, char ** argv)
   // may amplify, which keeps the result natural.
   //
   //   cv::createCLAHE(clipLimit, tileGridSize)
-  //     clipLimit:    contrast limit. Counts above this value are clipped and
-  //                   redistributed before computing the CDF, so a flat region
-  //                   cannot be stretched without bound. Typical: 2.0-4.0
+  //     clipLimit:    contrast limit. It is not a count but a multiple of the
+  //                   mean height of the bars of the tile: with 2.0, whatever
+  //                   exceeds twice that mean is clipped and redistributed
+  //                   before computing the CDF, so a flat region cannot be
+  //                   stretched without bound. Typical: 2.0-4.0
   //     tileGridSize: number of tiles (columns x rows). 8x8 is the usual
   //                   starting point; more tiles = more local adaptation
   //
@@ -289,8 +291,10 @@ int main(int argc, char ** argv)
       return std::count(present.begin(), present.end(), true);
     };
 
-  cv::Mat gray, gray_eq, gray_clahe;
-  cv::cvtColor(src, gray, cv::COLOR_BGR2GRAY);
+  // The gray image is decoded as such: converting the color one with
+  // cv::cvtColor rounds differently and the count changes by a few levels
+  const cv::Mat gray = cv::imread(path, cv::IMREAD_GRAYSCALE);
+  cv::Mat gray_eq, gray_clahe;
   cv::equalizeHist(gray, gray_eq);
   clahe->apply(gray, gray_clahe);
 

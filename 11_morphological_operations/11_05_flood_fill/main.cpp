@@ -9,7 +9,7 @@
  *
  *          Relation to 10_02_connected_components: floodFill labels ONE
  *          region interactively from a seed; connectedComponents labels ALL
- *          regions automatically in a single pass.
+ *          regions automatically with a single call.
  *
  *          Fill modes:
  *            - Simple (s): Only fills pixels exactly matching seed color

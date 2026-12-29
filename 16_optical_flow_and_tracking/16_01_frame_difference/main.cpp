@@ -3,9 +3,10 @@
  * @brief Motion detection using accumulated frame differences
  * @author José Miguel Guerrero Hernández
  *
- * @details Detects motion by computing weighted differences between consecutive
- *          frames. More recent frames have higher weight, creating a temporal
- *          decay effect that highlights current movement.
+ * @details Detects motion by computing weighted differences between the first
+ *          frame of each block of N and the ones that follow it. More recent
+ *          frames have higher weight, creating a temporal decay effect that
+ *          highlights current movement.
  *
  *          Algorithm:
  *          1. Capture N consecutive frames

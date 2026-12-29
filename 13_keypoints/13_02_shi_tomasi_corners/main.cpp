@@ -362,7 +362,7 @@ int main(int argc, char ** argv)
   cv::createTrackbar(app.trackbar_block, app.window_name,
                      nullptr, Config::MAX_BLOCK_SIZE,
     [](int val, void *) {
-      // Block size >= 1, kept odd so the window has a centre pixel
+      // Block size >= 1, kept odd so the window has a center pixel
       // (goodFeaturesToTrack itself also accepts even sizes)
       if (val < Config::MIN_BLOCK_SIZE) {
         val = Config::MIN_BLOCK_SIZE;

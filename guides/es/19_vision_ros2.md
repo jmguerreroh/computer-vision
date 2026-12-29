@@ -153,7 +153,7 @@ Tampoco abre ventanas: `ros2 run rqt_image_view rqt_image_view --force-discover`
 
 ```
 [INFO] [...] [transport_processing]: Transport node initialized
-[INFO] [...] [transport_processing]: Image received: unwrapping using 'raw' transport.
+[INFO] [...] [transport_processing]: Subscribed using 'raw' transport.
 [INFO] [...] [FFMPEGPublisher]: using libav encoder: libx264
 [WARN] [...] [transport_processing]: gop_size not set, defaulting to 10. This may severely affect lag and performance!
 
@@ -178,7 +178,7 @@ $ ros2 topic bw /image_processed/zstd
 
 - **Un publicador, seis tópicos.** El nodo solo llama una vez a `advertise`. Cada complemento instalado añade el suyo, de modo que la lista depende de la máquina (`ros2 run image_transport list_transports` dice cuáles hay).
 - **El tamaño depende de la escena.** La imagen de salida es la de `fruits.jpg` en gris, 512 × 480 bytes (0,25 MB). JPEG la deja en unos 73 KB, y `zstd`, que no pierde información, solo en 0,18 MB. Una escena con más textura o más ruido daría otras proporciones, y medirlas sobre las propias imágenes es la única forma de decidir. El ritmo (MB/s) varía de una medida a otra, el tamaño del mensaje no.
-- **«Image received» no quiere decir que haya llegado una imagen.** La línea se escribe al crear la suscripción, antes de recibir nada, y solo informa del transporte elegido.
+- **«Subscribed» no quiere decir que haya llegado una imagen.** La línea se escribe al crear la suscripción, antes de recibir nada, y solo informa del transporte elegido.
 - **El aviso de `gop_size` es del complemento `ffmpeg`**, que se crea con el publicador aunque nadie se suscriba a ese subtópico. No es un error del nodo.
 
 ### Cómo funciona
@@ -400,7 +400,7 @@ is_dense: false
 
 - **La nube es organizada.** Tiene la forma de la imagen, 480 filas por 640 columnas, con un punto por píxel, también los que no tienen profundidad. Esos valen NaN, y por eso `is_dense` es falso.
 - **Cuatro campos, 32 bytes por punto.** Los campos son `x`, `y`, `z` y `rgb` (en los desplazamientos 0, 4, 8 y 16), cuatro `float` que ocuparían 16 bytes, pero `pcl::PointXYZRGB` está alineado a 16 y deja huecos. Cada nube pesa así unos 9,8 MB. La de entrada, `/stereo/points`, tiene la misma disposición.
-- **Los mensajes grandes se pierden.** `ros2 topic echo` avisó de tres mensajes perdidos antes de recibir uno, y `ros2 topic hz /stereo/points` midió una media de 2,6 Hz para nubes publicadas a 5 Hz. En Lyrical es peor: con su transporte por defecto, Fast DDS pierde a menudo los mensajes grandes *best effort*, y una nube de 640×480 (unos 5 MB) puede tardar decenas de segundos en llegar, o no llegar, mientras que una pequeña llega al instante. Activar el modo de datos grandes de Fast DDS, con `export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA` en cada terminal que lance un nodo, lo arregla: en cinco ejecuciones de cada caso, sin él llegaron 4 de 5 nubes, tras 7 a 55 s, y con él 5 de 5, en 1 a 2 s. En Jazzy no ocurre.
+- **Los mensajes grandes se pierden.** `ros2 topic echo` avisó de tres mensajes perdidos antes de recibir uno, y `ros2 topic hz /stereo/points` midió una media de 2,6 Hz para nubes publicadas a 5 Hz. En Lyrical es peor: con su transporte por defecto, Fast DDS pierde a menudo los mensajes grandes *best effort*, y una nube de 640×480 puede tardar decenas de segundos en llegar, o no llegar, mientras que una pequeña llega al instante. Activar el modo de datos grandes de Fast DDS, con `export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA` en cada terminal que lance un nodo, lo arregla: en cinco ejecuciones de cada caso, sin él llegaron 4 de 5 nubes, tras 7 a 55 s, y con él 5 de 5, en 1 a 2 s. En Jazzy no ocurre.
 
 ### Cómo funciona
 

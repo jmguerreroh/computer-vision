@@ -170,12 +170,14 @@ int main(int argc, char ** argv)
 
   while (cap.read(frame) && Config::START_FRAME + frames + 1 <= Config::LAST_FRAME) {
     ++frames;
-    cv::cvtColor(frame, frame_hsv, cv::COLOR_BGR2HSV);
 
     // ---- CamShift ----------------------------------------------------
+    // The conversion to HSV is part of its cost: CSRT does not need it
+    double tick = static_cast<double>(cv::getTickCount());
+    cv::cvtColor(frame, frame_hsv, cv::COLOR_BGR2HSV);
+
     // The back-projection turns the frame into a probability map: every
     // pixel is replaced by how often ITS hue appeared inside the object
-    double tick = static_cast<double>(cv::getTickCount());
     cv::Mat back_projection;
     const int channels[] = {0};
     const float hue_range[] = {0, 180};

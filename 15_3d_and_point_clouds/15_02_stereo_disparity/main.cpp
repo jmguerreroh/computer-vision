@@ -77,7 +77,7 @@ const std::string keys =
   "{dst_path       | None                  | optional: where to save the filtered disparity}"
   "{dst_raw_path   | None                  | optional: where to save the raw disparity}"
   "{algorithm      | bm                    | stereo matching method (bm or sgbm)}"
-  "{filter         | wls_conf              | post-filter: wls_conf, wls_no_conf or fbs_conf}"
+  "{filter         | wls_conf              | post-filter: wls_conf or wls_no_conf}"
   "{no-display     |                       | don't display results}"
   "{no-downscale   |                       | match full-sized views: better but slower}"
   "{dst_conf_path  | None                  | optional: where to save the confidence map}"
@@ -86,10 +86,6 @@ const std::string keys =
   "{window_size    | -1                    | parameter of stereo matching}"
   "{wls_lambda     | 8000.0                | parameter of wls post-filtering}"
   "{wls_sigma      | 1.5                   | parameter of wls post-filtering}"
-  "{fbs_spatial    | 16.0                  | parameter of fbs post-filtering}"
-  "{fbs_luma       | 8.0                   | parameter of fbs post-filtering}"
-  "{fbs_chroma     | 8.0                   | parameter of fbs post-filtering}"
-  "{fbs_lambda     | 128.0                 | parameter of fbs post-filtering}"
 ;
 
 int main(int argc, char ** argv)
@@ -120,10 +116,6 @@ int main(int argc, char ** argv)
   int max_disp = parser.get<int>("max_disparity");
   double lambda = parser.get<double>("wls_lambda");
   double sigma = parser.get<double>("wls_sigma");
-  double fbs_spatial = parser.get<double>("fbs_spatial");
-  double fbs_luma = parser.get<double>("fbs_luma");
-  double fbs_chroma = parser.get<double>("fbs_chroma");
-  double fbs_lambda = parser.get<double>("fbs_lambda");
   double vis_mult = parser.get<double>("vis_mult");
 
   // ----------------------------------------
@@ -189,8 +181,8 @@ int main(int argc, char ** argv)
   cv::Mat left_for_matcher, right_for_matcher;
   // Matrices to store the disparity maps computed for the left and right images
   cv::Mat left_disp, right_disp;
-  // Matrices for post-processed disparity maps, including filtering and solving steps
-  cv::Mat filtered_disp, solved_disp, solved_filtered_disp;
+  // Matrices for post-processed disparity maps
+  cv::Mat filtered_disp;
   // Confidence map used for disparity filtering, initialized to full confidence (255)
   cv::Mat conf_map = cv::Mat(left.rows, left.cols, CV_8U);
   conf_map = cv::Scalar(255);
@@ -200,7 +192,6 @@ int main(int argc, char ** argv)
   cv::Ptr<cv::ximgproc::DisparityWLSFilter> wls_filter;
   // Timing variables
   double matching_time = 0, filtering_time = 0;
-  double solving_time = 0;
 
   // ----------------------------------------
   // Validate parameters
@@ -302,106 +293,6 @@ int main(int argc, char ** argv)
       ROI = cv::Rect(ROI.x * 2, ROI.y * 2, ROI.width * 2, ROI.height * 2);
     }
   }
-  // Filtering with FBS and confidence using WLS pre-processing
-  else if (filter == "fbs_conf") {
-    if (!no_downscale) {
-      // Downscale the views to speed-up the matching stage, as we will need to compute both left
-      // and right disparity maps for confidence map computation
-      max_disp /= 2;
-      if (max_disp % 16 != 0) {
-        max_disp += 16 - (max_disp % 16);
-      }
-      cv::resize(left, left_for_matcher, cv::Size(), 0.5, 0.5);
-      cv::resize(right, right_for_matcher, cv::Size(), 0.5, 0.5);
-    } else {
-      // Keep the original views
-      left_for_matcher = left.clone();
-      right_for_matcher = right.clone();
-    }
-
-    if (algo == "bm") {
-      // --- Matcher: StereoBM ---
-      // Compute disparity maps for both left and right views
-      cv::Ptr<cv::StereoBM> left_matcher = cv::StereoBM::create(max_disp, wsize);
-      wls_filter = cv::ximgproc::createDisparityWLSFilter(left_matcher);
-      cv::Ptr<cv::StereoMatcher> right_matcher = cv::ximgproc::createRightMatcher(left_matcher);
-
-      cv::cvtColor(left_for_matcher, left_for_matcher, cv::COLOR_BGR2GRAY);
-      cv::cvtColor(right_for_matcher, right_for_matcher, cv::COLOR_BGR2GRAY);
-
-      matching_time = static_cast<double>(cv::getTickCount());
-      left_matcher->compute(left_for_matcher, right_for_matcher, left_disp);
-      right_matcher->compute(right_for_matcher, left_for_matcher, right_disp);
-      matching_time = (static_cast<double>(cv::getTickCount()) - matching_time) /
-        cv::getTickFrequency();
-    } else if (algo == "sgbm") {
-      // --- Matcher: StereoSGBM ---
-      cv::Ptr<cv::StereoSGBM> left_matcher = cv::StereoSGBM::create(0, max_disp, wsize);
-      left_matcher->setP1(24 * wsize * wsize);
-      left_matcher->setP2(96 * wsize * wsize);
-      left_matcher->setPreFilterCap(63);
-      left_matcher->setMode(cv::StereoSGBM::MODE_SGBM_3WAY);
-      wls_filter = cv::ximgproc::createDisparityWLSFilter(left_matcher);
-      cv::Ptr<cv::StereoMatcher> right_matcher = cv::ximgproc::createRightMatcher(left_matcher);
-
-      matching_time = static_cast<double>(cv::getTickCount());
-      // Compute disparity maps for both left and right views
-      left_matcher->compute(left_for_matcher, right_for_matcher, left_disp);
-      right_matcher->compute(right_for_matcher, left_for_matcher, right_disp);
-      matching_time = (static_cast<double>(cv::getTickCount()) - matching_time) /
-        cv::getTickFrequency();
-
-    } else {
-      std::cout << "Unsupported algorithm";
-      return EXIT_FAILURE;
-    }
-
-    // --- WLS Filtering (pre-step for FBS) ---
-    wls_filter->setLambda(lambda);
-    wls_filter->setSigmaColor(sigma);
-    filtering_time = static_cast<double>(cv::getTickCount());
-    wls_filter->filter(left_disp, left, filtered_disp, right_disp);
-    filtering_time = (static_cast<double>(cv::getTickCount()) - filtering_time) /
-      cv::getTickFrequency();
-    conf_map = wls_filter->getConfidenceMap();
-
-    cv::Mat left_disp_resized;
-    cv::resize(left_disp, left_disp_resized, left.size());
-
-    // Get the ROI that was used in the last filter call
-    ROI = wls_filter->getROI();
-    if (!no_downscale) {
-      // Upscale raw disparity and ROI back for a proper comparison
-      cv::resize(left_disp, left_disp, cv::Size(), 2.0, 2.0);
-      left_disp = left_disp * 2.0;
-      left_disp_resized = left_disp_resized * 2.0;
-      ROI = cv::Rect(ROI.x * 2, ROI.y * 2, ROI.width * 2, ROI.height * 2);
-    }
-
-#ifdef HAVE_EIGEN
-    // --- FBS Filtering ---
-    solving_time = static_cast<double>(cv::getTickCount());
-    cv::ximgproc::fastBilateralSolverFilter(
-          left, left_disp_resized, conf_map / 255.0f, solved_disp, fbs_spatial,
-          fbs_luma, fbs_chroma, fbs_lambda);
-    solving_time = (static_cast<double>(cv::getTickCount()) - solving_time) /
-      cv::getTickFrequency();
-
-    cv::ximgproc::fastBilateralSolverFilter(
-          left, filtered_disp, conf_map / 255.0f, solved_filtered_disp,
-          fbs_spatial, fbs_luma, fbs_chroma, fbs_lambda);
-#else
-    // HAVE_EIGEN is a macro of the OpenCV build, not visible here: without it
-    // this example cannot call the solver, and fbs_conf stays as plain WLS
-    std::cout << "fbs_conf: the Fast Bilateral Solver needs OpenCV built with Eigen;"
-              << " showing the WLS result only" << std::endl;
-    (void)fbs_spatial;
-    (void)fbs_luma;
-    (void)fbs_chroma;
-    (void)fbs_lambda;
-#endif
-
-  }
   // Filtering without confidence (WLS without confidence)
   else if (filter == "wls_no_conf") {
     // There is no convenience function for the case of filtering with no confidence,
@@ -450,6 +341,7 @@ int main(int argc, char ** argv)
 
     // --- WLS Filtering (no confidence) ---
     wls_filter->setLambda(lambda);
+    wls_filter->setSigmaColor(sigma);
     filtering_time = static_cast<double>(cv::getTickCount());
     wls_filter->filter(left_disp, left, filtered_disp, cv::Mat(), ROI);
     filtering_time = (static_cast<double>(cv::getTickCount()) - filtering_time) /
@@ -466,7 +358,6 @@ int main(int argc, char ** argv)
   std::cout.precision(2);
   std::cout << "Matching time:  " << matching_time << "s" << std::endl;
   std::cout << "Filtering time: " << filtering_time << "s" << std::endl;
-  std::cout << "Solving time: " << solving_time << "s" << std::endl;
   std::cout << std::endl;
 
   double MSE_before, percent_bad_before, MSE_after, percent_bad_after;
@@ -531,21 +422,6 @@ int main(int argc, char ** argv)
     cv::namedWindow("filtered disparity", cv::WINDOW_AUTOSIZE);
     cv::resize(filtered_disp_vis, filtered_disp_vis, filtered_disp_vis.size() / 2);
     cv::imshow("filtered disparity", filtered_disp_vis);
-
-    if (!solved_disp.empty()) {
-      cv::Mat solved_disp_vis;
-      cv::ximgproc::getDisparityVis(solved_disp, solved_disp_vis, vis_mult);
-      cv::namedWindow("solved disparity", cv::WINDOW_AUTOSIZE);
-      cv::resize(solved_disp_vis, solved_disp_vis, solved_disp_vis.size() / 2);
-      cv::imshow("solved disparity", solved_disp_vis);
-
-      cv::Mat solved_filtered_disp_vis;
-      cv::ximgproc::getDisparityVis(solved_filtered_disp, solved_filtered_disp_vis, vis_mult);
-      cv::namedWindow("solved wls disparity", cv::WINDOW_AUTOSIZE);
-      cv::resize(solved_filtered_disp_vis, solved_filtered_disp_vis,
-        solved_filtered_disp_vis.size() / 2);
-      cv::imshow("solved wls disparity", solved_filtered_disp_vis);
-    }
 
     cv::waitKey(0);
   }

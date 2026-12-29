@@ -171,7 +171,7 @@ int main(int argc, char ** argv)
   std::cout << "\n=== Generating Source Point Cloud ===" << std::endl;
   for (auto & point : *cloud_source) {
     // Coordinates in [-1, 1). (The PCL tutorial writes 1024 * rand(), which
-    // overflows an int: undefined behaviour that happened to give this range)
+    // overflows an int: undefined behavior that happened to give this range)
     point.x = 2.0f * rand() / (RAND_MAX + 1.0f) - 1.0f;
     point.y = 2.0f * rand() / (RAND_MAX + 1.0f) - 1.0f;
     point.z = 2.0f * rand() / (RAND_MAX + 1.0f) - 1.0f;

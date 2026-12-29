@@ -13,7 +13,7 @@
  * - Real-time iteration display with progress feedback in visualizer window
  * - Keyboard interaction (ENTER key) for workflow control
  * - Incremental global transformation accumulation
- * - Saving intermediate registration results to PCD files
+ * - Saving each aligned pair to a PCD file, result_00N.pcd, in the current folder
  *
  * ICP-NL Configuration:
  * - Point Representation: 4D (x, y, z, curvature)
@@ -161,9 +161,13 @@ void showCloudsLeft(const PointCloud::Ptr cloud_source, const PointCloud::Ptr cl
   keyboard_enter_pressed = false;
   p->registerKeyboardCallback(keyboardEventOccurred, nullptr);
 
-  while (!keyboard_enter_pressed) {
+  // Closing the window (or pressing q) also ends the wait
+  while (!keyboard_enter_pressed && !p->wasStopped()) {
     p->spinOnce(100);
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+  if (p->wasStopped()) {
+    return;
   }
 
   p->removeShape("instruction_text_vp1");
@@ -386,7 +390,7 @@ void pairAlign(
   PointCloudWithNormals::Ptr reg_result = points_with_normals_src;
   reg.setMaximumIterations(2);
 
-  for (int i = 0; i < 30; ++i) {
+  for (int i = 0; i < 30 && !p->wasStopped(); ++i) {
     std::stringstream progress_text;
     progress_text << "ICP Iteration " << (i + 1) << "/30";
 
@@ -413,6 +417,9 @@ void pairAlign(
     prev = reg.getLastIncrementalTransformation();
 
     showCloudsRight(points_with_normals_tgt, points_with_normals_src);
+  }
+  if (p->wasStopped()) {
+    return;
   }
 
   p->removeShape("icp_status_text");
@@ -446,9 +453,12 @@ void pairAlign(
 
   keyboard_enter_pressed = false;
 
-  while (!keyboard_enter_pressed) {
+  while (!keyboard_enter_pressed && !p->wasStopped()) {
     p->spinOnce(100);
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+  if (p->wasStopped()) {
+    return;
   }
 
   // Remove instruction and show "Continuing"
@@ -519,8 +529,8 @@ int main(int argc, char ** argv)
     std::cerr << "\n[Error] No PCD files loaded!" << std::endl;
     std::cerr << "\nUsage: " << argv[0] << " file1.pcd file2.pcd file3.pcd ..." << std::endl;
     std::cerr << "Example: " << argv[0] << " ../../data/pcl_data/room_scan_*.pcd" << std::endl;
-    std::cerr << "\nNote: registration is pairwise: (file1+file2), then "
-              << "(result+file3), and so on.\n" << std::endl;
+    std::cerr << "\nNote: registration is pairwise: file1 with file2, then "
+              << "file2 with file3, and so on.\n" << std::endl;
     return EXIT_FAILURE;
   }
 
@@ -546,6 +556,7 @@ int main(int argc, char ** argv)
   PointCloud::Ptr result(new PointCloud), source, target;
   Eigen::Matrix4f GlobalTransform = Eigen::Matrix4f::Identity(), pairTransform;
 
+  std::size_t pairs = 0;
   for (std::size_t i = 1; i < data.size(); ++i) {
     source = data[i - 1].cloud;
     target = data[i].cloud;
@@ -559,25 +570,33 @@ int main(int argc, char ** argv)
       std::endl;
 
     showCloudsLeft(source, target);
+    if (p->wasStopped()) {
+      break;
+    }
 
     PointCloud::Ptr temp(new PointCloud);
     pairAlign(source, target, temp, pairTransform, true);
+    if (p->wasStopped()) {
+      break;
+    }
 
     pcl::transformPointCloud(*temp, *result, GlobalTransform);
 
     GlobalTransform *= pairTransform;
 
     std::stringstream ss;
-    ss << "../../data/pcl_data/result_" << std::setfill('0') << std::setw(3) << i << ".pcd";
+    ss << "result_" << std::setfill('0') << std::setw(3) << i << ".pcd";
     pcl::io::savePCDFile(ss.str(), *result, true);
     std::cout << "\n   Saved: " << ss.str() << " (" << result->size() << " points)" << std::endl;
+    ++pairs;
   }
 
   delete p;
 
   std::cout << "\n═══════════════════════════════════════════════════════════" << std::endl;
-  std::cout << "Registration Complete!" << std::endl;
-  std::cout << "Total pairs processed: " << (data.size() - 1) << std::endl;
+  std::cout << (pairs + 1 == data.size() ? "Registration Complete!" :
+    "Window closed before the last pair") << std::endl;
+  std::cout << "Total pairs processed: " << pairs << std::endl;
   std::cout << "═══════════════════════════════════════════════════════════\n" << std::endl;
 
   return EXIT_SUCCESS;

@@ -81,7 +81,7 @@ pcl::visualization::PCLVisualizer::Ptr simpleVis(pcl::PointCloud<pcl::PointXYZ>:
   // Set camera position further away for better initial view
   viewer->setCameraPosition(0, 0, -5,    // Camera position: 5 units back on negative z-axis
                             0, 0, 0,     // Focal point: looking at origin (0, 0, 0)
-                            0, -1, 0);   // Up direction: positive y-axis
+                            0, -1, 0);   // Up direction: negative y-axis
 
   return viewer;
 }

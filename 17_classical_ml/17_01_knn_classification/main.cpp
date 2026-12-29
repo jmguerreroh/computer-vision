@@ -41,8 +41,9 @@ const std::string WINDOW_NAME = "points";
  * @brief Application state for KNN classification
  *
  * Holds all mutable application state in a single structure.
- * Declared as a global because OpenCV mouse callbacks do not allow passing
- * custom state — the function signature is fixed by the API.
+ * Declared as a global to keep the callback short. The alternative is to pass
+ * its address as the userdata argument of cv::setMouseCallback, which OpenCV
+ * hands back to the callback on every event.
  */
 struct KNNApp
 {
@@ -58,7 +59,7 @@ struct KNNApp
   std::vector<int> class_counters = std::vector<int>(Config::MAX_CLASSES, 0);
 };
 
-// Global app state (required for OpenCV callbacks)
+// Global app state, shared with the mouse callback
 KNNApp app;
 
 /**

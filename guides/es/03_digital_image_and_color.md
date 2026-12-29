@@ -270,8 +270,8 @@ First 5 pixels (B G R) from split channels:
   at<Vec3b>: 1.33577 ms
   ptr<Vec3b>: 1.28905 ms
   Same result? yes
-  Rule of thumb: at<> for isolated pixels (readability),
-                 ptr<> for whole-image loops (performance).
+  Rule of thumb: with -O2 both cost almost the same, so choose the
+                 clearer one; without optimization, ptr<> is faster.
 ```
 
 - **El rótulo escribe (x, y), pero la llamada es `at(y, x)`.** Los cinco primeros píxeles son los de la primera fila, de la columna 0 a la 4.
@@ -363,7 +363,7 @@ cv::VideoWriter::VideoWriter(const cv::String & filename, int fourcc, double fps
 - `fps`, `frameSize`: la frecuencia y el tamaño del vídeo, los mismos que los de la entrada.
 - `isColor`: si los fotogramas tienen tres canales (por defecto) o uno.
 
-En cada vuelta, `cv::waitKey(1000 / static_cast<int>(fps))` espera lo que dura un fotograma y devuelve la tecla pulsada, si la hay. La división es entera.
+En cada vuelta, `cv::waitKey(std::max(1, 1000 / static_cast<int>(fps)))` espera lo que dura un fotograma y devuelve la tecla pulsada, si la hay. La división es entera, y por encima de 1000 fotogramas por segundo da 0: sin el mínimo de 1 ms, `cv::waitKey(0)` se quedaría esperando una tecla en cada fotograma.
 
 ### Para probar
 

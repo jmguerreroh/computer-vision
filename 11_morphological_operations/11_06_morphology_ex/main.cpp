@@ -115,9 +115,9 @@ void morphologicalOperations(int, void *)
   };
   const int operation = OPERATIONS[morph_operator];
 
-  // On a colour image every operation is applied to each channel separately.
+  // On a color image every operation is applied to each channel separately.
   // Top-hat and black-hat isolate details smaller than the structuring
-  // element, the basis of grey-level morphology for illumination correction
+  // element, the basis of gray-level morphology for illumination correction
   // (11_07)
   cv::morphologyEx(app.src, app.dst, operation, element);
 

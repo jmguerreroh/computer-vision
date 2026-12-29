@@ -7,8 +7,8 @@
  *
  * Two cameras without a hardware trigger never stamp exactly the same time,
  * so ExactTime would leave the callback silent. ApproximateTime pairs the
- * closest messages within a tolerance, which is what makes a stereo pair
- * usable at all.
+ * closest messages instead, which is what makes a stereo pair usable at all.
+ * It sets no maximum difference: setMaxIntervalDuration would.
  */
 
 #include <rclcpp/rclcpp.hpp>

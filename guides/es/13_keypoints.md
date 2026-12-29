@@ -28,7 +28,7 @@ cd vision_examples/bin
 ./13_01_harris_corners mi_foto.jpg      # cualquier imagen, que se pasa a gris
 ```
 
-Se abren cuatro ventanas. *Harris Corner Detector - Controls* lleva la barra *Threshold* (de 0 a 255, empieza en 200) sobre la imagen original. *Corner Response Map* es la respuesta normalizada, y *Detected Corners (on Response)* y *Detected Corners (on Original)* marcan con un círculo cada píxel que supera el umbral. Esta última lleva el rótulo `Corners: N | Threshold: T`. Cada movimiento de la barra recalcula todo, y cualquier tecla cierra las ventanas.
+Se abren cuatro ventanas. *Harris Corner Detector - Controls* lleva la barra *Threshold* (de 0 a 255, empieza en 120) sobre la imagen original. *Corner Response Map* es la respuesta normalizada, y *Detected Corners (on Response)* y *Detected Corners (on Original)* marcan con un círculo cada píxel que supera el umbral. Esta última lleva el rótulo `Pixels above threshold: N | Threshold: T`. Cada movimiento de la barra recalcula todo, y cualquier tecla cierra las ventanas.
 
 ### Qué mirar
 
@@ -52,11 +52,11 @@ Instructions:
 Press any key to exit...
 ```
 
-La consola no da el número de esquinas, que va en el rótulo de la ventana: con el umbral inicial de 200 sobre `chess.png`, `Corners: 1 | Threshold: 200`.
+La consola no da el recuento, que va en el rótulo de la ventana: con el umbral inicial de 120 sobre `chess.png`, `Pixels above threshold: 328 | Threshold: 120`.
 
-- **Lo que se cuenta son píxeles, no esquinas.** El ejemplo umbraliza la respuesta, pero no busca sus máximos locales, el paso que el libro exige para pasar de la respuesta a una lista de esquinas. Al bajar el umbral, cada esquina se convierte en un grupo de píxeles marcados, y el rótulo crece mucho más deprisa que el número de esquinas reales.
+- **Lo que se cuenta son píxeles, no esquinas.** El ejemplo umbraliza la respuesta, pero no busca sus máximos locales, el paso que el libro exige para pasar de la respuesta a una lista de esquinas. Cada esquina da un grupo de píxeles marcados: los 328 forman 115 grupos. Al bajar el umbral, los grupos crecen y el rótulo sube mucho más deprisa que el número de esquinas reales.
 - **El umbral no es sobre R, sino sobre R normalizada.** `cv::NORM_MINMAX` lleva el valor más negativo de R a 0 y el más alto a 255. Los bordes dan R negativa, así que en *Corner Response Map* salen más oscuros que el fondo, y las zonas planas (R ≈ 0) quedan en un gris intermedio, en torno a 104 con esta imagen. Con un umbral por debajo de ese valor se marca casi toda la imagen.
-- **El mismo umbral no significa lo mismo en otra imagen.** Como la escala la fijan el mínimo y el máximo de cada imagen, 200 es «el 78 % del camino entre la peor y la mejor respuesta», no un valor de R.
+- **El mismo umbral no significa lo mismo en otra imagen.** Como la escala la fijan el mínimo y el máximo de cada imagen, 120 es «el 47 % del camino entre la peor y la mejor respuesta», no un valor de R.
 
 ### Cómo funciona
 
@@ -78,7 +78,7 @@ Después, `cv::normalize` con `cv::NORM_MINMAX` lleva R a [0, 255] en coma flota
 
 ### Para probar
 
-1. Baja el umbral poco a poco desde 200. ¿Cuándo empiezan a aparecer grupos de círculos alrededor de una misma esquina? ¿Y en qué valor se llena de círculos toda la imagen?
+1. Sube el umbral poco a poco hasta 200. ¿Qué esquinas quedan al final? Bájalo después desde 120. ¿En qué valor se llena de círculos toda la imagen?
 2. Añade la búsqueda de máximos locales: dilata la respuesta con `cv::dilate` y quédate solo con los píxeles en los que la respuesta coincide con su versión dilatada. ¿Cuántas esquinas quedan ahora con cada umbral?
 3. Cambia `Config::BLOCK_SIZE` a 5 y `Config::K_VALUE` a `0.06`. ¿Qué esquinas desaparecen con el mismo umbral?
 4. `cv::cornerHarris` se vuelve a calcular cada vez que se mueve la barra, aunque no depende del umbral. ¿Cómo lo sacarías de la función de respuesta?
@@ -263,7 +263,7 @@ cd vision_examples/bin
 ./13_04_orb_features mi_foto.jpg      # cualquier imagen, que se pasa a gris
 ```
 
-Se abre una sola ventana, *ORB Features*, con dos barras: *Max Features* (de 10 a 2000, empieza en 500) y *Pyramid Levels* (de 1 a 16). Un panel semitransparente arriba a la izquierda resume la detección y da los puntos de los cuatro primeros niveles. La tecla `i` escribe en la consola los datos y los primeros bytes del descriptor de los cinco primeros puntos, `r` vuelve a los valores iniciales y `ESC` cierra la ventana.
+Se abre una sola ventana, *ORB Features*, con dos barras: *Max Features* (de 10 a 2000, empieza en 500) y *Pyramid Levels* (de 1 a 16). Un panel semitransparente arriba a la izquierda resume la detección y da los puntos de cada nivel. La tecla `i` escribe en la consola los datos y los primeros bytes del descriptor de los cinco primeros puntos, `r` vuelve a los valores iniciales y `ESC` cierra la ventana.
 
 ### Qué mirar
 
@@ -279,8 +279,8 @@ ORB Feature Detector Demo
 [ORB] Features: 500 | Levels: 8 | Scale: 1.2
 ```
 
-- **Los puntos se reparten por los 8 niveles de la pirámide.** Baja *Pyramid Levels* a 1 y compara: con un solo nivel todos los puntos son de la escala original.
-- **Salen exactamente 500 puntos**, el valor de `nfeatures`. ORB detecta más candidatos y se queda con los 500 de mayor respuesta de Harris.
+- **Los puntos se reparten por los 8 niveles de la pirámide con una cuota fija.** El panel cuenta 109, 90, 75, 63, 52, 44, 36 y 31: cada nivel recibe 1,2 veces menos que el anterior, la misma razón que hay entre sus tamaños, sea cual sea el contenido de la imagen. Baja *Pyramid Levels* a 1 y compara: con un solo nivel todos los puntos son de la escala original.
+- **Salen exactamente 500 puntos**, el valor de `nfeatures`. ORB detecta más candidatos y se queda, en cada nivel, con los de mayor respuesta de Harris hasta llenar su cuota. No son, por tanto, los 500 de mayor respuesta de toda la pirámide.
 - **El descriptor ocupa 32 bytes**, como dice el panel: los 256 bits de rBRIEF empaquetados de ocho en ocho.
 
 ### Cómo funciona
@@ -294,7 +294,7 @@ cv::Ptr<cv::ORB> cv::ORB::create(int nfeatures = 500,
                                  int patchSize = 31, int fastThreshold = 20);
 ```
 
-- `nfeatures`: número máximo de puntos que se conservan, los mejores según `scoreType`. Lo da la barra *Max Features*.
+- `nfeatures`: número máximo de puntos que se conservan. Se reparte entre los niveles, y en cada uno quedan los mejores según `scoreType`. Lo da la barra *Max Features*.
 - `scaleFactor`, `nlevels`: razón entre niveles de la pirámide y cuántos niveles se construyen. De ellos depende el rango de escalas en el que ORB sigue reconociendo el mismo punto. `nlevels` lo da la barra *Pyramid Levels*.
 - `edgeThreshold`, `patchSize`: margen que se descarta en el borde de la imagen y lado del parche del descriptor. Conviene que coincidan, porque un parche que se saliera de la imagen no podría calcularse.
 - `WTA_K`: cuántos puntos se comparan para obtener cada elemento del descriptor. Con 2, cada comparación da un bit.

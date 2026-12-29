@@ -200,8 +200,10 @@ void update(int, void *)
   const cv::Mat forward = cv::getRotationMatrix2D(center, 0.0, factor);
   cv::Mat inverse;
   cv::invertAffineTransform(forward, inverse);
+  // warpAffine does not support INTER_AREA: it falls back to INTER_LINEAR
+  // without a warning, so the interpolation really used is written here
   cv::Mat shrunk;
-  cv::warpAffine(app.gray, shrunk, forward, app.gray.size(), cv::INTER_AREA,
+  cv::warpAffine(app.gray, shrunk, forward, app.gray.size(), cv::INTER_LINEAR,
                  cv::BORDER_CONSTANT, cv::Scalar::all(cv::mean(app.gray)[0]));
 
   // ========================================

@@ -139,7 +139,7 @@ cd vision_examples/bin
 ./15_02_stereo_disparity --window_size=11 --max_disparity=128
 ```
 
-Otras opciones: `--wls_lambda` y `--wls_sigma` ajustan el filtro, `--dst_path`, `--dst_raw_path` y `--dst_conf_path` guardan el mapa filtrado, el crudo y el de confianza, `--vis_mult` escala su visualización y `--no-display` no abre ventanas. La comparación con la referencia (`--GT`) solo se hace con el par Aloe: si se pasan otras imágenes, se omite. Deja `--filter` en su valor por defecto (`wls_conf`) para empezar. Con `wls_no_conf` el filtro no tiene mapa de confianza, y con BM el resultado empeora (MSE 17,463 → 19,455 y píxeles malos 18,3 → 25,3 %). `fbs_conf` necesita un OpenCV compilado con Eigen: si no lo es, lo avisa y muestra solo el WLS.
+Otras opciones: `--wls_lambda` y `--wls_sigma` ajustan el filtro, `--dst_path`, `--dst_raw_path` y `--dst_conf_path` guardan el mapa filtrado, el crudo y el de confianza, `--vis_mult` escala su visualización y `--no-display` no abre ventanas. La comparación con la referencia (`--GT`) solo se hace con el par Aloe: si se pasan otras imágenes, se omite. Deja `--filter` en su valor por defecto (`wls_conf`) para empezar. Con `wls_no_conf` el filtro no tiene mapa de confianza, y con BM el resultado empeora (MSE 17,463 → 20,155 y píxeles malos 18,3 → 30,5 %).
 
 Se abren cinco ventanas a media escala: las dos vistas, la disparidad de referencia, la cruda y la filtrada. Cualquier tecla las cierra.
 
@@ -150,7 +150,6 @@ Con BM (por defecto):
 ```
 Matching time:  0.02s
 Filtering time: 0.053s
-Solving time: 0s
 
 MSE before filtering: 21.267
 MSE after filtering:  15.067
@@ -164,7 +163,6 @@ Con `--algorithm=sgbm`:
 ```
 Matching time:  0.072s
 Filtering time: 0.11s
-Solving time: 0s
 
 MSE before filtering: 15.544
 MSE after filtering:  10.104
@@ -633,7 +631,7 @@ cd vision_examples/bin
 ./15_08_pcl_simple_visualizer ../../data/pcl_data/milk_carton.pcd     # cualquier PCD
 ```
 
-Se abre la ventana *PCL Simple Cloud Viewer*, con fondo negro y unos ejes de longitud 1. Además del ratón, `r` recoloca la cámara, `j` guarda una captura de pantalla, `+` y `-` cambian el tamaño de los puntos, y `q` o cerrar la ventana terminan. La ayuda que imprime dice que `g` muestra los ejes, pero en PCL `g` muestra u oculta una rejilla de escala.
+Se abre la ventana *PCL Simple Cloud Viewer*, con fondo negro y unos ejes de longitud 1. Además del ratón, `r` recoloca la cámara, `j` guarda una captura de pantalla, `+` y `-` cambian el tamaño de los puntos, y `q` o cerrar la ventana terminan. `g` muestra u oculta una rejilla de escala.
 
 ### Qué mirar
 
@@ -714,7 +712,7 @@ Mode: Dual Viewports
     Side-by-side comparison with different normal radii
 
 Generating synthetic point cloud...
-    Creating 3D elliptical helix
+    Creating 3D elliptic cylinder
     Applying color gradient (R-G-B)
   Point cloud generated successfully!
 
@@ -736,9 +734,9 @@ Computing surface normals...
   Normal computation complete!
 ```
 
-- **No es una hélice, como dice el mensaje, sino un cilindro elíptico**: anillos de semiejes 0,5 y 1 apilados de Z = −1 en adelante.
+- **La figura es un cilindro elíptico**: anillos de semiejes 0,5 y 1 apilados de Z = −1 en adelante.
 - **La Z máxima es 0,95 y no 1**: el bucle suma 0,05 en `float`, y por redondeo el último paso se pasa de 1 y no entra.
-- **Las dos vistas comparan dos radios de normales, 0,05 y 0,10.** La etiqueta de la vista izquierda dice `Radius: 0.01`, pero sus normales se calcularon con 0,05. El modo `-n` usa las de radio 0,10.
+- **Las dos vistas comparan dos radios de normales, 0,05 y 0,10.** El modo `-n` usa las de radio 0,10.
 
 ### Cómo funciona
 
@@ -915,7 +913,7 @@ cd vision_examples/bin
 ./15_12_pcl_registration a.pcd b.pcd c.pcd          # cualquier secuencia, en orden
 ```
 
-Se abre una ventana partida en dos: a la izquierda, el origen (rojo) y el destino (verde) de cada pareja tal como llegan, y a la derecha, la alineación iteración a iteración, coloreada por curvatura. **Hay que pulsar Intro en la ventana** para empezar cada pareja y otra vez para pasar a la siguiente. Cada pareja alineada se guarda en `data/pcl_data/result_00N.pcd` (ficheros que git ignora).
+Se abre una ventana partida en dos: a la izquierda, el origen (rojo) y el destino (verde) de cada pareja tal como llegan, y a la derecha, la alineación iteración a iteración, coloreada por curvatura. **Hay que pulsar Intro en la ventana** para empezar cada pareja y otra vez para pasar a la siguiente. Cerrar la ventana o pulsar `q` termina el programa en cualquier momento. Cada pareja alineada se guarda en la carpeta actual como `result_00N.pcd` (ficheros que git ignora).
 
 ### Qué mirar
 
@@ -940,9 +938,9 @@ Processing Pair 1 of 4
     Max Correspondence Distance: 0.1
   - Applying final transformation... Done
 
-   Saved: ../../data/pcl_data/result_001.pcd (499578 points)
+   Saved: result_001.pcd (499578 points)
 ...
-   Saved: ../../data/pcl_data/result_004.pcd (489550 points)
+   Saved: result_004.pcd (489550 points)
 
 Registration Complete!
 Total pairs processed: 4

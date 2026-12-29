@@ -278,7 +278,7 @@ const IMAGE_DEMOS = {
       cv.findContours(edges, contours, hierarchy, cv.RETR_TREE, cv.CHAIN_APPROX_SIMPLE);
       dst.create(src.rows, src.cols, cv.CV_8UC3);
       dst.setTo(new cv.Scalar(0, 0, 0, 0));
-      cv.drawContours(dst, contours, -1, RED, 2, cv.LINE_8, hierarchy, 4);
+      cv.drawContours(dst, contours, -1, RED, 2, cv.LINE_8, hierarchy, 5);
       const n = contours.size();
       for (const x of [edges, contours, hierarchy]) x.delete();
       return say(`Contours: ${n}`, `Contornos: ${n}`);
@@ -496,7 +496,7 @@ const IMAGE_DEMOS = {
   },
   harris: {
     image: 'chess.webp',
-    controls: [{ id: 't', label: say('Threshold of the response', 'Umbral de la respuesta'), value: 200, min: 60, max: 255 }],
+    controls: [{ id: 't', label: say('Threshold of the response', 'Umbral de la respuesta'), value: 120, min: 60, max: 255 }],
     run(cv, src, dst, v) {
       const [grey, response] = [new cv.Mat(), new cv.Mat()];
       cv.cvtColor(src, grey, cv.COLOR_RGB2GRAY);

@@ -78,7 +78,7 @@ int main(int argc, char ** argv)
   // Command-line arguments; --help prints the usage
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
-    "{@input | ../../data/starry_night.png | Input file}");
+    "{@input | ../../data/building_facade.png | Input file}");
   if (parser.has("help")) {
     parser.printMessage();
     return EXIT_SUCCESS;
@@ -113,6 +113,11 @@ int main(int argc, char ** argv)
 
   showFit("Original", src);
 
+  // The responses are kept and shown at the end, once the largest of all of
+  // them is known: with the same scale, their brightness can be compared
+  std::vector<cv::Mat> responses;
+  double largest = 1e-6;  // not zero, or a flat image would divide by it
+
   // Build and apply one Gabor filter per orientation
   //
   // cv::getGaborKernel(ksize, sigma, theta, lambda, gamma, psi)
@@ -131,9 +136,17 @@ int main(int argc, char ** argv)
       cv::Size(Config::KERNEL_SIZE, Config::KERNEL_SIZE),
       Config::SIGMA, theta, Config::LAMBDA, Config::GAMMA, Config::PSI, CV_32F);
 
+    // With psi = 0 the kernel does not add up to zero, so it would also answer
+    // to a flat area. Without its mean, only the stripes are left. Dividing by
+    // the sum of the absolute values keeps the response within [-1, 1]
+    kernel -= cv::mean(kernel)[0];
+    kernel /= cv::norm(kernel, cv::NORM_L1);
+
     // Same spatial convolution (correlation) taken apart in 04_02
     cv::Mat response;
     cv::filter2D(src, response, CV_32F, kernel);
+    responses.push_back(response);
+    largest = std::max(largest, cv::norm(response, cv::NORM_INF));
 
     // --- Visualization ---
     // Kernel: tiny (31x31), so upscale with INTER_NEAREST to see its shape;
@@ -144,15 +157,19 @@ int main(int argc, char ** argv)
                cv::INTER_NEAREST);
     showFit("Kernel " + std::to_string(degrees) + " deg", kernel_display);
 
-    // Response: bright where the image matches the filter's orientation.
-    // Shift/scale like the Sobel display of 04_02 (responses are signed)
-    cv::Mat response_display;
-    response.convertTo(response_display, CV_32F, 0.5, 0.5);
-    showFit("Response " + std::to_string(degrees) + " deg", response_display);
-
     std::cout << "  theta = " << degrees
               << " deg -> responds to structures oriented at "
               << (degrees + 90) % 180 << " deg" << std::endl;
+  }
+
+  // Responses: bright or dark where the image matches the orientation of the
+  // filter, and mid-gray where it does not answer (they are signed, as in the
+  // Sobel display of 04_02). The largest response of the bank fills the range
+  for (int i = 0; i < Config::NUM_ORIENTATIONS; ++i) {
+    cv::Mat response_display;
+    responses[i].convertTo(response_display, CV_32F, 0.5 / largest, 0.5);
+    showFit("Response " + std::to_string(i * 180 / Config::NUM_ORIENTATIONS) + " deg",
+            response_display);
   }
 
   std::cout << "\nObserve how each response highlights only the edges" << std::endl;

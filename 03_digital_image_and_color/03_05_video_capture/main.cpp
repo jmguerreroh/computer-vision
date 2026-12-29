@@ -12,6 +12,7 @@
  * @note Make sure to have a camera connected or provide a video file path as an argument
  */
 
+#include <algorithm>
 #include <cstdlib>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>    // cvtColor
@@ -120,8 +121,10 @@ int main(int argc, char ** argv)
       writer.write(hsv);
     }
 
-    // Handle keyboard input
-    char key = static_cast<char>(cv::waitKey(1000 / static_cast<int>(fps)));
+    // Handle keyboard input. The delay is at least 1 ms: above 1000 fps the
+    // division gives 0, and waitKey(0) waits for a key at every frame
+    const int delay = std::max(1, 1000 / static_cast<int>(fps));
+    char key = static_cast<char>(cv::waitKey(delay));
 
     if (key == 'q' || key == 'Q' || key == 27) {      // 'q' or ESC to quit
       std::cout << "User requested exit" << std::endl;

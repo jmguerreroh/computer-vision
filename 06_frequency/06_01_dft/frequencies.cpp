@@ -1,6 +1,6 @@
 /**
  * @file frequencies.cpp
- * @brief Fourier Basis Wave Visualization (equivalent to freq.py)
+ * @brief Fourier Basis Wave Visualization
  * @author José Miguel Guerrero Hernández
  *
  * This example demonstrates:
@@ -22,6 +22,7 @@
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>
+#include <algorithm>
 #include <iostream>
 #include <cmath>
 
@@ -116,8 +117,9 @@ void printHelp(char ** argv)
             << " [image_path] [--maxfreq=N] [--size=N]\n"
             << "     - Progressive reconstruction from frequency components\n"
             << "     - image_path: Image to decompose and reconstruct (default: starry_night.png)\n"
-            << "     - maxfreq: Maximum frequency (default: max(width, height) / 2)\n"
-            << "     - size: Basis wave size (default: max(width, height))\n\n"
+            << "     - maxfreq: Highest u and v added, with their negative ones\n"
+            << "       (default: size / 2, the whole spectrum)\n"
+            << "     - size: Side of the square the image is resized to (default: 64)\n\n"
             << "Formula: Z(x,y) = cos(2π(ux/W + vy/H))\n\n"
             << "Display (reconstruction mode):\n"
             << "  Left: Original image\n"
@@ -136,8 +138,8 @@ int main(int argc, char ** argv)
   cv::CommandLineParser parser(argc, argv,
     "{help h | | Show this help message}"
     "{@input | ../../data/starry_night.png | Image to decompose and reconstruct}"
-    "{maxfreq | -1 | Highest frequency used, -1 for max(width, height) / 2}"
-    "{size | -1 | Side of the square basis waves, -1 for max(width, height)}"
+    "{maxfreq | -1 | Highest u and v added, -1 for size / 2, the whole spectrum}"
+    "{size | -1 | Side of the square images, -1 for 64 (256 for a single wave)}"
     "{u | -1 | Single basis wave mode: horizontal frequency, needs v as well}"
     "{v | -1 | Single basis wave mode: vertical frequency, needs u as well}");
   if (parser.has("help")) {
@@ -183,10 +185,7 @@ int main(int argc, char ** argv)
               << original_image.rows << std::endl;
 
     if (size == -1) {
-      size = std::max(original_image.cols, original_image.rows);
-    }
-    if (max_freq == -1) {
-      max_freq = std::max(original_image.cols, original_image.rows) / 2;
+      size = 64;  // The reconstruction adds one frequency per frame
     }
   }
 
@@ -199,11 +198,10 @@ int main(int argc, char ** argv)
 
     cv::Mat basis_wave = basicWave(single_u, single_v, size, size);
 
-    // Normalize for display: [-1,1] -> [0,255]
-    cv::Mat display;
-    cv::normalize(basis_wave, display, 0, 1, cv::NORM_MINMAX);
+    // Display: [-1,1] -> [0,255], with a fixed scale. A MINMAX normalization
+    // would paint the wave (0,0) black: it is 1 everywhere, so it must be white
     cv::Mat displayU8;
-    display.convertTo(displayU8, CV_8U, 255);
+    basis_wave.convertTo(displayU8, CV_8U, 127.5, 127.5);
 
     std::string windowName = "Fourier Basis: u=" + std::to_string(single_u) +
       ", v=" + std::to_string(single_v);
@@ -227,7 +225,6 @@ int main(int argc, char ** argv)
     return EXIT_FAILURE;
   }
 
-  std::cout << "Max frequency: " << max_freq << std::endl;
   std::cout << "Basis wave size: " << size << "x" << size << std::endl;
 
   // ============================================================================
@@ -237,12 +234,13 @@ int main(int argc, char ** argv)
   cv::Mat complex_dft = computeDFT(reference_image);
   std::cout << "DFT size: " << complex_dft.cols << "x" << complex_dft.rows << std::endl;
 
-  // Auto-adjust max_freq to include all DFT frequencies if user didn't specify
-  // it with --maxfreq
-  if (!max_freq_given) {
-    max_freq = std::max(complex_dft.rows, complex_dft.cols) - 1;
-    std::cout << "Using full DFT spectrum, max_freq updated to: " << max_freq << std::endl;
+  // The highest frequency of a DFT of N samples is N / 2: from there on, each
+  // coefficient is the conjugate of one already added (see Step 3)
+  const int highest = std::max(complex_dft.rows, complex_dft.cols) / 2;
+  if (!max_freq_given || max_freq > highest) {
+    max_freq = highest;
   }
+  std::cout << "Max frequency: " << max_freq << std::endl;
 
   // ============================================================================
   // SECTION 3: Progressive reconstruction animation loop
@@ -290,16 +288,20 @@ int main(int argc, char ** argv)
       // --- Step 3: Add frequency to partial spectrum ---
       partial_dft.at<cv::Vec2f>(dft_v, dft_u) = coefficient;
 
-      // For real-valued images, DFT has conjugate symmetry:
+      // For real-valued images, the DFT has conjugate symmetry:
       // F(W-u, H-v) = conjugate(F(u,v))
-      // We must add both the frequency and its conjugate pair for correct IDFT
-      if (u > 0 || v > 0) {  // Skip DC component (u=0, v=0) - it has no pair
-        int conj_u = (u == 0) ? 0 : (complex_dft.cols - u);
-        int conj_v = (v == 0) ? 0 : (complex_dft.rows - v);
-        if (conj_u < complex_dft.cols && conj_v < complex_dft.rows) {
-          // Conjugate: flip sign of imaginary part
-          partial_dft.at<cv::Vec2f>(conj_v, conj_u) = cv::Vec2f(real_part, -imag_part);
-        }
+      // Each frequency goes in with its pair, or the inverse would not be real
+      const int cols = complex_dft.cols;
+      const int rows = complex_dft.rows;
+      partial_dft.at<cv::Vec2f>((rows - v) % rows, (cols - u) % cols) =
+        cv::Vec2f(real_part, -imag_part);
+
+      // The scan only visits u, v >= 0. The waves that lean the other way are
+      // the ones at (u, H-v), and they need their own pair, (W-u, v)
+      if (u > 0 && v > 0) {
+        const cv::Vec2f mirrored = complex_dft.at<cv::Vec2f>(rows - v, u);
+        partial_dft.at<cv::Vec2f>(rows - v, u) = mirrored;
+        partial_dft.at<cv::Vec2f>(v, cols - u) = cv::Vec2f(mirrored[0], -mirrored[1]);
       }
 
       // --- Step 4: Inverse DFT to reconstruct image from partial spectrum ---
@@ -323,11 +325,9 @@ int main(int argc, char ** argv)
 
       // --- Step 5: Prepare images for display ---
 
-      // Basis wave: normalize from [-1,1] to [0,255] for visualization
-      cv::Mat basis_display;
-      cv::normalize(basis_wave, basis_display, 0, 1, cv::NORM_MINMAX);
+      // Basis wave: from [-1,1] to [0,255], always with the same scale
       cv::Mat basis_u8;
-      basis_display.convertTo(basis_u8, CV_8U, 255);
+      basis_wave.convertTo(basis_u8, CV_8U, 127.5, 127.5);
 
       // Reconstruction: convert to 8-bit and clamp to valid range
       cv::Mat reconstruction_u8;
@@ -338,6 +338,11 @@ int main(int argc, char ** argv)
       cv::Mat combined;
       cv::hconcat(reference_image, basis_u8, combined);
       cv::hconcat(combined, reconstruction_u8, combined);
+
+      // The panels are small, so they are enlarged for the screen without
+      // interpolating, by the same whole factor
+      const int zoom = std::max(1, 320 / size);
+      cv::resize(combined, combined, cv::Size(), zoom, zoom, cv::INTER_NEAREST);
 
       // Build informative window title showing current state
       int total_freqs = (u * (max_freq + 1)) + v + 1;  // Number of frequencies processed

@@ -104,7 +104,8 @@ int main(int argc, char ** argv)
   //   - [1] = Green
   //   - [2] = Red
   //
-  // Note: This method accesses pixels one by one (slower for large images)
+  // In a Debug build (_DEBUG defined) at() also checks the type and the bounds;
+  // otherwise nothing is checked, and a wrong index reads another part of memory
   std::cout << "\n--- Method 1: Direct access with Vec3b ---" << std::endl;
   std::cout << "First 5 pixels (B G R):" << std::endl;
 
@@ -165,13 +166,14 @@ int main(int argc, char ** argv)
   showFit("Reconstructed Image", reconstructed);
 
   // ========================================
-  // Method 3 - Row pointers with ptr<>() (the efficient way)
+  // Method 3 - Row pointers with ptr<>()
   // ========================================
   //
-  // at<>() checks the type and computes the element address on EVERY call.
-  // For full-image traversals the idiomatic fast pattern is to fetch a raw
-  // pointer to each ROW once and then walk it -- image rows are contiguous
-  // in memory, so this compiles down to a simple pointer sweep.
+  // at<>() computes the address of the element on every call. ptr<>() gives a
+  // raw pointer to a ROW, which is contiguous in memory, and the loop walks it.
+  // With optimization (-O2, or a CMake Release build) the compiler moves the row
+  // address out of the inner loop in both cases, so they cost almost the same.
+  // Without optimization every at<>() is a function call, and it is much slower.
   //
   // We compute the average brightness of the whole image with both methods
   // and time them, so the difference is measured instead of just claimed.
@@ -206,8 +208,8 @@ int main(int argc, char ** argv)
   std::cout << "  at<Vec3b>: " << ms_at << " ms" << std::endl;
   std::cout << "  ptr<Vec3b>: " << ms_ptr << " ms" << std::endl;
   std::cout << "  Same result? " << (sum_at == sum_ptr ? "yes" : "NO (bug!)") << std::endl;
-  std::cout << "  Rule of thumb: at<> for isolated pixels (readability)," << std::endl;
-  std::cout << "                 ptr<> for whole-image loops (performance)." << std::endl;
+  std::cout << "  Rule of thumb: with -O2 both cost almost the same, so choose the" << std::endl;
+  std::cout << "                 clearer one; without optimization, ptr<> is faster." << std::endl;
 
   std::cout << "\nPress any key to exit..." << std::endl;
   cv::waitKey(0);

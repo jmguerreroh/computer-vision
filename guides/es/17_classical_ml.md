@@ -281,7 +281,7 @@ float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results
 
 Código: [`17_04_classifier_comparison`](../../17_classical_ml/17_04_classifier_comparison/main.cpp)
 
-Sobre el mismo conjunto de puntos dibujado con el ratón, entrena diez clasificadores del módulo `ml` y muestra la frontera de decisión de cada uno: Bayes normal, k-NN con K = 3 y K = 15, SVM con C = 1 y C = 10, árbol de decisión, *boosting*, bosque aleatorio, perceptrón multicapa y maximización de la esperanza (EM). Es la forma más rápida de formarse una intuición de qué frontera produce cada familia de métodos. Los árboles, el *boosting*, el bosque aleatorio y EM no se desarrollan en el libro: están para comparar.
+Sobre el mismo conjunto de puntos dibujado con el ratón, entrena seis clasificadores del módulo `ml` y muestra la frontera de decisión de cada uno: Bayes normal, k-NN con K = 3 y K = 15, SVM con C = 1 y C = 10, y perceptrón multicapa. Es la forma más rápida de formarse una intuición de qué frontera produce cada familia de métodos.
 
 ### Compilar y ejecutar
 
@@ -291,7 +291,7 @@ cd vision_examples/bin
 ./17_04_classifier_comparison          # no lee ningún fichero
 ```
 
-Los controles son los de [17_01](#17_01): `0` y `1` eligen la clase (verde o roja), el clic izquierdo añade un punto, `i` borra todo y `Esc` sale. Al pulsar `r` se abren diez ventanas, una por clasificador: *NormalBayesClassifier*, *kNN3*, *kNN15*, *classificationSVM1*, *classificationSVM10*, *DT*, *BT*, *RF*, *ANN* y *EM*. Como en [17_01](#17_01), las regiones se pintan en una rejilla de un píxel de cada cinco.
+Los controles son los de [17_01](#17_01): `0` y `1` eligen la clase (verde o roja), el clic izquierdo añade un punto, `i` borra todo y `Esc` sale. Al pulsar `r` se abren seis ventanas, una por clasificador: *NormalBayesClassifier*, *kNN3*, *kNN15*, *classificationSVM1*, *classificationSVM10* y *ANN*. Como en [17_01](#17_01), las regiones se pintan en una rejilla de un píxel de cada cinco.
 
 ### Qué mirar
 
@@ -307,8 +307,9 @@ Use:
   ESC - to quit the demo.
 ```
 
-- **Los árboles dibujan escaleras.** Cada nodo de un árbol de decisión parte el plano con un corte paralelo a un eje, así que las fronteras de *DT*, *BT* y *RF* están hechas de segmentos horizontales y verticales.
 - **Bayes normal dibuja una cónica.** Modela cada clase con una sola gaussiana, y la frontera entre dos gaussianas es una elipse, una parábola o una hipérbola. Si una clase forma dos grupos separados, no puede representarla bien.
+- **La SVM y el perceptrón cierran la frontera alrededor de una clase.** El kernel RBF y la capa oculta les permiten rodear un grupo, y también separar dos clases colocadas en cruz (XOR), cada una en dos esquinas opuestas.
+- **Con K = 15, k-NN necesita muchos puntos.** Los vecinos de la clase mayoritaria acaban imponiéndose, y una clase con menos de ocho puntos no gana en ninguna parte.
 - **Los puntos blancos de las SVM son los vectores soporte.** Compara cuántos hay con C = 1 y con C = 10.
 
 ### Cómo funciona
@@ -332,21 +333,17 @@ La configuración de cada clasificador:
 
 - **Bayes normal**: sin parámetros, entrenado con `cv::ml::StatModel::train<cv::ml::NormalBayesClassifier>(datos)`.
 - **k-NN**: como en [17_01](#17_01), con K = 3 y K = 15.
-- **SVM**: `C_SVC` con kernel polinómico (`POLY`) de grado 0,5, `gamma = 1` y `coef0 = 1`, es decir, K(x, y) = (x·y + 1)^0,5, con C = 1 y C = 10.
-- **Árbol de decisión** (`cv::ml::DTrees`): profundidad máxima 8, al menos 2 muestras para partir un nodo y sin poda por validación cruzada (`setCVFolds(0)`).
-- ***Boosting*** (`cv::ml::Boost`): AdaBoost discreto con 100 árboles de profundidad 2, cada uno un clasificador débil, y `setWeightTrimRate(0.95)`, que descarta en cada ronda las muestras de menos peso.
-- **Bosque aleatorio** (`cv::ml::RTrees`): 5 árboles de profundidad 4, cada uno entrenado con una muestra *bootstrap* y una sola característica al azar en cada corte (`setActiveVarCount(1)`).
-- **Perceptrón multicapa** (`cv::ml::ANN_MLP`): capas 2-5-2, sigmoide simétrica, retropropagación con tasa 0,001 y 300 iteraciones. Necesita las etiquetas en codificación *one-hot*: una matriz N × 2 con un 1 en la columna de la clase.
-- **EM** (`cv::ml::EM`): es no supervisado, así que se entrena una mezcla de 3 gaussianas de covarianza diagonal por clase, cada una solo con los puntos de su clase, y cada píxel va a la clase cuya mezcla le da mayor verosimilitud (`predict2()` devuelve el logaritmo de la verosimilitud en su primer elemento).
+- **SVM**: `C_SVC` con kernel gaussiano (`RBF`), K(x, y) = exp(−γ·‖x − y‖²), con C = 1 y C = 10. `gamma` depende de la escala de los datos: las coordenadas van en píxeles, y con γ = 10⁻⁴ el kernel cae a 1/e a 100 píxeles, el tamaño de los grupos que se dibujan.
+- **Perceptrón multicapa** (`cv::ml::ANN_MLP`): capas 2-5-2, sigmoide simétrica, retropropagación con tasa 0,1, momento 0,1 y 300 iteraciones. Necesita las etiquetas en codificación *one-hot*: una matriz N × 2 con un 1 en la columna de la clase.
 
 Las macros `USE_NBC`, `USE_KNN`, etc., al principio del fichero, activan o desactivan cada clasificador.
 
 ### Para probar
 
 1. Dibuja una clase en un anillo alrededor de la otra. ¿Qué clasificadores consiguen separarlas?
-2. Cambia la profundidad máxima del árbol de decisión a 2 y a 20. ¿Cómo cambia la escalera?
-3. Sube el número de árboles del bosque aleatorio de 5 a 100. ¿Se suaviza su frontera?
-4. Cambia el kernel de la SVM a `RBF`. ¿Qué valor de gamma necesitas, sabiendo que las coordenadas van en píxeles?
+2. Cambia `gamma` a 10⁻⁶ y a 10⁻². ¿Cómo cambian la frontera y el número de vectores soporte?
+3. Baja la tasa de aprendizaje del perceptrón a 0,001 sin tocar las iteraciones. ¿Sigue separando el anillo?
+4. Dibuja dos grupos que se solapan. ¿En qué se nota que C pase de 1 a 10?
 
 <a id="17_05"></a>
 ## 17_05 · Agrupamiento con k-means

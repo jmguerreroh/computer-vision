@@ -27,14 +27,15 @@ cd vision_examples/bin
 ./06_01_dft                                      # starry_night.png
 ./06_01_dft mi_foto.jpg                          # cualquier imagen, se lee en gris
 ./06_01_dft_frequencies --u=3 --v=1              # solo la onda base de (u, v) = (3, 1)
-./06_01_dft_frequencies --size=64 --maxfreq=8    # reconstrucción progresiva a 64 × 64
+./06_01_dft_frequencies                          # reconstrucción progresiva a 64 × 64
+./06_01_dft_frequencies --maxfreq=8              # solo con las frecuencias hasta 8
 ```
 
 `06_01_dft` abre cinco ventanas: *Original Image*, *Spectrum Before DC Shift*, *Spectrum After DC Shift*, *Spectrum After Rearrangement* y *Reconstructed (IDFT)*. Cualquier tecla las cierra.
 
 `06_01_dft_frequencies` tiene dos modos. Con `--u` y `--v` (siempre los dos) dibuja solo esa onda base, de 256 × 256 si no se indica `--size`, en una ventana que se cierra con cualquier tecla. Sin ellos, redimensiona la imagen a un cuadrado de lado `--size` y abre una ventana con tres paneles: la imagen, la onda base de la frecuencia actual y la reconstrucción con las frecuencias sumadas hasta ese momento. El título muestra `(u, v)`, cuántas frecuencias lleva y la magnitud del coeficiente. La barra espaciadora pausa y reanuda, y Q o Esc salen. Al llegar a la última frecuencia se detiene y cualquier tecla cierra.
 
-Dos avisos sobre este segundo modo. Por defecto, `--size` es el lado mayor de la imagen (1405 en `starry_night.png`), y cada fotograma calcula una DFT inversa de ese tamaño: conviene pasar un `--size` pequeño. Además, sin `--maxfreq` recorre el espectro entero, como avisa la línea `Using full DFT spectrum` de la salida.
+Este segundo modo trabaja por defecto a 64 × 64, porque cada fotograma añade una frecuencia y calcula una DFT inversa: con `--size=256` ya son 129 × 129 fotogramas. `--maxfreq` limita `u` y `v`. Sin él se llega a la mitad del tamaño, que es el espectro entero, porque a partir de ahí los coeficientes son los conjugados de los ya sumados.
 
 ### Qué mirar
 
@@ -53,15 +54,14 @@ Windows displayed:
 Press any key to exit...
 ```
 
-Salida de `./06_01_dft_frequencies --size=64`:
+Salida de `./06_01_dft_frequencies`:
 
 ```
 Reference image loaded: 1405x1120
-Max frequency: 702
 Basis wave size: 64x64
 Computing DFT...
 DFT size: 64x64
-Using full DFT spectrum, max_freq updated to: 63
+Max frequency: 32
 
 Starting animation loop...
 Press SPACE to pause/resume, Q or ESC to quit
@@ -70,7 +70,7 @@ Press SPACE to pause/resume, Q or ESC to quit
 - **Sin centrar, las bajas frecuencias están en las cuatro esquinas.** Compara *Spectrum Before DC Shift* con *Spectrum After DC Shift*: tras el intercambio de cuadrantes se reúnen en el centro, que es como se suele dibujar el espectro.
 - **Desplazar dos veces deja el espectro como estaba.** *Spectrum After Rearrangement* vuelve a tener la componente continua en las esquinas, que es donde la espera `cv::idft`.
 - **El espectro que se ve es solo la magnitud**, comprimida con un logaritmo. La fase no se dibuja, pero sigue en la matriz compleja y es la que permite reconstruir la imagen.
-- **En la reconstrucción progresiva, las primeras frecuencias son las que más pesan.** Mira la magnitud del título mientras avanza: la de `(0, 0)` es la suma de todos los píxeles.
+- **En la reconstrucción progresiva, las primeras frecuencias son las que más pesan.** Mira la magnitud del título mientras avanza: la de `(0, 0)` es la suma de todos los píxeles, y su onda es blanca porque vale 1 en todas partes.
 
 ### Cómo funciona
 
@@ -106,14 +106,14 @@ void cv::idft(cv::InputArray src, cv::OutputArray dst,
 
 Si se quisiera filtrar en frecuencia, el producto por una máscara `H` se haría con `cv::mulSpectrums`, que multiplica dos espectros elemento a elemento con aritmética compleja.
 
-`frequencies.cpp` usa las mismas piezas. `basicWave` evalúa la onda base `cos(2π(ux/W + vy/H))` píxel a píxel. En el modo de reconstrucción, cada fotograma copia el coeficiente `F(u, v)` en un espectro que empieza a cero, junto con su conjugado en `(W − u, H − v)`, porque una imagen real tiene un espectro con simetría conjugada y sin el par la inversa no sería real. Después invierte con `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, esta vez con la escala, porque la reconstrucción se muestra en niveles de gris sin normalizar.
+`frequencies.cpp` usa las mismas piezas. `basicWave` evalúa la onda base `cos(2π(ux/W + vy/H))` píxel a píxel. En el modo de reconstrucción, cada fotograma copia el coeficiente `F(u, v)` en un espectro que empieza a cero, junto con su conjugado en `(W − u, H − v)`, porque una imagen real tiene un espectro con simetría conjugada y sin el par la inversa no sería real. Como el recorrido solo pasa por `u` y `v` positivas, añade a la vez la onda inclinada hacia el otro lado, `(u, H − v)`, con su propio par en `(W − u, v)`: sin ellas faltaría casi la mitad del espectro. Después invierte con `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, esta vez con la escala, porque la reconstrucción se muestra en niveles de gris sin normalizar.
 
 ### Para probar
 
 1. Pasa `cv::DFT_SCALE` a `cv::idft` y quita la normalización a [0, 1]. ¿Salen los niveles de gris de la imagen original?
 2. Reconstruye a partir de `shifted_complex`, el espectro centrado, en lugar de `rearranged`. ¿Qué aparece en la imagen?
 3. Quita de `computeDFT` el ajuste a tamaño par. `fftShift` recortará entonces la última fila del espectro de `starry_night.png` (1125 filas). ¿Cómo queda la reconstrucción, y por qué?
-4. Con `./06_01_dft_frequencies --size=64`, pausa con la barra espaciadora en cuanto la reconstrucción se reconozca. ¿Cuántas frecuencias lleva sumadas según el título?
+4. Con `./06_01_dft_frequencies`, pausa con la barra espaciadora en cuanto la reconstrucción se reconozca. ¿Cuántas frecuencias lleva sumadas según el título?
 
 <a id="06_02"></a>
 ## 06_02 · Transformada del coseno
@@ -197,47 +197,52 @@ double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
 
 Código: [`06_03_wavelet_denoising`](../../06_frequency/06_03_wavelet_denoising/main.cpp)
 
-OpenCV no incluye transformada wavelet, así que este ejemplo programa la de Haar a mano, recorriendo los bloques de 2 × 2 de la imagen y colocando cada subbanda en su cuadrante. La usa para eliminar ruido: atenúa los coeficientes de detalle pequeños, que es donde se reparte el ruido, y reconstruye con la transformada inversa. Trabaja sobre una imagen o, sin argumentos, sobre el vídeo de la cámara.
+OpenCV no incluye transformada wavelet, así que este ejemplo programa la de Haar a mano, recorriendo los bloques de 2 × 2 de la imagen y colocando cada subbanda en su cuadrante. La usa para eliminar ruido: atenúa los coeficientes de detalle pequeños, que es donde se reparte el ruido, y reconstruye con la transformada inversa. Para saber si funciona, parte de una imagen limpia, le añade un ruido conocido y mide con el PSNR cuánto se acerca el resultado al original, junto a un filtro gaussiano como referencia. También puede trabajar sobre el vídeo de la cámara.
 
 ### Compilar y ejecutar
 
 ```bash
 cmake --build vision_examples/build --target 06_03_wavelet_denoising   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./06_03_wavelet_denoising                                # cámara 0, en tiempo real
-./06_03_wavelet_denoising ../../data/starry_night.png    # una imagen, en gris
+./06_03_wavelet_denoising                  # building_facade.png, con ruido añadido
+./06_03_wavelet_denoising mi_foto.jpg      # cualquier imagen, se lee en gris
+./06_03_wavelet_denoising --camera         # cámara 0, en tiempo real y sin ruido añadido
 ```
 
-Con una imagen se abren tres ventanas: *Original Image*, *Wavelet Coefficients* y *Denoised Image*, y cualquier tecla las cierra. Con la cámara, las ventanas son *Original*, *Wavelet Coefficients* y *Denoised*, redimensionables. La barra espaciadora guarda el fotograma actual como `frame_000.jpg`, `frame_001.jpg`, etc., y Q o Esc salen. No hay opción para leer un archivo de vídeo.
+Con una imagen se abren cinco ventanas: *Original Image*, *Noisy Image*, *Wavelet Coefficients*, *Denoised Image* y *Gaussian 5x5*, y cualquier tecla las cierra. Con la cámara, las ventanas son *Original*, *Wavelet Coefficients* y *Denoised*. La barra espaciadora guarda el fotograma actual como `frame_000.jpg`, `frame_001.jpg`, etc., y Q o Esc salen. No hay opción para leer un archivo de vídeo.
 
 ### Qué mirar
 
 ```
 === Haar Wavelet Image Denoising ===
-Image: ../../data/starry_night.png
-Decomposition levels: 1
+Image: ../../data/building_facade.png
+Decomposition levels: 3
 Shrinkage type: Garrot
 Threshold: 30
-Original size: 1405x1120 pixels
-Padded from 1405x1120 to 1406x1120 (divisible by 2)
+Original size: 1448x1086 pixels
+Padded from 1448x1086 to 1448x1088 (divisible by 8)
 
-Press any key to exit...
+PSNR against the clean image (higher is better):
+  noisy (sigma 20): 22.1815 dB
+  wavelet:          26.1201 dB
+  Gaussian 5x5:     25.5089 dB
 ```
 
-- **Un solo nivel de descomposición.** `NUM_ITERATIONS` es una constante de `main` que vale 1. *Wavelet Coefficients* muestra entonces cuatro cuadrantes: la aproximación arriba a la izquierda y los tres detalles en los otros tres. Para ver la pirámide del libro hay que cambiarla y recompilar.
-- **La imagen se rellena hasta ser divisible entre 2 elevado al número de niveles**: con un nivel basta una columna más.
-- **El método es el garrote, con umbral 30**, aunque el código implementa también el duro y el suave. La imagen no lleva ruido añadido, así que lo que retira el umbral es detalle fino de la propia imagen.
+- **La wavelet recupera unos 4 dB y gana al filtro gaussiano**, por poco en decibelios y con claridad a la vista: compara los bordes de las ventanas en *Denoised Image* y en *Gaussian 5x5*. La gaussiana promedia los bordes igual que el ruido, mientras que el umbral conserva los coeficientes grandes, que son los de los bordes.
+- **La ventaja depende de la imagen.** En una fachada, casi todo son zonas lisas con bordes nítidos. En *starry_night.png*, llena de textura fina, los detalles de la imagen son tan pequeños como el ruido y gana la gaussiana.
+- ***Wavelet Coefficients* muestra la pirámide de tres niveles.** La aproximación queda en la esquina superior izquierda, a 1/8 del tamaño, y los detalles se dibujan alrededor del gris medio, que es el cero.
+- **La imagen se rellena hasta ser divisible entre 2 elevado al número de niveles**: con tres niveles, las 1086 filas pasan a 1088.
 
 ### Cómo funciona
 
 `haarWaveletTransform` toma cada bloque de 2 × 2 (`p00`, `p01`, `p10`, `p11`) y calcula cuatro coeficientes, cada uno en su cuadrante:
 
-- aproximación (LL, arriba a la izquierda): `(p00 + p01 + p10 + p11) / 2`,
-- detalle horizontal (HL, arriba a la derecha): `(p00 + p10 − p01 − p11) / 2`, la diferencia entre columnas,
-- detalle vertical (LH, abajo a la izquierda): `(p00 + p01 − p10 − p11) / 2`, la diferencia entre filas,
-- detalle diagonal (HH, abajo a la derecha): `(p00 − p01 − p10 + p11) / 2`.
+- aproximación (LL, PB/PB en el libro, arriba a la izquierda): `(p00 + p01 + p10 + p11) / 2`,
+- detalle horizontal (LH, PB/PA en el libro, arriba a la derecha): `(p00 + p01 − p10 − p11) / 2`, la diferencia entre filas, que responde en los bordes horizontales,
+- detalle vertical (HL, PA/PB en el libro, abajo a la izquierda): `(p00 − p01 + p10 − p11) / 2`, la diferencia entre columnas, que responde en los verticales,
+- detalle diagonal (HH, PA/PA en el libro, abajo a la derecha): `(p00 − p01 − p10 + p11) / 2`.
 
-La aproximación vale el doble de la media del bloque, no la media: el factor sobrante se compensa con el 0,5 de la inversa, así que ida y vuelta siguen siendo la identidad. Con varios niveles, cada iteración vuelve a transformar el cuadrante de aproximación, a mitad de tamaño, lo que produce la pirámide.
+El factor 1/2, el mismo a la ida y a la vuelta, hace ortonormal la transformada: conserva la energía, el ruido tiene la misma desviación típica en las cuatro subbandas que en la imagen y un único umbral sirve para todas. A cambio, la aproximación vale el doble de la media del bloque, no la media. Con varios niveles, cada iteración vuelve a transformar el cuadrante de aproximación, a mitad de tamaño, lo que produce la pirámide.
 
 La inversa, `inverseHaarWavelet`, recorre los niveles del más grueso al más fino y es donde se elimina el ruido:
 
@@ -251,7 +256,7 @@ static void inverseHaarWavelet(cv::Mat & src, cv::Mat & dst, int nIterations,
 - `dst`: la imagen reconstruida, del mismo tamaño.
 - `nIterations`: número de niveles, el mismo que en la transformada directa.
 - `shrinkageType`: cómo se encogen los tres coeficientes de detalle de cada bloque antes de reconstruirlo. La aproximación nunca se toca.
-- `threshold`: el umbral `T`. El ejemplo usa `SHRINK_GARROT` y `T = 30`.
+- `threshold`: el umbral `T`. El ejemplo usa `SHRINK_GARROT` y `T = 30`, una vez y media la desviación típica del ruido (20).
 
 Los tres métodos anulan los coeficientes con `|d| ≤ T` y difieren en qué hacen con los demás:
 
@@ -259,13 +264,13 @@ Los tres métodos anulan los coeficientes con `|d| ≤ T` y difieren en qué hac
 - **Suave** (`SHRINK_SOFT`): les resta `T`, `sgn(d) · (|d| − T)`. Da resultados más naturales a costa de atenuar un poco los bordes.
 - **Garrote** (`SHRINK_GARROT`): `d − T²/d`, una solución intermedia que reduce mucho los coeficientes cercanos a `T` y apenas toca los grandes.
 
-El umbral marca el compromiso: demasiado bajo no elimina el ruido y demasiado alto se lleva por delante la textura de la imagen. Las tres ventanas se normalizan a [0, 1] con su mínimo y su máximo antes de mostrarlas.
+El umbral marca el compromiso: demasiado bajo no elimina el ruido y demasiado alto se lleva por delante la textura de la imagen.
 
 ### Para probar
 
-1. Cambia `NUM_ITERATIONS` a 3. ¿Qué cuadrantes se vuelven a dividir en *Wavelet Coefficients*?
-2. Añade ruido gaussiano a la imagen con `cv::randn` antes de transformarla y compara `SHRINK_HARD`, `SHRINK_SOFT` y `SHRINK_GARROT` con el mismo umbral. ¿Cuál deja más artefactos?
-3. Sube el umbral a 60 y a 100. ¿A partir de qué valor desaparece la textura de las pinceladas?
+1. Cambia `NUM_LEVELS` a 1 y a 5. ¿Cómo cambian el PSNR y *Wavelet Coefficients*, y por qué un solo nivel elimina menos ruido?
+2. Compara `SHRINK_HARD`, `SHRINK_SOFT` y `SHRINK_GARROT` con el mismo umbral. ¿Cuál da el mejor PSNR y cuál deja más artefactos a la vista?
+3. Prueba `THRESHOLD` con 15, 60 y 100. ¿Dónde está el máximo del PSNR, y qué desaparece de la fachada al pasarse?
 4. Con `SHRINK_NONE`, mide con `cv::norm` la diferencia entre la imagen rellenada y la reconstruida. ¿Es exactamente cero?
 
 <a id="06_04"></a>
@@ -280,7 +285,7 @@ Construye cuatro filtros de Gabor a 0°, 45°, 90° y 135°, los aplica a una im
 ```bash
 cmake --build vision_examples/build --target 06_04_gabor_bank   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./06_04_gabor_bank                 # starry_night.png
+./06_04_gabor_bank                 # building_facade.png
 ./06_04_gabor_bank mi_foto.jpg     # cualquier imagen, se lee en gris
 ```
 
@@ -300,7 +305,8 @@ Orientations: 4 (0, 45, 90, 135 degrees)
 ```
 
 - **`theta` es la normal a las franjas, no su dirección.** El filtro de 0° responde a las estructuras a 90°, es decir, verticales. Compara cada kernel con su respuesta.
-- **Las respuestas tienen signo.** Se muestran como 0,5 · r + 0,5, de modo que el gris medio es respuesta nula, y las cuatro comparten la misma escala, así que sus brillos se pueden comparar entre sí.
+- **La fachada enciende sobre todo dos filtros**: el de 0°, en las líneas verticales, y el de 90°, en las horizontales. Los dos oblicuos responden con menos de la mitad de fuerza que el de 0°.
+- **Las respuestas tienen signo.** Se muestran como 0,5 + r / (2 · máx), con el máximo de las cuatro, de modo que el gris medio es respuesta nula y los brillos de las cuatro ventanas se pueden comparar entre sí.
 - **Con `psi = 0` el filtro es par**, y su respuesta oscila con las propias franjas de la textura. El ejemplo no calcula la energía (ver el apartado siguiente).
 
 ### Cómo funciona
@@ -318,6 +324,8 @@ cv::Mat cv::getGaborKernel(cv::Size ksize, double sigma, double theta,
 - `theta`: orientación **en radianes**, no en grados. El bucle la recorre como `i · π / 4`.
 - `psi`: fase. Con 0 se obtiene el filtro par y con `CV_PI/2` el impar. El valor por omisión es el impar, y el ejemplo pasa 0. Combinando las dos respuestas con `cv::magnitude` se obtiene la energía del filtro, que a diferencia de la respuesta directa no oscila con las franjas.
 - `ktype`: tipo del kernel, `CV_32F` o `CV_64F`. Conviene que coincida con el de la imagen, que aquí se pasa a `CV_32F` en [0, 1], para no forzar conversiones en cada filtrado.
+
+Con `psi = 0` el kernel no suma cero, y respondería también a las zonas lisas, con más fuerza cuanto más claras. Por eso el ejemplo le resta su media. Después lo divide por la suma de sus valores absolutos, `cv::norm(kernel, cv::NORM_L1)`, para que la respuesta no salga de [−1, 1].
 
 El filtrado es `cv::filter2D(src, response, CV_32F, kernel)`, la misma convolución (en realidad, correlación) que se desmonta en el ejemplo [`04_02_convolution`](../../04_pixel_and_filtering/04_02_convolution/main.cpp).
 

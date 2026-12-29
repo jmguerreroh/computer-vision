@@ -35,13 +35,13 @@ Six windows open: the image and its histogram, before and after equalizing the t
 Image: 1448x1086 pixels
 
 Distinct gray levels
-  original: 250
+  original: 249
   global equalization: 162
   CLAHE: 256
 ```
 
 - **Equalizing the three channels shifts the colors.** Each channel gets its own transformation, so the proportions between them change and the hues move. Compare *Equalized Image* with *Equalized V channel only*: the second one gains the same contrast and keeps the colors.
-- **Equalization loses levels.** The transformation is monotonic but not injective: several input levels end up in the same output level, and the 250 levels drop to 162. The histogram covers the whole range, with gaps between the bars.
+- **Equalization loses levels.** The transformation is monotonic but not injective: several input levels end up in the same output level, and the 249 levels drop to 162. The histogram covers the whole range, with gaps between the bars.
 - **CLAHE is not one transformation but many.** Each tile gets its own, so the same input level can end up in different output levels, and the count can even grow (256 here).
 
 ### How it works
@@ -76,7 +76,7 @@ cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE(2.0, cv::Size(8, 8));
 clahe->apply(v_channel, v_channel);
 ```
 
-- `clipLimit` (2.0): counts above this value are clipped and redistributed before computing the cumulative histogram, so that a flat area (a sky, a wall) is not stretched without limit. Usual values: 2 to 4.
+- `clipLimit` (2.0): it is not a count but a multiple of the mean height of the bars of the tile. With 2, whatever exceeds twice that mean is clipped and redistributed before computing the cumulative histogram, so that a flat area (a sky, a wall) is not stretched without limit. Usual values: 2 to 4.
 - `tileGridSize` (8 × 8): number of tiles. With more tiles, the adaptation is more local.
 
 ### Things to try
@@ -113,16 +113,17 @@ Comparison Results (Base vs Others):
 Method         Self        Half        Test1       Test2
 -----------------------------------------------------------------
 Correlation    1.0000      0.8804      0.2046      0.0665
-Chi-Square     0.0000      4.6834      2697.9818   4763.8027
-Intersection   18.8947     13.0220     5.4409      2.5817
+Chi-Square     0.0000      0.3284      181.6744    80.1495
+Intersection   1.0000      0.7500      0.3151      0.0908
 Bhattacharyya  0.0000      0.2379      0.6798      0.8742
 -----------------------------------------------------------------
 ```
 
-- **The image against itself is the control**: each metric gives its perfect value (correlation 1, chi-square and Bhattacharyya 0).
+- **The image against itself is the control**: each metric gives its perfect value (correlation and intersection 1, chi-square and Bhattacharyya 0).
 - **Its lower half scores high but not perfect**: two fragments of the same scene share their colors without being identical.
-- **Two of the metrics improve as they grow and two as they shrink.** The four order the images the same way here (self, half, test 1, test 2), but on very different scales: the chi-square has no upper bound.
-- **The intersection of the image with itself is not 1** but 18.89, the sum of its bins. The histograms are normalized so that their highest bin is 1 (`cv::NORM_MINMAX`), not so that they add up to 1.
+- **Two of the metrics improve as they grow and two as they shrink**, and on very different scales: the chi-square has no upper bound.
+- **Three of the four order the images the same way** (self, half, test 1 and test 2). The chi-square swaps the last two because it divides each difference by the bin of the base image. A single bin, which holds one pixel in the base and 6% of the image in test 1, adds up 142 of the 182 points: one almost empty bin is enough to dominate the sum.
+- **The intersection reads as a percentage.** With the histograms normalized to add up to 1, it is the fraction of the pixels whose color the two images share: 75% with the lower half and 9% with test 2.
 
 ### How it works
 
@@ -130,7 +131,7 @@ The histograms are not of intensity but two-dimensional, of hue and saturation: 
 
 ```cpp
 cv::calcHist(&hsv, 1, channels /* {0, 1} */, cv::Mat(), hist, 2, hist_size, ranges);
-cv::normalize(hist, hist, 0, 1, cv::NORM_MINMAX);
+cv::normalize(hist, hist, 1, 0, cv::NORM_L1);     // the bins add up to 1
 ```
 
 The comparison is one call:
@@ -145,7 +146,7 @@ double cv::compareHist(cv::InputArray H1, cv::InputArray H2, int method);
 
 ### Things to try
 
-1. Normalize the histograms so that they add up to 1 (`cv::NORM_L1`) and run it again. Which metrics change, and which ones do not?
+1. Normalize the histograms by their highest bin (`cv::normalize(hist, hist, 0, 1, cv::NORM_MINMAX)`) and run it again. Which metrics change, and which ones do not?
 2. Use only the hue (a 1-D histogram of 50 bins). Does the order of the images change?
 3. Brighten the base image (`convertTo` with `beta = 60`) and compare it with the original, first with the H-S histogram and then with a gray histogram. Which of the two is more robust to the change of light?
 4. Change the number of bins to 10 × 10 and to 180 × 256. What happens to the chi-square of the lower half?

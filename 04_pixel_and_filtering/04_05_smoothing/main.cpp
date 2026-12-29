@@ -80,7 +80,7 @@ constexpr double BILATERAL_SIGMA_SPACE_DIVISOR = 2.0;       // Coordinate space 
  * @param caption Text message to display
  * @return true if the user pressed a key (to skip to the next filter), false otherwise
  *
- * cv::getTextSize measures the text so the caption can be centerd and, if it
+ * cv::getTextSize measures the text so the caption can be centered and, if it
  * still does not fit across the image, written smaller. Starting it at a fixed
  * fraction of the width left the longest caption running off the right edge
  */
@@ -200,8 +200,9 @@ bool demoBilateralBlur(const cv::Mat & src)
   cv::Mat dst;
   for (int k = 1; k < Config::MAX_KERNEL_LENGTH; k += 2) {
     // Bilateral filter smooths while preserving edges
-    // sigmaColor scales with kernel size to maintain edge detection
-    // sigmaSpace inversely scales to control spatial influence
+    // Both sigmas grow with the kernel. A larger sigmaSpace lets farther pixels
+    // count; a larger sigmaColor mixes more different colors, so the edges are
+    // preserved LESS as k increases
     double sigma_color = k * Config::BILATERAL_SIGMA_COLOR_MULTIPLIER;
     double sigma_space = k / Config::BILATERAL_SIGMA_SPACE_DIVISOR;
     cv::bilateralFilter(src, dst, k, sigma_color, sigma_space);

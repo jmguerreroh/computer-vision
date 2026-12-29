@@ -37,7 +37,7 @@ The program writes nothing to the console: everything is in the windows.
 - **Both ways give exactly the same result.** The *Manual* and *Sobel* windows are identical, pixel by pixel. Behind `cv::Sobel` there is nothing other than a convolution with the mask of the book, only a faster (separable) implementation.
 - **Each derivative sees one orientation.** *Gradient X* shows only the vertical edges of the facade, such as the sides of the windows, and *Gradient Y* only the horizontal ones. The combination responds to both.
 - **Bright-to-dark and dark-to-bright edges come out equally white.** The gradient has a sign, but `cv::convertScaleAbs` takes the absolute value before going back to 8 bits. It also saturates: in this image Gx goes from −756 to 786, and everything above 255 looks equally white.
-- **The mixed derivative lights up at corners**, where the intensity changes along both axes at once, and goes dark along horizontal and vertical edges.
+- **The mixed derivative is zero along horizontal and vertical edges, and responds at corners and along slanted edges.** That is why it is neither a corner detector nor a diagonal edge detector: it does not tell one from the other.
 
 ### How it works
 
@@ -187,8 +187,7 @@ The sign is a convention: with a positive center you compute −∇²f, and the 
 
 Code: [`08_04_contour_extraction`](../../08_edge_detection/08_04_contour_extraction/main.cpp)
 
-Smooths the coins image, gets its edge map with Canny (thresholds 50 and
-100) and extracts the contours of that map with `cv::findContours`, which turns the loose pixels of a detector into lists of points. It draws them on black and on the original image, and counts how many it has found.
+Smooths the coins image, gets its edge map with Canny (thresholds 50 and 100) and extracts the contours of that map with `cv::findContours`, which turns the loose pixels of a detector into lists of points. It draws them on black and on the original image, and counts how many it has found.
 
 ### Build and run
 
@@ -232,10 +231,10 @@ void cv::findContours(cv::InputArray image,
 The algorithm is the border following of Suzuki and Abe (1985), which besides tracing each contour builds the nesting hierarchy. To draw them:
 
 ```cpp
-cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 4);
+cv::drawContours(img, contours, -1, cv::Scalar(0, 0, 255), 2, cv::LINE_8, hierarchy, 5);
 ```
 
-Index −1 asks for all contours, and `maxLevel` tells how many levels of the hierarchy are drawn below the outermost contours. With 4, all 549 of `coins.png` come out. With 1 only the circles of the coins would show: their outer edge is a closed stroke, and the contours of the relief are nested further in.
+Index −1 asks for all contours, and `maxLevel` tells how many levels of the hierarchy are drawn, counting that of the outermost contours as the first. There are five in `coins.png`, so with 5 all 549 come out. With 4 the seven deepest would be missing, and with 1 only the circles of the coins would show: their outer edge is a closed stroke, and the contours of the relief are nested further in. That is what OpenCV 4.6 does. In 4.10, index −1 draws them all and `maxLevel` has no effect.
 
 ### Things to try
 

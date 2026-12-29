@@ -50,11 +50,17 @@ STEPS = ['build', 'check', 'standalone', 'help', 'run', 'clean']
 # Arguments for the runs. An example not listed runs once with no arguments.
 # Each entry is a list of argument lists: one run per list.
 RUN_ARGS = {
-    # With no argument these two open the camera, which a runner does not have.
+    # With no argument it opens the camera, which a runner does not have.
     '03_05_video_capture': [['../../data/pedestrians.avi']],
-    '06_03_wavelet_denoising': [['../../data/starry_night.png']],
     # A menu of seven demos: all of them. With no option it prints the menu.
     '15_09_pcl_advanced_visualizer': [['-s'], ['-c'], ['-r'], ['-n'], ['-a'], ['-v'], ['-i']],
+}
+
+# The autopilot reports a PCL window as closed after AUTOPILOT_SPINS queries.
+# 15_12 asks at every step of a registration that ends by itself, so the budget
+# would cut it short: this one lets the four pairs finish.
+RUN_ENV = {
+    '15_12_pcl_registration': {'AUTOPILOT_SPINS': '100000'},
 }
 
 # With --capture, what the user of an interactive example does before leaving
@@ -336,6 +342,7 @@ def run_example(root, binary, argv, cwd, args):
     env = dict(os.environ,
                LD_PRELOAD=AUTOPILOT_PCL if needs_pcl_autopilot(path) else AUTOPILOT,
                OPENCV_SAMPLES_DATA_PATH=os.path.join(root, 'data') + '/')
+    env.update(RUN_ENV.get(binary, {}))
     if args.capture:
         # One folder per run: 15_09 has seven, told apart by their option
         folder = os.path.join(args.capture, '_'.join([binary] + [a.strip('-') for a in argv
@@ -406,8 +413,8 @@ def step_run(root, report, args):
 
     # The runs of one example go one after the other, never at the same time.
     # From bin/ and from its folder, ../../data is the same folder, and an
-    # example that writes there (15_12 saves data/pcl_data/result_*.pcd) would
-    # have two processes on one file. Different examples still run in parallel.
+    # example that wrote there would have two processes on one file. Different
+    # examples still run in parallel.
     groups = {}
     for binary, argv, where, cwd in jobs:
         groups.setdefault((binary, tuple(argv)), []).append((where, cwd))

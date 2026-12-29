@@ -162,8 +162,9 @@ void drawChainCodeArrows(
  * First difference = (code[i] - code[i-1]) mod 8, taken circularly (the first
  * code is compared with the last one, since the contour is closed). It counts
  * turns instead of directions, so it does not change when the shape is rotated
- * by a multiple of 45 degrees. It still depends on the starting point: another
- * start gives a circular rotation of the same sequence
+ * by a multiple of 90 degrees. By 45 it does: the pixel grid draws the shape
+ * again, and a side of n steps no longer has n steps. It still depends on the
+ * starting point: another start gives a circular rotation of the same sequence
  */
 std::vector<int> computeFirstDifference(const std::vector<int> & chain_code)
 {

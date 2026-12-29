@@ -88,7 +88,7 @@ The suppression runs over all the boxes together, regardless of class: a box of 
 1. Lower `CONF_THRESHOLD` to 0.25, the one of [18_02](#18_02), and raise it to 0.7. Which detections appear or disappear?
 2. Set `NMS_THRESHOLD` to 0.1 and to 0.9. In which case do you see duplicated boxes on the same person, and in which is one of two crossing people lost?
 3. Change the input to 320 × 320 and to 608 × 608 (multiples of 32). How do the time and the detections of the small people in the background change?
-4. Make the loop wait for a key when the input has a single frame, as [18_03](#18_03) does with `cap.get(cv::CAP_PROP_FRAME_COUNT)`. What does it detect in `fruits.jpg` then?
+4. Run it on `../../data/fruits.jpg`. What does it detect, and which fruits can it not name because they are not in `coco.names`?
 
 <a id="18_02"></a>
 ## 18_02 · Detection with YOLO11

@@ -302,7 +302,7 @@ int main(int argc, char ** argv)
   std::cout << "  observed:   " << localContrast(observed, shade) << std::endl;
   std::cout << "  filtered:   " << localContrast(filtered, shade) << std::endl;
   std::cout << "  undegraded: " << localContrast(original, shade)
-            << "   <- the ceiling, what the filter is trying to recover"
+            << "   <- the reference, what the filter is trying to recover"
             << std::endl;
 
   // And how uniform the illumination has become
