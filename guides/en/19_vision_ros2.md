@@ -446,16 +446,16 @@ It can also blind the camera for a while (`blackout_duration:=`) and switch loop
 Requirements:
 
 - `robot_localization`, which the `rosdep install` of *Before you start* installs (or `sudo apt install ros-${ROS_DISTRO}-robot-localization`).
-- StrataSLAM (Apache-2.0), version 0.4.0 or later: the package starts it with StrataSLAM's own launch file and its `use_sim_time` argument, which arrived in 0.3.0, and 0.4.0 is the first whose launch file shuts down cleanly when another one includes it, as here. It is not in the ROS 2 distributions, so it is built from its sources.
+- StrataSLAM (Apache-2.0), version 1.3.2, the one the script downloads and the one the figures of this guide were measured with. Below 0.4.0 it does not work: its launch file does not shut down cleanly when another one includes it, as here. It is not in the ROS 2 distributions, so it is built from its sources.
 - The simulated recording, which StrataSLAM itself exports.
 
 The last two are prepared, once, by the script `19_vision_ros2/slam_demo/get_strataslam.sh`, which leaves everything inside this repository, next to the package:
 
 | Folder | What it holds | Who fills it |
 |---|---|---|
-| `19_vision_ros2/strataslam/` | StrataSLAM v0.4.0's sources (about 6 MB; built, about 90 MB more, in `build/` and `install/`) | the script |
+| `19_vision_ros2/strataslam/` | StrataSLAM v1.3.2's sources (about 45 MB; built, about 65 MB more, in `build/` and `install/`) | the script |
 | `19_vision_ros2/slam_demo/data/` | the recording (`bag/`, about 570 MB), the robot's true trajectory (`trajectory.tum`) and the simulator's visual vocabulary (`vocab.bin`) | the script |
-| `19_vision_ros2/slam_demo/maps/` | one map per run, in a folder named after the date and time (about 18 MB each) | `slam_demo.launch.py`, at the end of each run |
+| `19_vision_ros2/slam_demo/maps/` | one map per run, in a folder named after the date and time (about 23 MB each) | `slam_demo.launch.py`, at the end of each run |
 
 git ignores all three. `git clean -xfd` deletes them, recording and maps included.
 
@@ -472,10 +472,10 @@ strataslam eval $(ls -dt 19_vision_ros2/slam_demo/maps/*/ | head -1) --gt 19_vis
 
 The script takes four steps and skips those already done, so it is safe to run again:
 
-1. Clones StrataSLAM v0.4.0 into `19_vision_ros2/strataslam`.
+1. Clones StrataSLAM v1.3.2 into `19_vision_ros2/strataslam`. If the folder is already there with another version, it switches it to this one. If it has changes of yours, it says so and stops without touching anything.
 2. Installs its dependencies: first StrataSLAM's, with the `scripts/install_deps.sh ros` that StrataSLAM itself ships (`rosdep` does not know all of them), and then the chapter's, with the same `rosdep install` as *Before you start*. It asks for the `sudo` password.
 3. Builds StrataSLAM and `slam_demo` with `colcon`.
-4. Exports the simulated recording (scenario S14, 97 s) to `19_vision_ros2/slam_demo/data`.
+4. Exports the simulated recording (scenario S14, 97 s) to `19_vision_ros2/slam_demo/data`, and writes in `exported_with.txt` which version did it. If the recording there comes from another one, it exports it again, and replaces the old one only when the new one is complete. It never touches the maps in `maps/`.
 
 Since StrataSLAM is inside `19_vision_ros2`, it is part of the same workspace as the rest of the chapter. The `colcon build` and the `source install/setup.bash` of *Before you start* already include it, and there is no second workspace to load. It is always built in `Release` and without its tests, even when the `colcon build` does not ask for it, because of the `colcon.meta` file at the repository root, which `colcon` reads from the folder it is started in. Without optimization, the mapping cannot keep up with the recording, and the example does not need the tests, which make the first build much longer.
 
@@ -539,7 +539,7 @@ The blackout and the three sigmas are applied by the `sensor_prep` node: the lau
 | `19_vision_ros2/slam_demo/config/slam_demo.rviz` | What RViz2 shows with `rviz:=true` |
 | `19_vision_ros2/slam_demo/config/saved_map.rviz` | What RViz2 shows with `view_map.launch.py` |
 
-Each profile writes only the options that differ from StrataSLAM's defaults. To change another one, add it to its section. For instance, the time without images after which StrataSLAM opens a new session is `tracking_loss_timeout`, under `multifloor:` (2.0 s by default). The full list, with the defaults, is in StrataSLAM's profile documentation, which the script leaves in `19_vision_ros2/strataslam/docs/user/profiles.md`. `output.map_dir` needs no editing: the launch file replaces it with `maps:=` on every run.
+Each profile writes only the options that differ from StrataSLAM's defaults. To change another one, add it to its section. For instance, the time without images after which StrataSLAM opens a new session is `tracking_loss_timeout`, under `multifloor:` (2.0 s by default). The full list, with the defaults, is in StrataSLAM's profile documentation, which the script leaves in `19_vision_ros2/strataslam/docs/user/profile-options.md`. `output.map_dir` needs no editing: the launch file replaces it with `maps:=` on every run.
 
 **3. The node's code.** `19_vision_ros2/slam_demo/src/sensor_prep.cpp` derives the wheel speed, fills in the covariances and drops the images during the blackout. After editing it, rebuild the package:
 
@@ -558,29 +558,33 @@ On start-up, the launch file prints where it reads the recording from and where 
 [INFO] [...] [sensor_prep]: camera blackout from 30.0 s to 40.0 s
 ```
 
-Measured with the commands above (`rate:=4`):
+Three warnings from StrataSLAM are normal here. `camera: nothing received on ...` shows up at the start, because the recording begins a few seconds later. `camera: silent for ...` and `camera: 150 message(s) never reached the node ...` come with the blackout (and the first one, also when the recording ends): they are the images that `sensor_prep` dropped.
 
-| Run | ATE RMSE | Sessions |
-|---|---|---|
-| any `odometry:=`, no blackout | 0.018 m | 1 |
-| any `odometry:=`, no blackout, `loop_closure:=false` | 0.038 m | 1 |
-| `odometry:=none blackout_duration:=1.9` | 0.018 m | 1 |
-| `odometry:=none blackout_duration:=3` | 0.098 m | 2, joined by loop closures |
-| `odometry:=none blackout_duration:=10` | 0.061 m | 2, joined by loop closures |
-| `odometry:=none blackout_duration:=10 loop_closure:=false` | 4.7 m | 2, never joined |
-| `odometry:=wheels blackout_duration:=10` | 0.019 m | 1 |
-| `odometry:=ekf blackout_duration:=10` | 0.019 m | 1 |
+Measured with StrataSLAM v1.3.2 and the commands above (`rate:=4`), 3 to 12 runs per row:
+
+| Run | ATE, median | ATE, worst | Sessions | Runs |
+|---|---|---|---|---|
+| any `odometry:=`, no blackout | 0.013 m | 0.013 m | 1 | 9 |
+| `odometry:=none` or `wheels`, no blackout, `loop_closure:=false` | 0.031 m | 0.031 m | 1 | 6 |
+| `odometry:=ekf`, no blackout, `loop_closure:=false` | 0.074 m | 0.074 m | 1 | 9 |
+| `odometry:=none blackout_duration:=1.9` | 0.015 m | 0.016 m | 1 | 6 |
+| `odometry:=none blackout_duration:=3` | 0.080 m | 0.090 m | 2, joined by loop closures | 4 |
+| `odometry:=none blackout_duration:=10` | 0.057 m | 0.058 m | 2, joined by loop closures | 12 |
+| `odometry:=none blackout_duration:=10 loop_closure:=false` | 4.7 m | 4.7 m | 2, never joined | 12 |
+| `odometry:=wheels blackout_duration:=10` | 0.018 m | 0.023 m | 1 | 3 |
+| `odometry:=ekf blackout_duration:=10` | 0.022 m | 0.022 m | 1 | 3 |
 
 - **While the camera sees, the prior does not matter.** The wheels only predict where the next frame will be, and the camera corrects it at once. The difference with and without loop closure is that of the chapter 15 figure on visual odometry before and after closing the loop.
 - **During a blackout, it is all that matters.** With the camera alone, a blackout of more than two seconds (`multifloor.tracking_loss_timeout`) makes the log say `tracking lost: new session` when the images come back, and the map goes on in a second piece that starts from scratch, tied to the first only by a "bridge" whose uncertainty grows with the blind time. What joins the two pieces are the loop closures at the end of the loop, when the robot comes back to the starting area: with a 3 or a 10 second blackout the map ends up whole and the ATE stays in centimeters. Without the vocabulary (`loop_closure:=false`) nothing joins them, the second piece stays where the bridge left it, and the ATE jumps to meters. With the wheels, or the filter, the pose is carried through the ten seconds, no session is opened, and the map stays whole without needing any closure. It is the stretch without visual odometry of the chapter 16 figure on sensor fusion with an EKF, now on a complete system.
 - **One level.** The profiles use `multifloor.mode: planar`: without an IMU or a barometer, StrataSLAM cannot tell a lost camera from a ride in a lift, and in its default mode it would file the second piece as a new floor 3 m above.
-- Playback is live, so two identical runs are not identical: now and then a run accepts a loop closure or two fewer (0.023 m instead of 0.018 m). Compare differences larger than that. After a blackout without wheels the difference can be larger: if StrataSLAM takes a while to declare tracking lost, the new session starts already past the next corner and the ATE rises (0.41 m with the vocabulary and 8.1 m without it, in 3 of 12 runs of the ten-second blackout).
+- **Without loop closure, nothing corrects an error.** With the filter and `loop_closure:=false`, 6 of the 9 runs give 0.074 m and the other 3, the same 0.031 m as the wheels. The trajectories are identical up to the last corner, where in the first six the visual odometry gets the turn wrong by 1.1°, and that error is carried to the end. With the vocabulary, the closures correct it and the three options end up the same.
+- Playback is live, so two identical runs are not identical: they usually differ by a few millimeters, and by a centimeter at most after a blackout without wheels. Compare differences larger than that. The recording takes a few seconds to start (`--delay` in the launch file) so that its beginning is not lost: without that wait, the first 12 s were sometimes missing, and the map of the ten-second blackout could end up in two pieces.
 
 ### How it works
 
 - `sensor_prep` sits between the recording and the other nodes (the launch plays the recording with its topics under `/raw`):
-  - The simulator gives the wheels as a pose only. A real base driver also gives the velocity, which is what `robot_localization` fuses, so the node differentiates the pose into `v` and `ω`.
-  - The simulator declares the covariance of the wheel pose as zero, which a Kalman filter reads as "this sensor never makes a mistake", and for the gyroscope it declares only its noise (0.0024 rad/s), not its bias. The node fills the covariance of the wheels and the gyroscope from the parameters `wheel_sigma_v`, `wheel_sigma_w` and `gyro_sigma`: that is the `R` of each sensor.
+  - From the wheels, `robot_localization` fuses the velocity, not the pose. The node obtains it by differentiating the pose, as the driver of a real base does with its encoders: that gives `v` and `ω`.
+  - The simulator declares the exact covariance of the noise it adds, which is not known for a real sensor, and for the gyroscope only that of the noise (0.0024 rad/s), without the bias. The node replaces it: it fills the covariance of the wheels and the gyroscope from the parameters `wheel_sigma_v`, `wheel_sigma_w` and `gyro_sigma`: that is the `R` of each sensor.
   - The camera topics go through generic subscriptions, without being deserialized, and are dropped during the blackout.
 - `config/ekf.yaml` is the listing of the book with two sensors. There is no `odom1`: the camera goes to StrataSLAM, which receives the filter's output. Feeding its visual odometry back into the filter would count the camera twice.
 - `config/slam_demo.rviz` and `config/saved_map.rviz` are the two RViz2 views, and `launch/view_map.launch.py` shows a saved map.

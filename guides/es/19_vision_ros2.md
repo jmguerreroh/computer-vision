@@ -446,16 +446,16 @@ También puede dejar ciega la cámara durante un rato (`blackout_duration:=`) y 
 Requisitos:
 
 - `robot_localization`, que instala el `rosdep install` de *Antes de empezar* (o `sudo apt install ros-${ROS_DISTRO}-robot-localization`).
-- StrataSLAM (Apache-2.0), versión 0.4.0 o posterior: el paquete lo arranca con el lanzador del propio StrataSLAM y su argumento `use_sim_time`, que llegó en la 0.3.0, y la 0.4.0 es la primera cuyo lanzador se cierra limpiamente cuando lo incluye otro, como aquí. No está en las distribuciones de ROS 2, así que se compila a partir de sus fuentes.
+- StrataSLAM (Apache-2.0), versión 1.3.2, que es la que descarga el script y con la que se han medido las cifras de esta guía. Por debajo de la 0.4.0 no sirve: su lanzador no se cierra bien cuando lo incluye otro, como aquí. No está en las distribuciones de ROS 2, así que se compila a partir de sus fuentes.
 - La grabación del simulador, que exporta el propio StrataSLAM.
 
 Las dos últimas las prepara, una sola vez, el script `19_vision_ros2/slam_demo/get_strataslam.sh`, y lo deja todo dentro de este repositorio, junto al paquete:
 
 | Carpeta | Qué contiene | Quién la llena |
 |---|---|---|
-| `19_vision_ros2/strataslam/` | las fuentes de StrataSLAM v0.4.0 (unos 6 MB; compiladas ocupan unos 90 MB más, en `build/` e `install/`) | el script |
+| `19_vision_ros2/strataslam/` | las fuentes de StrataSLAM v1.3.2 (unos 45 MB; compiladas ocupan unos 65 MB más, en `build/` e `install/`) | el script |
 | `19_vision_ros2/slam_demo/data/` | la grabación (`bag/`, unos 570 MB), la trayectoria real del robot (`trajectory.tum`) y el vocabulario visual del simulador (`vocab.bin`) | el script |
-| `19_vision_ros2/slam_demo/maps/` | un mapa por ejecución, en una carpeta con la fecha y la hora (unos 18 MB cada una) | `slam_demo.launch.py`, al acabar cada ejecución |
+| `19_vision_ros2/slam_demo/maps/` | un mapa por ejecución, en una carpeta con la fecha y la hora (unos 23 MB cada una) | `slam_demo.launch.py`, al acabar cada ejecución |
 
 git ignora las tres. `git clean -xfd` las borra, grabación y mapas incluidos.
 
@@ -472,10 +472,10 @@ strataslam eval $(ls -dt 19_vision_ros2/slam_demo/maps/*/ | head -1) --gt 19_vis
 
 El script da cuatro pasos y se salta los que ya estén hechos, así que se puede repetir sin miedo:
 
-1. Clona StrataSLAM v0.4.0 en `19_vision_ros2/strataslam`.
+1. Clona StrataSLAM v1.3.2 en `19_vision_ros2/strataslam`. Si la carpeta ya está, pero con otra versión, la cambia a esta. Si tiene cambios tuyos, avisa y se para sin tocar nada.
 2. Instala sus dependencias: primero las de StrataSLAM, con el `scripts/install_deps.sh ros` que trae el propio StrataSLAM (`rosdep` no las conoce todas), y después las del capítulo, con el mismo `rosdep install` de *Antes de empezar*. Pide la contraseña de `sudo`.
 3. Compila StrataSLAM y `slam_demo` con `colcon`.
-4. Exporta la grabación del simulador (escenario S14, 97 s) a `19_vision_ros2/slam_demo/data`.
+4. Exporta la grabación del simulador (escenario S14, 97 s) a `19_vision_ros2/slam_demo/data`, y anota en `exported_with.txt` con qué versión lo ha hecho. Si la grabación que hay es de otra, la exporta de nuevo y sustituye la anterior solo cuando la nueva está completa. Los mapas de `maps/` no los toca nunca.
 
 Como StrataSLAM está dentro de `19_vision_ros2`, forma parte del mismo espacio de trabajo que el resto del capítulo. El `colcon build` y el `source install/setup.bash` de *Antes de empezar* ya lo incluyen, y no hay un segundo espacio de trabajo que cargar. Se compila siempre en `Release` y sin sus tests, aunque el `colcon build` no lo pida, por el fichero `colcon.meta` de la raíz del repositorio, que `colcon` lee de la carpeta desde la que se lanza. Sin optimizar, el mapeado no da abasto con la grabación, y los tests no le hacen falta al ejemplo y alargan mucho la primera compilación.
 
@@ -539,7 +539,7 @@ El apagón y las tres sigmas los aplica el nodo `sensor_prep`: el lanzador se lo
 | `19_vision_ros2/slam_demo/config/slam_demo.rviz` | Lo que muestra RViz2 con `rviz:=true` |
 | `19_vision_ros2/slam_demo/config/saved_map.rviz` | Lo que muestra RViz2 con `view_map.launch.py` |
 
-Cada perfil escribe solo las opciones que cambian respecto a los valores por defecto de StrataSLAM. Para cambiar otra, se añade en su sección. Por ejemplo, el tiempo sin imágenes tras el que StrataSLAM abre una sesión nueva es `tracking_loss_timeout`, dentro de `multifloor:` (2,0 s por defecto). La lista completa, con sus valores por defecto, está en la documentación de perfiles de StrataSLAM, que el script deja en `19_vision_ros2/strataslam/docs/user/profiles.md`. `output.map_dir` no hace falta tocarlo: el lanzador lo cambia por `maps:=` en cada ejecución.
+Cada perfil escribe solo las opciones que cambian respecto a los valores por defecto de StrataSLAM. Para cambiar otra, se añade en su sección. Por ejemplo, el tiempo sin imágenes tras el que StrataSLAM abre una sesión nueva es `tracking_loss_timeout`, dentro de `multifloor:` (2,0 s por defecto). La lista completa, con sus valores por defecto, está en la documentación de StrataSLAM, que el script deja en `19_vision_ros2/strataslam/docs/user/profile-options.md`. `output.map_dir` no hace falta tocarlo: el lanzador lo cambia por `maps:=` en cada ejecución.
 
 **3. El código del nodo.** `19_vision_ros2/slam_demo/src/sensor_prep.cpp` deriva la velocidad de las ruedas, rellena las covarianzas y descarta las imágenes durante el apagón. Tras editarlo hay que recompilar el paquete:
 
@@ -558,29 +558,33 @@ Al arrancar, el lanzador escribe de dónde lee la grabación y dónde guardará 
 [INFO] [...] [sensor_prep]: camera blackout from 30.0 s to 40.0 s
 ```
 
-Medido con los comandos anteriores (`rate:=4`):
+Tres avisos de StrataSLAM son normales aquí. `camera: nothing received on ...` sale al arrancar, porque la grabación empieza unos segundos después. `camera: silent for ...` y `camera: 150 message(s) never reached the node ...` salen con el apagón (y el primero, también al acabar la grabación): son las imágenes que `sensor_prep` ha descartado.
 
-| Ejecución | ATE RMSE | Sesiones |
-|---|---|---|
-| cualquier `odometry:=`, sin apagón | 0,018 m | 1 |
-| cualquier `odometry:=`, sin apagón, `loop_closure:=false` | 0,038 m | 1 |
-| `odometry:=none blackout_duration:=1.9` | 0,018 m | 1 |
-| `odometry:=none blackout_duration:=3` | 0,098 m | 2, unidas por cierres de bucle |
-| `odometry:=none blackout_duration:=10` | 0,061 m | 2, unidas por cierres de bucle |
-| `odometry:=none blackout_duration:=10 loop_closure:=false` | 4,7 m | 2, nunca unidas |
-| `odometry:=wheels blackout_duration:=10` | 0,019 m | 1 |
-| `odometry:=ekf blackout_duration:=10` | 0,019 m | 1 |
+Medido con StrataSLAM v1.3.2 y los comandos anteriores (`rate:=4`), de 3 a 12 ejecuciones de cada fila:
+
+| Ejecución | ATE, mediana | ATE, peor caso | Sesiones | Ejecuciones |
+|---|---|---|---|---|
+| cualquier `odometry:=`, sin apagón | 0,013 m | 0,013 m | 1 | 9 |
+| `odometry:=none` o `wheels`, sin apagón, `loop_closure:=false` | 0,031 m | 0,031 m | 1 | 6 |
+| `odometry:=ekf`, sin apagón, `loop_closure:=false` | 0,074 m | 0,074 m | 1 | 9 |
+| `odometry:=none blackout_duration:=1.9` | 0,015 m | 0,016 m | 1 | 6 |
+| `odometry:=none blackout_duration:=3` | 0,080 m | 0,090 m | 2, unidas por cierres de bucle | 4 |
+| `odometry:=none blackout_duration:=10` | 0,057 m | 0,058 m | 2, unidas por cierres de bucle | 12 |
+| `odometry:=none blackout_duration:=10 loop_closure:=false` | 4,7 m | 4,7 m | 2, nunca unidas | 12 |
+| `odometry:=wheels blackout_duration:=10` | 0,018 m | 0,023 m | 1 | 3 |
+| `odometry:=ekf blackout_duration:=10` | 0,022 m | 0,022 m | 1 | 3 |
 
 - **Mientras la cámara ve, la predicción da igual.** Las ruedas solo predicen dónde estará el siguiente fotograma, y la cámara lo corrige enseguida. La diferencia con y sin cierre de bucle es la de la figura del capítulo 15 sobre la odometría visual antes y después de cerrar el bucle.
 - **Durante un apagón, es lo único que importa.** Con la cámara sola, un apagón de más de dos segundos (`multifloor.tracking_loss_timeout`) hace que el registro diga `tracking lost: new session` cuando vuelven las imágenes, y el mapa sigue en un segundo trozo que empieza de cero, atado al primero solo por un «puente» cuya incertidumbre crece con el tiempo a ciegas. Lo que une los dos trozos son los cierres de bucle del final de la vuelta, cuando el robot vuelve a la zona de salida: con 3 o con 10 segundos de apagón el mapa acaba entero y el ATE se queda en centímetros. Sin el vocabulario (`loop_closure:=false`) nada los une, el segundo trozo se queda donde lo dejó el puente y el ATE salta a metros. Con las ruedas, o con el filtro, la pose atraviesa los diez segundos, no se abre ninguna sesión y el mapa queda entero sin necesidad de cierres. Es el tramo sin odometría visual de la figura del capítulo 16 sobre la fusión de sensores con un EKF, ahora sobre un sistema completo.
 - **Un solo nivel.** Los perfiles usan `multifloor.mode: planar`: sin IMU ni barómetro, StrataSLAM no puede distinguir una cámara perdida de un viaje en ascensor, y en su modo por defecto archivaría el segundo trozo como una planta nueva, 3 m más arriba.
-- La reproducción es en vivo, así que dos ejecuciones idénticas no son idénticas: de vez en cuando una acepta un cierre de bucle o dos menos (0,023 m en lugar de 0,018 m). Compara diferencias mayores que esa. Tras un apagón sin ruedas la diferencia puede ser mayor: si StrataSLAM tarda en dar el seguimiento por perdido, la sesión nueva empieza ya pasada la esquina siguiente y el ATE sube (0,41 m con el vocabulario y 8,1 m sin él, en 3 de 12 ejecuciones del apagón de diez segundos).
+- **Sin cierre de bucle, nada corrige un error.** Con el filtro y `loop_closure:=false`, 6 de las 9 ejecuciones dan 0,074 m y las otras 3, los mismos 0,031 m que las ruedas. Las trayectorias son iguales hasta la última esquina, donde en las seis primeras la odometría visual se equivoca en 1,1° de giro, y ese error se arrastra hasta el final. Con el vocabulario, los cierres lo corrigen y las tres opciones acaban igual.
+- La reproducción es en vivo, así que dos ejecuciones idénticas no son idénticas: lo normal es que se separen unos milímetros, y como mucho un centímetro tras un apagón sin ruedas. Compara diferencias mayores que esa. La grabación tarda unos segundos en arrancar (`--delay` en el lanzador) para que no se pierda su principio: sin esa espera, a veces faltaban los primeros 12 s, y el mapa del apagón de diez segundos podía quedar sin unir.
 
 ### Cómo funciona
 
 - `sensor_prep` se coloca entre la grabación y los demás nodos (el lanzador reproduce la grabación con sus tópicos bajo `/raw`):
-  - El simulador da las ruedas solo como pose. Un controlador real de la base da también la velocidad, que es lo que fusiona `robot_localization`, así que el nodo deriva la pose para obtener `v` y `ω`.
-  - El simulador declara la covarianza de la pose de las ruedas como cero, lo que un filtro de Kalman lee como «este sensor no se equivoca nunca», y en el giróscopo declara solo su ruido (0,0024 rad/s), no su sesgo. El nodo rellena la covarianza de las ruedas y del giróscopo a partir de los parámetros `wheel_sigma_v`, `wheel_sigma_w` y `gyro_sigma`: es la `R` de cada sensor.
+  - De las ruedas, `robot_localization` fusiona la velocidad, no la pose. El nodo la obtiene derivando la pose, como hace el controlador de una base real con sus encoders: de ahí salen `v` y `ω`.
+  - El simulador declara la covarianza exacta del ruido que añade, que en un sensor real no se conoce, y en el giróscopo solo la del ruido (0,0024 rad/s), sin contar el sesgo. El nodo la sustituye: rellena la covarianza de las ruedas y del giróscopo a partir de los parámetros `wheel_sigma_v`, `wheel_sigma_w` y `gyro_sigma`: es la `R` de cada sensor.
   - Los tópicos de la cámara pasan por suscripciones genéricas, sin deserializarlos, y se descartan durante el apagón.
 - `config/ekf.yaml` es el listado del libro con dos sensores. No hay `odom1`: la cámara va a StrataSLAM, que recibe la salida del filtro. Volver a meter su odometría visual en el filtro contaría la cámara dos veces.
 - `config/slam_demo.rviz` y `config/saved_map.rviz` son las dos vistas de RViz2, y `launch/view_map.launch.py` muestra un mapa guardado.

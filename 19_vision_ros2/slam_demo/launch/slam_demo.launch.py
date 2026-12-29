@@ -119,6 +119,9 @@ def _setup(context):
             'vocabulary': os.path.join(data, 'vocab.bin') if loop_closure else '',
             'features_topic': '/strataslam/features',
             'viewer': arg('viewer'),
+            # Its launch file has an rviz:= too, which would take the value of ours
+            # and open a second RViz2, with its own view
+            'rviz': 'false',
             'use_sim_time': 'true',
         }.items())
 
@@ -131,9 +134,13 @@ def _setup(context):
 
     play = ExecuteProcess(
         cmd=['ros2', 'bag', 'play', os.path.join(data, 'bag'), '--clock',
-             '--rate', arg('rate'), '--remap'] + [f'{t}:=/raw{t}' for t in RELAYED],
+             '--rate', arg('rate'), '--delay', '4',
+             '--remap'] + [f'{t}:=/raw{t}' for t in RELAYED],
         output='screen')
-    # Start the recording once the nodes are subscribed
+    # Start the recording once the nodes are subscribed. The player also waits
+    # 4 s (--delay) before the first message: the other nodes may need up to 3 s
+    # to discover it, and what it publishes before that is lost, 12 s of the
+    # recording at rate:=4
     actions.append(TimerAction(period=3.0, actions=[play]))
     stop = EmitEvent(event=Shutdown(reason='done'))
     if arg('rviz').lower() in ('true', '1', 'yes'):

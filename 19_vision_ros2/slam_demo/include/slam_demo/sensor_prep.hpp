@@ -7,10 +7,10 @@
  * it, and does to the simulated sensors what a real driver, or a real
  * corridor, would do:
  *
- *  - Wheels (/raw/wheel/odometry -> /wheel/odometry). The simulator gives
- *    only the pose; a real base driver also gives the velocity, which is what
- *    robot_localization fuses. The node differentiates the pose and fills the
- *    covariance of the velocity from wheel_sigma_v and wheel_sigma_w.
+ *  - Wheels (/raw/wheel/odometry -> /wheel/odometry). robot_localization
+ *    fuses their velocity, not their pose. The node obtains it by
+ *    differentiating the pose, as a base driver does with its encoders, and
+ *    fills its covariance from wheel_sigma_v and wheel_sigma_w.
  *  - IMU (/raw/imu -> /imu/data). Fills the covariance of the angular
  *    velocity and the acceleration from gyro_sigma and accel_sigma, and marks
  *    the orientation as not measured (REP 145).
@@ -18,11 +18,10 @@
  *    untouched, except during blackout_duration seconds from blackout_start
  *    (counted from the first image), when it drops them all.
  *
- * The simulator publishes the wheel pose with a zero covariance, which a filter
- * reads as "this sensor never makes a mistake", and the gyroscope with the
- * covariance of its noise only, not of its bias. The covariance is the R of the
- * Kalman filter, so here it is a parameter: setting it wrong on purpose is one
- * of the exercises.
+ * The simulator declares the covariance of the noise it adds, which no real
+ * sensor knows exactly, and for the gyroscope it leaves out the bias. The
+ * covariance is the R of the Kalman filter, so here it is a parameter: setting
+ * it wrong on purpose is one of the exercises.
  */
 
 #ifndef SLAM_DEMO__SENSOR_PREP_HPP_

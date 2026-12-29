@@ -6,8 +6,8 @@
  * Sits between a recording of the StrataSLAM simulator and the nodes that use
  * it, and does to the simulated sensors what a real driver, or a real
  * corridor, would do. The wheels get a velocity (differentiated from the pose)
- * and its covariance, the IMU gets its covariances, and the camera topics are
- * dropped for a while.
+ * and its covariance, the IMU gets its covariances, both from parameters, and
+ * the camera topics are dropped for a while.
  *
  * The covariance of a message is the R of the Kalman filter that reads it, so
  * the four sigmas are parameters: a value smaller than the real error makes

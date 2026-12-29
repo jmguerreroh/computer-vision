@@ -46,9 +46,9 @@ STEPS = ['deps', 'build', 'test', 'smoke', 'slam']
 PKG_DIR = '19_vision_ros2'
 SLAM_DIR = os.path.join(PKG_DIR, 'slam_demo')
 
-# The book and the guide quote about 0.02 m for odometry:=wheels; a run measured
-# 0.018 m. The margin is for the machine, not for a regression: a broken prior or
-# a lost track gives meters.
+# The guide quotes 0.013 m for odometry:=wheels, with StrataSLAM v1.3.2 and
+# rate:=4, and the runs differ by millimeters. The margin is for the machine, not
+# for a regression: a broken prior or a lost track gives meters.
 SLAM_MAX_ATE = 0.05
 
 
