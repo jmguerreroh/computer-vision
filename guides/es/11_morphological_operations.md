@@ -1,8 +1,8 @@
 # Capítulo 11 · Operaciones morfológicas
 
-[English version](../en/11_morphological_operations.md) · [Índice de guiones](README.md)
+[English version](../en/11_morphological_operations.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 11 del libro. Cada apartado corresponde a un ejemplo del directorio [`11_morphological_operations`](../../11_morphological_operations/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
+Guía de los ejemplos del capítulo 11 del libro. Cada apartado corresponde a un ejemplo del directorio [`11_morphological_operations`](../../11_morphological_operations/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 Casi todos los ejemplos son interactivos: abren una ventana con barras deslizantes que controlan la operación, la forma del elemento estructurante (EE) y su tamaño. Moverlas es la forma más rápida de ver el efecto del tamaño del EE, que las figuras del libro solo pueden mostrar congelado. Las excepciones son [11_04](#11_04) y [11_08](#11_08), que hacen todo de una vez y escriben sus cifras en la consola.
 
@@ -582,4 +582,4 @@ cv::watershed(src, markers);
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/11_morphological_operations.md)
+[Índice de guías](README.md) · [English version](../en/11_morphological_operations.md)

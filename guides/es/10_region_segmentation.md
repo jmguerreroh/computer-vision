@@ -1,8 +1,8 @@
 # Capítulo 10 · Segmentación de regiones
 
-[English version](../en/10_region_segmentation.md) · [Índice de guiones](README.md)
+[English version](../en/10_region_segmentation.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 10 del libro. Cada apartado corresponde a un ejemplo del directorio [`10_region_segmentation`](../../10_region_segmentation/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
+Guía de los ejemplos del capítulo 10 del libro. Cada apartado corresponde a un ejemplo del directorio [`10_region_segmentation`](../../10_region_segmentation/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -241,4 +241,4 @@ El recorte es `cv::bitwise_and(src, src, segmented, mask)`, el *and* de la image
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/10_region_segmentation.md)
+[Índice de guías](README.md) · [English version](../en/10_region_segmentation.md)

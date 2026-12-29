@@ -5,7 +5,7 @@
 #   examples  each example built on its own, every example run unattended (GUI
 #             included, on a virtual screen) and the tree left clean
 #   ROS 2     the nodes fed with synthetic messages and their output checked,
-#             and slam_demo end to end as its lab guide does it: StrataSLAM
+#             and slam_demo end to end as its guide does it: StrataSLAM
 #             cloned and built by get_strataslam.sh, one run, and the ATE of
 #             the map it saves
 

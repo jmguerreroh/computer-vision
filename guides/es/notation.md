@@ -1,6 +1,6 @@
 # Notación
 
-[English version](../en/notation.md) · [Índice de guiones](README.md)
+[English version](../en/notation.md) · [Índice de guías](README.md)
 
 Esta página es el apéndice de notación del libro, que se publica aquí en lugar de en el volumen impreso. Las remisiones a capítulos, ecuaciones y secciones son al libro.
 

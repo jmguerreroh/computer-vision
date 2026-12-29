@@ -2,7 +2,7 @@
 
 [Versión en español](../es/10_region_segmentation.md) · [Guide index](README.md)
 
-Lab guide for chapter 10 of the book. Each section covers one example of the [`10_region_segmentation`](../../10_region_segmentation/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
+Guide to the examples of chapter 10 of the book. Each section covers one example of the [`10_region_segmentation`](../../10_region_segmentation/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|

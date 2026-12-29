@@ -1,8 +1,8 @@
 # Capítulo 6 · Transformaciones en el dominio de la frecuencia
 
-[English version](../en/06_frequency.md) · [Índice de guiones](README.md)
+[English version](../en/06_frequency.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 6 del libro. Cada apartado corresponde a un ejemplo del directorio [`06_frequency`](../../06_frequency/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
+Guía de los ejemplos del capítulo 6 del libro. Cada apartado corresponde a un ejemplo del directorio [`06_frequency`](../../06_frequency/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -443,4 +443,4 @@ La degradación (`applySyntheticIllumination`) multiplica la imagen por un campo
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/06_frequency.md)
+[Índice de guías](README.md) · [English version](../en/06_frequency.md)

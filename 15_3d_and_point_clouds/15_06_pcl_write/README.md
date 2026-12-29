@@ -2,4 +2,4 @@
 
 Creates a five-point cloud with a seeded generator and saves it as an ASCII PCD file.
 
-Lab guide: [English](../../guides/en/15_3d_and_point_clouds.md#15_06) · Guion de prácticas: [español](../../guides/es/15_3d_and_point_clouds.md#15_06)
+Guide: [English](../../guides/en/15_3d_and_point_clouds.md#15_06) · Guía: [español](../../guides/es/15_3d_and_point_clouds.md#15_06)

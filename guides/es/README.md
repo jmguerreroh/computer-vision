@@ -1,10 +1,10 @@
-# Guiones de prácticas
+# Guías de los ejemplos
 
 [English version](../en/README.md)
 
-Un guion por capítulo del libro. Cada uno recorre los ejemplos del capítulo, uno por apartado: cómo compilarlo y ejecutarlo, la salida que se espera, los parámetros de sus funciones clave y qué probar después. El libro resume cada ejemplo en unas líneas y remite aquí para el detalle.
+Una guía por capítulo del libro. Cada una recorre los ejemplos del capítulo, uno por apartado: cómo compilarlo y ejecutarlo, la salida que se espera, los parámetros de sus funciones clave y qué probar después. El libro resume cada ejemplo en unas líneas y remite aquí para el detalle.
 
-Antes de empezar, instala las dependencias y compila los ejemplos como explica la [guía de instalación](installation.md). Los comandos de los guiones se escriben desde la raíz del repositorio.
+Antes de empezar, instala las dependencias y compila los ejemplos como explica la [guía de instalación](installation.md). Los comandos de las guías se escriben desde la raíz del repositorio.
 
 | Cap. | Tema | Ejemplos | Código |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 
 [Versión en español](../es/03_digital_image_and_color.md) · [Guide index](README.md)
 
-Lab guide for chapter 3 of the book. Each section covers one example of the [`03_digital_image_and_color`](../../03_digital_image_and_color/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
+Guide to the examples of chapter 3 of the book. Each section covers one example of the [`03_digital_image_and_color`](../../03_digital_image_and_color/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|

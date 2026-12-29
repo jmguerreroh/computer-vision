@@ -1,4 +1,4 @@
-# Lab guides
+# Example guides
 
 [Versión en español](../es/README.md)
 

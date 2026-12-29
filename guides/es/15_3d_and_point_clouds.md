@@ -1,8 +1,8 @@
 # Capítulo 15 · Visión 3D y nubes de puntos
 
-[English version](../en/15_3d_and_point_clouds.md) · [Índice de guiones](README.md)
+[English version](../en/15_3d_and_point_clouds.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 15 del libro. Cada apartado corresponde a un ejemplo del directorio [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Los ejemplos de PCL (de 15_06 a 15_14) no traen `Makefile`: se compilan con el resto o, cada uno por su cuenta, con su propio `CMakeLists.txt`, como explica la [guía de instalación](installation.md#build). Sus ventanas son de PCL (VTK): se manejan con el ratón (arrastrar con el botón izquierdo gira, la rueda acerca, arrastrar con el central desplaza) y se cierran con `q` o cerrando la ventana.
+Guía de los ejemplos del capítulo 15 del libro. Cada apartado corresponde a un ejemplo del directorio [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Los ejemplos de PCL (de 15_06 a 15_14) no traen `Makefile`: se compilan con el resto o, cada uno por su cuenta, con su propio `CMakeLists.txt`, como explica la [guía de instalación](installation.md#build). Sus ventanas son de PCL (VTK): se manejan con el ratón (arrastrar con el botón izquierdo gira, la rueda acerca, arrastrar con el central desplaza) y se cierran con `q` o cerrando la ventana.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -1142,4 +1142,4 @@ Los pasos y sus parámetros:
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/15_3d_and_point_clouds.md)
+[Índice de guías](README.md) · [English version](../en/15_3d_and_point_clouds.md)

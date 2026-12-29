@@ -2,7 +2,7 @@
 
 [Versión en español](../es/19_vision_ros2.md) · [Guide index](README.md)
 
-Lab guide for chapter 19 of the book. Each section covers one package of the [`19_vision_ros2`](../../19_vision_ros2/) folder: what it does, how to run it, what output to expect, how it works and what to try next. Unlike the other chapters, there are no standalone programs here but ROS 2 packages: they are built with `colcon`, not with CMake, and started with `ros2 run` or `ros2 launch`, as the [installation guide](installation.md#ros2) explains. The commands are written from the root of the repository (see *Before you start*).
+Guide to the examples of chapter 19 of the book. Each section covers one package of the [`19_vision_ros2`](../../19_vision_ros2/) folder: what it does, how to run it, what output to expect, how it works and what to try next. Unlike the other chapters, there are no standalone programs here but ROS 2 packages: they are built with `colcon`, not with CMake, and started with `ros2 run` or `ros2 launch`, as the [installation guide](installation.md#ros2) explains. The commands are written from the root of the repository (see *Before you start*).
 
 | Package | What it does | Book section |
 |---------|--------------|--------------|

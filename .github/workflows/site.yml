@@ -1,4 +1,4 @@
-# Builds the website from the lab guides and publishes it on GitHub Pages,
+# Builds the website from the example guides and publishes it on GitHub Pages,
 # https://jmguerreroh.github.io/computer-vision/, whenever something it shows
 # changes: the guides, the examples, their data or the site itself.
 #

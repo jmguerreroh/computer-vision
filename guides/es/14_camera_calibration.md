@@ -1,8 +1,8 @@
 # Capítulo 14 · Geometría y calibración de la cámara
 
-[English version](../en/14_camera_calibration.md) · [Índice de guiones](README.md)
+[English version](../en/14_camera_calibration.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 14 del libro. Cada apartado corresponde a un ejemplo del directorio [`14_camera_calibration`](../../14_camera_calibration/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
+Guía de los ejemplos del capítulo 14 del libro. Cada apartado corresponde a un ejemplo del directorio [`14_camera_calibration`](../../14_camera_calibration/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -369,4 +369,4 @@ Para medir la ganancia, el ejemplo usa que las esquinas del tablero están en co
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/14_camera_calibration.md)
+[Índice de guías](README.md) · [English version](../en/14_camera_calibration.md)

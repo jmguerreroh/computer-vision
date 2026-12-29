@@ -11,14 +11,14 @@
 
 <p align="center">
   The code of the book <em>Computer Vision for Robotics</em> (<em>Visión Artificial para Robótica</em>), by José Miguel Guerrero:<br>
-  92 examples in C++ with OpenCV, PCL and ROS 2, and a lab guide for each chapter.
+  92 examples in C++ with OpenCV, PCL and ROS 2, and a guide for each chapter.
 </p>
 
 <p align="center">
   <a href="https://jmguerreroh.github.io/computer-vision/"><strong>Website</strong></a> ·
   <a href="https://jmguerreroh.github.io/computer-vision/es/"><strong>Web en español</strong></a> ·
   <a href="https://jmguerreroh.github.io/computer-vision/installation/"><strong>Installation</strong></a> ·
-  <a href="guides/README.md"><strong>Lab guides</strong></a>
+  <a href="guides/README.md"><strong>Example guides</strong></a>
 </p>
 
 <p align="center">
@@ -100,7 +100,7 @@ One folder per chapter of the book, and one folder per example inside it. Chapte
 | 18 | [Deep learning](https://jmguerreroh.github.io/computer-vision/18_deep_learning/) | YOLOv4, YOLO11, semantic segmentation, monocular depth | [4](18_deep_learning/) |
 | 19 | [Vision in ROS 2](https://jmguerreroh.github.io/computer-vision/19_vision_ros2/) | images, transports, synchronization, point clouds, SLAM | [6](19_vision_ros2/) |
 
-Every example runs on its own, in any order, and has a section in the lab guide of its chapter: how to run it, the output to expect, how it works and what to try next. The guides are in [English](guides/en/README.md) and [Spanish](guides/es/README.md), like the [notation of the book](guides/en/notation.md).
+Every example runs on its own, in any order, and has a section in the guide of its chapter: how to run it, the output to expect, how it works and what to try next. The guides are in [English](guides/en/README.md) and [Spanish](guides/es/README.md), like the [notation of the book](guides/en/notation.md).
 
 ## Running an example
 
@@ -130,7 +130,7 @@ See the [installation guide](guides/en/installation.md#ros2) and the [guide of t
 | Folder | What it holds |
 |---|---|
 | `02_image_formation` … `19_vision_ros2` | the examples, by chapter |
-| [`guides/`](guides/README.md) | the lab guides, in English and Spanish; the website is generated from them |
+| [`guides/`](guides/README.md) | the example guides, in English and Spanish; the website is generated from them |
 | [`data/`](data/README.md) | the images, videos and point clouds of the examples, with their licenses |
 | [`tools/`](tools/ci/README.md) | the automatic checks and the website generator |
 

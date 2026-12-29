@@ -18,7 +18,7 @@ cmake -B vision_examples/build && cmake --build vision_examples/build
 cd vision_examples/bin && ./03_01_read_image
 ```
 
-Si se abre una ventana con *La noche estrellada*, todo funciona: sigue con el [guion del capítulo 2](02_image_formation.md). El resto de la página explica cada paso y las partes opcionales.
+Si se abre una ventana con *La noche estrellada*, todo funciona: sigue con la [guía del capítulo 2](02_image_formation.md). El resto de la página explica cada paso y las partes opcionales.
 
 <a id="requirements"></a>
 ## Requisitos
@@ -30,7 +30,7 @@ Si se abre una ventana con *La noche estrellada*, todo funciona: sigue con el [g
 | PCL | 1.14.0 | 1.15.1 | nueve ejemplos del capítulo 15 |
 | ROS 2 | Jazzy | Lyrical | el capítulo 19 |
 
-- **La referencia es Ubuntu 24.04**: el libro y los guiones dan los resultados obtenidos ahí. Todos los ejemplos compilan también en 26.04.
+- **La referencia es Ubuntu 24.04**: el libro y las guías dan los resultados obtenidos ahí. Todos los ejemplos compilan también en 26.04.
 - **PCL es opcional.** Si no se encuentra PCL 1.10 o posterior, la compilación avisa y omite sus nueve ejemplos; los otros 74 compilan sin ella.
 - **`18_02` necesita OpenCV 4.9 o posterior**, así que con los paquetes de la distribución solo funciona en 26.04. Con una versión anterior lo dice y termina; `18_01` trata lo mismo con un modelo que carga en cualquiera.
 - **Algunos ejemplos usan `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_04`, `14_02`, `15_02`, `15_05` y `16_06`. El paquete de Ubuntu lo incluye; si compilas OpenCV por tu cuenta, hay que [añadirlo](#from-source).
@@ -150,7 +150,7 @@ source install/setup.bash
 - **`colcon build` se lanza desde la raíz.** Desde otra carpeta no encuentra ningún paquete y termina sin error, con `Summary: 0 packages finished`.
 - **`rosdep` avisa de que no conoce `strataslam_ros`.** Es lo esperado: solo `slam_demo` necesita StrataSLAM, y se prepara aparte con `19_vision_ros2/slam_demo/get_strataslam.sh`.
 
-El [guion del capítulo 19](19_vision_ros2.md) sigue desde aquí, paquete a paquete.
+La [guía del capítulo 19](19_vision_ros2.md) sigue desde aquí, paquete a paquete.
 
 <a id="from-source"></a>
 ## Compilar OpenCV o PCL desde el código fuente

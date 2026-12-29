@@ -15,7 +15,7 @@ Steps, in order (select some with --steps):
             pcl_demo        XYZRGB cloud in, the same points out, same header
             launch_demo     depth + color + camera_info in, cloud out, and
                             pcl_demo consuming it: the chain of the chapter
-  slam    slam_demo as its lab guide runs it: get_strataslam.sh (clones and
+  slam    slam_demo as its guide runs it: get_strataslam.sh (clones and
           builds StrataSLAM inside 19_vision_ros2, exports the recording), one
           run with wheel odometry, and the ATE of the map it saves under
           SLAM_MAX_ATE. Minutes, not seconds: only in the weekly (full) run.

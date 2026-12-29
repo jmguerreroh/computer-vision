@@ -1,8 +1,8 @@
 # Capítulo 13 · Puntos de interés
 
-[English version](../en/13_keypoints.md) · [Índice de guiones](README.md)
+[English version](../en/13_keypoints.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 13 del libro. Cada apartado corresponde a un ejemplo del directorio [`13_keypoints`](../../13_keypoints/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
+Guía de los ejemplos del capítulo 13 del libro. Cada apartado corresponde a un ejemplo del directorio [`13_keypoints`](../../13_keypoints/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -428,4 +428,4 @@ Con la homografía estimada, `cv::warpPerspective` lleva la fotografía sobre la
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/13_keypoints.md)
+[Índice de guías](README.md) · [English version](../en/13_keypoints.md)

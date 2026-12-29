@@ -2,4 +2,4 @@
 
 Fits a plane or a sphere with RANSAC to a synthetic cloud with outliers and shows the inliers.
 
-Lab guide: [English](../../guides/en/15_3d_and_point_clouds.md#15_11) · Guion de prácticas: [español](../../guides/es/15_3d_and_point_clouds.md#15_11)
+Guide: [English](../../guides/en/15_3d_and_point_clouds.md#15_11) · Guía: [español](../../guides/es/15_3d_and_point_clouds.md#15_11)

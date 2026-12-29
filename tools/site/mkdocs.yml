@@ -1,10 +1,10 @@
-# The website of the repository, built from the lab guides by
+# The website of the repository, built from the example guides by
 # tools/site/build_site.py, which writes the pages into _build/docs and then
 # runs MkDocs with this file. Nothing under _build is versioned: the guides in
 # guides/ are the only source, so editing them updates the site.
 
 site_name: Computer Vision for Robotics
-site_description: The code of the book Computer Vision for Robotics, with a lab guide per chapter
+site_description: The code of the book Computer Vision for Robotics, with a guide to the examples of each chapter
 site_url: https://jmguerreroh.github.io/computer-vision/
 repo_url: https://github.com/jmguerreroh/computer-vision
 repo_name: jmguerreroh/computer-vision
@@ -52,7 +52,7 @@ plugins:
           name: Español
           build: true
           site_name: Visión Artificial para Robótica
-          site_description: El código del libro Visión Artificial para Robótica, con un guion de prácticas por capítulo
+          site_description: El código del libro Visión Artificial para Robótica, con una guía de los ejemplos por capítulo
 
 markdown_extensions:
   - tables

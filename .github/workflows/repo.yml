@@ -1,6 +1,6 @@
 # Every push: tools/check_repo.py, the consistency of the repository with
 # itself. Every example built by CMake and ignored by git as it should be,
-# headers and guides citing what exists, the lab guides in both languages with
+# headers and guides citing what exists, the example guides in both languages with
 # the same anchors, default data paths that resolve. It only reads the sources,
 # so it needs no build and no Docker image, and takes seconds.
 

@@ -1,8 +1,8 @@
 # Capítulo 19 · Visión en ROS 2
 
-[English version](../en/19_vision_ros2.md) · [Índice de guiones](README.md)
+[English version](../en/19_vision_ros2.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 19 del libro. Cada apartado corresponde a un paquete del directorio [`19_vision_ros2`](../../19_vision_ros2/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. A diferencia del resto de capítulos, aquí no hay programas sueltos, sino paquetes de ROS 2: se construyen con `colcon`, no con CMake, y se arrancan con `ros2 run` o `ros2 launch`, como explica el [guía de instalación](installation.md#ros2). Los comandos se escriben desde la raíz del repositorio (ver *Antes de empezar*).
+Guía de los ejemplos del capítulo 19 del libro. Cada apartado corresponde a un paquete del directorio [`19_vision_ros2`](../../19_vision_ros2/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. A diferencia del resto de capítulos, aquí no hay programas sueltos, sino paquetes de ROS 2: se construyen con `colcon`, no con CMake, y se arrancan con `ros2 run` o `ros2 launch`, como explica el [guía de instalación](installation.md#ros2). Los comandos se escriben desde la raíz del repositorio (ver *Antes de empezar*).
 
 | Paquete | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -13,7 +13,7 @@ Guion de prácticas del capítulo 19 del libro. Cada apartado corresponde a un p
 | [pcl_demo](#pcl_demo) | Pasa una `PointCloud2` a `pcl::PointCloud` y de vuelta, con el hueco para un algoritmo de PCL | *De PointCloud2 a pcl::PointCloud* |
 | [slam_demo](#slam_demo) | Mapea un robot simulado con StrataSLAM y compara qué ayuda a la cámara: nada, las ruedas o un EKF | *Localización, mapeado y fusión de sensores* |
 
-**Antes de empezar.** El espacio de trabajo de `colcon` es la raíz del repositorio: la carpeta que crea `git clone` (`computer-vision`, salvo que se le dé otro nombre), la que contiene `README.md`, `data/` y `19_vision_ros2/`. No es `19_vision_ros2`, ni hace falta crear una carpeta `src/` aparte. Todos los comandos de este guion se escriben desde ahí, y `colcon` deja allí sus carpetas `build/`, `install/` y `log/`, que git ignora. Los paquetes se construyen todos a la vez, o uno a uno con `--packages-select`:
+**Antes de empezar.** El espacio de trabajo de `colcon` es la raíz del repositorio: la carpeta que crea `git clone` (`computer-vision`, salvo que se le dé otro nombre), la que contiene `README.md`, `data/` y `19_vision_ros2/`. No es `19_vision_ros2`, ni hace falta crear una carpeta `src/` aparte. Todos los comandos de esta guía se escriben desde ahí, y `colcon` deja allí sus carpetas `build/`, `install/` y `log/`, que git ignora. Los paquetes se construyen todos a la vez, o uno a uno con `--packages-select`:
 
 ```bash
 cd ~/computer-vision                  # la raíz del repositorio, allí donde se clonara
@@ -29,7 +29,7 @@ source install/setup.bash
 
 `source install/setup.bash` carga también ROS 2, pero vale solo para la terminal en que se escribe. En cada terminal nueva que vaya a ejecutar un nodo hay que repetirlo desde la raíz, o con la ruta completa: `source ~/computer-vision/install/setup.bash`.
 
-Todos los nodos funcionan igual contra una cámara real que contra una grabación (`ros2 bag play`). Sin ninguna de las dos, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publica una imagen fija de `data/` en el tópico que se le pida, que es como se obtuvieron las salidas de este guion (ROS 2 Jazzy).
+Todos los nodos funcionan igual contra una cámara real que contra una grabación (`ros2 bag play`). Sin ninguna de las dos, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publica una imagen fija de `data/` en el tópico que se le pida, que es como se obtuvieron las salidas de esta guía (ROS 2 Jazzy).
 
 <a id="opencv_demo"></a>
 ## opencv_demo · El puente con OpenCV
@@ -602,4 +602,4 @@ Medido con StrataSLAM v1.3.2 y los comandos anteriores (`rate:=4`), de 3 a 12 ej
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/19_vision_ros2.md)
+[Índice de guías](README.md) · [English version](../en/19_vision_ros2.md)

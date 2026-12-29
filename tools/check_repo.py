@@ -563,7 +563,7 @@ def main():
                 failures.append('%s:%d declares M or N as a dimension; the book uses W and H'
                                 % (rel, n_line))
 
-    # The lab guides live in guides/, away from the code, so nothing keeps them
+    # The example guides live in guides/, away from the code, so nothing keeps them
     # in step with it: an example renamed, removed or added leaves its guide
     # pointing nowhere, or leaves it without a guide. Every relative link of a
     # guide and of an example README must lead to a file that exists, and an
@@ -647,7 +647,7 @@ def main():
         print('OK: every chapter reference points at the chapter that deals with it.')
         print('OK: the help matches the parser, and the kernels match the book.')
         print('OK: dimensions are written W and H, as in the book.')
-        print('OK: the lab guides link to what exists and cover their chapters in both languages.')
+        print('OK: the example guides link to what exists and cover their chapters in both languages.')
     return 0
 
 

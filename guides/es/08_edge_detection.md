@@ -1,8 +1,8 @@
 # Capítulo 8 · Detección de bordes
 
-[English version](../en/08_edge_detection.md) · [Índice de guiones](README.md)
+[English version](../en/08_edge_detection.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 8 del libro. Cada apartado corresponde a un ejemplo del directorio [`08_edge_detection`](../../08_edge_detection/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
+Guía de los ejemplos del capítulo 8 del libro. Cada apartado corresponde a un ejemplo del directorio [`08_edge_detection`](../../08_edge_detection/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -332,4 +332,4 @@ Con `cv::CHAIN_APPROX_SIMPLE`, la opción habitual, solo se guardan los extremos
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/08_edge_detection.md)
+[Índice de guías](README.md) · [English version](../en/08_edge_detection.md)

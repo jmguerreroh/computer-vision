@@ -1,8 +1,8 @@
 # Capítulo 2 · Formación de la imagen
 
-[English version](../en/02_image_formation.md) · [Índice de guiones](README.md)
+[English version](../en/02_image_formation.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 2 del libro. El apartado corresponde al único ejemplo del directorio [`02_image_formation`](../../02_image_formation/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
+Guía de los ejemplos del capítulo 2 del libro. El apartado corresponde al único ejemplo del directorio [`02_image_formation`](../../02_image_formation/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -113,4 +113,4 @@ Los argumentos se leen con `cv::CommandLineParser`, como en el resto de ejemplos
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/02_image_formation.md)
+[Índice de guías](README.md) · [English version](../en/02_image_formation.md)

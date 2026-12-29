@@ -1,8 +1,8 @@
 # Capítulo 17 · Aprendizaje automático clásico
 
-[English version](../en/17_classical_ml.md) · [Índice de guiones](README.md)
+[English version](../en/17_classical_ml.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 17 del libro. Cada apartado corresponde a un ejemplo del directorio [`17_classical_ml`](../../17_classical_ml/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Todos menos el último usan el módulo `ml` de OpenCV.
+Guía de los ejemplos del capítulo 17 del libro. Cada apartado corresponde a un ejemplo del directorio [`17_classical_ml`](../../17_classical_ml/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Todos menos el último usan el módulo `ml` de OpenCV.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -496,4 +496,4 @@ Al final, cada neurona se rotula con el dígito mayoritario de las muestras de e
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/17_classical_ml.md)
+[Índice de guías](README.md) · [English version](../en/17_classical_ml.md)

@@ -1,8 +1,8 @@
 # Capítulo 18 · Aprendizaje profundo
 
-[English version](../en/18_deep_learning.md) · [Índice de guiones](README.md)
+[English version](../en/18_deep_learning.md) · [Índice de guías](README.md)
 
-Guion de prácticas del capítulo 18 del libro. Cada apartado corresponde a un ejemplo del directorio [`18_deep_learning`](../../18_deep_learning/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
+Guía de los ejemplos del capítulo 18 del libro. Cada apartado corresponde a un ejemplo del directorio [`18_deep_learning`](../../18_deep_learning/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
 Los cuatro ejemplos ejecutan en la CPU, con el módulo `dnn` de OpenCV, una red ya entrenada que no viene en el repositorio. La compilación la descarga o la exporta la primera vez que construye cada ejemplo, así que **la primera compilación necesita conexión a internet**, y 18_02 y 18_03 necesitan además paquetes de Python (apartado *Deep learning models (chapter 18, optional)* de la [guía de instalación](installation.md#models)). Si falta algo, la compilación avisa y termina igual, y es el ejemplo el que dice, al ejecutarlo, qué modelo le falta. Los modelos quedan en `data/models/`. Si compilas con `make` en la carpeta del ejemplo, el modelo no se descarga solo: ejecuta antes `bash download_model.sh` en esa carpeta. Los tiempos de inferencia cambian de una máquina a otra, y también con la carga de la misma máquina, así que aquí se dan como órdenes de magnitud.
 
@@ -281,4 +281,4 @@ El modelo se carga con `cv::dnn::readNetFromONNX` (firma en [18_02](#18_02)) den
 
 ---
 
-[Índice de guiones](README.md) · [English version](../en/18_deep_learning.md)
+[Índice de guías](README.md) · [English version](../en/18_deep_learning.md)

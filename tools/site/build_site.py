@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the website of the repository from the lab guides.
+Builds the website of the repository from the example guides.
 
 The guides in guides/en and guides/es are the only source: this script copies
 them into tools/site/_build/docs, adapts what only makes sense on GitHub, and
@@ -63,9 +63,9 @@ TEXT = {
         'chapter': 'Chapter', 'example': 'example', 'examples': 'examples',
         'kicker': 'The code of the book', 'title': 'Computer Vision for Robotics',
         'lead': '{n} examples in C++ with OpenCV, PCL and ROS 2. See what each one does, try many '
-                'of them in the browser, and follow the lab guides to run them and change them '
+                'of them in the browser, and follow the guides to run them and change them '
                 'on your own computer.',
-        'guides': 'Lab guides', 'code': 'Code', 'github': 'See the code on GitHub',
+        'guides': 'Example guides', 'code': 'Code', 'github': 'See the code on GitHub',
         'start': 'See the chapters', 'install': 'Installation', 'demo': 'Try it here',
         'windows': 'What it shows', 'ros2_windows': 'What goes in and what comes out', 'scene': 'Its clouds in 3D',
         'ros2_scene': 'Its result in 3D',
@@ -74,9 +74,9 @@ TEXT = {
         'chapter': 'Capítulo', 'example': 'ejemplo', 'examples': 'ejemplos',
         'kicker': 'El código del libro', 'title': 'Visión Artificial para Robótica',
         'lead': '{n} ejemplos en C++ con OpenCV, PCL y ROS 2. Mira qué hace cada uno, prueba '
-                'muchos en el navegador y sigue los guiones para ejecutarlos y modificarlos en '
+                'muchos en el navegador y sigue las guías para ejecutarlos y modificarlos en '
                 'tu equipo.',
-        'guides': 'Guiones de prácticas', 'code': 'Código', 'github': 'Ver el código en GitHub',
+        'guides': 'Guías de los ejemplos', 'code': 'Código', 'github': 'Ver el código en GitHub',
         'start': 'Ver los capítulos', 'install': 'Instalación', 'demo': 'Pruébalo aquí',
         'windows': 'Lo que muestra',
         'ros2_windows': 'Lo que entra y lo que sale', 'scene': 'Sus nubes en 3D',
