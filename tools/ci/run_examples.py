@@ -71,7 +71,7 @@ POINTS = ('0 120,110 170,180 90,240 210,130 150,300 250,210 300,120 '
 CAPTURE_SCRIPTS = {
     '11_05_flood_fill': '256,240 100,100 400,350 50,450',
     '17_01_knn_classification': POINTS,
-    '17_04_classifier_comparison': POINTS,
+    '17_03_classifier_comparison': POINTS,
 }
 
 # Runs that need another example to have run first: they go in a second pass.

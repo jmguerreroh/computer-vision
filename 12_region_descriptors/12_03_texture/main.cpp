@@ -15,10 +15,10 @@
  * @see Haralick, Shanmugam and Dinstein (1973) for the GLCM
  * @see Ojala, Pietikäinen and Mäenpää (2002) for the LBP
  *
- * Usage: ./12_02_texture
- *        ./12_02_texture my_texture.png
- *        ./12_02_texture --distance=16
- *        ./12_02_texture --help
+ * Usage: ./12_03_texture
+ *        ./12_03_texture my_texture.png
+ *        ./12_03_texture --distance=16
+ *        ./12_03_texture --help
  */
 
 #include <algorithm>

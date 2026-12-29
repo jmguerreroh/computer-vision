@@ -11,7 +11,7 @@
 
 <p align="center">
   The code of the book <em>Computer Vision for Robotics</em> (<em>Visión Artificial para Robótica</em>), by José Miguel Guerrero:<br>
-  90 examples in C++ with OpenCV, PCL and ROS 2, and a lab guide for each chapter.
+  92 examples in C++ with OpenCV, PCL and ROS 2, and a lab guide for each chapter.
 </p>
 
 <p align="center">
@@ -85,13 +85,13 @@ One folder per chapter of the book, and one folder per example inside it. Chapte
 | 3 | [The digital image and color](https://jmguerreroh.github.io/computer-vision/03_digital_image_and_color/) | reading images, color spaces, regions of interest, pixel access, video | [5](03_digital_image_and_color/) |
 | 4 | [Pixel operations and spatial filtering](https://jmguerreroh.github.io/computer-vision/04_pixel_and_filtering/) | point and bitwise operations, convolution, gamma, smoothing | [5](04_pixel_and_filtering/) |
 | 5 | [The histogram](https://jmguerreroh.github.io/computer-vision/05_histogram/) | equalization, comparison, matching | [3](05_histogram/) |
-| 6 | [Frequency-domain transforms](https://jmguerreroh.github.io/computer-vision/06_frequency/) | DFT, DCT, wavelets, Gabor filters, homomorphic filter | [5](06_frequency/) |
-| 7 | [Geometric transforms and registration](https://jmguerreroh.github.io/computer-vision/07_geometric_and_registration/) | affine transforms, perspective correction | [2](07_geometric_and_registration/) |
+| 6 | [Frequency-domain transforms](https://jmguerreroh.github.io/computer-vision/06_frequency/) | DFT and frequency filtering, DCT, wavelets, Gabor filters, homomorphic filter | [5](06_frequency/) |
+| 7 | [Geometric transforms and registration](https://jmguerreroh.github.io/computer-vision/07_geometric_and_registration/) | interpolation, affine transforms, perspective correction | [3](07_geometric_and_registration/) |
 | 8 | [Edge detection](https://jmguerreroh.github.io/computer-vision/08_edge_detection/) | Sobel, Canny, Laplacian, contours, chain code | [5](08_edge_detection/) |
 | 9 | [Model fitting](https://jmguerreroh.github.io/computer-vision/09_model_fitting/) | Hough lines and circles, RANSAC, active contours | [4](09_model_fitting/) |
 | 10 | [Region segmentation](https://jmguerreroh.github.io/computer-vision/10_region_segmentation/) | thresholds, connected components, color | [3](10_region_segmentation/) |
 | 11 | [Morphological operations](https://jmguerreroh.github.io/computer-vision/11_morphological_operations/) | erode/dilate, gradient, hit-or-miss, skeletonization, flood fill, opening/closing, top-hat illumination, distance + watershed | [8](11_morphological_operations/) |
-| 12 | [Region descriptors](https://jmguerreroh.github.io/computer-vision/12_region_descriptors/) | convex hull, texture (GLCM and LBP), region moments, Hu moments | [4](12_region_descriptors/) |
+| 12 | [Region descriptors](https://jmguerreroh.github.io/computer-vision/12_region_descriptors/) | convex hull, shape properties, texture (GLCM and LBP), region moments, Hu moments | [5](12_region_descriptors/) |
 | 13 | [Keypoints](https://jmguerreroh.github.io/computer-vision/13_keypoints/) | Harris, Shi-Tomasi, SIFT, ORB, RANSAC matching | [5](13_keypoints/) |
 | 14 | [Camera geometry and calibration](https://jmguerreroh.github.io/computer-vision/14_camera_calibration/) | chessboard calibration, pose estimation (PnP), stereo calibration + rectification | [3](14_camera_calibration/) |
 | 15 | [3D vision and point clouds](https://jmguerreroh.github.io/computer-vision/15_3d_and_point_clouds/) | epipolar geometry, disparity, disparity to point cloud, RGB-D visual odometry (TUM), OpenCV ICP, PCL I/O, visualizers, PCL ICP, RANSAC model fitting, registration, plane + clustering, correspondence | [14](15_3d_and_point_clouds/) |

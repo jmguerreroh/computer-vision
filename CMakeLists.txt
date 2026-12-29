@@ -112,7 +112,8 @@ add_cv_example(05_histogram/05_02_histogram_comparison)
 add_cv_example(05_histogram/05_03_histogram_matching)
 
 # --- 06 Frequency-domain transforms --------------------------------------------
-# 06_01_dft has two sources -> 06_01_dft + 06_01_dft_frequencies
+# 06_01_dft has three sources -> 06_01_dft + 06_01_dft_frequencies +
+# 06_01_dft_filtering
 add_cv_example(06_frequency/06_01_dft)
 add_cv_example(06_frequency/06_02_dct)
 add_cv_example(06_frequency/06_03_wavelet_denoising)
@@ -120,8 +121,9 @@ add_cv_example(06_frequency/06_04_gabor_bank)
 add_cv_example(06_frequency/06_05_homomorphic_filter)
 
 # --- 07 Geometric transforms and registration ----------------------------------
-add_cv_example(07_geometric_and_registration/07_01_affine_transforms)
-add_cv_example(07_geometric_and_registration/07_02_perspective_correction)
+add_cv_example(07_geometric_and_registration/07_01_interpolation)
+add_cv_example(07_geometric_and_registration/07_02_affine_transforms)
+add_cv_example(07_geometric_and_registration/07_03_perspective_correction)
 
 # --- 08 Edge detection ---------------------------------------------------------
 add_cv_example(08_edge_detection/08_01_sobel_edges)
@@ -153,9 +155,10 @@ add_cv_example(11_morphological_operations/11_08_distance_watershed)
 
 # --- 12 Region descriptors -----------------------------------------------------
 add_cv_example(12_region_descriptors/12_01_convex_hull)
-add_cv_example(12_region_descriptors/12_02_texture)
-add_cv_example(12_region_descriptors/12_03_region_moments)
-add_cv_example(12_region_descriptors/12_04_hu_moments)
+add_cv_example(12_region_descriptors/12_02_shape_properties)
+add_cv_example(12_region_descriptors/12_03_texture)
+add_cv_example(12_region_descriptors/12_04_region_moments)
+add_cv_example(12_region_descriptors/12_05_hu_moments)
 
 # --- 13 Keypoints --------------------------------------------------------------
 add_cv_example(13_keypoints/13_01_harris_corners)
@@ -201,8 +204,8 @@ add_cv_example(16_optical_flow_and_tracking/16_07_ekf_fusion)
 # --- 17 Classical machine learning ---------------------------------------------
 add_cv_example(17_classical_ml/17_01_knn_classification)
 add_cv_example(17_classical_ml/17_02_svm_classification)
-add_cv_example(17_classical_ml/17_03_digits_classification)
-add_cv_example(17_classical_ml/17_04_classifier_comparison)
+add_cv_example(17_classical_ml/17_03_classifier_comparison)
+add_cv_example(17_classical_ml/17_04_digits_classification)
 add_cv_example(17_classical_ml/17_05_kmeans_clustering)
 add_cv_example(17_classical_ml/17_06_som_digits)
 

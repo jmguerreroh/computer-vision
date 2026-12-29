@@ -7,9 +7,10 @@ Lab guide for chapter 12 of the book. Each section covers one example of the [`1
 | Example | What it does | Book section |
 |---------|--------------|--------------|
 | [12_01](#12_01) | Computes the convex hull, the solidity and the convexity defects of a silhouette | *Convex hull and solidity* |
-| [12_02](#12_02) | Describes three textures with their histogram, their co-occurrence matrix and their local binary patterns | *Texture* |
-| [12_03](#12_03) | Extracts contours with Canny and computes their moments, centroid, area and perimeter | *Moments and Hu invariants* |
-| [12_04](#12_04) | Checks the invariance of the seven Hu moments and compares four shapes with `cv::matchShapes` | *Moments and Hu invariants* |
+| [12_02](#12_02) | Measures the perimeter, circularity, elongation, orientation and Euler number of five pieces | *Topological properties*, *Metric properties* |
+| [12_03](#12_03) | Describes three textures with their histogram, their co-occurrence matrix and their local binary patterns | *Texture* |
+| [12_04](#12_04) | Binarizes some coins with Otsu and computes the moments of each one, its centroid, area and perimeter | *Moments and Hu invariants* |
+| [12_05](#12_05) | Checks the invariance of the seven Hu moments and compares four shapes with `cv::matchShapes` | *Moments and Hu invariants* |
 
 <a id="12_01"></a>
 ## 12_01 · Convex hull and defects
@@ -91,20 +92,90 @@ The example only calls it when the hull has more than three vertices, and discar
 4. Change `cv::CHAIN_APPROX_NONE` to `cv::CHAIN_APPROX_SIMPLE`. Do the area, the solidity and the number of discarded defects change?
 
 <a id="12_02"></a>
-## 12_02 · Texture
+## 12_02 · Shape properties
 
-Code: [`12_02_texture`](../../12_region_descriptors/12_02_texture/main.cpp)
+Code: [`12_02_shape_properties`](../../12_region_descriptors/12_02_shape_properties/main.cpp)
+
+Draws five pieces (a disk, a washer with the same outer edge, the same ellipse at 25° and at 115°, and a plate with two holes) and measures in each one the metric and topological properties of the book: pixels, perimeter, circularity, elongation, orientation, holes and Euler number. Almost everything is computed from the definition, to see what each property tells apart and what it misses.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 12_02_shape_properties   # or: make, in the example folder
+cd vision_examples/bin
+./12_02_shape_properties          # reads no file
+```
+
+One window opens, *Shape properties*, with the five pieces, the centroid of each one in yellow and the axes of its equivalent ellipse, the major one in red and the minor one in green. Any key closes it.
+
+### What to look at
+
+```
+              pixels  perimeter  circularity  elongation  orientation  holes  Euler
+  disk         26565      609.5        0.890        1.00            -      0      1
+  washer       21540      609.5        0.890        1.00            -      1      0
+  ellipse 25   24343      781.0        0.495        3.75         25.0      0      1
+  ellipse 115  24337      781.0        0.495        3.75        115.0      0      1
+  plate        30269      780.0        0.698        1.88          0.0      2     -1
+
+Press any key to exit...
+```
+
+- **The outer edge does not tell the disk from the washer.** They have the same perimeter, 609.5, and the same circularity, 0.890, because their outer contour is the same. The number of pixels and the Euler number separate them, and the second one does it with an integer that does not depend on the size.
+- **The circularity of a disk does not reach 1.** The perimeter of a chain of pixels comes out a bit more than 5% above the real one, and a larger radius does not fix it. A circularity of 0.89 is what a perfect circle gives on a grid.
+- **Turning the ellipse only changes its orientation.** The perimeter, the circularity and the elongation are the same at 25° and at 115°, and the pixels differ by 6 out of 24,000, because of the grid. The elongation is 3.75 and not 170/45 = 3.78 because the region includes the whole pixels of the edge, which adds half a pixel to each semiaxis.
+- **The angle grows clockwise.** In an image y points down, so the 25° axis goes down to the right. With y pointing up, the same axis would be at 155°.
+- **The disk and the washer have no orientation.** Their two axes measure the same, and the angle the formula would give means nothing. The program prints a dash if the elongation is below 1.2.
+- **The plate has two holes and E = −1.** One component minus two holes. Its axes stick out of the edge: they are those of the ellipse with the same second-order moments, not those of the rectangle.
+
+### How it works
+
+`measureAxes` goes through the mask once and accumulates the sums of the book: the number of pixels, Σx, Σy, Σx², Σy² and Σxy. They give the centroid and, subtracting the part due to the position, the three central moments Mxx, Myy and Mxy, which form the inertia matrix. The axes are 4·√(λ/A), with λ each of its two eigenvalues and A the number of pixels, the elongation is their ratio, and the orientation is that of the eigenvector of the larger one:
+
+```cpp
+piece.orientation = 0.5 * std::atan2(2.0 * mxy, mxx - myy) * 180.0 / CV_PI;
+```
+
+`std::atan2` returns an angle between −180° and 180°, half of it lies between −90° and 90°, and 180° is added to the negative ones, because an axis has no direction and both angles are the same. `cv::moments` gives those same sums in one call: it is what [12_04](#12_04) uses.
+
+`measureContours` gets the rest from the contours:
+
+```cpp
+void cv::findContours(cv::InputArray image, cv::OutputArrayOfArrays contours,
+                      cv::OutputArray hierarchy, int mode, int method,
+                      cv::Point offset = cv::Point());
+```
+
+- `mode`: with `cv::RETR_CCOMP`, the contours are arranged in two levels, the outer ones of each component and those of its holes. Counting each level gives the two terms of the Euler number, E = CC − H.
+- `hierarchy`: one `cv::Vec4i` per contour. Its fourth component is the index of the contour that encloses it, or −1 if there is none, and it tells whether the contour is outer or belongs to a hole.
+- `method`: with `cv::CHAIN_APPROX_NONE` all the points of the contour are kept.
+
+The function takes the object with 8 neighbors and the background with 4, one of the two consistent pairs. With the opposite one, a piece joined only by a corner would count as two.
+
+The perimeter is `cv::arcLength` of the outer contour, and the circularity, 4π·area/P² with the area of `cv::contourArea`. That area is the one of the polygon through the centers of the edge pixels, and it does not see the holes: that is why the disk and the washer give the same. With the number of pixels they would give different values.
+
+### Things to try
+
+1. Compute the circularity with `piece.pixels` instead of `cv::contourArea`. Which pieces change the most, and why?
+2. Cut the washer with a black line from the center to the edge (`cv::line`, 9 pixels thick). What happens to the holes, the Euler number and the circularity?
+3. Set `MIN_ELONGATION` to 0 and draw the first ellipse with semiaxes 48 and 45. Does it recover the 25°? Which orientation comes out for the disk, and what does it mean?
+4. Add a second piece to one of the masks. What Euler number comes out? Which properties stop making sense, and what should be done before measuring?
+
+<a id="12_03"></a>
+## 12_03 · Texture
+
+Code: [`12_03_texture`](../../12_region_descriptors/12_03_texture/main.cpp)
 
 Describes three textures (sky, façade and aerial view) in three ways: with the statistics of their histogram, with the co-occurrence matrix (GLCM) and with the histogram of local binary patterns (LBP). They are the same 256 × 256 crops the book uses, and they show what each descriptor tells apart and what it misses. The main modules of OpenCV have neither the GLCM nor the LBP, so the example writes both.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 12_02_texture   # or: make, in the example folder
+cmake --build vision_examples/build --target 12_03_texture   # or: make, in the example folder
 cd vision_examples/bin
-./12_02_texture                       # neighbor 1 pixel away
-./12_02_texture --distance=16         # neighbor 16 pixels away
-./12_02_texture my_texture.png        # adds the center of your image as a fourth texture
+./12_03_texture                       # neighbor 1 pixel away
+./12_03_texture --distance=16         # neighbor 16 pixels away
+./12_03_texture my_texture.png        # adds the center of your image as a fourth texture
 ```
 
 Three windows open: *Textures*, with the crops; *Co-occurrence matrices*, with the matrix of each one in false color and logarithmic scale; and *LBP codes and histograms*, with the code of every pixel as a gray level and, below, the histogram of the codes. Any key closes them. Aerial view: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
@@ -165,20 +236,20 @@ double chiSquare(const cv::Mat & a, const cv::Mat & b);
 4. Add 40 to one of the crops before computing its LBP (`t.gray + 40`). Does the histogram of codes change? Repeat it multiplying by 0.5: why does it change now, if the order should be kept?
 5. Raise `Config::LEVELS` to 256 and lower it to 8. Which descriptors move just because the number of levels changes? Can matrices with different quantizations be compared?
 
-<a id="12_03"></a>
-## 12_03 · Moments of a region
+<a id="12_04"></a>
+## 12_04 · Moments of a region
 
-Code: [`12_03_region_moments`](../../12_region_descriptors/12_03_region_moments/main.cpp)
+Code: [`12_04_region_moments`](../../12_region_descriptors/12_04_region_moments/main.cpp)
 
 Converts the coins image to gray, smooths it, binarizes it with Otsu's threshold and finds the outer contour of each region. It discards those enclosing 150 pixels or fewer and computes, for each of the rest, the spatial, central and normalized central moments, the centroid, the area and the perimeter.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 12_03_region_moments   # or: make, in the example folder
+cmake --build vision_examples/build --target 12_04_region_moments   # or: make, in the example folder
 cd vision_examples/bin
-./12_03_region_moments                   # coins.png
-./12_03_region_moments my_photo.jpg      # any image, converted to gray
+./12_04_region_moments                   # coins.png
+./12_04_region_moments my_photo.jpg      # any image, converted to gray
 ```
 
 Six windows open: the original, the gray image, the smoothed one, the binary one (*Binary (Otsu)*), each contour filled with a color (*Colored Contours*) and the original with the contours in green, the centroids in red and their coordinates (*Contours with Centroids*). Images larger than 800 pixels on a side are reduced for display, but everything is computed at full resolution. Any key closes them.
@@ -258,20 +329,20 @@ On a binary mask, the area is the count of pixels at 1, which `cv::countNonZero`
 3. Change `cv::RETR_EXTERNAL` to `cv::RETR_LIST`. How many contours come out before and after the filter, and what do the new ones surround?
 4. Compute `cv::moments` on the gray image with `binaryImage` set to `true` and to `false`. Which moments change, and in what proportion?
 
-<a id="12_04"></a>
-## 12_04 · Hu invariants
+<a id="12_05"></a>
+## 12_05 · Hu invariants
 
-Code: [`12_04_hu_moments`](../../12_region_descriptors/12_04_hu_moments/main.cpp)
+Code: [`12_05_hu_moments`](../../12_region_descriptors/12_05_hu_moments/main.cpp)
 
 Runs two checks. First it computes the seven Hu invariants of the whole shapes image, taking the intensity of each pixel as mass, and those of the same image rotated 90° and reduced to 25 %, and compares the two sets. Then it extracts the contours of the four shapes, computes the invariants of each one and compares every pair with `cv::matchShapes`.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 12_04_hu_moments   # or: make, in the example folder
+cmake --build vision_examples/build --target 12_05_hu_moments   # or: make, in the example folder
 cd vision_examples/bin
-./12_04_hu_moments                    # shapes.png
-./12_04_hu_moments my_image.png       # any image, converted to gray
+./12_05_hu_moments                    # shapes.png
+./12_05_hu_moments my_image.png       # any image, converted to gray
 ```
 
 Four windows open: the original, the rotated and reduced image (*Rotated + Resized (1/4)*), the Canny edges and the analysis (*Hu Moments - Shape Analysis*), with the contour of each shape in a color, its centroid in red and the label `#i h1=`, with the first invariant on a logarithmic scale. Any key closes them.

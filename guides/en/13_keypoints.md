@@ -411,13 +411,13 @@ cv::Mat cv::findHomography(cv::InputArray srcPoints, cv::InputArray dstPoints,
                            const double confidence = 0.995);
 ```
 
-- `srcPoints`, `dstPoints`: the correspondences, which here can be many more than four. That is the difference with `cv::getPerspectiveTransform` in [07_02](07_geometric_and_registration.md#07_02), which requires exactly four and takes them all as correct.
+- `srcPoints`, `dstPoints`: the correspondences, which here can be many more than four. That is the difference with `cv::getPerspectiveTransform` in [07_03](07_geometric_and_registration.md#07_03), which requires exactly four and takes them all as correct.
 - `method`: with 0 it fits by least squares using every pair, and a few false matches are enough to ruin the estimate. With `cv::RANSAC` the algorithm of chapter 9 is applied.
 - `ransacReprojThreshold`: the threshold T with which RANSAC counts the consensus, measured as a reprojection error in pixels. It decides which pair counts as an *inlier*: low values are stricter and keep fewer. Here, 3.
 - `mask`: output mask marking which pairs turned out to be *inliers*. Counting them (`cv::countNonZero`) is the usual way to decide whether the alignment can be trusted, and it is what the example prints.
 - `maxIters`, `confidence`: the maximum number of RANSAC iterations and the probability of having drawn at least one sample free of *outliers*. The example keeps the defaults.
 
-With the estimated homography, `cv::warpPerspective` takes the photograph onto the reference, at the size of the latter, just as in the perspective correction of [07_02](07_geometric_and_registration.md#07_02). The difference is that there the four correspondences were fixed in the code, and here the algorithm finds them.
+With the estimated homography, `cv::warpPerspective` takes the photograph onto the reference, at the size of the latter, just as in the perspective correction of [07_03](07_geometric_and_registration.md#07_03). The difference is that there the four correspondences were fixed in the code, and here the algorithm finds them.
 
 ### Things to try
 

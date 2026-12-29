@@ -290,7 +290,7 @@ int main(int argc, char ** argv)
 
     // Contour statistics computed from the traversed boundary itself, so this
     // example stays within chapter 8. Moments and the OpenCV shape descriptors
-    // are chapter 12 (12_03_region_moments).
+    // are chapter 12 (12_04_region_moments).
     //
     // Centroid: mean of the contour points, used only to place the label.
     cv::Point2f centroid(0.f, 0.f);

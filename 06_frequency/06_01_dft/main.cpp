@@ -254,7 +254,7 @@ int main(int argc, char ** argv)
 
   // Here you could apply frequency domain filters:
   //   Low-pass filter: Keep center, remove edges (blur)
-  //   High-pass filter: Remove center, keep edges (sharpen)
+  //   High-pass filter: Remove center, keep edges and fine detail
   //   Band-pass filter: Keep specific frequency range
 
   // Second shift: Move DC back to corners (for inverse DFT)

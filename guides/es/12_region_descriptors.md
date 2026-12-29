@@ -7,9 +7,10 @@ Guion de prácticas del capítulo 12 del libro. Cada apartado corresponde a un e
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
 | [12_01](#12_01) | Calcula la envolvente convexa, la solidez y los defectos de convexidad de una silueta | *Envolvente convexa y solidez* |
-| [12_02](#12_02) | Describe tres texturas con su histograma, su matriz de co-ocurrencia y sus patrones binarios locales | *Textura* |
-| [12_03](#12_03) | Extrae contornos con Canny y calcula sus momentos, su centroide, su área y su perímetro | *Momentos e invariantes de Hu* |
-| [12_04](#12_04) | Comprueba la invarianza de los siete momentos de Hu y compara cuatro figuras con `cv::matchShapes` | *Momentos e invariantes de Hu* |
+| [12_02](#12_02) | Mide el perímetro, la circularidad, la elongación, la orientación y el número de Euler de cinco piezas | *Propiedades topológicas*, *Propiedades métricas* |
+| [12_03](#12_03) | Describe tres texturas con su histograma, su matriz de co-ocurrencia y sus patrones binarios locales | *Textura* |
+| [12_04](#12_04) | Binariza unas monedas con Otsu y calcula de cada una sus momentos, su centroide, su área y su perímetro | *Momentos e invariantes de Hu* |
+| [12_05](#12_05) | Comprueba la invarianza de los siete momentos de Hu y compara cuatro figuras con `cv::matchShapes` | *Momentos e invariantes de Hu* |
 
 <a id="12_01"></a>
 ## 12_01 · Envolvente convexa y defectos
@@ -91,20 +92,90 @@ El ejemplo solo la llama si la envolvente tiene más de tres vértices, y descar
 4. Cambia `cv::CHAIN_APPROX_NONE` por `cv::CHAIN_APPROX_SIMPLE`. ¿Cambian el área, la solidez y el número de defectos descartados?
 
 <a id="12_02"></a>
-## 12_02 · Textura
+## 12_02 · Propiedades de una forma
 
-Código: [`12_02_texture`](../../12_region_descriptors/12_02_texture/main.cpp)
+Código: [`12_02_shape_properties`](../../12_region_descriptors/12_02_shape_properties/main.cpp)
+
+Dibuja cinco piezas (un disco, una arandela con el mismo borde exterior, la misma elipse a 25° y a 115°, y una placa con dos agujeros) y mide en cada una las propiedades métricas y topológicas del libro: píxeles, perímetro, circularidad, elongación, orientación, agujeros y número de Euler. Casi todo se calcula a partir de la definición, para ver qué distingue cada propiedad y qué se le escapa.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 12_02_shape_properties   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./12_02_shape_properties          # no lee ningún fichero
+```
+
+Se abre una ventana, *Shape properties*, con las cinco piezas, el centroide de cada una en amarillo y los ejes de su elipse equivalente, el mayor en rojo y el menor en verde. Cualquier tecla la cierra.
+
+### Qué mirar
+
+```
+              pixels  perimeter  circularity  elongation  orientation  holes  Euler
+  disk         26565      609.5        0.890        1.00            -      0      1
+  washer       21540      609.5        0.890        1.00            -      1      0
+  ellipse 25   24343      781.0        0.495        3.75         25.0      0      1
+  ellipse 115  24337      781.0        0.495        3.75        115.0      0      1
+  plate        30269      780.0        0.698        1.88          0.0      2     -1
+
+Press any key to exit...
+```
+
+- **El borde exterior no distingue el disco de la arandela.** Tienen el mismo perímetro, 609,5, y la misma circularidad, 0,890, porque su contorno exterior es el mismo. Los separan el número de píxeles y el número de Euler, y el segundo lo hace con un entero que no depende del tamaño.
+- **La circularidad de un disco no llega a 1.** El perímetro de una cadena de píxeles sale algo más de un 5 % por encima del real, y aumentar el radio no lo corrige. Una circularidad de 0,89 es lo que da un círculo perfecto en una rejilla.
+- **Girar la elipse solo cambia su orientación.** El perímetro, la circularidad y la elongación son iguales a 25° y a 115°, y los píxeles difieren en 6 de 24 000, por la rejilla. La elongación es de 3,75 y no de 170/45 = 3,78 porque la región incluye los píxeles del borde enteros, y eso suma medio píxel a cada semieje.
+- **El ángulo crece en sentido horario.** En una imagen la y apunta hacia abajo, así que el eje de 25° baja hacia la derecha. En unos ejes con la y hacia arriba, el mismo eje estaría a 155°.
+- **El disco y la arandela no tienen orientación.** Sus dos ejes miden lo mismo, y el ángulo que daría la fórmula no significa nada. El programa escribe un guion si la elongación es menor que 1,2.
+- **La placa tiene dos agujeros y E = −1.** Una componente menos dos agujeros. Sus ejes se salen del borde: son los de la elipse con los mismos momentos de segundo orden, no los del rectángulo.
+
+### Cómo funciona
+
+`measureAxes` recorre la máscara una vez y acumula las sumas del libro: el número de píxeles, Σx, Σy, Σx², Σy² y Σxy. De ellas salen el centroide y, restando lo que aporta la posición, los tres momentos centrales Mxx, Myy y Mxy, que forman la matriz de inercia. Los ejes son 4·√(λ/A), con λ cada uno de sus dos autovalores y A el número de píxeles, la elongación es su cociente y la orientación, la del autovector del mayor:
+
+```cpp
+piece.orientation = 0.5 * std::atan2(2.0 * mxy, mxx - myy) * 180.0 / CV_PI;
+```
+
+`std::atan2` devuelve un ángulo entre −180° y 180°, la mitad queda entre −90° y 90°, y a los negativos se les suman 180°, porque un eje no tiene sentido y los dos ángulos son el mismo. `cv::moments` da esas mismas sumas en una llamada: es lo que usa [12_04](#12_04).
+
+`measureContours` saca lo demás de los contornos:
+
+```cpp
+void cv::findContours(cv::InputArray image, cv::OutputArrayOfArrays contours,
+                      cv::OutputArray hierarchy, int mode, int method,
+                      cv::Point offset = cv::Point());
+```
+
+- `mode`: con `cv::RETR_CCOMP`, los contornos se ordenan en dos niveles, los exteriores de cada componente y los de sus agujeros. Contar cada nivel da los dos términos del número de Euler, E = CC − H.
+- `hierarchy`: un `cv::Vec4i` por contorno. Su cuarta componente es el índice del contorno que lo encierra, o −1 si no hay ninguno, y por ella se sabe si es exterior o de un agujero.
+- `method`: con `cv::CHAIN_APPROX_NONE` se guardan todos los puntos del contorno.
+
+La función toma el objeto a 8 vecinos y el fondo a 4, una de las dos parejas coherentes. Con la contraria, una pieza unida solo por una esquina contaría como dos.
+
+El perímetro es `cv::arcLength` del contorno exterior, y la circularidad, 4π·área/P² con el área de `cv::contourArea`. Esa área es la del polígono que pasa por los centros de los píxeles del borde, y no ve los agujeros: por eso el disco y la arandela dan lo mismo. Con el número de píxeles darían valores distintos.
+
+### Para probar
+
+1. Calcula la circularidad con `piece.pixels` en lugar de `cv::contourArea`. ¿Qué piezas cambian más, y por qué?
+2. Corta la arandela con una línea negra desde el centro hasta el borde (`cv::line`, de 9 píxeles de grosor). ¿Qué pasa con los agujeros, con el número de Euler y con la circularidad?
+3. Pon `MIN_ELONGATION` a 0 y dibuja la primera elipse con semiejes 48 y 45. ¿Recupera los 25°? ¿Qué orientación sale para el disco, y qué significa?
+4. Añade una segunda pieza a una de las máscaras. ¿Qué número de Euler sale? ¿Qué propiedades dejan de tener sentido, y qué habría que hacer antes de medir?
+
+<a id="12_03"></a>
+## 12_03 · Textura
+
+Código: [`12_03_texture`](../../12_region_descriptors/12_03_texture/main.cpp)
 
 Describe tres texturas (cielo, fachada y vista aérea) de tres maneras: con los estadísticos de su histograma, con la matriz de co-ocurrencia (GLCM) y con el histograma de patrones binarios locales (LBP). Son los mismos recortes de 256 × 256 que usa el libro, y sirven para ver qué distingue cada descriptor y qué se le escapa. Los módulos principales de OpenCV no traen ni la GLCM ni el LBP, así que el ejemplo programa los dos.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 12_02_texture   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 12_03_texture   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./12_02_texture                       # vecino a 1 píxel
-./12_02_texture --distance=16         # vecino a 16 píxeles
-./12_02_texture mi_textura.png        # añade el centro de tu imagen como cuarta textura
+./12_03_texture                       # vecino a 1 píxel
+./12_03_texture --distance=16         # vecino a 16 píxeles
+./12_03_texture mi_textura.png        # añade el centro de tu imagen como cuarta textura
 ```
 
 Se abren tres ventanas: *Textures*, con los recortes; *Co-occurrence matrices*, con la matriz de cada uno en falso color y escala logarítmica, y *LBP codes and histograms*, con el código de cada píxel como nivel de gris y, debajo, el histograma de los códigos. Cualquier tecla las cierra. Vista aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
@@ -165,20 +236,20 @@ double chiSquare(const cv::Mat & a, const cv::Mat & b);
 4. Suma 40 a uno de los recortes antes de calcular su LBP (`t.gray + 40`). ¿Cambia el histograma de códigos? Repítelo multiplicando por 0.5: ¿por qué ahora sí cambia, si el orden debería conservarse?
 5. Sube `Config::LEVELS` a 256 y bájalo a 8. ¿Qué descriptores se mueven solo por cambiar el número de niveles? ¿Se pueden comparar matrices con cuantizaciones distintas?
 
-<a id="12_03"></a>
-## 12_03 · Momentos de una región
+<a id="12_04"></a>
+## 12_04 · Momentos de una región
 
-Código: [`12_03_region_moments`](../../12_region_descriptors/12_03_region_moments/main.cpp)
+Código: [`12_04_region_moments`](../../12_region_descriptors/12_04_region_moments/main.cpp)
 
 Pasa la imagen de monedas a gris, la suaviza, la binariza con el umbral de Otsu y busca el contorno exterior de cada región. Descarta los que encierran 150 píxeles o menos y calcula, para cada uno de los demás, los momentos espaciales, centrales y centrales normalizados, el centroide, el área y el perímetro.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 12_03_region_moments   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 12_04_region_moments   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./12_03_region_moments                   # coins.png
-./12_03_region_moments mi_foto.jpg       # cualquier imagen, que se pasa a gris
+./12_04_region_moments                   # coins.png
+./12_04_region_moments mi_foto.jpg       # cualquier imagen, que se pasa a gris
 ```
 
 Se abren seis ventanas: la original, la imagen en gris, la suavizada, la binaria (*Binary (Otsu)*), cada contorno relleno de un color (*Colored Contours*) y la original con los contornos en verde, los centroides en rojo y sus coordenadas (*Contours with Centroids*). Las imágenes de más de 800 píxeles de lado se reducen al mostrarlas, pero todo se calcula a resolución completa. Cualquier tecla las cierra.
@@ -258,20 +329,20 @@ Sobre una máscara binaria, el área es el recuento de píxeles a 1, que da `cv:
 3. Cambia `cv::RETR_EXTERNAL` por `cv::RETR_LIST`. ¿Cuántos contornos salen antes y después del filtro, y qué rodean los nuevos?
 4. Calcula `cv::moments` sobre la imagen en gris con `binaryImage` a `true` y a `false`. ¿Qué momentos cambian, y en qué proporción?
 
-<a id="12_04"></a>
-## 12_04 · Invariantes de Hu
+<a id="12_05"></a>
+## 12_05 · Invariantes de Hu
 
-Código: [`12_04_hu_moments`](../../12_region_descriptors/12_04_hu_moments/main.cpp)
+Código: [`12_05_hu_moments`](../../12_region_descriptors/12_05_hu_moments/main.cpp)
 
 Hace dos comprobaciones. Primero calcula los siete invariantes de Hu de la imagen de figuras entera, tomando la intensidad de cada píxel como masa, y los de la misma imagen girada 90° y reducida al 25 %, y compara los dos juegos. Después extrae los contornos de las cuatro figuras, calcula los invariantes de cada una y compara todas las parejas con `cv::matchShapes`.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 12_04_hu_moments   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 12_05_hu_moments   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./12_04_hu_moments                    # shapes.png
-./12_04_hu_moments mi_imagen.png      # cualquier imagen, que se pasa a gris
+./12_05_hu_moments                    # shapes.png
+./12_05_hu_moments mi_imagen.png      # cualquier imagen, que se pasa a gris
 ```
 
 Se abren cuatro ventanas: la original, la imagen girada y reducida (*Rotated + Resized (1/4)*), los bordes de Canny y el análisis (*Hu Moments - Shape Analysis*), con el contorno de cada figura en un color, su centroide en rojo y la etiqueta `#i h1=`, con el primer invariante en escala logarítmica. Cualquier tecla las cierra.

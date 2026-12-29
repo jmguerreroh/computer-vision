@@ -6,7 +6,6 @@
  * This example demonstrates:
  * - Translation: shifting an image by (tx, ty) pixels
  * - Rotation: rotating around a center point with optional scaling
- * - Resize: scaling images with different interpolation methods
  * - Affine warp: mapping triangular regions for general affine deformations
  *
  * @note Affine transformations preserve parallel lines and use a 2x3 matrix:
@@ -60,8 +59,6 @@ constexpr float TRANSLATION_X = 100.0f;
 constexpr float TRANSLATION_Y = 100.0f;
 constexpr double ROTATION_ANGLE = -50.0;
 constexpr double ROTATION_SCALE = 0.6;
-constexpr int RESIZE_SCALE_UP = 2;
-constexpr int RESIZE_SCALE_DOWN = 2;
 }
 
 /**
@@ -134,59 +131,6 @@ void demoRotation(const cv::Mat & src)
   // INTER_LINEAR provides good quality for rotations
   cv::warpAffine(src, rotation_dst, rot_mat, src.size(), cv::INTER_LINEAR);
   showFit("Rotation", rotation_dst);
-}
-
-/**
- * @brief Demonstrates image resize operations with different interpolation methods
- * @param src Input source image to be resized
- *
- * Shows upscaling (x2) with multiple interpolation methods:
- * - INTER_NEAREST: Fastest, but lowest quality (blocky)
- * - INTER_LINEAR: Good balance of speed and quality (default)
- * - INTER_CUBIC: Best quality for upscaling, slower
- * And downscaling (/2) with INTER_AREA (recommended for downsampling)
- */
-void demoResize(const cv::Mat & src)
-{
-  std::cout << "\n=== Resize ===" << std::endl;
-
-  // Upscale with INTER_LINEAR (recommended for most upscaling)
-  // NOTE: cv::resize has TWO ways to specify output size:
-  // 1) Using scale factors (fx, fy): cv::Size() is EMPTY, size calculated as src.size * fx/fy
-  // 2) Using explicit size: cv::Size(w, h) has VALUES, fx=0 fy=0 are IGNORED
-  cv::Mat resize_up_linear;
-  cv::resize(src, resize_up_linear, cv::Size(),  // Empty Size → use scale factors below
-             TransformParams::RESIZE_SCALE_UP,   // fx = 2 (horizontal scale)
-             TransformParams::RESIZE_SCALE_UP,   // fy = 2 (vertical scale)
-             cv::INTER_LINEAR);
-  std::cout << "Upscale x" << TransformParams::RESIZE_SCALE_UP
-            << " using INTER_LINEAR: "
-            << src.cols << "x" << src.rows << " -> "
-            << resize_up_linear.cols << "x" << resize_up_linear.rows << std::endl;
-  showFit("Resize x2 (INTER_LINEAR)", resize_up_linear);
-
-  // Upscale with INTER_CUBIC (best quality, slower)
-  cv::Mat resize_up_cubic;
-  cv::resize(src, resize_up_cubic, cv::Size(),
-             TransformParams::RESIZE_SCALE_UP,
-             TransformParams::RESIZE_SCALE_UP,
-             cv::INTER_CUBIC);
-  showFit("Resize x2 (INTER_CUBIC)", resize_up_cubic);
-
-  // Downscale with INTER_AREA (recommended for shrinking images)
-  cv::Mat resize_down;
-  // Using explicit size: cv::Size has VALUES (width, height)
-  // When using explicit size, fx and fy MUST be 0 (they are ignored)
-  cv::resize(src, resize_down,
-             cv::Size(src.cols / TransformParams::RESIZE_SCALE_DOWN,  // explicit width
-                      src.rows / TransformParams::RESIZE_SCALE_DOWN), // explicit height
-             0, 0,  // fx=0, fy=0 → ignored when Size is specified
-             cv::INTER_AREA);
-  std::cout << "Downscale /" << TransformParams::RESIZE_SCALE_DOWN
-            << " using INTER_AREA: "
-            << src.cols << "x" << src.rows << " -> "
-            << resize_down.cols << "x" << resize_down.rows << std::endl;
-  showFit("Resize /2 (INTER_AREA)", resize_down);
 }
 
 /**
@@ -273,7 +217,6 @@ int main(int argc, char ** argv)
   // Run all transformation demos
   demoTranslation(src);
   demoRotation(src);
-  demoResize(src);
   demoAffineWarp(src);
 
   std::cout << "\nPress any key to exit..." << std::endl;

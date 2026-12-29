@@ -411,13 +411,13 @@ cv::Mat cv::findHomography(cv::InputArray srcPoints, cv::InputArray dstPoints,
                            const double confidence = 0.995);
 ```
 
-- `srcPoints`, `dstPoints`: las correspondencias, que aquí pueden ser muchas más de cuatro. Es la diferencia con `cv::getPerspectiveTransform` de [07_02](07_geometric_and_registration.md#07_02), que exige exactamente cuatro y las da todas por buenas.
+- `srcPoints`, `dstPoints`: las correspondencias, que aquí pueden ser muchas más de cuatro. Es la diferencia con `cv::getPerspectiveTransform` de [07_03](07_geometric_and_registration.md#07_03), que exige exactamente cuatro y las da todas por buenas.
 - `method`: con 0 se ajusta por mínimos cuadrados usando todas las parejas, y bastan unos pocos emparejamientos falsos para arruinar la estimación. Con `cv::RANSAC` se aplica el algoritmo del capítulo 9.
 - `ransacReprojThreshold`: el umbral T con el que RANSAC cuenta el consenso, medido como error de reproyección en píxeles. Es lo que decide qué pareja cuenta como *inlier*: valores bajos son más estrictos y dejan menos. Aquí, 3.
 - `mask`: máscara de salida que marca qué parejas resultaron *inliers*. Contarlas (`cv::countNonZero`) es la forma habitual de decidir si la alineación es de fiar, y es lo que imprime el ejemplo.
 - `maxIters`, `confidence`: el número máximo de iteraciones de RANSAC y la probabilidad con la que se quiere haber sacado al menos una muestra sin *outliers*. El ejemplo deja los valores por defecto.
 
-Con la homografía estimada, `cv::warpPerspective` lleva la fotografía sobre la referencia, con el tamaño de esta, igual que en la corrección de perspectiva de [07_02](07_geometric_and_registration.md#07_02). La diferencia es que allí las cuatro correspondencias venían fijadas en el código y aquí las encuentra el algoritmo.
+Con la homografía estimada, `cv::warpPerspective` lleva la fotografía sobre la referencia, con el tamaño de esta, igual que en la corrección de perspectiva de [07_03](07_geometric_and_registration.md#07_03). La diferencia es que allí las cuatro correspondencias venían fijadas en el código y aquí las encuentra el algoritmo.
 
 ### Para probar
 

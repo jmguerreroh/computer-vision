@@ -6,7 +6,7 @@ Guion de prácticas del capítulo 6 del libro. Cada apartado corresponde a un ej
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
-| [06_01](#06_01) | Calcula la DFT de una imagen, centra su espectro y la reconstruye con la inversa, y dibuja la onda base de cada frecuencia | *Transformada de Fourier* y *La DFT en la práctica* |
+| [06_01](#06_01) | Calcula la DFT de una imagen, centra su espectro, la reconstruye con la inversa, dibuja la onda base de cada frecuencia y filtra con pasos bajos y altos | *Transformada de Fourier*, *La DFT en la práctica* y *Filtrado en el dominio de la frecuencia* |
 | [06_02](#06_02) | Calcula la DCT, conserva solo un bloque de 64 × 64 coeficientes y mide con el PSNR lo que se pierde | *Transformada del coseno* |
 | [06_03](#06_03) | Programa la transformada de Haar y elimina ruido encogiendo los coeficientes de detalle | *Transformada de wavelets* |
 | [06_04](#06_04) | Filtra una imagen con un banco de cuatro filtros de Gabor y muestra cada kernel junto a su respuesta | *Filtros de Gabor* |
@@ -15,20 +15,22 @@ Guion de prácticas del capítulo 6 del libro. Cada apartado corresponde a un ej
 <a id="06_01"></a>
 ## 06_01 · Transformada de Fourier
 
-Código: [`06_01_dft`](../../06_frequency/06_01_dft/main.cpp) y [`frequencies.cpp`](../../06_frequency/06_01_dft/frequencies.cpp)
+Código: [`06_01_dft`](../../06_frequency/06_01_dft/main.cpp), [`frequencies.cpp`](../../06_frequency/06_01_dft/frequencies.cpp) y [`filtering.cpp`](../../06_frequency/06_01_dft/filtering.cpp)
 
-Calcula la DFT de una imagen en gris, muestra su espectro de magnitud antes y después de llevar la componente continua al centro, deshace ese desplazamiento y reconstruye la imagen con la transformada inversa. La carpeta trae un segundo programa, `frequencies.cpp`, que dibuja la onda base `cos(2π(ux/W + vy/H))` de una frecuencia `(u, v)` o reconstruye una imagen sumando sus ondas base una a una.
+Calcula la DFT de una imagen en gris, muestra su espectro de magnitud antes y después de llevar la componente continua al centro, deshace ese desplazamiento y reconstruye la imagen con la transformada inversa. La carpeta trae otros dos programas: `frequencies.cpp`, que dibuja la onda base `cos(2π(ux/W + vy/H))` de una frecuencia `(u, v)` o reconstruye una imagen sumando sus ondas base una a una, y `filtering.cpp`, que filtra una imagen multiplicando su espectro por una máscara, con pasos bajos y altos, ideales y de Butterworth.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 06_01_dft 06_01_dft_frequencies   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 06_01_dft 06_01_dft_frequencies 06_01_dft_filtering   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
 ./06_01_dft                                      # starry_night.png
 ./06_01_dft mi_foto.jpg                          # cualquier imagen, se lee en gris
 ./06_01_dft_frequencies --u=3 --v=1              # solo la onda base de (u, v) = (3, 1)
 ./06_01_dft_frequencies                          # reconstrucción progresiva a 64 × 64
 ./06_01_dft_frequencies --maxfreq=8              # solo con las frecuencias hasta 8
+./06_01_dft_filtering                            # shapes.png, D0 = 30 y orden 2
+./06_01_dft_filtering mi_foto.jpg --d0=60 --n=1  # otra imagen, otro radio y otro orden
 ```
 
 `06_01_dft` abre cinco ventanas: *Original Image*, *Spectrum Before DC Shift*, *Spectrum After DC Shift*, *Spectrum After Rearrangement* y *Reconstructed (IDFT)*. Cualquier tecla las cierra.
@@ -36,6 +38,8 @@ cd vision_examples/bin
 `06_01_dft_frequencies` tiene dos modos. Con `--u` y `--v` (siempre los dos) dibuja solo esa onda base, de 256 × 256 si no se indica `--size`, en una ventana que se cierra con cualquier tecla. Sin ellos, redimensiona la imagen a un cuadrado de lado `--size` y abre una ventana con tres paneles: la imagen, la onda base de la frecuencia actual y la reconstrucción con las frecuencias sumadas hasta ese momento. El título muestra `(u, v)`, cuántas frecuencias lleva y la magnitud del coeficiente. La barra espaciadora pausa y reanuda, y Q o Esc salen. Al llegar a la última frecuencia se detiene y cualquier tecla cierra.
 
 Este segundo modo trabaja por defecto a 64 × 64, porque cada fotograma añade una frecuencia y calcula una DFT inversa: con `--size=256` ya son 129 × 129 fotogramas. `--maxfreq` limita `u` y `v`. Sin él se llega a la mitad del tamaño, que es el espectro entero, porque a partir de ahí los coeficientes son los conjugados de los ya sumados.
+
+`06_01_dft_filtering` abre cuatro ventanas: *Original Image*; *Masks H(u, v)*, con el centro de las cuatro máscaras; *Low-pass*, con los dos pasos bajos, y *High-pass (+128)*, con los dos pasos altos. Cualquier tecla las cierra.
 
 ### Qué mirar
 
@@ -67,10 +71,29 @@ Starting animation loop...
 Press SPACE to pause/resume, Q or ESC to quit
 ```
 
+Salida de `./06_01_dft_filtering`:
+
+```
+Image: 750x750   Spectrum: 750x750
+Cutoff radius D0 = 30, Butterworth of order 2
+
+                             min     max    mean
+  Original                   0.0   255.0   240.3
+  Ideal low-pass           -53.2   290.0   240.3
+  Butterworth low-pass     -17.1   263.8   240.3
+  Ideal high-pass         -199.6   142.6     0.0
+  Butterworth high-pass   -201.7   133.2     0.0
+
+Press any key to exit...
+```
+
 - **Sin centrar, las bajas frecuencias están en las cuatro esquinas.** Compara *Spectrum Before DC Shift* con *Spectrum After DC Shift*: tras el intercambio de cuadrantes se reúnen en el centro, que es como se suele dibujar el espectro.
 - **Desplazar dos veces deja el espectro como estaba.** *Spectrum After Rearrangement* vuelve a tener la componente continua en las esquinas, que es donde la espera `cv::idft`.
 - **El espectro que se ve es solo la magnitud**, comprimida con un logaritmo. La fase no se dibuja, pero sigue en la matriz compleja y es la que permite reconstruir la imagen.
 - **En la reconstrucción progresiva, las primeras frecuencias son las que más pesan.** Mira la magnitud del título mientras avanza: la de `(0, 0)` es la suma de todos los píxeles, y su onda es blanca porque vale 1 en todas partes.
+- **El filtro ideal deja anillos.** En *Low-pass*, el corte abrupto rodea las figuras de ondas y las llena de manchas, el *ringing* del libro, y el resultado va de −53 a 290 cuando la imagen va de 0 a 255. Con el mismo radio, el de Butterworth se queda entre −17 y 264, y los anillos no se aprecian.
+- **El paso alto se queda con los bordes.** Es lo que le falta al paso bajo, 1 − H, y por eso los anillos del ideal aparecen en los dos. Al anular el coeficiente (0, 0) se pierde la media: las zonas lisas valen 0, y el resultado tiene valores negativos. Para verlos se suma 128, y el gris medio de la ventana es el cero.
+- **El paso bajo conserva la media**, 240,3, porque H vale 1 en el centro del espectro.
 
 ### Cómo funciona
 
@@ -104,7 +127,18 @@ void cv::idft(cv::InputArray src, cv::OutputArray dst,
 - `cv::DFT_REAL_OUTPUT` devuelve solo la parte real. La imagen de partida era real, así que la parte imaginaria de la reconstrucción debería ser nula, pero queda un residuo diminuto por el redondeo en coma flotante, y este flag lo descarta.
 - Antes de invertir hay que **deshacer el intercambio de cuadrantes**: la inversa espera la componente continua en las esquinas. Reconstruir a partir del espectro centrado multiplica la imagen por un patrón de tablero.
 
-Si se quisiera filtrar en frecuencia, el producto por una máscara `H` se haría con `cv::mulSpectrums`, que multiplica dos espectros elemento a elemento con aritmética compleja.
+`filtering.cpp` sigue el proceso completo del libro: DFT, espectro centrado, producto por la máscara `H`, desplazamiento deshecho e inversa. `distanceToCenter` calcula la distancia `D(u, v)` de cada coeficiente al centro, y de ella salen las dos máscaras paso bajo: la ideal con `cv::threshold`, y la de Butterworth con `1 / (1 + (D/D₀)²ⁿ)`. Las de paso alto son `1 − H`. El producto se hace con:
+
+```cpp
+void cv::mulSpectrums(cv::InputArray a, cv::InputArray b, cv::OutputArray c,
+                      int flags, bool conjB = false);
+```
+
+- `a`, `b`: dos espectros del mismo tamaño, que se multiplican elemento a elemento con aritmética compleja. La máscara es real, así que se le añade un segundo canal de ceros: cambia la magnitud de cada coeficiente y deja su fase como estaba.
+- `flags`: opciones, como `cv::DFT_ROWS` para tratar cada fila por separado. Aquí, 0.
+- `conjB`: con `true` conjuga el segundo espectro, que da la correlación en lugar de la convolución.
+
+Aquí la inversa sí lleva `cv::DFT_SCALE`, y el resultado no se normaliza a [0, 1]: así queda en niveles de gris y se ve cuánto se sale cada filtro del rango de partida. Al mostrarlo, `convertTo` satura lo que queda fuera de [0, 255].
 
 `frequencies.cpp` usa las mismas piezas. `basicWave` evalúa la onda base `cos(2π(ux/W + vy/H))` píxel a píxel. En el modo de reconstrucción, cada fotograma copia el coeficiente `F(u, v)` en un espectro que empieza a cero, junto con su conjugado en `(W − u, H − v)`, porque una imagen real tiene un espectro con simetría conjugada y sin el par la inversa no sería real. Como el recorrido solo pasa por `u` y `v` positivas, añade a la vez la onda inclinada hacia el otro lado, `(u, H − v)`, con su propio par en `(W − u, v)`: sin ellas faltaría casi la mitad del espectro. Después invierte con `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, esta vez con la escala, porque la reconstrucción se muestra en niveles de gris sin normalizar.
 
@@ -114,6 +148,8 @@ Si se quisiera filtrar en frecuencia, el producto por una máscara `H` se haría
 2. Reconstruye a partir de `shifted_complex`, el espectro centrado, en lugar de `rearranged`. ¿Qué aparece en la imagen?
 3. Quita de `computeDFT` el ajuste a tamaño par. `fftShift` recortará entonces la última fila del espectro de `starry_night.png` (1125 filas). ¿Cómo queda la reconstrucción, y por qué?
 4. Con `./06_01_dft_frequencies`, pausa con la barra espaciadora en cuanto la reconstrucción se reconozca. ¿Cuántas frecuencias lleva sumadas según el título?
+5. Ejecuta `./06_01_dft_filtering` con `--n=1` y con `--n=8`. ¿Con cuál se parece más el filtro de Butterworth al ideal? ¿Con cuál no se sale el paso bajo del rango de la imagen?
+6. Suma en `filtering.cpp` el paso bajo y el paso alto del mismo tipo. ¿Qué imagen sale, y por qué?
 
 <a id="06_02"></a>
 ## 06_02 · Transformada del coseno

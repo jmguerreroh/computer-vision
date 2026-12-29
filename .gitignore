@@ -116,8 +116,9 @@ result_*.pcd
 /*/06_03_wavelet_denoising/06_03_wavelet_denoising
 /*/06_04_gabor_bank/06_04_gabor_bank
 /*/06_05_homomorphic_filter/06_05_homomorphic_filter
-/*/07_01_affine_transforms/07_01_affine_transforms
-/*/07_02_perspective_correction/07_02_perspective_correction
+/*/07_01_interpolation/07_01_interpolation
+/*/07_02_affine_transforms/07_02_affine_transforms
+/*/07_03_perspective_correction/07_03_perspective_correction
 /*/08_01_sobel_edges/08_01_sobel_edges
 /*/08_02_canny_edges/08_02_canny_edges
 /*/08_03_laplacian_edges/08_03_laplacian_edges
@@ -139,9 +140,10 @@ result_*.pcd
 /*/11_07_tophat_illumination/11_07_tophat_illumination
 /*/11_08_distance_watershed/11_08_distance_watershed
 /*/12_01_convex_hull/12_01_convex_hull
-/*/12_02_texture/12_02_texture
-/*/12_03_region_moments/12_03_region_moments
-/*/12_04_hu_moments/12_04_hu_moments
+/*/12_02_shape_properties/12_02_shape_properties
+/*/12_03_texture/12_03_texture
+/*/12_04_region_moments/12_04_region_moments
+/*/12_05_hu_moments/12_05_hu_moments
 /*/13_01_harris_corners/13_01_harris_corners
 /*/13_02_shi_tomasi_corners/13_02_shi_tomasi_corners
 /*/13_03_sift_features/13_03_sift_features
@@ -173,8 +175,8 @@ result_*.pcd
 /*/16_07_ekf_fusion/16_07_ekf_fusion
 /*/17_01_knn_classification/17_01_knn_classification
 /*/17_02_svm_classification/17_02_svm_classification
-/*/17_03_digits_classification/17_03_digits_classification
-/*/17_04_classifier_comparison/17_04_classifier_comparison
+/*/17_03_classifier_comparison/17_03_classifier_comparison
+/*/17_04_digits_classification/17_04_digits_classification
 /*/17_05_kmeans_clustering/17_05_kmeans_clustering
 /*/17_06_som_digits/17_06_som_digits
 /*/18_01_yolov4_darknet/18_01_yolov4_darknet
@@ -182,6 +184,7 @@ result_*.pcd
 /*/18_03_semantic_segmentation/18_03_semantic_segmentation
 /*/18_04_monocular_depth/18_04_monocular_depth
 /*/06_01_dft/06_01_dft_frequencies
+/*/06_01_dft/06_01_dft_filtering
 
 # The website, built from the guides by tools/site/build_site.py
 tools/site/_build/

@@ -8,8 +8,8 @@ Lab guide for chapter 17 of the book. Each section covers one example of the [`1
 |---------|--------------|--------------|
 | [17_01](#17_01) | Paints the k-NN decision regions with K = 3 and K = 15 over points you place with the mouse | *The k nearest neighbors* |
 | [17_02](#17_02) | Trains a soft-margin linear SVM on two classes that mix in a band | *Support vector machines* |
-| [17_03](#17_03) | Classifies the handwritten digits of `digits.png` with k-NN and SVM and computes the confusion matrix | *Evaluation metrics* |
-| [17_04](#17_04) | Compares the boundaries of ten classifiers of the `ml` module on the same points | *Supervised learning* |
+| [17_03](#17_03) | Compares the boundaries of six classifiers of the `ml` module on the same points | *Supervised learning* |
+| [17_04](#17_04) | Classifies the handwritten digits of `digits.png` with k-NN and SVM and computes the confusion matrix | *Evaluation metrics* |
 | [17_05](#17_05) | Generates random point clouds and clusters them with k-means++ | *k-means* |
 | [17_06](#17_06) | Implements by hand a 12 × 12 self-organizing map over the digits | *Self-organizing maps* |
 
@@ -175,19 +175,88 @@ Then each pixel (x, y) is classified with `svm->predict()` and painted green or 
 4. Set `FRAC_LINEAR_SEP` to 1 so that there is no central band. How many support vectors are left?
 
 <a id="17_03"></a>
-## 17_03 · Digit classification
+## 17_03 · Classifier comparison
 
-Code: [`17_03_digits_classification`](../../17_classical_ml/17_03_digits_classification/main.cpp)
+Code: [`17_03_classifier_comparison`](../../17_classical_ml/17_03_classifier_comparison/main.cpp)
+
+On the same set of points drawn with the mouse, it trains six classifiers of the `ml` module and shows the decision boundary of each one: normal Bayes, k-NN with K = 3 and K = 15, SVM with C = 1 and C = 10, and multilayer perceptron. It is the quickest way to build an intuition of which boundary each family of methods produces.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 17_03_classifier_comparison   # or: make, in the example folder
+cd vision_examples/bin
+./17_03_classifier_comparison          # reads no file
+```
+
+The controls are those of [17_01](#17_01): `0` and `1` choose the class (green or red), the left click adds a point, `i` clears everything and `Esc` exits. Pressing `r` opens six windows, one per classifier: *NormalBayesClassifier*, *kNN3*, *kNN15*, *classificationSVM1*, *classificationSVM10* and *ANN*. As in [17_01](#17_01), the regions are painted on a grid of one pixel in every five.
+
+### What to look at
+
+At start-up the program only prints the help:
+
+```
+Use:
+  key '0' .. '1' - switch to class #n
+  left mouse button - to add new point;
+  key 'r' - to run the ML model;
+  key 'i' - to init (clear) the data.
+
+  ESC - to quit the demo.
+```
+
+- **Normal Bayes draws a conic.** It models each class with a single Gaussian, and the boundary between two Gaussians is an ellipse, a parabola or a hyperbola. If a class forms two separate groups, it cannot represent it well.
+- **The SVM and the perceptron close the boundary around a class.** The RBF kernel and the hidden layer let them surround a group, and also separate two classes placed crosswise (XOR), each in two opposite corners.
+- **With K = 15, k-NN needs many points.** The neighbors of the larger class end up winning, and a class with fewer than eight points wins nowhere.
+- **The white dots of the SVMs are the support vectors.** Compare how many there are with C = 1 and with C = 10.
+
+### How it works
+
+All the classifiers of the `ml` module derive from `cv::ml::StatModel` and share its interface: they are trained with a `cv::ml::TrainData` and classify with `predict()`. That is why a single function, `predictAndPaint`, paints the boundary of any of them.
+
+```cpp
+static cv::Ptr<cv::ml::TrainData> cv::ml::TrainData::create(
+    cv::InputArray samples, int layout, cv::InputArray responses,
+    cv::InputArray varIdx = cv::noArray(), cv::InputArray sampleIdx = cv::noArray(),
+    cv::InputArray sampleWeights = cv::noArray(), cv::InputArray varType = cv::noArray());
+
+virtual bool cv::ml::StatModel::train(const cv::Ptr<cv::ml::TrainData> & trainData,
+                                      int flags = 0);
+```
+
+- `samples`, `layout`, `responses`: the samples (N × 2 in `CV_32F`), their layout (`cv::ml::ROW_SAMPLE`) and the labels, as in [17_02](#17_02).
+- `varIdx`, `sampleIdx`, `sampleWeights`, `varType`: optional, to use only some features or samples, weight them or declare categorical variables. The example does not use them.
+
+The configuration of each classifier:
+
+- **Normal Bayes**: no parameters, trained with `cv::ml::StatModel::train<cv::ml::NormalBayesClassifier>(data)`.
+- **k-NN**: as in [17_01](#17_01), with K = 3 and K = 15.
+- **SVM**: `C_SVC` with a Gaussian kernel (`RBF`), K(x, y) = exp(−γ·‖x − y‖²), with C = 1 and C = 10. `gamma` depends on the scale of the data: the coordinates are in pixels, and with γ = 10⁻⁴ the kernel falls to 1/e at 100 pixels, the size of the groups that are drawn.
+- **Multilayer perceptron** (`cv::ml::ANN_MLP`): layers 2-5-2, symmetric sigmoid, backpropagation with rate 0.1, momentum 0.1 and 300 iterations. It needs the labels one-hot encoded: an N × 2 matrix with a 1 in the column of the class.
+
+The `USE_NBC`, `USE_KNN`, etc. macros at the top of the file enable or disable each classifier.
+
+### Things to try
+
+1. Draw one class in a ring around the other. Which classifiers manage to separate them?
+2. Change `gamma` to 10⁻⁶ and to 10⁻². How do the boundary and the number of support vectors change?
+3. Lower the learning rate of the perceptron to 0.001 without touching the iterations. Does it still separate the ring?
+4. Draw two overlapping groups. What does raising C from 1 to 10 change?
+
+<a id="17_04"></a>
+## 17_04 · Digit classification
+
+Code: [`17_04_digits_classification`](../../17_classical_ml/17_04_digits_classification/main.cpp)
 
 Builds a real dataset from the `data/digits.png` mosaic, 5000 handwritten digits of 20 × 20 pixels, 500 of each class. It splits it into 2500 training and 2500 test samples, trains the k-NN of [17_01](#17_01) and the linear SVM of [17_02](#17_02) and computes the accuracy, the confusion matrix and the precision and recall of each digit.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 17_03_digits_classification   # or: make, in the example folder
+cmake --build vision_examples/build --target 17_04_digits_classification   # or: make, in the example folder
 cd vision_examples/bin
-./17_03_digits_classification                 # ../../data/digits.png
-./17_03_digits_classification mosaic.png      # another mosaic with the same layout
+./17_04_digits_classification                 # ../../data/digits.png
+./17_04_digits_classification mosaic.png      # another mosaic with the same layout
 ```
 
 It takes less than a second. One window opens, *digits.png (5000 samples)*, with the mosaic, and any key closes it.
@@ -276,75 +345,6 @@ float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results
 3. Switch the SVM to an `RBF` kernel and train it with `trainAuto()`. How long does it take, and how much does it gain?
 4. Compute the κ index of each confusion matrix with the equation of the book. Does it rank the two classifiers the same way as accuracy?
 
-<a id="17_04"></a>
-## 17_04 · Classifier comparison
-
-Code: [`17_04_classifier_comparison`](../../17_classical_ml/17_04_classifier_comparison/main.cpp)
-
-On the same set of points drawn with the mouse, it trains six classifiers of the `ml` module and shows the decision boundary of each one: normal Bayes, k-NN with K = 3 and K = 15, SVM with C = 1 and C = 10, and multilayer perceptron. It is the quickest way to build an intuition of which boundary each family of methods produces.
-
-### Build and run
-
-```bash
-cmake --build vision_examples/build --target 17_04_classifier_comparison   # or: make, in the example folder
-cd vision_examples/bin
-./17_04_classifier_comparison          # reads no file
-```
-
-The controls are those of [17_01](#17_01): `0` and `1` choose the class (green or red), the left click adds a point, `i` clears everything and `Esc` exits. Pressing `r` opens six windows, one per classifier: *NormalBayesClassifier*, *kNN3*, *kNN15*, *classificationSVM1*, *classificationSVM10* and *ANN*. As in [17_01](#17_01), the regions are painted on a grid of one pixel in every five.
-
-### What to look at
-
-At start-up the program only prints the help:
-
-```
-Use:
-  key '0' .. '1' - switch to class #n
-  left mouse button - to add new point;
-  key 'r' - to run the ML model;
-  key 'i' - to init (clear) the data.
-
-  ESC - to quit the demo.
-```
-
-- **Normal Bayes draws a conic.** It models each class with a single Gaussian, and the boundary between two Gaussians is an ellipse, a parabola or a hyperbola. If a class forms two separate groups, it cannot represent it well.
-- **The SVM and the perceptron close the boundary around a class.** The RBF kernel and the hidden layer let them surround a group, and also separate two classes placed crosswise (XOR), each in two opposite corners.
-- **With K = 15, k-NN needs many points.** The neighbors of the larger class end up winning, and a class with fewer than eight points wins nowhere.
-- **The white dots of the SVMs are the support vectors.** Compare how many there are with C = 1 and with C = 10.
-
-### How it works
-
-All the classifiers of the `ml` module derive from `cv::ml::StatModel` and share its interface: they are trained with a `cv::ml::TrainData` and classify with `predict()`. That is why a single function, `predictAndPaint`, paints the boundary of any of them.
-
-```cpp
-static cv::Ptr<cv::ml::TrainData> cv::ml::TrainData::create(
-    cv::InputArray samples, int layout, cv::InputArray responses,
-    cv::InputArray varIdx = cv::noArray(), cv::InputArray sampleIdx = cv::noArray(),
-    cv::InputArray sampleWeights = cv::noArray(), cv::InputArray varType = cv::noArray());
-
-virtual bool cv::ml::StatModel::train(const cv::Ptr<cv::ml::TrainData> & trainData,
-                                      int flags = 0);
-```
-
-- `samples`, `layout`, `responses`: the samples (N × 2 in `CV_32F`), their layout (`cv::ml::ROW_SAMPLE`) and the labels, as in [17_02](#17_02).
-- `varIdx`, `sampleIdx`, `sampleWeights`, `varType`: optional, to use only some features or samples, weight them or declare categorical variables. The example does not use them.
-
-The configuration of each classifier:
-
-- **Normal Bayes**: no parameters, trained with `cv::ml::StatModel::train<cv::ml::NormalBayesClassifier>(data)`.
-- **k-NN**: as in [17_01](#17_01), with K = 3 and K = 15.
-- **SVM**: `C_SVC` with a Gaussian kernel (`RBF`), K(x, y) = exp(−γ·‖x − y‖²), with C = 1 and C = 10. `gamma` depends on the scale of the data: the coordinates are in pixels, and with γ = 10⁻⁴ the kernel falls to 1/e at 100 pixels, the size of the groups that are drawn.
-- **Multilayer perceptron** (`cv::ml::ANN_MLP`): layers 2-5-2, symmetric sigmoid, backpropagation with rate 0.1, momentum 0.1 and 300 iterations. It needs the labels one-hot encoded: an N × 2 matrix with a 1 in the column of the class.
-
-The `USE_NBC`, `USE_KNN`, etc. macros at the top of the file enable or disable each classifier.
-
-### Things to try
-
-1. Draw one class in a ring around the other. Which classifiers manage to separate them?
-2. Change `gamma` to 10⁻⁶ and to 10⁻². How do the boundary and the number of support vectors change?
-3. Lower the learning rate of the perceptron to 0.001 without touching the iterations. Does it still separate the ring?
-4. Draw two overlapping groups. What does raising C from 1 to 10 change?
-
 <a id="17_05"></a>
 ## 17_05 · Clustering with k-means
 
@@ -412,7 +412,7 @@ double cv::kmeans(cv::InputArray data, int K, cv::InputOutputArray bestLabels,
 
 Code: [`17_06_som_digits`](../../17_classical_ml/17_06_som_digits/main.cpp)
 
-OpenCV has no self-organizing maps, so this example implements the Kohonen algorithm of the book by hand: it takes a few dozen lines. It trains a grid of 12 × 12 neurons on the same 2500 training digits of [17_03](#17_03), with the same split, so that its figures can be put next to those of the k-NN and the SVM. Then it labels each neuron, uses the map as a classifier and draws it.
+OpenCV has no self-organizing maps, so this example implements the Kohonen algorithm of the book by hand: it takes a few dozen lines. It trains a grid of 12 × 12 neurons on the same 2500 training digits of [17_04](#17_04), with the same split, so that its figures can be put next to those of the k-NN and the SVM. Then it labels each neuron, uses the map as a classifier and draws it.
 
 ### Build and run
 
@@ -456,13 +456,13 @@ The digits that touch the most on the map: 4 and 9 (12 frontiers)
 The seed is fixed (`SEED = 7`), and two runs give the same output except for the training time (17.7 s and 15.2 s in ours).
 
 - **Each digit takes an area of the map.** The sixes top left, the zeros top right, the sevens bottom left and the ones bottom right. The SOM has not seen a single label: they are only used at the end, to label each neuron with the majority digit of the samples that choose it.
-- **Similar digits end up together.** Of the 264 pairs of adjacent neurons, 103 carry different digits, and the most frequent border is that between the 4 and the 9, the same pair the k-NN of [17_03](#17_03) confuses most.
+- **Similar digits end up together.** Of the 264 pairs of adjacent neurons, 103 carry different digits, and the most frequent border is that between the 4 and the 9, the same pair the k-NN of [17_04](#17_04) confuses most.
 - **As a classifier it reaches 80.60 %, against the 91.76 % of k-NN.** The comparison is unfair on purpose: k-NN keeps the 2500 samples and the SOM has compressed them into 144 prototypes. That compression, and the order it imposes on them, is what is being bought.
 - **In the window, the map is an atlas of prototypes.** Each weight vector has 400 components, exactly a 20 × 20 image, so the weight grid can be looked at as it is, with each label in orange in its bottom left corner.
 
 ### How it works
 
-The dataset is built as in [17_03](#17_03). The weights are initialized by copying randomly chosen real samples instead of noise: it costs nothing and avoids dead neurons, those so far from everything that they never win and therefore never learn. In each of the 50 epochs the samples are shuffled, because the mosaic is sorted by digit and always presenting them in the same order would bias the map towards the last one. Each sample goes through two steps.
+The dataset is built as in [17_04](#17_04). The weights are initialized by copying randomly chosen real samples instead of noise: it costs nothing and avoids dead neurons, those so far from everything that they never win and therefore never learn. In each of the 50 epochs the samples are shuffled, because the mosaic is sorted by digit and always presenting them in the same order would bias the map towards the last one. Each sample goes through two steps.
 
 **Competition**: the winning neuron (BMU) is the one closest to the sample in feature space, a nearest-neighbor search:
 

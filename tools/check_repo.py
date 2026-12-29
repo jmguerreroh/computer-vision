@@ -51,6 +51,14 @@ def examples():
     return out
 
 
+def binaries(chap, ex):
+    """The executables of an example: <folder> for main.cpp and <folder>_<stem>
+    for any other source, the rule of the top-level CMakeLists.txt."""
+    stems = [os.path.splitext(os.path.basename(src))[0]
+             for src in sorted(glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')))]
+    return [ex if stem == 'main' else '%s_%s' % (ex, stem) for stem in stems]
+
+
 def around(f, line, m, reach=80):
     """The text a citation is judged by. In code, its whole line (a comment is
     short). In Markdown a whole paragraph is one line, and the words of the
@@ -85,7 +93,7 @@ def main():
         if os.path.exists(mk):
             for var, expected in re.findall(r'^(TARGET\d?)\s*=\s*(.+)$', read(mk), re.M):
                 expected = expected.strip()
-                valid = ('$(notdir $(CURDIR))', '$(notdir $(CURDIR))_frequencies')
+                valid = [b.replace(ex, '$(notdir $(CURDIR))', 1) for b in binaries(chap, ex)]
                 if expected not in valid:
                     failures.append('%s/Makefile: %s = %s (should be derived from the folder)'
                                     % (ex, var, expected))
@@ -125,7 +133,7 @@ def main():
         for src in glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')):
             for n, line in enumerate(read(src).split('\n'), 1):
                 for cited in re.findall(r'(?:Usage|Example):\s+\./(\S+)', line):
-                    if cited not in names and cited not in ('%s_frequencies' % ex,):
+                    if cited not in names and cited not in binaries(chap, ex):
                         failures.append('%s/%s:%d cites ./%s, which is not an executable'
                                         % (ex, os.path.basename(src), n, cited))
 
@@ -144,7 +152,7 @@ def main():
                     for cited in invocation.findall(line):
                         if cited in names or cited in ALLOWED_EXEC:
                             continue
-                        if cited == '%s_frequencies' % ex:
+                        if cited in binaries(chap, ex):
                             continue
                         failures.append('%s/%s:%d tells to run ./%s, which is not an executable'
                                         % (ex, os.path.basename(src), n, cited))
@@ -154,7 +162,7 @@ def main():
         for src in glob.glob(os.path.join(ROOT, chap, ex, '*.cpp')):
             for n, line in enumerate(read(src).split('\n'), 1):
                 for cited in re.findall(r'\b(\d\d_\d\d_[a-z0-9_]+)', line):
-                    if cited not in names:
+                    if cited not in names and cited not in binaries(chap, ex):
                         failures.append('%s/%s:%d cites %s, which does not exist'
                                         % (ex, os.path.basename(src), n, cited))
 
@@ -266,7 +274,7 @@ def main():
     # examples were fixed, but not the loose chapter numbers, which are a
     # different thing. 22 of 33 pointed at the neighboring chapter. Two gave
     # themselves away, because the example number was right and the chapter
-    # number was not: "are chapter 11 (12_03_region_moments)" and
+    # number was not: "are chapter 11 (12_04_region_moments)" and
     # "Chapter 10 (11_05_flood_fill)".
     #
     # Chapter N of the book is folder NN, so the vocabulary of a chapter is that

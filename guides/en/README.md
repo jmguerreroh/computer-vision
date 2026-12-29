@@ -13,12 +13,12 @@ Before starting, install the dependencies and build the examples as the [install
 | 4 | [Pixel operations and spatial filtering](04_pixel_and_filtering.md) | 5 | [`04_pixel_and_filtering`](../../04_pixel_and_filtering/) |
 | 5 | [The histogram](05_histogram.md) | 3 | [`05_histogram`](../../05_histogram/) |
 | 6 | [Frequency-domain transforms](06_frequency.md) | 5 | [`06_frequency`](../../06_frequency/) |
-| 7 | [Geometric transforms and registration](07_geometric_and_registration.md) | 2 | [`07_geometric_and_registration`](../../07_geometric_and_registration/) |
+| 7 | [Geometric transforms and registration](07_geometric_and_registration.md) | 3 | [`07_geometric_and_registration`](../../07_geometric_and_registration/) |
 | 8 | [Edge detection](08_edge_detection.md) | 5 | [`08_edge_detection`](../../08_edge_detection/) |
 | 9 | [Model fitting](09_model_fitting.md) | 4 | [`09_model_fitting`](../../09_model_fitting/) |
 | 10 | [Region segmentation](10_region_segmentation.md) | 3 | [`10_region_segmentation`](../../10_region_segmentation/) |
 | 11 | [Morphological operations](11_morphological_operations.md) | 8 | [`11_morphological_operations`](../../11_morphological_operations/) |
-| 12 | [Region descriptors](12_region_descriptors.md) | 4 | [`12_region_descriptors`](../../12_region_descriptors/) |
+| 12 | [Region descriptors](12_region_descriptors.md) | 5 | [`12_region_descriptors`](../../12_region_descriptors/) |
 | 13 | [Keypoints](13_keypoints.md) | 5 | [`13_keypoints`](../../13_keypoints/) |
 | 14 | [Camera geometry and calibration](14_camera_calibration.md) | 3 | [`14_camera_calibration`](../../14_camera_calibration/) |
 | 15 | [3D vision and point clouds](15_3d_and_point_clouds.md) | 14 | [`15_3d_and_point_clouds`](../../15_3d_and_point_clouds/) |

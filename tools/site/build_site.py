@@ -89,7 +89,7 @@ TEXT = {
 DEMOS = {
     '02_01': 'lens',
     '04_01': 'points', '04_04': 'gamma', '04_05': 'smoothing', '05_01': 'equalization',
-    '07_01': 'affine', '07_02': 'perspective', '08_01': 'sobel', '08_02': 'canny',
+    '07_02': 'affine', '07_03': 'perspective', '08_01': 'sobel', '08_02': 'canny',
     '08_03': 'laplacian', '08_04': 'contours', '09_01': 'lines', '09_02': 'circles',
     '10_01': 'threshold', '10_02': 'components', '10_03': 'color', '11_01': 'morphology',
     '11_06': 'compound', '11_02': 'outline', '11_07': 'illumination', '12_01': 'hull',
