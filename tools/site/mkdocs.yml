@@ -21,10 +21,21 @@ theme:
   font:
     text: Source Sans 3
     code: Source Code Pro
-  palette:
-    scheme: default
-    primary: custom
-    accent: custom
+  palette:                 # day and night: at first, what the reader's system asks for
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to night mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to day mode
   features:
     - navigation.top
     - navigation.footer
@@ -53,6 +64,22 @@ plugins:
           build: true
           site_name: Visión Artificial para Robótica
           site_description: El código del libro Visión Artificial para Robótica, con una guía de los ejemplos por capítulo
+          theme:
+            palette:                 # the same, with the buttons in Spanish
+              - media: "(prefers-color-scheme: light)"
+                scheme: default
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-night
+                  name: Cambiar al modo nocturno
+              - media: "(prefers-color-scheme: dark)"
+                scheme: slate
+                primary: custom
+                accent: custom
+                toggle:
+                  icon: material/weather-sunny
+                  name: Cambiar al modo diurno
 
 markdown_extensions:
   - tables

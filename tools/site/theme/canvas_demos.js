@@ -88,7 +88,7 @@ function knnDemo(root) {
     status.textContent = say(`Points: ${n[0]} green, ${n[1]} red`, `Puntos: ${n[0]} verdes, ${n[1]} rojos`);
   };
   const ui = buildControls([
-    { id: 'k', label: say('Neighbors K', 'Vecinos K'), value: 3, min: 1, max: 15, step: 2 },
+    { id: 'k', label: say('Neighbors k', 'Vecinos k'), value: 3, min: 1, max: 15, step: 2 },
     { id: 'c', label: say('Class of the next point', 'Clase del siguiente punto'), value: 0, options: say(['0 (green)', '1 (red)'], ['0 (verde)', '1 (rojo)']) }], draw);
   const clear = el('button', { type: 'button', className: 'cv-reset', textContent: say('Remove all the points', 'Quitar todos los puntos') });
   clear.addEventListener('click', () => { points = []; draw(); });
@@ -200,7 +200,7 @@ function kmeansDemo(root) {
   rng = new RNG(12345);
   generate();
   const ui = buildControls([
-    { id: 'k', label: say('Clusters K', 'Grupos K'), value: groups, min: 1, max: 5 },
+    { id: 'k', label: say('Clusters k', 'Grupos k'), value: groups, min: 1, max: 5 },
     { id: 'iterations', label: say('Iterations', 'Iteraciones'), value: 10, min: 0, max: 10 }], (v, id) => {
     if (id === null) { rng = new RNG(12345); generate(); }
     draw();

@@ -11,15 +11,53 @@
   --cv-ground: #F7F7F6;
   --cv-muted: #A9AAA8;
 
+  /* What changes at night (see the end of the variables). By day, the same colors */
+  --cv-ink: var(--cv-black);         /* titles, and the text of cards and controls */
+  --cv-band: var(--cv-black);        /* the bands with white text */
+  --cv-paper: #ffffff;               /* cards and controls */
+  --cv-accent: var(--cv-red);        /* red as text or as a thin line */
+  --cv-code: #1a1a1a;
+
   --md-primary-fg-color: var(--cv-black);
   --md-primary-fg-color--light: #1a1a1a;
   --md-primary-fg-color--dark: var(--cv-black);
   --md-primary-bg-color: #ffffff;
-  --md-accent-fg-color: var(--cv-red);
+  --md-accent-fg-color: var(--cv-accent);
   --md-accent-fg-color--transparent: rgba(203, 0, 23, 0.1);
-  --md-typeset-a-color: var(--cv-red);
+  --md-typeset-a-color: var(--cv-accent);
   --md-code-bg-color: var(--cv-ground);
   --md-default-fg-color--light: var(--cv-grey);
+}
+
+/* Night. The corporate red is too dark to be read on a dark ground (a contrast of
+   2.9, when text needs 4.5), so links and titles take a lighter one and the red
+   itself stays for what is filled. The images keep their colors: they are what
+   each program shows. On paper, always the day colors. */
+@media screen {
+  [data-md-color-scheme="slate"] {
+    --cv-ink: #F1F1EF;
+    --cv-band: #34363A;
+    --cv-paper: #232528;
+    --cv-accent: #FF6B74;
+    --cv-code: #E4E4E1;
+    --cv-grey: #B4B5B3;
+    --cv-grey-light: #4A4C50;
+    --cv-ground: #26282B;
+
+    --md-default-bg-color: #1B1C1E;
+    --md-default-bg-color--light: rgba(27, 28, 30, 0.7);
+    --md-default-bg-color--lighter: rgba(27, 28, 30, 0.3);
+    --md-default-bg-color--lightest: rgba(27, 28, 30, 0.12);
+    --md-default-fg-color--light: var(--cv-grey);
+    --md-code-bg-color: var(--cv-ground);
+    --md-code-bg-color--light: rgba(38, 40, 43, 0.9);
+    --md-code-bg-color--lighter: rgba(38, 40, 43, 0.54);
+    --md-footer-bg-color: #101113;
+    --md-footer-bg-color--dark: #000000;
+    --md-accent-fg-color: var(--cv-accent);
+    --md-accent-fg-color--transparent: rgba(255, 107, 116, 0.12);
+    --md-typeset-a-color: var(--cv-accent);
+  }
 }
 
 /* --- Header: the black band of the slides --------------------------------- */
@@ -31,18 +69,18 @@
 /* --- Typography ------------------------------------------------------------ */
 
 .md-typeset { font-size: 0.86rem; line-height: 1.6; }
-.md-typeset h1 { color: var(--cv-black); font-weight: 700; margin-bottom: 0.6em; }
+.md-typeset h1 { color: var(--cv-ink); font-weight: 700; margin-bottom: 0.6em; }
 .md-typeset h1::after {
   content: ""; display: block; width: 4.5rem; height: 4px;
   background: var(--cv-red); margin-top: 0.45em;
 }
-.md-typeset a:not([class]) { color: var(--cv-red); }
+.md-typeset a:not([class]) { color: var(--cv-accent); }
 .md-typeset a:not([class]):hover { text-decoration: underline; }
 .md-typeset .kicker {
   margin: 0 0 -0.4em; color: var(--cv-grey); font-weight: 600;
   text-transform: uppercase; font-size: 0.78rem;
 }
-.md-typeset h3 { font-weight: 700; color: var(--cv-black); }
+.md-typeset h3 { font-weight: 700; color: var(--cv-ink); }
 .md-typeset h3::before {
   content: ""; display: inline-block; width: 0.45em; height: 0.45em;
   background: var(--cv-red); margin-right: 0.5em; vertical-align: 0.12em;
@@ -52,7 +90,7 @@
 
 .md-typeset h2.example {
   display: flex; align-items: baseline; gap: 1rem;
-  background: var(--cv-black); color: #ffffff;
+  background: var(--cv-band); color: #ffffff;
   padding: 0.55rem 0.9rem; margin: 2.4em 0 0.9em;
   font-weight: 700; font-size: 1.2rem; line-height: 1.3;
 }
@@ -73,15 +111,15 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 
 .md-typeset table:not([class]) { font-size: 0.8rem; border: 1px solid var(--cv-grey-light); }
 .md-typeset table:not([class]) th {
-  background: var(--cv-black); color: #ffffff; font-weight: 600;
+  background: var(--cv-band); color: #ffffff; font-weight: 600;
 }
 .md-typeset table:not([class]) tr:nth-child(even) td { background: var(--cv-ground); }
 
 /* --- Code: the light ground of the listings, a red rule on its left --------- */
 
 .md-typeset pre > code { border-left: 3px solid var(--cv-red); }
-.md-typeset code { color: #1a1a1a; }
-.md-typeset a code { color: var(--cv-red); }
+.md-typeset code { color: var(--cv-code); }
+.md-typeset a code { color: var(--cv-accent); }
 
 /* --- Home page: the cover --------------------------------------------------- */
 
@@ -90,10 +128,10 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
   max-width: 61rem; margin: 0 auto; padding: 3.2rem 1.2rem 3rem;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2.4rem; align-items: center;
 }
-.cover-kicker { margin: 0; color: var(--cv-grey-light); text-transform: uppercase; font-size: 0.8rem; }
+.cover-kicker { margin: 0; color: #C6C7C6; text-transform: uppercase; font-size: 0.8rem; }
 .cover-rule { border: 0; height: 4px; width: 5.5rem; background: var(--cv-red); margin: 0.7rem 0 1rem; }
 .cover h1 { margin: 0; font-size: 2.6rem; line-height: 1.05; font-weight: 700; color: #ffffff; }
-.cover-lead { color: var(--cv-grey-light); max-width: 38rem; font-size: 0.95rem; margin: 1rem 0 1.4rem; }
+.cover-lead { color: #C6C7C6; max-width: 38rem; font-size: 0.95rem; margin: 1rem 0 1.4rem; }
 .cover-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
 .cover .md-button {
   color: #ffffff; border: 2px solid #ffffff; border-radius: 0;
@@ -118,14 +156,14 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .chapter-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.8rem;
   padding: 0.8rem 0.9rem; border: 1px solid var(--cv-grey-light);
-  background: #ffffff; color: var(--cv-black);
+  background: var(--cv-paper); color: var(--cv-ink);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .md-typeset .chapter-card:hover {
-  border-color: var(--cv-red); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); color: var(--cv-black);
+  border-color: var(--cv-red); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); color: var(--cv-ink);
 }
 .md-typeset .chapter-card .num {
-  grid-row: span 2; background: var(--cv-black); color: #ffffff; font-weight: 700;
+  grid-row: span 2; background: var(--cv-band); color: #ffffff; font-weight: 700;
   width: 2.2rem; height: 2.2rem; display: grid; place-items: center;
 }
 .md-typeset .chapter-card:hover .num { background: var(--cv-red); }
@@ -165,20 +203,20 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .cv-stage-3d canvas:active { cursor: grabbing; }
 .md-typeset .cv-start, .md-typeset .cv-reset { font-weight: 700; cursor: pointer; padding: 0.6em 1.2em; font-size: 0.78rem; }
 .md-typeset .cv-start { background: var(--cv-red); color: #ffffff; }
-.md-typeset .cv-start:disabled { background: var(--cv-grey); cursor: progress; }
-.md-typeset .cv-reset { border: 1px solid var(--cv-black); justify-self: start; }
-.md-typeset .cv-reset:hover { background: var(--cv-black); color: #ffffff; }
-.md-typeset .cv-demo :focus-visible { outline: 2px solid var(--cv-red); outline-offset: 2px; }
+.md-typeset .cv-start:disabled { background: #555654; cursor: progress; }
+.md-typeset .cv-reset { border: 1px solid var(--cv-ink); justify-self: start; }
+.md-typeset .cv-reset:hover { background: var(--cv-ink); color: var(--cv-paper); }
+.md-typeset .cv-demo :focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 2px; }
 .md-typeset .cv-controls {
   display: grid; gap: 0.7rem 1.2rem; align-items: end; margin: 0.9rem 0 0.3rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 .md-typeset .cv-controls label { display: grid; gap: 0.25rem; font-size: 0.76rem; font-weight: 600; }
-.md-typeset .cv-controls output { color: var(--cv-red); font-family: var(--md-code-font-family); }
+.md-typeset .cv-controls output { color: var(--cv-accent); font-family: var(--md-code-font-family); }
 .md-typeset .cv-controls input { width: 100%; accent-color: var(--cv-red); margin: 0.4rem 0; }
 .md-typeset .cv-field { display: grid; gap: 0.25rem; font-size: 0.76rem; font-weight: 600; }
 .md-typeset .cv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.2rem; border: 0; margin: 0; padding: 0; max-width: 12rem; }
-.md-typeset .cv-grid input { margin: 0; padding: 0.3em; min-width: 0; font: inherit; text-align: center; border: 1px solid var(--cv-grey); background: #ffffff; color: var(--cv-black); }
+.md-typeset .cv-grid input { margin: 0; padding: 0.3em; min-width: 0; font: inherit; text-align: center; border: 1px solid var(--cv-grey); background: var(--cv-paper); color: var(--cv-ink); }
 .md-typeset table.cv-table { display: block; overflow-x: auto; width: fit-content; max-width: 100%; margin: 0.3rem 0; font-size: 0.72rem; border: 0; box-shadow: none; }
 .md-typeset table.cv-table[hidden] { display: none; }
 .md-typeset table.cv-table :is(th, td) { min-width: 0; padding: 0.25em 0.7em; text-align: right; border: 0; border-bottom: 1px solid var(--cv-grey-light); white-space: nowrap; }
@@ -188,11 +226,11 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .cv-stage canvas.cv-pixels { image-rendering: pixelated; }
 .cv-bars { display: grid; gap: 0.2rem; align-content: center; font-size: 0.72rem; }
 .cv-bar { display: grid; grid-template-columns: 1.2em 1fr 4.2em; gap: 0.4rem; align-items: center; }
-.cv-bar > div { background: var(--cv-grey-light); height: 0.8em; }
-.cv-bar i { display: block; height: 100%; width: 0; background: var(--cv-grey); }
+.cv-bar > div { background: #C6C7C6; height: 0.8em; }
+.cv-bar i { display: block; height: 100%; width: 0; background: #555654; }
 .cv-bar.cv-best i { background: var(--cv-red); }
 .cv-bar span { text-align: right; font-variant-numeric: tabular-nums; }
-.md-typeset .cv-controls select { font: inherit; padding: 0.35em 0.5em; border: 1px solid var(--cv-grey); background: #ffffff; color: var(--cv-black); }
+.md-typeset .cv-controls select { font: inherit; padding: 0.35em 0.5em; border: 1px solid var(--cv-grey); background: var(--cv-paper); color: var(--cv-ink); }
 .md-typeset .cv-controls :disabled { opacity: 0.35; }
 .md-typeset .cv-status { margin: 0.5rem 0 0; font-weight: 600; font-size: 0.8rem; }
 .md-typeset .cv-note { margin: 0.4rem 0 0; color: var(--cv-grey); font-size: 0.72rem; }
@@ -221,7 +259,7 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .cv-lens p { margin: 0.6rem 0 0.25rem; font-size: 0.78rem; }
 .cv-range { position: relative; height: 1rem; background: var(--cv-ground); border: 1px solid var(--cv-grey-light); }
 .cv-range b { position: absolute; top: 0; bottom: 0; background: var(--cv-red); }
-.cv-range i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--cv-black); }
+.cv-range i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--cv-ink); }
 
 /* --- Phones: nothing wider than the screen ----------------------------------- */
 
