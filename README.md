@@ -10,7 +10,7 @@
 <h1 align="center">Computer Vision for Robotics</h1>
 
 <p align="center">
-  The code of the book <em>Computer Vision for Robotics</em> (<em>Visión Artificial para Robótica</em>), by José Miguel Guerrero:<br>
+  The code of the book <em>Computer Vision for Robotics</em> (<em>Visión Artificial para Robótica</em>), by José Miguel Guerrero Hernández:<br>
   More than 90 examples in C++ with OpenCV, PCL and ROS 2, and a guide for each chapter.
 </p>
 
@@ -151,9 +151,9 @@ If you use these examples, please cite the book. The *Cite this repository* butt
 
 ## Author and license
 
-Made by [José Miguel Guerrero], Associate Professor at [Universidad Rey Juan Carlos].
+Made by [José Miguel Guerrero Hernández], Associate Professor at [Universidad Rey Juan Carlos].
 
 The code is under the [MIT license](LICENSE). The files in `data/` keep the license of their source, listed in [data/README.md](data/README.md), and so do the models of chapter 18: AGPL-3.0 for the Ultralytics YOLO11 of `18_03` and for the `ultralytics` package, which also runs `18_05`.
 
 [Universidad Rey Juan Carlos]: https://www.urjc.es/
-[José Miguel Guerrero]: https://sites.google.com/view/jmguerrero
+[José Miguel Guerrero Hernández]: https://sites.google.com/view/jmguerrero

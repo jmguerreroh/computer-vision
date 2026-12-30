@@ -131,6 +131,7 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .cover-kicker { margin: 0; color: #C6C7C6; text-transform: uppercase; font-size: 0.8rem; }
 .cover-rule { border: 0; height: 4px; width: 5.5rem; background: var(--cv-red); margin: 0.7rem 0 1rem; }
 .cover h1 { margin: 0; font-size: 2.6rem; line-height: 1.05; font-weight: 700; color: #ffffff; }
+.cover-author { margin: 0.7rem 0 0; font-size: 1.05rem; font-weight: 600; color: #ffffff; }
 .cover-lead { color: #C6C7C6; max-width: 38rem; font-size: 0.95rem; margin: 1rem 0 1.4rem; }
 .cover-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
 .cover .md-button {

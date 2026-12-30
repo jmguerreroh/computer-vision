@@ -5,6 +5,10 @@
 
 site_name: Computer Vision for Robotics
 site_description: The code of the book Computer Vision for Robotics, with a guide to the examples of each chapter
+site_author: José Miguel Guerrero Hernández      # on the cover of the home page
+copyright: >-
+  <a href="https://sites.google.com/view/jmguerrero">José Miguel Guerrero Hernández</a> ·
+  Universidad Rey Juan Carlos
 site_url: https://jmguerreroh.github.io/computer-vision/
 repo_url: https://github.com/jmguerreroh/computer-vision
 repo_name: jmguerreroh/computer-vision
