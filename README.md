@@ -47,7 +47,7 @@
   </tr>
 </table>
 
-The [website](https://jmguerreroh.github.io/computer-vision/) shows what every example does without installing anything: the images it produces, its point clouds in 3D and, in 27 of them, a demo to change the parameters in the browser. This repository is also the lab material of the Computer Vision subject of the Robotics Software Engineering Degree at [Universidad Rey Juan Carlos].
+The [website](https://jmguerreroh.github.io/computer-vision/) shows what every example does without installing anything: the images it produces, its point clouds in 3D and, in 49 of them, a demo to change the parameters in the browser. This repository is also the lab material of the Computer Vision subject of the Robotics Software Engineering Degree at [Universidad Rey Juan Carlos].
 
 ## Quick start
 

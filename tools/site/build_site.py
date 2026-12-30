@@ -84,16 +84,21 @@ TEXT = {
     },
 }
 
-# The examples with an interactive demo, drawn by theme/demos.js
+# The examples with an interactive demo, drawn by the scripts of theme/
 DEMOS = {
-    '02_01': 'lens',
-    '04_01': 'points', '04_04': 'gamma', '04_05': 'smoothing', '05_01': 'equalization',
+    '02_01': 'lens', '03_02': 'spaces',
+    '04_01': 'points', '04_02': 'convolution', '04_03': 'bitwise', '04_04': 'gamma',
+    '04_05': 'smoothing', '05_01': 'equalization', '06_01': 'filtering', '06_02': 'dct',
+    '06_03': 'wavelet', '06_04': 'gabor', '06_05': 'homomorphic', '07_01': 'interpolation',
     '07_02': 'affine', '07_03': 'perspective', '08_01': 'sobel', '08_02': 'canny',
     '08_03': 'laplacian', '08_04': 'contours', '09_01': 'lines', '09_02': 'circles',
-    '10_01': 'threshold', '10_02': 'components', '10_04': 'color', '11_01': 'morphology',
-    '11_06': 'compound', '11_02': 'outline', '11_07': 'illumination', '12_01': 'hull',
+    '09_03': 'fit', '09_04': 'snake', '10_01': 'threshold', '10_02': 'components',
+    '10_03': 'splitmerge', '10_04': 'color', '11_01': 'morphology', '11_02': 'outline',
+    '11_03': 'hitmiss', '11_04': 'thinning', '11_05': 'flood', '11_06': 'compound',
+    '11_07': 'illumination', '11_08': 'watershed', '12_01': 'hull', '12_05': 'hu',
     '13_01': 'harris', '13_02': 'shitomasi', '13_04': 'orb', '15_06': 'icp', '15_08': 'head',
-    '17_01': 'knn',
+    '16_03': 'flow', '16_05': 'kalman', '17_01': 'knn', '17_05': 'kmeans',
+    '18_01': 'digits', '18_05': 'segment',
 }
 
 # Windows captured once and versioned in tools/site/static/, in the format of
@@ -332,7 +337,9 @@ def write_demo_data():
     # NAME: in color; NAME_read: as cv::IMREAD_GRAYSCALE gives it; NAME_cvt:
     # through cv::cvtColor. The last two differ by one level in many pixels,
     # and each example uses one of them.
-    wanted = set(re.findall(r"image: '([\w]+)\.webp'", open(os.path.join(HERE, 'theme', 'demos.js')).read()))
+    wanted = {'digits_read'}
+    for script in glob.glob(os.path.join(HERE, 'theme', '*.js')):
+        wanted |= set(re.findall(r"image: '(\w+)\.webp'", open(script).read()))
 
     def convert(name):
         stem, _, kind = name.rpartition('_')
@@ -359,6 +366,9 @@ def write_demo_data():
             f.write(struct.pack(f'<{len(values)}f', *values))
     with open(os.path.join(out, 'head.bin'), 'wb') as f:
         f.write(pcd_points(os.path.join(data, 'pcl_data', 'head.pcd')))
+    # The network of 18_01, and what make_segment_data.py prepared for 18_05
+    shutil.copy(os.path.join(data, 'digits_cnn.onnx'), out)
+    shutil.copytree(os.path.join(HERE, 'segment'), os.path.join(out, 'segment'))
     ros2 = os.path.join(HERE, 'ros2')
     shutil.copytree(ros2, os.path.join(out, 'ros2'))
     # What the image nodes receive and publish with the commands of their guides

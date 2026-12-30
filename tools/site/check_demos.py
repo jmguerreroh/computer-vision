@@ -28,10 +28,12 @@ import urllib.request
 import cv2
 import numpy as np
 
-PAGES = {'02': '02_image_formation', '04': '04_pixel_and_filtering', '05': '05_histogram',
+PAGES = {'02': '02_image_formation', '03': '03_digital_image_and_color',
+         '04': '04_pixel_and_filtering', '05': '05_histogram', '06': '06_frequency',
          '07': '07_geometric_and_registration', '08': '08_edge_detection', '09': '09_model_fitting',
          '10': '10_region_segmentation', '11': '11_morphological_operations',
-         '12': '12_region_descriptors', '13': '13_keypoints'}
+         '12': '12_region_descriptors', '13': '13_keypoints',
+         '16': '16_optical_flow_and_tracking', '17': '17_classical_ml', '18': '18_deep_learning'}
 
 # (example, demo, {control: value} on top of the initial ones, window of the
 # example or None, regular expression of its output, a value of the book for
@@ -41,8 +43,20 @@ CASES = [
     ('02_01', 'lens', {}, None, r'image distance v +([\d.]+)'),
     ('02_01', 'lens', {}, None, r'photographic.*near ([\d.]+)'),
     ('02_01', 'lens', {}, None, r'one pixel.*far +([\d.]+)'),
+    ('03_02', 'spaces', {}, 'HSV - Hue', None),
+    ('03_02', 'spaces', {'channel': 0}, 'HSV', None),
+    ('03_02', 'spaces', {'space': 0}, 'Grayscale', None),
+    ('03_02', 'spaces', {'space': 2, 'channel': 0}, 'LAB', None),
+    ('03_02', 'spaces', {'space': 3, 'channel': 0}, 'YCrCb', None),
     ('04_01', 'points', {}, 'Inverse (Negative)', None),
     ('04_01', 'points', {'op': 1}, 'Binary Threshold', None),
+    ('04_02', 'convolution', {}, 'Box Filter (Blur)', None),
+    ('04_02', 'convolution', {'preset': 1}, 'Sobel Y (Horizontal Edges)', None),
+    ('04_02', 'convolution', {'preset': 2}, 'Sobel X (Vertical Edges)', None),
+    ('04_03', 'bitwise', {}, 'AND (Intersection)', None),
+    ('04_03', 'bitwise', {'op': 1}, 'OR (Union)', None),
+    ('04_03', 'bitwise', {'op': 2}, 'XOR (Difference)', None),
+    ('04_03', 'bitwise', {'op': 3}, 'NOT (Inverted)', None),
     ('04_04', 'gamma', {}, 'Gamma 0.45 (brighter)', None),
     ('04_04', 'gamma', {'g': 2.2}, 'Gamma 2.2 (darker)', None),
     ('04_04', 'gamma', {'curve': 1}, 'Logarithmic', None),
@@ -52,6 +66,21 @@ CASES = [
     ('05_01', 'equalization', {}, 'Equalized Image', None),
     ('05_01', 'equalization', {'mode': 1}, 'Equalized V channel only (colors preserved)', None),
     ('05_01', 'equalization', {'mode': 2}, 'CLAHE on V channel (local, contrast limited)', None),
+    ('06_01_dft_filtering', 'filtering', {}, None, r'Ideal low-pass +-([\d.]+)'),
+    ('06_01_dft_filtering', 'filtering', {}, None, r'Ideal low-pass +\S+ +([\d.]+)'),
+    ('06_01_dft_filtering', 'filtering', {'filter': 1}, None, r'Butterworth low-pass +-([\d.]+)'),
+    ('06_01_dft_filtering', 'filtering', {'filter': 2}, None, r'Ideal high-pass +-([\d.]+)'),
+    ('06_01_dft_filtering', 'filtering', {'filter': 3}, None, r'Butterworth high-pass +-([\d.]+)'),
+    ('06_02', 'dct', {}, 'Compressed Reconstruction', r'PSNR: ([\d.]+)'),
+    ('06_03', 'wavelet', {}, 'Denoised Image', r'wavelet: +([\d.]+)'),
+    ('06_03', 'wavelet', {'rule': 0, 'view': 1}, 'Wavelet Coefficients', None),
+    ('06_04', 'gabor', {}, 'Response 0 deg', None),
+    ('06_04', 'gabor', {'theta': 45}, 'Response 45 deg', None),
+    ('06_04', 'gabor', {'theta': 90}, 'Response 90 deg', None),
+    ('06_05', 'homomorphic', {}, 'After the homomorphic filter', r'filtered: +([\d.]+)'),
+    ('06_05', 'homomorphic', {}, None, r'observed: \S+ +filtered: ([\d.]+)'),
+    ('07_01', 'interpolation', {}, None, r'INTER_CUBIC +-([\d.]+)'),
+    ('07_01', 'interpolation', {'method': 1}, None, r'INTER_LINEAR +\S+ +([\d.]+)'),
     ('07_02', 'affine', {}, 'Rotation', None),
     ('07_02', 'affine', {'angle': 0, 'scale': 1, 'tx': 100, 'ty': 100}, 'Translation', None),
     ('07_03', 'perspective', {}, 'Perspective corrected (4 points)', None),
@@ -68,10 +97,19 @@ CASES = [
     ('09_01', 'lines', {}, '4. Standard Hough Lines', r'Standard Hough: (\d+)'),
     ('09_01', 'lines', {'kind': 1}, '5. Probabilistic Hough Lines', r'Probabilistic Hough: (\d+)'),
     ('09_02', 'circles', {}, None, r'Circles found: (\d+)'),
+    ('09_03', 'fit', {}, '2. Least squares', r'with the bird: angle ([\d.]+)'),
+    ('09_03', 'fit', {'method': 1}, '3. RANSAC', r'consensus of (\d+)'),
+    ('09_04', 'snake', {}, '2. Without corners', r'converged in (\d+)'),
+    ('09_04', 'snake', {'corners': 1}, '3. With corners', r'(\d+) points with zero'),
     ('10_01', 'threshold', {'method': 5}, None, '171'),
     ('10_01', 'threshold', {'method': 6}, None, '218'),
+    ('10_01', 'threshold', {'method': 8}, None, r'Ridler-Calvard: ([\d.]+)'),
+    ('10_01', 'threshold', {'method': 9}, None, r'Bayes: ([\d.]+)'),
     ('10_02', 'components', {}, None, r'Otsu threshold value: (\d+)'),
     ('10_02', 'components', {}, None, r'Valid components[^:]*: (\d+)'),
+    ('10_03', 'splitmerge', {}, '2. Split: leaves of the quadtree', r'(\d+) leaves'),
+    ('10_03', 'splitmerge', {'view': 1}, '3. Merge with the same predicate', r'predicate: +(\d+)'),
+    ('10_03', 'splitmerge', {'view': 2}, '4. Merge by difference of means', r'means: +(\d+)'),
     ('10_04', 'color', {}, None, r'Orange:.*-> ([\d.]+)%'),
     ('10_04', 'color', {'from': 58, 'to': 82}, None, r'Green:.*-> ([\d.]+)%'),
     ('10_04', 'color', {'from': 100, 'to': 130}, None, r'Blue:.*-> ([\d.]+)%'),
@@ -80,12 +118,36 @@ CASES = [
     ('11_02', 'outline', {}, 'Morphological Contours Demo', None),
     ('11_07', 'illumination', {'op': 0}, None, r'threshold (\d+), marks'),
     ('11_07', 'illumination', {'op': 0}, None, r'marks ([\d.]+)%'),
+    ('11_03', 'hitmiss', {}, 'Hit-or-Miss Demo', r'top-left: (\d+)'),
+    ('11_04', 'thinning', {}, None, r'Zhang-Suen: (\d+) iterations'),
+    ('11_05', 'flood', {}, None, r'Filled (\d+) pixels at \(400, 350\)'),
+    ('11_08', 'watershed', {}, '6. Watershed lines on original', r'islands\): (\d+)'),
+    ('11_08', 'watershed', {'view': 1}, '5. Watershed regions', r'holes filled: (\d+)'),
+    ('11_08', 'watershed', {'view': 2}, '3. Distance transform', None),
     ('12_01', 'hull', {}, None, r'solidity +([\d.]+)'),
     ('12_01', 'hull', {}, None, r'(\d+) defect\(s\) kept'),
+    ('12_05', 'hu', {}, 'Rotated + Resized (1/4)', r'matchShapes\): +([\d.]+)'),
+    ('12_05', 'hu', {}, None, r'h3: orig=\S+ +trans=([\d.]+)'),
     ('13_01', 'harris', {}, 'Detected Corners (on Original)', None),
     ('13_02', 'shitomasi', {}, None, r'Detected (\d+) corners'),
     ('13_04', 'orb', {}, None, r'Features: (\d+)(?![\s\S]*Features: )'),
+    ('16_03_dense_flow_horn_schunck', 'flow', {}, 'Horn-Schunck, alpha = 8', r'alpha = 8 +([\d.]+)'),
+    ('16_03_dense_flow_horn_schunck', 'flow', {'alpha': 0.5}, 'Horn-Schunck, alpha = 0.5', r'alpha = 0.5 +([\d.]+)'),
+    ('16_03_dense_flow_horn_schunck', 'flow', {'alpha': 30}, 'Horn-Schunck, alpha = 30', r'alpha = 30 +([\d.]+)'),
+    ('16_03_dense_flow_horn_schunck', 'flow', {'method': 1}, 'Farneback', r'Farneback +([\d.]+)'),
+    ('17_05', 'kmeans', {}, None, r'Compactness: (\d+)'),
+    ('18_01', 'digits', {}, None, r'\((\d+) of 2500\)'),
+    ('18_05', 'segment', {}, None, r'mask 2: +([\d.]+)'),
+    ('18_05', 'segment', {}, None, r'mask 1: .*score ([\d.]+)'),
 ]
+
+# Demos without a button to start them, and those whose example writes a caption
+# on the first rows of its window
+READY = ('lens', 'kmeans')
+CAPTION = ('harris', 'fit', 'snake', 'hitmiss')
+# Their examples reduce the window in floating point and clip it to 0-255 later,
+# and the demo the other way round: the clipped pixels are not compared
+CLIPPED = ('convolution', 'wavelet')
 
 SET = """(root, values) => {
   const ids = Object.keys(values);
@@ -119,29 +181,39 @@ def check_page(chapter, args):
                 continue
             root = page.locator(f'[data-demo={demo}]')
             root.scroll_into_view_if_needed()
-            if demo != 'lens' and demo not in started:
+            if demo not in READY and demo not in started:
                 root.locator('.cv-start').click()
-                root.locator('.cv-stage canvas').wait_for(state='visible', timeout=60000)
+                root.locator('.cv-start').wait_for(state='detached', timeout=60000)
                 started.add(demo)
-            root.locator('.cv-reset').click()
+            if demo == 'digits':
+                root.locator('.cv-reset').last.click()        # the whole test set
+                page.wait_for_function("(r) => / 2500 /.test(r.querySelector('.cv-status').innerText)",
+                                       arg=root.element_handle(), timeout=60000)
+            else:
+                root.locator('.cv-reset').first.click()
             root.evaluate(SET, values)
             page.wait_for_timeout(150)
             page.wait_for_function('() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))')
-            folder = sorted(glob.glob(os.path.join(args.captures, example + '_*')))[0]
+            page.wait_for_function('(r) => !r.dataset.busy', arg=root.element_handle(), timeout=30000)
+            folder = sorted(glob.glob(os.path.join(args.captures, example + '*')))[0]
             what, ok = '', True
             if window:
                 titles = dict(reversed(l.split('\t', 1)) for l in
                               open(os.path.join(folder, 'windows.tsv')).read().splitlines())
                 want = cv2.imread(os.path.join(folder, titles[window] + '.png'))
-                data = root.locator('.cv-stage canvas').evaluate("(c) => c.toDataURL('image/png')")
+                data = root.locator('.cv-panels figure').nth(1).locator('canvas').evaluate("(c) => c.toDataURL('image/png')")
                 got = cv2.imdecode(np.frombuffer(base64.b64decode(data.split(',')[1]), np.uint8), 1)
-                got = fit(got)
+                clipped = fit(((got == 0) | (got == 255)).astype(np.float32)).max(axis=2) > 0
+                if got.shape != want.shape:
+                    got = fit(got)
                 if got.shape != want.shape:
                     ok, what = False, f'size {got.shape} against {want.shape}'
                 else:
                     off = np.abs(got.astype(int) - want).max(axis=2)
-                    if demo == 'harris':
-                        off = off[40:]       # the example writes a caption there
+                    if demo in CAPTION:
+                        off = off[40:]
+                    elif demo in CLIPPED:
+                        off = off[~clipped]
                     # The browser has OpenCV 4.10 and Ubuntu 24.04 has 4.6, which
                     # covers a few pixels less along thick lines: up to 0.1 %
                     ok = (off > 2).mean() < 1e-3
@@ -151,7 +223,7 @@ def check_page(chapter, args):
                 found = re.search(pattern, output)
                 number = pattern if pattern.isdigit() else found.group(1) if found else 'nothing'
                 text = root.inner_text().replace(',', '.') if demo == 'lens' else \
-                    root.locator('.cv-status').inner_text().replace(',', '.')
+                    ' '.join(root.locator('.cv-status, .cv-table').all_inner_texts()).replace(',', '.')
                 shown = [float(x) for x in re.findall(r'\d+(?:\.\d+)?', text)]
                 # The demo may show fewer decimals than the example
                 same = number != 'nothing' and any(
@@ -171,7 +243,7 @@ def main():
     parser.add_argument('--url', default='http://127.0.0.1:8931/')
     args = parser.parse_args()
     # OpenCV for the browser is 10 MB: downloaded once, not once per chapter
-    script = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'theme', 'demos.js')).read()
+    script = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'theme', 'demo_tools.js')).read()
     args.opencv_url = re.search(r"const OPENCV = '([^']+)'", script).group(1)
     folder = tempfile.TemporaryDirectory()
     args.opencv = os.path.join(folder.name, 'opencv.js')

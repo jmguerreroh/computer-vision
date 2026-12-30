@@ -172,6 +172,22 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .cv-controls label { display: grid; gap: 0.25rem; font-size: 0.76rem; font-weight: 600; }
 .md-typeset .cv-controls output { color: var(--cv-red); font-family: var(--md-code-font-family); }
 .md-typeset .cv-controls input { width: 100%; accent-color: var(--cv-red); margin: 0.4rem 0; }
+.md-typeset .cv-field { display: grid; gap: 0.25rem; font-size: 0.76rem; font-weight: 600; }
+.md-typeset .cv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.2rem; border: 0; margin: 0; padding: 0; max-width: 12rem; }
+.md-typeset .cv-grid input { margin: 0; padding: 0.3em; min-width: 0; font: inherit; text-align: center; border: 1px solid var(--cv-grey); background: #ffffff; color: var(--cv-black); }
+.md-typeset table.cv-table { display: block; overflow-x: auto; width: fit-content; max-width: 100%; margin: 0.3rem 0; font-size: 0.72rem; border: 0; box-shadow: none; }
+.md-typeset table.cv-table[hidden] { display: none; }
+.md-typeset table.cv-table :is(th, td) { min-width: 0; padding: 0.25em 0.7em; text-align: right; border: 0; border-bottom: 1px solid var(--cv-grey-light); white-space: nowrap; }
+.md-typeset table.cv-table th:first-child { text-align: left; }
+.md-typeset .cv-inset { width: 124px; image-rendering: pixelated; }
+.cv-square { max-width: 25rem; }
+.md-typeset .cv-stage canvas.cv-pixels { image-rendering: pixelated; }
+.cv-bars { display: grid; gap: 0.2rem; align-content: center; font-size: 0.72rem; }
+.cv-bar { display: grid; grid-template-columns: 1.2em 1fr 4.2em; gap: 0.4rem; align-items: center; }
+.cv-bar > div { background: var(--cv-grey-light); height: 0.8em; }
+.cv-bar i { display: block; height: 100%; width: 0; background: var(--cv-grey); }
+.cv-bar.cv-best i { background: var(--cv-red); }
+.cv-bar span { text-align: right; font-variant-numeric: tabular-nums; }
 .md-typeset .cv-controls select { font: inherit; padding: 0.35em 0.5em; border: 1px solid var(--cv-grey); background: #ffffff; color: var(--cv-black); }
 .md-typeset .cv-controls :disabled { opacity: 0.35; }
 .md-typeset .cv-status { margin: 0.5rem 0 0; font-weight: 600; font-size: 0.8rem; }
@@ -182,9 +198,11 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .cv-legend input { accent-color: var(--cv-red); }
 .md-typeset .cv-legend i { width: 0.8em; height: 0.8em; border: 1px solid var(--cv-grey); }
 .cv-corners { position: relative; }
-.cv-corners svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.cv-corners svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cv-corners svg.cv-free { cursor: crosshair; }
 .cv-corners polygon { fill: rgba(203, 0, 23, 0.12); stroke: var(--cv-red); stroke-width: 2; }
-.cv-corners circle { fill: var(--cv-red); stroke: #ffffff; stroke-width: 2; cursor: grab; }
+.cv-corners circle { fill: var(--cv-red); stroke: #ffffff; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab; touch-action: none; }
+.cv-corners rect { fill: none; stroke: var(--cv-red); stroke-width: 2; vector-effect: non-scaling-stroke; }
 
 /* --- What each example shows: its own windows -------------------------------- */
 
