@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Draws the candidate logos of the website, as SVG, in the colors of the
-course slides (cv_book/slides/beamerthemeurjc.sty): red CB0017, black and the
-two greys. No institutional logo: the mark is the repository's own.
+course slides: red CB0017, black and the two greys. No institutional logo: the
+mark is the repository's own.
 
 Six concepts, each tied to the material of the book:
 

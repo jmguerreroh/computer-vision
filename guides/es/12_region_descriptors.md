@@ -1,4 +1,4 @@
-<!-- source_digest: e2a76c11907a -->
+<!-- source_digest: 9684e9232104 -->
 # Capítulo 12 · Descriptores de región
 
 [English version](../en/12_region_descriptors.md) · [Índice de guías](README.md)
@@ -415,7 +415,7 @@ Method: CONTOURS_MATCH_I1 (lower = more similar)
          C#3    0.112796    0.000412    0.031475    0.000000
 ```
 
-Por sus centroides y por [`tools/data/create_shapes.py`](../../tools/data/create_shapes.py), el contorno 0 es el triángulo, el 1 el cuadrado girado 45° (un rombo), el 2 el círculo y el 3 el cuadrado.
+Por sus centroides y por la imagen, el contorno 0 es el triángulo, el 1 el cuadrado girado 45° (un rombo), el 2 el círculo y el 3 el cuadrado.
 
 - **La imagen girada y reducida conserva los siete invariantes**: la mayor diferencia en escala logarítmica es la de h7, 0,15, y `cv::matchShapes` entre las dos imágenes da 0.000125. Las diferencias vienen de los bordes, que la reducción a la cuarta parte vuelve a muestrear.
 - **La masa son las figuras.** La imagen original es un lienzo blanco con cuatro figuras negras, y sin invertirla los momentos describirían el lienzo. Como cada píxel de las figuras pesa 255, h1 sale 255 veces menor que sobre una máscara de ceros y unos: el numerador de η20 crece con la intensidad y el denominador, con su cuadrado.

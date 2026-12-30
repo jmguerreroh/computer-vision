@@ -3,9 +3,8 @@
 Lists the guides whose translation has fallen behind the original.
 
 The original of every guide is the English page, guides/en/<page>.md, and its
-translation the Spanish page of the same name, guides/es/<page>.md. Only the
-pages in SPANISH_FIRST are the other way round. The first line of a translation
-holds a digest of the original it was made from:
+translation the Spanish page of the same name, guides/es/<page>.md. The first
+line of a translation holds a digest of the original it was made from:
 
     <!-- source_digest: 1194213f7565 -->
 
@@ -36,9 +35,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUIDES = os.path.join(ROOT, 'guides')
 
-# Pages whose original is the Spanish one. The notation comes from the appendix of
-# the book, whose tools/export_notation.py writes guides/es/notation.md
-SPANISH_FIRST = {'notation.md'}
+ORIGINAL = 'en'
+TRANSLATION = 'es'
 
 # Pages of the original that are not translated on purpose, such as 'page.md'
 NOT_TRANSLATED = set()
@@ -61,20 +59,10 @@ WORDS = {
 
 MARK = re.compile(r'\A<!-- source_digest: (\w+) -->\n')
 
-# Below the title of a translated page of the website, in its own language
-NOTICE = {
-    'en': ('Translation to be updated',
-           'The original version of this page has changed since it was translated. If something '
-           'does not match, [the original, in Spanish]({url}), prevails.'),
-    'es': ('Traducción por actualizar',
-           'La versión original de esta página ha cambiado desde que se tradujo. Si algo no '
-           'coincide, vale [la original, en inglés]({url}).'),
-}
-
-
-def languages(name):
-    """(language of the original, language of the translation) of a page."""
-    return ('es', 'en') if name in SPANISH_FIRST else ('en', 'es')
+# Title and text below the title of a translated page of the website
+NOTICE = ('Traducción por actualizar',
+          'La versión original de esta página ha cambiado desde que se tradujo. Si algo no '
+          'coincide, vale [la original, en inglés]({url}).')
 
 
 def path_of(lang, name):
@@ -100,9 +88,8 @@ def without_mark(text):
 
 def is_stale(name):
     """Whether the original of a translated page is not the one it was made from."""
-    original, translation = languages(name)
-    mark = MARK.match(read(path_of(translation, name)))
-    return not mark or mark.group(1) != digest(read(path_of(original, name)))
+    mark = MARK.match(read(path_of(TRANSLATION, name)))
+    return not mark or mark.group(1) != digest(read(path_of(ORIGINAL, name)))
 
 
 def split_code(text):
@@ -152,7 +139,7 @@ def shape(text, lang):
 
 def compare(name):
     """What the translation of a page does not have like its original."""
-    a, b = (shape(read(path_of(lang, name)), lang) for lang in languages(name))
+    a, b = (shape(read(path_of(lang, name)), lang) for lang in (ORIGINAL, TRANSLATION))
     found = []
     if a['headings'] != b['headings']:
         if len(a['headings']) != len(b['headings']):
@@ -183,10 +170,9 @@ def compare(name):
 
 def check(name):
     """What there is to say about the translation of one page."""
-    original, translation = languages(name)
-    if not os.path.exists(path_of(original, name)):
+    if not os.path.exists(path_of(ORIGINAL, name)):
         return ['its original does not exist']
-    if not os.path.exists(path_of(translation, name)):
+    if not os.path.exists(path_of(TRANSLATION, name)):
         return [] if name in NOT_TRANSLATED else ['not translated']
     found = compare(name)
     if is_stale(name):
@@ -196,8 +182,8 @@ def check(name):
 
 def report():
     """[(translated page, what there is to say about it)] of all the guides."""
-    return [('guides/%s/%s' % (languages(name)[1], name), problem)
-            for name in sorted({*pages('en'), *pages('es')}) for problem in check(name)]
+    return [('guides/%s/%s' % (TRANSLATION, name), problem)
+            for name in sorted({*pages(ORIGINAL), *pages(TRANSLATION)}) for problem in check(name)]
 
 
 def print_report(found):
@@ -211,9 +197,8 @@ def print_report(found):
 
 def mark(name):
     """Says that a translation has been compared with the original of now."""
-    original, translation = languages(name)
-    path = path_of(translation, name)
-    text = '<!-- source_digest: %s -->\n%s' % (digest(read(path_of(original, name))),
+    path = path_of(TRANSLATION, name)
+    text = '<!-- source_digest: %s -->\n%s' % (digest(read(path_of(ORIGINAL, name))),
                                                without_mark(read(path)))
     with open(path, 'w', encoding='utf-8') as f:
         f.write(text)
@@ -223,7 +208,7 @@ def with_notice(text, name, url):
     """A page of the website, with the notice below its title if it is behind."""
     if not is_stale(name):
         return text
-    title, message = NOTICE[languages(name)[1]]
+    title, message = NOTICE
     notice = '\n\n!!! warning "%s"\n    %s\n' % (title, message.format(url=url))
     return re.sub(r'^# .*$', lambda m: m.group() + notice, text, count=1, flags=re.M)
 
@@ -238,12 +223,12 @@ def main():
     if args.mark:
         names = [os.path.basename(page) for page in args.mark]
         for name in names:
-            for lang in languages(name):
+            for lang in (ORIGINAL, TRANSLATION):
                 if not os.path.exists(path_of(lang, name)):
                     parser.error('guides/%s/%s does not exist' % (lang, name))
         for name in names:
             mark(name)
-            print('Marked guides/%s/%s' % (languages(name)[1], name))
+            print('Marked guides/%s/%s' % (TRANSLATION, name))
     found = report()
     print_report(found)
     return 1 if found and args.strict else 0

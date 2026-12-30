@@ -10,7 +10,7 @@ python3 tools/check_repo.py
 
 ## The guides and their translation
 
-The guides are the pages of the [website](https://jmguerreroh.github.io/computer-vision/). The original of each one is in English, `guides/en/<page>.md`, and its translation into Spanish has the same name, `guides/es/<page>.md`. The exception is `notation.md`: it comes from the appendix of the book, so its original is the Spanish page, which is generated and not edited here.
+The guides are the pages of the [website](https://jmguerreroh.github.io/computer-vision/). The original of each one is in English, `guides/en/<page>.md`, and its translation into Spanish has the same name, `guides/es/<page>.md`. Everything needed to change them is in this repository, the notation of the book included.
 
 **If you change an original, you do not have to touch its translation.** Nothing fails and the website is published. Until somebody updates the translation:
 

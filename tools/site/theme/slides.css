@@ -1,8 +1,7 @@
-/* The look of the course slides (cv_book/slides/beamerthemeurjc.sty) on the
-   website: the three corporate colors, red CB0017, black and white, with the
-   two greys of the theme; the title band of each slide on the heading of each
-   example; the light ground of the listings under the code; and the red
-   progress bar along the bottom. */
+/* The look of the course slides on the website: the three corporate colors, red
+   CB0017, black and white, with the two greys of the theme; the title band of
+   each slide on the heading of each example; the light ground of the
+   listings under the code; and the red progress bar along the bottom. */
 
 :root {
   --cv-red: #CB0017;

@@ -155,13 +155,12 @@ def repo_link(target, lang):
 
 
 def original_url(name):
-    """The address of a page of the original language, for the notice of its translation.
+    """The address of the original of a page, in English, for the notice of its translation.
 
     Written in full: the pages of each language are built apart, and MkDocs
     takes a link from one to the other as broken.
     """
-    folder = {'en': '', 'es': 'es/'}[translations.languages(name)[0]]
-    return SITE_URL + folder + ('' if name == 'README.md' else name.replace('.md', '/'))
+    return SITE_URL + ('' if name == 'README.md' else name.replace('.md', '/'))
 
 
 def translate(title, lang):
@@ -528,14 +527,14 @@ def build_docs(captures):
         dst = os.path.join(DOCS, lang)
         os.makedirs(dst)
         placed, own = [], translations.pages(lang)
-        for name in sorted({*translations.pages('en'), *translations.pages('es')}):
-            source = translations.path_of(lang if name in own else translations.languages(name)[0], name)
+        for name in sorted({*translations.pages(translations.ORIGINAL), *own}):
+            source = translations.path_of(lang if name in own else translations.ORIGINAL, name)
             text = translations.without_mark(translations.read(source))
             if name == 'README.md':
                 out, page = home(text, lang), 'index.md'
             else:
                 out, page = adapt(text, lang, name), name
-            if lang == translations.languages(name)[1] and name in own:
+            if lang == translations.TRANSLATION and name in own:
                 out = translations.with_notice(out, name, original_url(name))
             with open(os.path.join(dst, page), 'w', encoding='utf-8') as f:
                 f.write(out)
@@ -545,7 +544,7 @@ def build_docs(captures):
         if sorted(placed) != sorted(DEMOS.values()):
             message = (f'guides/{lang}: demos placed {sorted(placed)}, '
                        f'expected {sorted(DEMOS.values())}')
-            if lang == 'en':
+            if lang == translations.ORIGINAL:
                 raise SystemExit(message)
             print(message)
 

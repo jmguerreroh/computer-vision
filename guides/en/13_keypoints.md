@@ -345,7 +345,7 @@ cd vision_examples/bin
 
 Five numbered windows open: the reference (1), the image being aligned (2), the matches kept (3), the aligned result (4) and the reference and the result side by side (5). Images wider than 800 pixels are shown at half size. Any key closes them.
 
-The form is made up and the photograph is simulated: both images are drawn by `tools/data/create_loan_form.py`, which gives the second one the perspective, the desk, the shadows and the noise of a photo. With a printout of `loan_form.png` and a phone you can take your own and pass it as the second argument.
+The form is made up and the photograph is simulated: both images are drawn by computer, the second one with the perspective, the desk, the shadows and the noise of a photo. With a printout of `loan_form.png` and a phone you can take your own and pass it as the second argument.
 
 ### What to look at
 

@@ -131,16 +131,6 @@ class TranslationsTest(unittest.TestCase):
         with mock.patch.object(translations, 'NOT_TRANSLATED', {'new.md'}):
             self.assertEqual(translations.report(), [])
 
-    def test_a_page_whose_original_is_the_spanish_one(self):
-        self.write('es', TRANSLATION, 'notation.md')
-        self.write('en', ORIGINAL, 'notation.md')
-        translations.mark('notation.md')
-        self.assertEqual(translations.report(), [])
-        self.write('es', TRANSLATION + '\nMás.\n', 'notation.md')
-        self.assertEqual(translations.report(), [('guides/en/notation.md', STALE)])
-        page = translations.with_notice(ORIGINAL, 'notation.md', 'https://site/es/notation/')
-        self.assertIn('the original, in Spanish', page)
-
     def test_a_translation_without_original(self):
         self.write('es', '# Vieja\n', 'old.md')
         self.assertEqual(translations.report(), [('guides/es/old.md', 'its original does not exist')])

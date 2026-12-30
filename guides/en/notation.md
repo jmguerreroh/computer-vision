@@ -1,4 +1,3 @@
-<!-- source_digest: 8aa306bf81d2 -->
 # Notation
 
 [Versión en español](../es/notation.md) · [Guide index](README.md)

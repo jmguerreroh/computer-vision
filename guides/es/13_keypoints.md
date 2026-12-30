@@ -1,4 +1,4 @@
-<!-- source_digest: 8580776214c2 -->
+<!-- source_digest: 1f97aa636f6c -->
 # Capítulo 13 · Puntos de interés
 
 [English version](../en/13_keypoints.md) · [Índice de guías](README.md)
@@ -346,7 +346,7 @@ cd vision_examples/bin
 
 Se abren cinco ventanas numeradas: la referencia (1), la imagen que se alinea (2), los emparejamientos que se conservan (3), el resultado alineado (4) y la referencia y el resultado lado a lado (5). Las imágenes de más de 800 píxeles de ancho se muestran a la mitad. Cualquier tecla las cierra.
 
-El formulario es inventado y la fotografía es simulada: las dos imágenes las dibuja `tools/data/create_loan_form.py`, que le pone a la segunda la perspectiva, la mesa, las sombras y el ruido de una foto. Con una impresión de `loan_form.png` y un móvil puedes hacer la tuya y pasarla como segundo argumento.
+El formulario es inventado y la fotografía es simulada: las dos imágenes están dibujadas por ordenador, la segunda con la perspectiva, la mesa, las sombras y el ruido de una foto. Con una impresión de `loan_form.png` y un móvil puedes hacer la tuya y pasarla como segundo argumento.
 
 ### Qué mirar
 

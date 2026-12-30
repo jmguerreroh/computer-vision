@@ -636,7 +636,7 @@ def main():
                     if os.path.dirname(os.path.dirname(dest)) == guides:
                         # Not translated yet is not broken: the original has it
                         name = os.path.basename(dest)
-                        original = os.path.join(guides, translations.languages(name)[0], name)
+                        original = os.path.join(guides, translations.ORIGINAL, name)
                         if os.path.exists(original) and (not os.path.exists(dest) or
                                                          frag in anchor_re.findall(read(original))):
                             continue
@@ -652,19 +652,18 @@ def main():
                  for lang in langs}
         for lang in langs:
             for name in names[lang]:
-                original = translations.languages(name)[0]
-                if name not in names[original]:
+                if name not in names[translations.ORIGINAL]:
                     failures.append('guides/%s/%s translates a page that guides/%s does not have'
-                                    % (lang, name, original))
+                                    % (lang, name, translations.ORIGINAL))
                 chap = name[:-3]
                 if not os.path.isdir(os.path.join(ROOT, chap)):
                     continue
                 have = {a for a in anchor_re.findall(read(os.path.join(guides, lang, name)))
                         if re.match(r'^\d\d_\d\d$', a)}
                 want = {ex[:5] for c, ex in ex_list if c == chap}
-                for n in sorted(want - have) if lang == original else ():
+                for n in sorted(want - have) if lang == translations.ORIGINAL else ():
                     failures.append('guides/%s/%s has no section for example %s' % (lang, name, n))
-                for n in sorted(have - want) if lang == original else ():
+                for n in sorted(have - want) if lang == translations.ORIGINAL else ():
                     failures.append('guides/%s/%s has a section for %s, which does not exist'
                                     % (lang, name, n))
                 for c, ex in ex_list:

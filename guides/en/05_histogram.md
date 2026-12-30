@@ -185,7 +185,7 @@ Bhattacharyya   0.6222        0.4419        lower
 Distinct gray levels: source 150 -> result 135 (reference has 249)
 ```
 
-This is the table of the book. The source is the aerial view with a haze that squeezes its histogram into a high band, from 95 to 250 ([`tools/data/create_aerial_view_hazy.py`](../../tools/data/create_aerial_view_hazy.py)). Aerial image: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
+This is the table of the book. The source is the aerial view with a haze that squeezes its histogram into a high band, from 95 to 250. Aerial image: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
 
 - **The four metrics agree that the result is closer to the reference, but not on how much.** The chi-square drops by a factor of more than 600, because the source leaves almost empty many levels that the reference does occupy, while the Bhattacharyya distance only goes from 0.62 to 0.44. It compares square roots of probabilities, so the empty bins the matching leaves (the comb in the histogram of the result) weigh heavily on it.
 - **The matching merges levels and never creates new ones**: 150 levels in the source, 135 in the result.

@@ -1,3 +1,4 @@
+<!-- source_digest: 837cb639b876 -->
 # Notación
 
 [English version](../en/notation.md) · [Índice de guías](README.md)
