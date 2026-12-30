@@ -6,7 +6,8 @@ home page.
 
 The search plugin writes one index with the pages of every language, so that a
 search in Spanish would also find the English pages. It is split in two, and
-overrides/main.html tells the Spanish pages where theirs is.
+overrides/main.html tells the Spanish pages where theirs is. The Spanish search
+does not mind the accents either: see search_es.js.
 """
 
 import json
@@ -49,6 +50,12 @@ def on_post_build(config):
         lang = 'es' if doc['location'].startswith('es/') else 'en'
         doc['location'] = doc['location'].removeprefix('es/')
         pages[lang].append(doc)
+    support = os.path.join(config.site_dir, 'assets', 'javascripts', 'lunr', 'min', 'lunr.es.min.js')
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'search_es.js'), encoding='utf-8') as f:
+        accents = f.read()
+    with open(support, 'r+', encoding='utf-8') as f:
+        if accents not in f.read():          # MkDocs ends a build once per language
+            f.write('\n' + accents)
     for lang, folder in (('en', ''), ('es', 'es')):
         out = os.path.join(config.site_dir, folder, 'search')
         os.makedirs(out, exist_ok=True)
