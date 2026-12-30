@@ -62,9 +62,9 @@ TEXT = {
     'en': {
         'chapter': 'Chapter', 'example': 'example', 'examples': 'examples',
         'kicker': 'The code of the book', 'title': 'Computer Vision for Robotics',
-        'lead': '{n} examples with OpenCV, PCL and ROS 2, all in C++ except one in Python. See what '
-                'each one does, try many of them in the browser, and follow the guides to run them and change them '
-                'on your own computer.',
+        'lead': 'More than 90 examples in C++ with OpenCV, PCL and ROS 2. See what each one does, '
+                'try many of them in the browser, and follow the guides to run them and change '
+                'them on your own computer.',
         'guides': 'Example guides', 'code': 'Code', 'github': 'See the code on GitHub',
         'start': 'See the chapters', 'install': 'Installation', 'demo': 'Try it here',
         'windows': 'What it shows', 'ros2_windows': 'What goes in and what comes out', 'scene': 'Its clouds in 3D',
@@ -73,8 +73,8 @@ TEXT = {
     'es': {
         'chapter': 'Capítulo', 'example': 'ejemplo', 'examples': 'ejemplos',
         'kicker': 'El código del libro', 'title': 'Visión Artificial para Robótica',
-        'lead': '{n} ejemplos con OpenCV, PCL y ROS 2, todos en C++ salvo uno en Python. Mira qué '
-                'hace cada uno, prueba muchos en el navegador y sigue las guías para ejecutarlos y modificarlos en '
+        'lead': 'Más de 90 ejemplos en C++ con OpenCV, PCL y ROS 2. Mira qué hace cada uno, prueba '
+                'muchos en el navegador y sigue las guías para ejecutarlos y modificarlos en '
                 'tu equipo.',
         'guides': 'Guías de los ejemplos', 'code': 'Código', 'github': 'Ver el código en GitHub',
         'start': 'Ver los capítulos', 'install': 'Instalación', 'demo': 'Pruébalo aquí',
@@ -250,9 +250,8 @@ def home(text, lang):
     intro = '\n'.join(intro.split('\n')[1:])            # without its "# " title
     after = text.split('\n')
     tail = '\n'.join(l for l in after[[i for i, l in enumerate(after) if l.startswith('|')][-1] + 1:])
-    lead = t['lead'].format(n=sum(int(row[3]) for row in rows))
     front = (f'---\ntemplate: home.html\ntitle: {t["title"]}\nhide:\n  - navigation\n  - toc\n'
-             f'hero_kicker: "{t["kicker"]}"\nhero_title: "{t["title"]}"\nhero_lead: "{lead}"\n'
+             f'hero_kicker: "{t["kicker"]}"\nhero_title: "{t["title"]}"\nhero_lead: "{t["lead"]}"\n'
              f'hero_github: "{t["github"]}"\nhero_start: "{t["start"]}"\nhero_first: "#chapters"\n'
              f'hero_install: "{t["install"]}"\nhero_install_page: "{page_url("installation.md")}"\n---\n')
     # The index's own title opens the content: the cover already shows the

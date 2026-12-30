@@ -11,7 +11,7 @@
 
 <p align="center">
   The code of the book <em>Computer Vision for Robotics</em> (<em>Visión Artificial para Robótica</em>), by José Miguel Guerrero:<br>
-  96 examples with OpenCV, PCL and ROS 2, all in C++ except one in Python, and a guide for each chapter.
+  More than 90 examples in C++ with OpenCV, PCL and ROS 2, and a guide for each chapter.
 </p>
 
 <p align="center">
