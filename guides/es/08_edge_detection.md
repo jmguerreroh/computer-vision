@@ -1,3 +1,4 @@
+<!-- source_digest: 839b4ab5cb94 -->
 # Capítulo 8 · Detección de bordes
 
 [English version](../en/08_edge_detection.md) · [Índice de guías](README.md)
@@ -379,7 +380,7 @@ cv::findContours(binary, contours, hierarchy, cv::RETR_EXTERNAL, cv::CHAIN_APPRO
 
 Con `cv::CHAIN_APPROX_SIMPLE`, la opción habitual, solo se guardan los extremos de cada tramo recto, los saltos dejan de ser de un píxel y el código de cadena pierde su sentido. `cv::RETR_EXTERNAL` se queda con la silueta de cada figura.
 
-`computeFirstDifference` resta cada dígito del anterior módulo 8, también de forma circular (el primero se compara con el último), y el área se calcula con la fórmula del área de Gauss (*shoelace*) sobre los mismos puntos, que es lo que hace `cv::contourArea` por dentro. Antes de todo, `cv::threshold` con un umbral fijo de 127 y `cv::THRESH_BINARY_INV` deja las figuras en blanco, que es lo que espera `cv::findContours`.
+`computeFirstDifference` resta a cada dígito el anterior, módulo 8, también de forma circular (el primero se compara con el último), y el área se calcula con la fórmula del área de Gauss (*shoelace*) sobre los mismos puntos, que es lo que hace `cv::contourArea` por dentro. Antes de todo, `cv::threshold` con un umbral fijo de 127 y `cv::THRESH_BINARY_INV` deja las figuras en blanco, que es lo que espera `cv::findContours`.
 
 ### Para probar
 

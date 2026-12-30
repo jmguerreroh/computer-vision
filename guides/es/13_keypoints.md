@@ -1,3 +1,4 @@
+<!-- source_digest: 8580776214c2 -->
 # Capítulo 13 · Puntos de interés
 
 [English version](../en/13_keypoints.md) · [Índice de guías](README.md)

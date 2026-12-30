@@ -1,3 +1,4 @@
+<!-- source_digest: ad3f9ff836f0 -->
 # Capítulo 17 · Aprendizaje automático clásico
 
 [English version](../en/17_classical_ml.md) · [Índice de guías](README.md)

@@ -1,3 +1,4 @@
+<!-- source_digest: daaee9a0aff1 -->
 # Capítulo 2 · Formación de la imagen
 
 [English version](../en/02_image_formation.md) · [Índice de guías](README.md)

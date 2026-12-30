@@ -21,6 +21,9 @@ What it changes on the way, and only in the copy:
     with the chapter number above it, as on the cover of the slides.
   - The guides index (README.md) becomes the home page: the cover, and one
     card per chapter, read from its table.
+  - A translated page whose original has changed since says so below its title
+    (tools/check_translations.py). It is published all the same, and a page
+    that is not translated is shown in the original language.
 
 The logo is drawn by make_logo.py when the site is built; the diaphragm was
 chosen among its concepts.
@@ -53,9 +56,11 @@ DOCS = os.path.join(BUILD, 'docs')
 
 REPO_URL = 'https://github.com/jmguerreroh/computer-vision'
 BRANCH = 'master'
+SITE_URL = 'https://jmguerreroh.github.io/computer-vision/'
 LANGS = ['en', 'es']
 
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
+import check_translations as translations  # noqa: E402
 import make_logo  # noqa: E402
 
 TEXT = {
@@ -149,13 +154,24 @@ def repo_link(target, lang):
     return target
 
 
+def original_url(name):
+    """The address of a page of the original language, for the notice of its translation.
+
+    Written in full: the pages of each language are built apart, and MkDocs
+    takes a link from one to the other as broken.
+    """
+    folder = {'en': '', 'es': 'es/'}[translations.languages(name)[0]]
+    return SITE_URL + folder + ('' if name == 'README.md' else name.replace('.md', '/'))
+
+
 def translate(title, lang):
     """The name of a window or cloud in the language of the page."""
     number, name = re.match(r'(\d+\. )?(.*)', title).groups('')
     if lang == 'en' or name.startswith('/'):          # a topic is not translated
         return title
     if name not in TITLES_ES:
-        raise SystemExit(f'tools/site/titles_es.json: no Spanish name for "{name}"')
+        print(f'tools/site/titles_es.json: no Spanish name for "{name}"')
+        return title
     return number + TITLES_ES[name]
 
 
@@ -509,24 +525,29 @@ def build_docs(captures):
     else:
         print('No captures: the pages go without the windows of the examples (see --captures)')
     for lang in LANGS:
-        src, dst = os.path.join(GUIDES, lang), os.path.join(DOCS, lang)
+        dst = os.path.join(DOCS, lang)
         os.makedirs(dst)
-        placed = []
-        for name in sorted(os.listdir(src)):
-            if not name.endswith('.md'):
-                continue
-            text = open(os.path.join(src, name), encoding='utf-8').read()
+        placed, own = [], translations.pages(lang)
+        for name in sorted({*translations.pages('en'), *translations.pages('es')}):
+            source = translations.path_of(lang if name in own else translations.languages(name)[0], name)
+            text = translations.without_mark(translations.read(source))
             if name == 'README.md':
                 out, page = home(text, lang), 'index.md'
             else:
                 out, page = adapt(text, lang, name), name
+            if lang == translations.languages(name)[1] and name in own:
+                out = translations.with_notice(out, name, original_url(name))
             with open(os.path.join(dst, page), 'w', encoding='utf-8') as f:
                 f.write(out)
             placed += re.findall(r'data-demo="(?!scene)([^"]+)"', out)
-        # An example renumbered in the guides would lose its demo in silence
+        # An example renumbered in the guides would lose its demo in silence. The
+        # guides in Spanish may be behind, and that does not stop the website
         if sorted(placed) != sorted(DEMOS.values()):
-            raise SystemExit(f'guides/{lang}: demos placed {sorted(placed)}, '
-                             f'expected {sorted(DEMOS.values())}')
+            message = (f'guides/{lang}: demos placed {sorted(placed)}, '
+                       f'expected {sorted(DEMOS.values())}')
+            if lang == 'en':
+                raise SystemExit(message)
+            print(message)
 
 
 def main():

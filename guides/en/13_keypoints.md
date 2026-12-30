@@ -154,7 +154,7 @@ void cv::goodFeaturesToTrack(cv::InputArray image, cv::OutputArray corners,
 - `image`: the gray image.
 - `corners`: here a **list** of points (`std::vector<cv::Point2f>`), already sorted from best to worst, not a response map.
 - `maxCorners`: how many are returned at most. With 0 there is no limit.
-- `qualityLevel`: minimum quality, as a **fraction** of that of the best corner of the image. With 0.01 the corners above one per cent of the best are accepted, so the threshold adapts by itself to each image.
+- `qualityLevel`: minimum quality, as a **fraction** of that of the best corner of the image. With 0.01 the corners above one percent of the best are accepted, so the threshold adapts by itself to each image.
 - `minDistance`: minimum separation between corners, in pixels. It is what keeps them all from piling up on the same detail.
 - `mask`: optional region to search. The example passes `cv::Mat()`, the whole image.
 - `blockSize`: side of the window over which the structure matrix is summed, as in [13_01](#13_01).
@@ -415,7 +415,7 @@ cv::Mat cv::findHomography(cv::InputArray srcPoints, cv::InputArray dstPoints,
 - `method`: with 0 it fits by least squares using every pair, and a few false matches are enough to ruin the estimate. With `cv::RANSAC` the algorithm of chapter 9 is applied.
 - `ransacReprojThreshold`: the threshold T with which RANSAC counts the consensus, measured as a reprojection error in pixels. It decides which pair counts as an *inlier*: low values are stricter and keep fewer. Here, 3.
 - `mask`: output mask marking which pairs turned out to be *inliers*. Counting them (`cv::countNonZero`) is the usual way to decide whether the alignment can be trusted, and it is what the example prints.
-- `maxIters`, `confidence`: the maximum number of RANSAC iterations and the probability of having drawn at least one sample free of *outliers*. The example keeps the defaults.
+- `maxIters`, `confidence`: the maximum number of RANSAC iterations and the desired probability of having drawn at least one sample free of *outliers*. The example keeps the defaults.
 
 With the estimated homography, `cv::warpPerspective` takes the photograph onto the reference, at the size of the latter, just as in the perspective correction of [07_03](07_geometric_and_registration.md#07_03). The difference is that there the four correspondences were fixed in the code, and here the algorithm finds them.
 

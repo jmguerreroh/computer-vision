@@ -279,7 +279,7 @@ void cv::minMaxLoc(cv::InputArray src, double * minVal, double * maxVal = 0,
 
 ### Things to try
 
-1. Pass `--split=40` and then `--split=10`. How do the number of leaves and their sizes change?
+1. Pass `--split=40` and then `--split=10`. How do the number of leaves and their distribution by size change?
 2. Raise `--merge` from 8 to 30 little by little. When do the coins start to join the background?
 3. Pass `--min=1`. Is it worth going down to the pixel? Look at how many new leaves appear and how many regions are left after merging.
 4. Go through the pairs in reverse order (`pairs.rbegin()`). How many regions come out with each criterion, and which of the two depends more on the order?
@@ -321,7 +321,7 @@ Press any key to exit...
 
 - **Red needs two ranges.** Hue is an angle and red sits at 0, so its pixels fall at both ends of the axis, [0, 2] and [172, 179]. No single call to `cv::inRange` expresses that interval, so the example makes two and joins the masks with `cv::bitwise_or`. The other colors take a single call.
 - **Red and orange are neighbors.** The low red interval ends at 2 and orange starts at 6. With a wider red, such as [0, 10], the orange balls get into the red mask: on the hue circle there is no cut that separates the two colors without getting some pixel wrong.
-- **The percentages count pixels, not objects.** The masks are not clean, as the program itself warns, and counting sweets would take the morphology of chapter 11 and the connected components of [10_02](#10_02). The brown balls are in no mask: their value is below the minimum.
+- **The percentages count pixels, not objects.** The masks are not clean, as the program itself warns, and counting candies would take the morphology of chapter 11 and the connected components of [10_02](#10_02). The brown balls are in no mask: their value is below the minimum.
 
 ### How it works
 
@@ -348,7 +348,7 @@ The cut-out is `cv::bitwise_and(src, src, segmented, mask)`, the *and* of the im
 1. Compute the hue histogram of the pixels with S ≥ 120 and V ≥ 120 (`cv::calcHist` with a mask, as in chapter 5). Where are its peaks? Do they match the ranges of the example?
 2. Widen red to [0, 10] and [170, 179]. How much does its percentage grow, and which balls do the new pixels come from?
 3. Lower `Config::MIN_VALUE` to 0. What gets into the masks that did not before?
-4. Do the same segmentation in BGR, with a box around the color of a blue sweet. Does it stand up to shadows and highlights as well as in HSV?
+4. Do the same segmentation in BGR, with a box around the color of a blue candy. Does it stand up to shadows and highlights as well as in HSV?
 
 ---
 

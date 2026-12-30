@@ -136,7 +136,7 @@ See the [installation guide](guides/en/installation.md#ros2) and the [guide of t
 | [`data/`](data/README.md) | the images, videos and point clouds of the examples, with their licenses |
 | [`tools/`](tools/ci/README.md) | the automatic checks and the website generator |
 
-Every change is built and tested on both Ubuntu releases, and once a week all the examples are run in full. [`tools/ci`](tools/ci/README.md) explains the checks and how to run them locally.
+Every change is built and tested on both Ubuntu releases, and once a week all the examples are run in full. [`tools/ci`](tools/ci/README.md) explains the checks and how to run them locally, and [`CONTRIBUTING.md`](CONTRIBUTING.md) how to change a guide and its translation.
 
 ## Citing
 

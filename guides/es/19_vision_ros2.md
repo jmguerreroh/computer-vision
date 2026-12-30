@@ -1,8 +1,9 @@
+<!-- source_digest: 308576bd7d1b -->
 # Capítulo 19 · Visión en ROS 2
 
 [English version](../en/19_vision_ros2.md) · [Índice de guías](README.md)
 
-Guía de los ejemplos del capítulo 19 del libro. Cada apartado corresponde a un paquete del directorio [`19_vision_ros2`](../../19_vision_ros2/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. A diferencia del resto de capítulos, aquí no hay programas sueltos, sino paquetes de ROS 2: se construyen con `colcon`, no con CMake, y se arrancan con `ros2 run` o `ros2 launch`, como explica el [guía de instalación](installation.md#ros2). Los comandos se escriben desde la raíz del repositorio (ver *Antes de empezar*).
+Guía de los ejemplos del capítulo 19 del libro. Cada apartado corresponde a un paquete del directorio [`19_vision_ros2`](../../19_vision_ros2/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. A diferencia del resto de capítulos, aquí no hay programas sueltos, sino paquetes de ROS 2: se construyen con `colcon`, no con CMake, y se arrancan con `ros2 run` o `ros2 launch`, como explica la [guía de instalación](installation.md#ros2). Los comandos se escriben desde la raíz del repositorio (ver *Antes de empezar*).
 
 | Paquete | Qué hace | Sección del libro |
 |---------|----------|-------------------|

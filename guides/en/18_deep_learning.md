@@ -85,7 +85,7 @@ Confusion matrix (rows = truth, columns = predicted):
 Most confused pair: 7 and 9, 11 errors (7 taken for 9: 8, 9 taken for 7: 3)
 ```
 
-- **The network gets 96.1 % right; in 17_04, k-NN gets 91.8 % and the SVM 90.4 %**, on the same 2500 digits. And the network has seen fewer samples: 2000, because 500 are set aside for validation. The advantage comes from the convolutions, which look for the same stroke anywhere, while for k-NN and the SVM every pixel is a separate feature.
+- **The network gets 96.1 % right; in 17_04, k-NN gets 91.8 % and the SVM 90.4 %**, on the same 2500 digits. And that is even though the network has seen fewer samples: 2000, because 500 are set aside for validation. The advantage comes from the convolutions, which look for the same stroke anywhere, while for k-NN and the SVM every pixel is a separate feature.
 - **The same network gives the same accuracy in PyTorch and in OpenCV**: 96.12 % in both. The ONNX file holds the architecture and the weights, and `cv::dnn` only has to go through them.
 - **Validation decides and the test set only measures.** The epoch kept is the one with the lowest validation loss, number 20, not the last one. If the choice were made with the test set, its accuracy would no longer say how the network will do on new digits.
 - **Without regularization, overfitting shows.** With `--no-regularization`, the training loss drops to 0.002, almost zero, and the validation loss stops going down: it reaches 0.129 at epoch 15 and ends at 0.143. The network is learning the samples by heart. The accuracy on the test set drops to 94.2 %.

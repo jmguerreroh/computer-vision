@@ -1,3 +1,4 @@
+<!-- source_digest: e3b83a3d5148 -->
 # Capítulo 3 · La imagen digital y el color
 
 [English version](../en/03_digital_image_and_color.md) · [Índice de guías](README.md)

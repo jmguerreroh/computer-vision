@@ -1,8 +1,9 @@
 # Every push: tools/check_repo.py, the consistency of the repository with
 # itself. Every example built by CMake and ignored by git as it should be,
-# headers and guides citing what exists, the example guides in both languages with
-# the same anchors, default data paths that resolve. It only reads the sources,
-# so it needs no build and no Docker image, and takes seconds.
+# headers and guides citing what exists, an example guide with a section for
+# each example, default data paths that resolve. It also lists the translated
+# guides that are behind their original, which fails nothing. It only reads the
+# sources, so it needs no build and no Docker image, and takes seconds.
 
 name: repo
 
@@ -23,3 +24,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/check_repo.py
+      - run: python3 -m unittest discover -s tools/tests -v

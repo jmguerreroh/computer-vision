@@ -1,3 +1,4 @@
+<!-- source_digest: 45b4768d183e -->
 # Capítulo 9 · Ajuste de modelos
 
 [English version](../en/09_model_fitting.md) · [Índice de guías](README.md)
@@ -178,7 +179,7 @@ double distanceToLine(const cv::Point2f & p, const cv::Point2f & q,
                       const cv::Point2f & r);
 ```
 
-- `fitLeastSquares`: acumula los cinco sumatorios (N, Σx, Σy, Σx² y Σxy) y aplica la fórmula directa de `m` y `b`. Devuelve también el error cuadrático medio de los residuos verticales, `y - (m x + b)`, que son los que minimiza.
+- `fitLeastSquares`: acumula los cinco sumatorios (N, Σx, Σy, Σx² y Σxy) y aplica la fórmula directa de `m` y `b`. Devuelve también la raíz del error cuadrático medio de los residuos verticales, `y - (m x + b)`, que son los que minimiza.
 - `distanceToLine`: distancia perpendicular del punto `r` a la recta que pasa por `p` y `q`, la que decide si un punto entra en el consenso. Es el producto vectorial de `q - p` y `r - p` (el área del paralelogramo) dividido por la longitud de `q - p` (su base).
 
 RANSAC repite cuatro pasos:

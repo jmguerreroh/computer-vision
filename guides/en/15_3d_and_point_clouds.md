@@ -112,13 +112,13 @@ void cv::computeCorrespondEpilines(cv::InputArray points, int whichImage,
 - `whichImage`: 1 if the points belong to the first image, 2 if they belong to the second. The lines it returns are in the **other** one.
 - `lines`: each line as (a, b, c), normalized so that a² + b² = 1. The distance from a point (x, y) to its line is then simply |ax + by + c|.
 
-The epipole is the null vector of F (the left one) or of Fᵀ (the right one), and the example takes it from the last row of Vᵀ in the singular value decomposition. The tilt of each line is folded into [0°, 90°], because a line has no direction: 158° and 22° are the same tilt.
+The epipole is the null vector of F (the left one) or of Fᵀ (the right one), and the example takes it from the last row of Vᵀ in the singular value decomposition. The tilt of each line is folded into [0°, 90°], because a line is undirected: 158° and 22° are the same tilt.
 
 ### Things to try
 
 1. Set `RANSAC_THRESHOLD` back to 3 px, the OpenCV default. How many more inliers does it accept and what happens to the mean distance?
 2. Replace `cv::FM_RANSAC` by `cv::FM_8POINT`. How much worse is the mean distance on the unrectified pair, and why hardly at all on the Aloe one?
-3. Take a pair of your own photos turning the camera towards an object between them. Where do the epipoles fall now?
+3. Take a pair of your own photos, turning the camera towards an object from one to the next. Where do the epipoles fall now?
 4. Lower `NUM_FEATURES` to 500. How many correspondences are left, and does the mean tilt change much?
 
 <a id="15_02"></a>

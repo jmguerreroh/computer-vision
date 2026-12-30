@@ -89,7 +89,7 @@ double circleOfConfusion(double focal, double f_number,
 - `focal` and `f_number`: set the aperture, of diameter `A = focal / f_number`.
 - `focus_distance`: the distance `u` in focus. The sensor is at its image distance `v`.
 - `other_distance`: the distance `u'` of the point whose disc is measured, which converges at its own image distance `v'`.
-- It returns `c = A |v' - v| / v'`, which is the equation of the book's "Para saber más" box written with the image distances.
+- It returns `c = A |v' - v| / v'`, which is the equation of the book's "To learn more" box written with the image distances.
 
 The limits of the depth of field come from setting that diameter equal to the maximum allowed and solving for the distance:
 

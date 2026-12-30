@@ -105,7 +105,7 @@ Five numbered windows open: the color original, the gray image, *3. Canny Edges 
 The program writes nothing to the console. Compare windows 3 and 5.
 
 - **Without smoothing, texture turns into edges.** Fine details and noise in the facade pass the high threshold at many points, and hysteresis keeps them because they form connected chains. If you count the white pixels of the two maps with `cv::countNonZero`, you get 275 322 without smoothing and 151 103 after the Gaussian, out of 1 572 528 pixels.
-- **The edges that survive smoothing are those of the structure**: the mouldings, the arches and the windows. They are still one pixel wide, because non-maximum suppression acts after the smoothing.
+- **The edges that survive smoothing are those of the structure**: the moldings, the arches and the windows. They are still one pixel wide, because non-maximum suppression acts after the smoothing.
 
 ### How it works
 
@@ -379,7 +379,7 @@ cv::findContours(binary, contours, hierarchy, cv::RETR_EXTERNAL, cv::CHAIN_APPRO
 
 With `cv::CHAIN_APPROX_SIMPLE`, the usual option, only the end points of each straight run are kept, the steps are no longer one pixel long and the chain code loses its meaning. `cv::RETR_EXTERNAL` keeps the silhouette of each shape.
 
-`computeFirstDifference` subtracts each digit from the previous one modulo 8, also circularly (the first one is compared with the last), and the area is computed with the shoelace formula on the same points, which is what `cv::contourArea` does internally. Before all that, `cv::threshold` with a fixed threshold of 127 and `cv::THRESH_BINARY_INV` leaves the shapes white, which is what `cv::findContours` expects.
+`computeFirstDifference` subtracts from each digit the previous one, modulo 8, also circularly (the first one is compared with the last), and the area is computed with the shoelace formula on the same points, which is what `cv::contourArea` does internally. Before all that, `cv::threshold` with a fixed threshold of 127 and `cv::THRESH_BINARY_INV` leaves the shapes white, which is what `cv::findContours` expects.
 
 ### Things to try
 

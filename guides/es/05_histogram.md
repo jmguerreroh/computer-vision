@@ -1,3 +1,4 @@
+<!-- source_digest: 3e80b8eddcc4 -->
 # Capítulo 5 · El histograma
 
 [English version](../en/05_histogram.md) · [Índice de guías](README.md)

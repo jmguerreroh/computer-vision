@@ -1,3 +1,4 @@
+<!-- source_digest: 0d68a599ffdc -->
 # Capítulo 11 · Operaciones morfológicas
 
 [English version](../en/11_morphological_operations.md) · [Índice de guías](README.md)

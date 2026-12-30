@@ -233,7 +233,7 @@ cmake -B vision_examples/build -DPCL_DIR=/usr/local/share/pcl-<version>
 
 **The camera does not open.** Check that `ls /dev/video*` shows it and that your user is in the `video` group (`sudo usermod -aG video $USER`, then log out and in again).
 
-**The PCL window does not open or crashes.** It is usually the graphics driver, above all in virtual machines and remote sessions. Try drawing without it:
+**The PCL window does not open or closes by itself.** It is usually the graphics driver, above all in virtual machines and remote sessions. Try drawing without it:
 
 ```bash
 export LIBGL_ALWAYS_SOFTWARE=1

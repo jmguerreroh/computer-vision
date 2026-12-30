@@ -1,3 +1,4 @@
+<!-- source_digest: e2a76c11907a -->
 # Capítulo 12 · Descriptores de región
 
 [English version](../en/12_region_descriptors.md) · [Índice de guías](README.md)

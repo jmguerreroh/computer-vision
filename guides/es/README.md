@@ -1,3 +1,4 @@
+<!-- source_digest: 692e94d7f1f9 -->
 # Guías de los ejemplos
 
 [English version](../en/README.md)

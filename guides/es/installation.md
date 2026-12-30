@@ -1,3 +1,4 @@
+<!-- source_digest: 9d1ea634e840 -->
 # Instalación
 
 [English version](../en/installation.md) · [Índice](README.md)

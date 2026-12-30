@@ -1,3 +1,4 @@
+<!-- source_digest: 97b20466dbe5 -->
 # Capítulo 4 · Operaciones sobre el píxel y filtrado espacial
 
 [English version](../en/04_pixel_and_filtering.md) · [Índice de guías](README.md)

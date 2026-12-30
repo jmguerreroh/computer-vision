@@ -1,3 +1,4 @@
+<!-- source_digest: be3adf45c817 -->
 # Capítulo 18 · Aprendizaje profundo
 
 [English version](../en/18_deep_learning.md) · [Índice de guías](README.md)

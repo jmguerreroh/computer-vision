@@ -1,3 +1,4 @@
+<!-- source_digest: 818fe69ad0de -->
 # Capítulo 10 · Segmentación de regiones
 
 [English version](../en/10_region_segmentation.md) · [Índice de guías](README.md)

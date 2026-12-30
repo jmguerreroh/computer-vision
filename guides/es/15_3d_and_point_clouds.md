@@ -1,3 +1,4 @@
+<!-- source_digest: 1891b92bcdf9 -->
 # Capítulo 15 · Visión 3D y nubes de puntos
 
 [English version](../en/15_3d_and_point_clouds.md) · [Índice de guías](README.md)

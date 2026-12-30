@@ -1,3 +1,4 @@
+<!-- source_digest: 53d6644568f7 -->
 # Capítulo 6 · Transformaciones en el dominio de la frecuencia
 
 [English version](../en/06_frequency.md) · [Índice de guías](README.md)

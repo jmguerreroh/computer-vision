@@ -251,7 +251,7 @@ u = u_mean - ix.mul(common);
 v = v_mean - iy.mul(common);
 ```
 
-- `ix`, `iy`: the spatial derivatives, the sum of the Sobel masks of both frames divided by 16. Each Sobel mask adds up to 8 per side, and there are two images.
+- `ix`, `iy`: the spatial derivatives, the sum of the Sobel derivatives of both frames divided by 16. Each Sobel mask adds up to 8 per side, and there are two images.
 - `it`: the temporal derivative, the difference between the two frames.
 - `neighbors`: the averaging mask, with 1/6 on the four side neighbors, 1/12 on the diagonals and 0 in the center.
 - `denominator`: α² + Ix² + Iy², which does not change from one iteration to the next. A large α makes it grow and shrinks the correction.
@@ -329,7 +329,7 @@ void cv::BackgroundSubtractor::apply(cv::InputArray image,
 ```
 
 - `fgmask`: the mask, with 0 (background), 127 (shadow) and 255 (foreground).
-- `learningRate`: with a negative value, the default, the rate is chosen from `history`. With 0 the model freezes, which is useful to check what it has learned.
+- `learningRate`: with a negative value, the default, the rate is chosen automatically from `history`. With 0 the model freezes, which is useful to check what it has learned.
 
 Then `cv::threshold` at 200 keeps the foreground, an opening removes the loose pixels and a closing fills the holes in the silhouettes (`cv::morphologyEx` with a 5 × 5 ellipse, chapter 11). `cv::findContours` with `cv::RETR_EXTERNAL` gives the outer contour of each region (chapter 8), and only those with an area of at least 300 pixels (`cv::contourArea`) get their box (`cv::boundingRect`). `getBackgroundImage` returns the learned background.
 

@@ -80,7 +80,7 @@ The practical difference is in the output. `cv::HoughLines` returns `(ρ, θ)` p
 
 Code: [`09_02_hough_circles`](../../09_model_fitting/09_02_hough_circles/main.cpp)
 
-Looks for circles in an image of sweets with `cv::HoughCircles` and the gradient-based method, which first votes for the centers and then estimates the radius of each one. It draws each circle and its center over the original image.
+Looks for circles in an image of candies with `cv::HoughCircles` and the gradient-based method, which first votes for the centers and then estimates the radius of each one. It draws each circle and its center over the original image.
 
 ### Build and run
 
@@ -130,7 +130,7 @@ Each circle comes out as a `cv::Vec3f` with the center and the radius, `(x, y, r
 
 1. Remove the median filter and pass the gray image directly. Do false circles appear?
 2. Lower `param2` to 15 and raise it to 60. How many circles come out in each case?
-3. Set `minDist` to `rows/64`. Do several circles appear on the same sweet?
+3. Set `minDist` to `rows/64`. Do several circles appear on the same candy?
 4. Switch to `cv::HOUGH_GRADIENT_ALT` with `dp = 1.5` and `param2 = 0.9`. Do the circles or their radii change?
 
 <a id="09_03"></a>

@@ -1,3 +1,4 @@
+<!-- source_digest: eb9c3f03def6 -->
 # Capítulo 7 · Transformaciones geométricas y registro
 
 [English version](../en/07_geometric_and_registration.md) · [Índice de guías](README.md)

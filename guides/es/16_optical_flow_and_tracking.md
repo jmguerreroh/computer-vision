@@ -1,3 +1,4 @@
+<!-- source_digest: d013c44521cb -->
 # Capítulo 16 · Flujo óptico y seguimiento
 
 [English version](../en/16_optical_flow_and_tracking.md) · [Índice de guías](README.md)

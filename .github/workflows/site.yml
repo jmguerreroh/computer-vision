@@ -20,6 +20,7 @@ on:
       - 'guides/**'
       - 'tools/site/**'
       - 'tools/ci/**'
+      - 'tools/check_translations.py'
       - '[01][0-9]_*/**'
       - 'data/**'
       - 'CMakeLists.txt'
@@ -93,6 +94,10 @@ jobs:
           path: captures
       - name: Install the site generator
         run: pip install -r tools/site/requirements.txt playwright==1.66.1
+      # Without --strict: a translation behind its original is listed here and
+      # said on its page, but published all the same
+      - name: List the translations to review
+        run: python tools/check_translations.py
       - name: Build the site from the guides
         env:
           NO_MKDOCS_2_WARNING: '1'

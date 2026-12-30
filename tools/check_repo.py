@@ -28,6 +28,8 @@ import re
 import subprocess
 import sys
 
+import check_translations as translations
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Chapter 19 is made of ROS 2 packages: colcon builds them by package name, not
@@ -602,10 +604,13 @@ def main():
     # in step with it: an example renamed, removed or added leaves its guide
     # pointing nowhere, or leaves it without a guide. Every relative link of a
     # guide and of an example README must lead to a file that exists, and an
-    # #anchor into a guide to an <a id> that exists in it. The two languages
-    # must have the same pages with the same anchors, a chapter page must have
-    # one section per example of its folder, and the README of each of those
+    # #anchor into a guide to an <a id> that exists in it. A chapter page must
+    # have one section per example of its folder, and the README of each of those
     # examples must link to its section in both languages.
+    #
+    # A translation may be behind its original, and that fails nothing: what it
+    # does not have yet is listed by check_translations.py. Only a
+    # translation without an original is an error.
     guides = os.path.join(ROOT, 'guides')
     if os.path.isdir(guides):
         anchor_re = re.compile(r'<a id="([^"]+)"></a>')
@@ -628,6 +633,13 @@ def main():
                         continue
                     path, _, frag = target.partition('#')
                     dest = os.path.normpath(os.path.join(os.path.dirname(f), path)) if path else f
+                    if os.path.dirname(os.path.dirname(dest)) == guides:
+                        # Not translated yet is not broken: the original has it
+                        name = os.path.basename(dest)
+                        original = os.path.join(guides, translations.languages(name)[0], name)
+                        if os.path.exists(original) and (not os.path.exists(dest) or
+                                                         frag in anchor_re.findall(read(original))):
+                            continue
                     if not os.path.exists(dest):
                         failures.append('%s:%d links to %s, which does not exist'
                                         % (rel, n_line, path))
@@ -640,23 +652,19 @@ def main():
                  for lang in langs}
         for lang in langs:
             for name in names[lang]:
-                for other in langs:
-                    if name not in names[other]:
-                        failures.append('guides/%s/%s has no counterpart in guides/%s'
-                                        % (lang, name, other))
-                    elif lang < other and (set(anchor_re.findall(read(os.path.join(guides, lang, name))))
-                          != set(anchor_re.findall(read(os.path.join(guides, other, name))))):
-                        failures.append('guides/%s/%s and guides/%s/%s have different sections'
-                                        % (lang, name, other, name))
+                original = translations.languages(name)[0]
+                if name not in names[original]:
+                    failures.append('guides/%s/%s translates a page that guides/%s does not have'
+                                    % (lang, name, original))
                 chap = name[:-3]
                 if not os.path.isdir(os.path.join(ROOT, chap)):
                     continue
                 have = {a for a in anchor_re.findall(read(os.path.join(guides, lang, name)))
                         if re.match(r'^\d\d_\d\d$', a)}
                 want = {ex[:5] for c, ex in ex_list if c == chap}
-                for n in sorted(want - have):
+                for n in sorted(want - have) if lang == original else ():
                     failures.append('guides/%s/%s has no section for example %s' % (lang, name, n))
-                for n in sorted(have - want):
+                for n in sorted(have - want) if lang == original else ():
                     failures.append('guides/%s/%s has a section for %s, which does not exist'
                                     % (lang, name, n))
                 for c, ex in ex_list:
@@ -667,6 +675,8 @@ def main():
                     if not os.path.isfile(readme) or link not in read(readme):
                         failures.append('%s/%s/README.md does not link to %s' % (c, ex, link[6:]))
 
+    if not quiet:
+        translations.print_report(translations.report())
     if failures:
         print('\nFAILED: %d inconsistenc%s\n' % (len(failures),
                                                  'y' if len(failures) == 1 else 'ies'))
@@ -682,7 +692,7 @@ def main():
         print('OK: every chapter reference points at the chapter that deals with it.')
         print('OK: the help matches the parser, and the kernels match the book.')
         print('OK: dimensions are written W and H, as in the book.')
-        print('OK: the example guides link to what exists and cover their chapters in both languages.')
+        print('OK: the example guides link to what exists and cover their chapters.')
     return 0
 
 

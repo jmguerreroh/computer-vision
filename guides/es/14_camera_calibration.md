@@ -1,3 +1,4 @@
+<!-- source_digest: daf1c6a7e34e -->
 # Capítulo 14 · Geometría y calibración de la cámara
 
 [English version](../en/14_camera_calibration.md) · [Índice de guías](README.md)
