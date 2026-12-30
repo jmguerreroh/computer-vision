@@ -10,3 +10,13 @@
 }}
 </script>
 {% endblock %}
+
+{#- The search looks for its index, and for the pages it finds, from this base.
+    hooks.py writes the index of the Spanish pages in es/. -#}
+{% block config %}
+{%- if config.theme.language == 'es' -%}
+{{ super() | replace('"base": ' ~ (base_url | tojson), '"base": ' ~ ((base_url.rstrip('/') ~ '/es/') | tojson)) }}
+{%- else -%}
+{{ super() }}
+{%- endif -%}
+{% endblock %}

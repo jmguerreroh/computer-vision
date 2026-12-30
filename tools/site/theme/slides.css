@@ -74,6 +74,7 @@
   content: ""; display: block; width: 4.5rem; height: 4px;
   background: var(--cv-red); margin-top: 0.45em;
 }
+.md-search-result__article h1::after { content: none; }
 .md-typeset a:not([class]) { color: var(--cv-accent); }
 .md-typeset a:not([class]):hover { text-decoration: underline; }
 .md-typeset .kicker {
