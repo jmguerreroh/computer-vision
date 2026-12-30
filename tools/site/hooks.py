@@ -7,8 +7,9 @@ home page.
 The search plugin writes one index with the pages of every language, so that a
 search in Spanish would also find the English pages. It is split in two, and
 overrides/main.html tells the Spanish pages where theirs is. The Spanish search
-does not mind the accents or the plurals either: see search_es.js. And both
-look for the name of a function without its namespace: see search_names.js.
+does not mind the accents either: see search_es.js. And neither of them minds
+the plurals or the namespace of a function: see search_plurals.js and
+search_names.js.
 
 GitHub Pages has a single 404.html for the whole site, so it is the English one,
 and it sends whoever was in the Spanish pages to es/404.html, which then puts
@@ -97,6 +98,7 @@ def on_post_build(config):
     scripts = os.path.join(config.site_dir, 'assets', 'javascripts')
     worker, = glob.glob(os.path.join(scripts, 'workers', 'search.*.min.js'))
     extend(worker, before='search_names.js')
+    extend(worker, after='search_plurals.js')
     extend(os.path.join(scripts, 'lunr', 'min', 'lunr.es.min.js'), after='search_es.js')
     for lang, folder in (('en', ''), ('es', 'es')):
         out = os.path.join(config.site_dir, folder, 'search')
