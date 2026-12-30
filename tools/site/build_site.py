@@ -287,8 +287,17 @@ def write_assets():
     assets = os.path.join(DOCS, 'assets')
     os.makedirs(assets, exist_ok=True)
     draw = make_logo.MARKS['aperture']
+    # The logo on white. The README of the repository links to it
     with open(os.path.join(assets, 'favicon.svg'), 'w') as f:
         f.write(make_logo.svg(256, 256, draw(make_logo.LIGHT)))
+    # The icon of the tab: white when the system is dark, since the tabs are too.
+    # A file of its own, because the README picks the logo by the theme of GitHub
+    with open(os.path.join(assets, 'tab-icon.svg'), 'w') as f:
+        f.write(make_logo.svg(256, 256, (
+            '<style>.night{display:none}@media (prefers-color-scheme:dark)'
+            '{.day{display:none}.night{display:inline}}</style>'
+            f'<g class="day">{draw(make_logo.LIGHT)}</g>'
+            f'<g class="night">{draw(make_logo.DARK)}</g>')))
     with open(os.path.join(assets, 'logo-header.svg'), 'w') as f:
         f.write(make_logo.svg(256, 256, draw(make_logo.DARK)))
     with open(os.path.join(assets, 'logo-cover.svg'), 'w') as f:
