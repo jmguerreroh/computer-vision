@@ -31,6 +31,7 @@
 </p>
 
 <p align="center">
+  <a href="https://jmguerreroh.github.io/computer-vision/"><img src="https://img.shields.io/github/actions/workflow/status/jmguerreroh/computer-vision/site.yml?branch=master&label=docs&logo=materialformkdocs&logoColor=white" alt="docs"></a>
   <a href="https://github.com/jmguerreroh/computer-vision/actions/workflows/examples.yml"><img src="https://img.shields.io/github/actions/workflow/status/jmguerreroh/computer-vision/examples.yml?branch=master&label=examples&logo=opencv&logoColor=white" alt="examples"></a>
   <a href="https://github.com/jmguerreroh/computer-vision/actions/workflows/ros-jazzy.yml"><img src="https://img.shields.io/github/actions/workflow/status/jmguerreroh/computer-vision/ros-jazzy.yml?branch=master&label=ROS%202%20Jazzy&logo=ros&logoColor=white" alt="ROS 2 Jazzy"></a>
   <a href="https://github.com/jmguerreroh/computer-vision/actions/workflows/ros-lyrical.yml"><img src="https://img.shields.io/github/actions/workflow/status/jmguerreroh/computer-vision/ros-lyrical.yml?branch=master&label=ROS%202%20Lyrical&logo=ros&logoColor=white" alt="ROS 2 Lyrical"></a>
