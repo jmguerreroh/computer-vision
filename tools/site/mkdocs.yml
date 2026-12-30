@@ -66,10 +66,14 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.inlinehilite
   - pymdownx.details
+  - pymdownx.arithmatex:       # the formulas between $, drawn by assets/math.js
+      generic: true
 
 extra_css:
   - assets/slides.css
 extra_javascript:
   - assets/progress.js
+  - path: assets/math.js
+    type: module
   - path: assets/demos.js
     type: module
