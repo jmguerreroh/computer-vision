@@ -15,7 +15,7 @@ Guide to the examples of chapter 7 of the book. Each section covers one example 
 
 Code: [`07_01_interpolation`](../../07_geometric_and_registration/07_01_interpolation/main.cpp)
 
-Compares the interpolation methods of `cv::resize` in the two situations where they matter. First it enlarges a 34 × 34 pixel crop × 10 with nearest neighbor, bilinear and bicubic interpolation, and checks which one leaves the range of values of the crop. Then it shrinks the rings of the test chart to 1/8, copying one pixel out of every eight and averaging the area, to see aliasing appear.
+Compares the interpolation methods of `cv::resize` in the two situations where they matter. First it enlarges a 34 × 34 pixel crop × 10 with nearest neighbor, bilinear and bicubic interpolation, and checks which one leaves the range of values of the crop. Then it shrinks the rings of the test chart to 1/8, copying one pixel of every 8 × 8 block and averaging the area, to see aliasing appear.
 
 ### Build and run
 
@@ -66,7 +66,7 @@ void cv::resize(cv::InputArray src, cv::OutputArray dst,
 - `dsize`, `fx` and `fy`: two ways of giving the destination, better not mixed. Either an empty `cv::Size()` and the factors are passed (the enlargement, `fx = fy = 10`), or the explicit size is passed and the factors are left at zero (the reduction, 31 × 31).
 - `interpolation`: the method. To enlarge, `cv::INTER_NEAREST`, `cv::INTER_LINEAR` or `cv::INTER_CUBIC`, which look at 1, 4 and 16 pixels. To shrink, `cv::INTER_AREA`, which averages all the source pixels that fall into each destination pixel.
 
-The enlargement is computed **in floating point**. With an 8-bit image, `cv::resize` saturates the result to [0, 255] before returning it, and what the cubic goes below 0 would be lost without a trace. The example converts the crop to `CV_32F`, enlarges it, prints the minimum and the maximum, and only then goes back to `CV_8U` to show it. `printRange` calls `cv::minMaxLoc`, which works with a single channel: `reshape(1)` puts the three channels in one without copying the data, so the range is that of the three together.
+The enlargement is computed **in floating point**. With an 8-bit image, `cv::resize` saturates the result to [0, 255] before returning it, and whatever the cubic gives below 0 would be lost without a trace. The example converts the crop to `CV_32F`, enlarges it, prints the minimum and the maximum, and only then goes back to `CV_8U` to show it. `printRange` calls `cv::minMaxLoc`, which works with a single channel: `reshape(1)` puts the three channels in one without copying the data, so the range is that of the three together.
 
 The rings come from the test chart of the book with `cv::Rect(260, 4, 248, 248)`. Their frequency grows with the radius, so the same image has detail that fits in the new resolution, near the center, and detail that does not. The two reductions are enlarged × 8 with `cv::INTER_NEAREST` to see them: each pixel of the small image stays a flat square, and no other smoothing gets mixed with the result.
 
@@ -156,7 +156,7 @@ The general deformation comes from `cv::getAffineTransform`, which derives the m
 cv::Mat cv::getAffineTransform(const cv::Point2f src[], const cv::Point2f dst[]);
 ```
 
-The example sends three corners of the image (top left, top right and bottom left) to three interior points, and the fourth corner goes wherever the other three send it. Then it rotates the result with the same rotation matrix as before: two affine transformations in a row are still an affine one.
+The example sends three corners of the image (top left, top right and bottom left) to three other points of the canvas, and the fourth corner goes wherever the other three send it. Then it rotates the result with the same rotation matrix as before: two affine transformations in a row are still an affine one.
 
 Two operations that use the same matrix are worth telling apart. `cv::warpAffine` transforms an **image** and needs to interpolate, because the destination pixels fall at fractional positions of the source. When what has to be transformed is a **list of points**, for example the detected corners of an object, there is nothing to interpolate: each point is just multiplied by the matrix, and `cv::transform` does that with the same 2 × 3 `M` (`cv::perspectiveTransform` is its counterpart for 3 × 3 ones). Example [07_03](#07_03) uses `cv::transform` to see where a corner ends up.
 

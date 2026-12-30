@@ -1,4 +1,4 @@
-<!-- source_digest: 1891b92bcdf9 -->
+<!-- source_digest: f5d6bb920ffc -->
 # Capítulo 15 · Visión 3D y nubes de puntos
 
 [English version](../en/15_3d_and_point_clouds.md) · [Índice de guías](README.md)
@@ -97,7 +97,7 @@ cv::Mat cv::findFundamentalMat(cv::InputArray points1, cv::InputArray points2,
 ```
 
 - `points1`, `points2`: las correspondencias, en el mismo orden.
-- `method`: `cv::FM_8POINT` resuelve el sistema lineal con ocho correspondencias exactas, mientras que `cv::FM_LMEDS` y `cv::FM_RANSAC` toleran emparejamientos erróneos. Con datos reales hace falta uno de los dos últimos.
+- `method`: `cv::FM_8POINT` resuelve el sistema lineal con todas las correspondencias, ocho o más, y supone que todas son correctas, mientras que `cv::FM_LMEDS` y `cv::FM_RANSAC` toleran emparejamientos erróneos. Con datos reales hace falta uno de los dos últimos.
 - `ransacReprojThreshold`: la distancia en píxeles a la recta epipolar por debajo de la cual una correspondencia se acepta. El ejemplo la baja a 1 px.
 - `confidence`: la probabilidad de haber muestreado al menos una hipótesis limpia, que fija el número de iteraciones (0,99).
 - `mask`: qué correspondencias han resultado *inliers*. El ejemplo se queda solo con ellas para todo lo demás.
@@ -118,7 +118,7 @@ El epipolo es el vector nulo de F (el izquierdo) o de Fᵀ (el derecho), y el ej
 ### Para probar
 
 1. Devuelve `RANSAC_THRESHOLD` a 3 px, el valor por defecto de OpenCV. ¿Cuántos *inliers* más acepta y qué le pasa a la distancia media?
-2. Cambia `cv::FM_RANSAC` por `cv::FM_8POINT`. ¿Cuánto empeora la distancia media en el par sin rectificar, y por qué casi nada en el Aloe?
+2. Cambia `cv::FM_RANSAC` por `cv::FM_8POINT`. ¿Cuánto empeora la distancia media en cada par, y por qué pasa también en el Aloe, que está rectificado?
 3. Haz un par de fotos tuyas girando la cámara hacia un objeto entre una y otra. ¿Dónde caen ahora los epipolos?
 4. Baja `NUM_FEATURES` a 500. ¿Cuántas correspondencias quedan, y cambia mucho la inclinación media?
 
@@ -174,8 +174,8 @@ Percent of bad pixels after filtering:  16.6
 
 Y con `--algorithm=sgbm --no-downscale`, un MSE de 14,066 antes y 8,5091 después, un 14,2 % y un 14,5 % de píxeles malos, y 0,51 s de emparejamiento.
 
-- **SGBM es mejor que BM y más lento.** Su mapa crudo tiene un MSE de 15,5 frente a 21,3, a cambio de unas tres veces más tiempo de emparejamiento. Los tiempos dependen de la máquina.
-- **El mapa «crudo» no lleva comprobación izquierda-derecha.** `cv::ximgproc::createDisparityWLSFilter` desactiva en el emparejador que recibe la comprobación izquierda-derecha y el filtro de motas (pone `disp12MaxDiff` a 1000000 y `speckleWindowSize` a 0), porque el filtro construye su propia confianza a partir de los dos mapas; las ramas sin confianza los desactivan a mano. Por eso el mapa crudo de este ejemplo cubre más y tiene más errores grandes que los del libro, que sí hacen la comprobación.
+- **SGBM es mejor que BM y más lento.** Su mapa crudo tiene un MSE de 15,5 frente a 21,3, a cambio de entre tres y cuatro veces el tiempo de emparejamiento. Los tiempos dependen de la máquina.
+- **El mapa «crudo» no lleva comprobación izquierda-derecha.** `cv::ximgproc::createDisparityWLSFilter` desactiva en el emparejador que recibe la comprobación izquierda-derecha y el filtro de motas (pone `disp12MaxDiff` a 1000000 y `speckleWindowSize` a 0), porque el filtro construye su propia confianza a partir de los dos mapas; sin confianza, la rama de SGBM los desactiva a mano y en BM ya lo están por defecto. Por eso el mapa crudo de este ejemplo cubre más y tiene más errores grandes que los del libro, que sí hacen la comprobación.
 - **El WLS baja el MSE, pero no el porcentaje de píxeles malos.** El MSE lo dominan los errores grandes, que el filtro corrige al propagar la disparidad de las zonas fiables a las dudosas. El porcentaje cuenta cuántos píxeles pasan de un umbral, y ese no mejora: incluso sube unas décimas.
 - **La resolución completa mejora algo más**, con siete veces más tiempo de emparejamiento. Por eso el ejemplo reduce las vistas a la mitad por defecto.
 
@@ -200,7 +200,7 @@ static cv::Ptr<cv::StereoSGBM> cv::StereoSGBM::create(
 - `disp12MaxDiff`: tolerancia de la comprobación izquierda-derecha, que descarta los píxeles en los que las dos disparidades no coinciden.
 - `mode`: el ejemplo usa `cv::StereoSGBM::MODE_SGBM_3WAY`, más rápido que el modo por defecto.
 
-En el modo `wls_conf` el ejemplo deja `uniquenessRatio`, los dos de *speckle* y `disp12MaxDiff` a cero: la confianza y el filtrado corren a cargo del WLS. BM se crea con `cv::StereoBM::create(numDisparities, blockSize)` y trabaja en gris. Los dos devuelven la disparidad en `CV_16S`, multiplicada por 16 para guardar la parte fraccionaria en un entero.
+En el modo `wls_conf`, `uniquenessRatio` y los dos de *speckle* quedan a cero, y `disp12MaxDiff`, a 1000000, que anula la comprobación: la confianza y el filtrado corren a cargo del WLS. BM se crea con `cv::StereoBM::create(numDisparities, blockSize)` y trabaja en gris. Los dos devuelven la disparidad en `CV_16S`, multiplicada por 16 para guardar la parte fraccionaria en un entero.
 
 El filtro WLS se crea a partir del emparejador izquierdo:
 
@@ -256,7 +256,7 @@ Sin calibración, con el par Aloe:
 === Stereo Disparity to Point Cloud ===
 Pair: 1282x1110
 No --calib given: using an assumed rig (focal 800 px, baseline 0.06 m).
-  Shapes are correct, absolute scale is not. Run 14_03_stereo_calibration and pass its
+  Neither the scale nor the depth is reliable. Run 14_03_stereo_calibration and pass its
   stereo_calibration.yml with --calib to get a metric cloud.
 Points written to cloud.ply: 1101129
 Open it with MeshLab or CloudCompare to inspect the 3D shape.
@@ -282,7 +282,7 @@ They are different rigs, so the result would be meaningless. Use the pair you
 calibrated with, or drop --calib to fall back to the assumed rig.
 ```
 
-- **Sin calibración, la escala es inventada.** La focal de 800 px y la línea base de 6 cm son supuestas: las formas salen bien, pero no las distancias.
+- **Sin calibración, la escala es inventada.** La focal de 800 px y la línea base de 6 cm son supuestas: una línea base errónea solo cambia el tamaño, pero una focal errónea además estira o aplasta la nube en profundidad.
 - **Con calibración, la nube está en las unidades del patrón.** 14_03 mide la línea base en lados de cuadro (imprime `Baseline |T| = 3.34493 square sides`), así que la nube sale en lados de cuadro y `--maxz=200` son 200 cuadros. Si el patrón se hubiera medido en milímetros, saldría en milímetros.
 - **Una calibración solo vale para su equipo.** El ejemplo compara el tamaño guardado en el fichero con el del par y se niega a seguir si no coinciden.
 - **Es un fichero grande**: un vértice por píxel válido en ASCII, más de un millón de líneas (unos 43 MB) con el par Aloe.
@@ -300,7 +300,7 @@ void cv::reprojectImageTo3D(cv::InputArray disparity, cv::OutputArray _3dImage,
 - `disparity`: el mapa de disparidad, en píxeles. `cv::StereoSGBM` devuelve enteros de 16 bits multiplicados por 16, así que el ejemplo convierte a `CV_32F` y divide entre 16 antes de reproyectar.
 - `_3dImage`: una imagen de tres canales con (X, Y, Z) en cada píxel.
 - `Q`: la matriz 4 × 4 de reproyección, que encierra la focal f, la línea base b y el punto principal (cx, cy). Con calibración, es la que `cv::stereoRectify` dejó en el fichero de 14_03. Sin ella, el ejemplo la construye con cx y cy en el centro de la imagen, f = 800 y 1/b en la última fila, con signo positivo: con −1/b toda la nube saldría detrás de la cámara, reflejada.
-- `handleMissingValues`: con `true`, los píxeles sin correspondencia reciben una Z enorme (10 000) en lugar de una división por cero. El ejemplo los descarta, junto con los de disparidad no positiva y los de |Z| mayor que `--maxz`, antes de escribir.
+- `handleMissingValues`: con `true`, los píxeles sin correspondencia reciben una Z enorme (10 000) en lugar de la negativa que daría su disparidad de −1. El ejemplo los descarta, junto con los de disparidad no positiva y los de |Z| mayor que `--maxz`, antes de escribir.
 
 Con `--calib`, el ejemplo lee del fichero Q, las matrices de las dos cámaras (K1, D1, K2, D2) y las de rectificación (R1, R2, P1, P2), comprueba el tamaño de imagen y rectifica el par con `cv::initUndistortRectifyMap` y `cv::remap`, los mismos mapas que aplica 14_03. Sin rectificar, buscar la disparidad a lo largo de una fila no tendría sentido. La focal se lee en Q(2,3) y la línea base es 1/Q(3,2).
 
@@ -311,7 +311,7 @@ El SGBM es mínimo: ventana de 5, 160 disparidades, P1 y P2 recomendados para tr
 1. Abre `cloud.ply` en MeshLab o CloudCompare. Cambia `FOCAL_PX` a 400 y a 1600: ¿qué le pasa a la forma de la nube y qué a su tamaño?
 2. Pasa el par del tablero sin `--calib`. ¿Cuántos puntos salen, y por qué ya no puedes fiarte de sus distancias?
 3. Ejecuta el par Aloe con `--maxz=1`. ¿Qué parte de la escena desaparece?
-4. Pon `handleMissingValues` a `false` y quita el filtro de `valid_mask`. ¿Qué valores de Z aparecen en el PLY?
+4. Pon `handleMissingValues` a `false`, quita el filtro de `valid_mask` y ejecútalo con `--maxz=100`. ¿Qué valores de Z aparecen en el PLY?
 
 <a id="15_04"></a>
 ## 15_04 · Reconstrucción con dos vistas
@@ -415,7 +415,7 @@ Estima fotograma a fotograma la trayectoria de una Kinect llevada a mano, con la
 
 ### Datos
 
-La secuencia `freiburg1_desk` del banco de pruebas TUM RGB-D (Sturm, Engelhard, Endres, Burgard y Cremers, *A Benchmark for the Evaluation of RGB-D SLAM Systems*, IROS 2012), con licencia CC BY 4.0: 23 s sobre una mesa, 596 fotogramas de color y profundidad, y la pose de la cámara medida por captura de movimiento. Ocupa unos 350 MB y no está en el repositorio. Se descarga una vez:
+La secuencia `freiburg1_desk` del banco de pruebas TUM RGB-D (Sturm, Engelhard, Endres, Burgard y Cremers, *A Benchmark for the Evaluation of RGB-D SLAM Systems*, IROS 2012), con licencia CC BY 4.0: 23 s sobre una mesa, 613 imágenes de color y 595 de profundidad (596 de las de color tienen una de profundidad lo bastante cercana en el tiempo), y la pose de la cámara medida por captura de movimiento. Ocupa unos 350 MB y no está en el repositorio. Se descarga una vez:
 
 ```bash
 cd 15_3d_and_point_clouds/15_05_visual_odometry
@@ -549,7 +549,7 @@ int ICP::registerModelToScene(const cv::Mat & srcPC, const cv::Mat & dstPC,
 - `numLevels`: niveles de la pirámide de submuestreo (8). El algoritmo alinea primero versiones muy reducidas de las nubes y va refinando, una forma de darse a sí mismo la inicialización aproximada que el ICP necesita.
 - `srcPC` y `dstPC`: matrices de N × 6 con las coordenadas y las normales. Sin normales la función no funciona, así que `cv::ppf_match_3d::loadPLYSimple` las lee con el segundo argumento a 1.
 - `residual` y `pose`: salidas, el error final y la transformación 4 × 4 acumulada, en un `cv::Matx44d`, la matriz de tamaño fijo que OpenCV usa cuando las dimensiones se conocen al compilar.
-- Devuelve un código negativo si falla.
+- Devuelve 0 si termina bien.
 
 El ejemplo aplica la pose con `cv::ppf_match_3d::transformPCPose` y guarda el resultado con `cv::ppf_match_3d::writePLY`.
 
@@ -632,7 +632,7 @@ Couldn't read file nofile.pcd
 ```
 
 - **La cabecera describe la nube.** `FIELDS` dice qué lleva cada punto, `SIZE` y `TYPE` cuántos bytes ocupa cada campo y de qué tipo es (F, coma flotante), `WIDTH` y `HEIGHT` si la nube está organizada (aquí no: una sola fila), y `DATA` si los datos van en `ascii`, `binary` o `binary_compressed`.
-- **El fichero guarda más cifras que la consola**: `std::cout` imprime seis cifras significativas, y el PCD, las que necesita un `float`.
+- **El fichero guarda más cifras que la consola**: `std::cout` imprime seis cifras significativas, y el PCD, ocho.
 - **Ejecutarlo no cambia el fichero del repositorio.** El generador lleva una semilla fija, así que sale idéntico byte a byte en cualquier máquina: `cmp` contra el original no encuentra diferencias.
 - **La nube se lee densa aunque se creó con `is_dense = false`.** El PCD no tiene un campo para eso: el lector lo deduce de los datos, y aquí no hay ningún `NaN`.
 - **Si la lectura falla, el programa para.** Seguir con una nube vacía produce fallos mucho más adelante, difíciles de rastrear.
@@ -649,10 +649,10 @@ int pcl::io::loadPCDFile(const std::string & file_name,
 ```
 
 - `file_name`: la ruta del fichero. Al escribir, si la carpeta no existe, PCL lanza una `pcl::IOException`, que el ejemplo no captura.
-- `cloud`: la nube, de cualquier tipo de punto. Al escribir, los campos de `PointT` deciden lo que va en `FIELDS`. Al leer, el tipo debe ser compatible con los del fichero: leer una nube con color en una `pcl::PointCloud<pcl::PointXYZ>` funciona y descarta el color en silencio, y hacerlo al revés deja el color sin inicializar.
+- `cloud`: la nube, de cualquier tipo de punto. Al escribir, los campos de `PointT` deciden lo que va en `FIELDS`. Al leer, el tipo debe ser compatible con los del fichero: leer una nube con color en una `pcl::PointCloud<pcl::PointXYZ>` funciona y descarta el color en silencio, y hacerlo al revés deja el color en negro, con un aviso.
 - `loadPCDFile` devuelve un número negativo si el fichero no existe o está mal formado, y hay que comprobarlo.
 
-La variante ASCII es legible y sirve para depurar, pero ocupa varias veces más y tarda mucho más en cargar. `pcl::io::savePCDFileBinary` guarda lo mismo en binario, y `pcl::io::savePCDFileBinaryCompressed`, comprimido: es lo que conviene para datos de trabajo.
+La variante ASCII es legible y sirve para depurar, pero ocupa más del doble y tarda mucho más en cargar. `pcl::io::savePCDFileBinary` guarda lo mismo en binario, y `pcl::io::savePCDFileBinaryCompressed`, comprimido: es lo que conviene para datos de trabajo.
 
 La nube se configura antes de llenarla: `width` = 5 y `height` = 1 la declaran no organizada, y `points.resize` reserva los puntos. Los valores salen de un `std::mt19937` con semilla 42 en lugar de `rand()`: el generador está definido por el estándar, así que todas las máquinas producen los mismos cinco puntos. La que se lee se maneja con `pcl::PointCloud<pcl::PointXYZ>::Ptr`, un puntero compartido (`std::shared_ptr` en las versiones recientes de PCL), que es lo que reciben casi todas las funciones de la biblioteca.
 
@@ -835,8 +835,8 @@ No admite argumentos. Se abren dos ventanas *ICP Visualization* seguidas: la pri
 ```
 === Generating Source Point Cloud ===
 Source cloud has 5 points:
-  Point 0: (0.273227,-0.116652,-0.789039)
-  Point 1: (0.626362,-0.784498,0.131534)
+  Point 0: (-0.93306,-0.340072,0.381271)
+  Point 1: (-0.155027,-0.58747,-0.499743)
 ...
 === Configuring ICP Algorithm ===
 ICP Parameters:
@@ -850,19 +850,19 @@ ICP Parameters:
   Fitness Score: 0.000000
 ...
 Euler Angles (degrees):
-  Roll:  -0.000012°
-  Pitch: -0.000000°
+  Roll:  0.000002°
+  Pitch: -0.000005°
   Yaw:   4.999986°
 ...
 Transformation Error (estimated - expected, ~0 if converged):
      -0.000000   -0.000000    0.000000    0.000000
      -0.000000   -0.000000   -0.000000   -0.000000
-      0.000000   -0.000000    0.000000    0.000000
+      0.000000    0.000000   -0.000000    0.000000
       0.000000    0.000000    0.000000    0.000000
 ```
 
 - **El ICP recupera la transformación**: 4,999986° de guiñada, traslación (0,7, 0,3, 0) y un error que no llega a la sexta cifra decimal.
-- **Los puntos ocupan el cubo de −1 a 1.** El tutorial de PCL del que sale el ejemplo escribe `1024 * rand()`, que desborda un entero y daba ese rango por accidente: el ejemplo lo genera de forma explícita.
+- **Los puntos caen dentro del cubo de −1 a 1.** El tutorial de PCL del que sale el ejemplo escribe `1024 * rand()`, que desborda un entero y daba ese rango por accidente: el ejemplo lo genera de forma explícita.
 
 ### Cómo funciona
 
@@ -879,7 +879,7 @@ icp.align(pcl::PointCloud<PointSource> & output);
 
 - `setMaxCorrespondenceDistance`: el parámetro más importante y el que más se descuida. Las parejas más separadas que d no entran en el cálculo. Demasiado grande, los puntos espurios arrastran la solución. Demasiado pequeño, no se converge desde una inicialización mala, porque se descartan las correspondencias correctas junto con las falsas. La estrategia habitual es empezar grande e ir reduciéndolo. Aquí vale 1000, porque con cinco puntos no hay espurios.
 - `setTransformationEpsilon`: parada cuando la transformación de una iteración cambia menos que este valor (10⁻⁸).
-- `setEuclideanFitnessEpsilon`: parada cuando el error medio deja de bajar más que este valor (10⁻⁶).
+- `setEuclideanFitnessEpsilon`: parada cuando el cambio relativo del error medio entre dos iteraciones baja de este valor (10⁻⁶).
 - `setMaximumIterations`: tope de iteraciones (50).
 - `align()`: deja la nube alineada en `output` y acepta como segundo argumento opcional una transformación inicial, que es donde se le da al ICP la estimación aproximada que necesita.
 - `hasConverged()` y `getFitnessScore()`: hay que consultar los dos. Que haya convergido no significa que haya acertado, y el *fitness*, la distancia cuadrática media entre correspondencias, es lo que permite sospecharlo.
@@ -1021,7 +1021,7 @@ Total pairs processed: 4
 ```
 
 - **El vóxel de 5 cm deja unos 5700 de los 250 000 puntos de cada captura.** El ICP trabaja sobre esas versiones reducidas, pero la transformación se aplica a las nubes completas.
-- **Cada `result_00N.pcd` guarda una pareja, no el modelo entero**: unos 499 000 puntos, la suma de las dos capturas, ya en el sistema de la primera. El modelo es la unión de los cuatro ficheros.
+- **Cada `result_00N.pcd` guarda una pareja, no el modelo entero**: entre 489 000 y 500 000 puntos, la suma de las dos capturas, ya en el sistema de la primera. El modelo es la unión de los cuatro ficheros.
 - **El programa no imprime ningún error de alineación.** La calidad se juzga en la vista derecha, y sin cierre de bucle el error de cada pareja se arrastra a todas las siguientes.
 
 ### Cómo funciona
@@ -1193,7 +1193,7 @@ Instance 2:
 
 - **De 1798 correspondencias, solo 17 sobreviven al agrupamiento.** Casi todas son falsas, y el agrupamiento es el filtro: solo se queda con las que concuerdan en una misma pose.
 - **Los dos algoritmos coinciden en la primera instancia**, con poses casi iguales (t = (−0,157, 0,218, −0,042) frente a (−0,146, 0,214, −0,042)).
-- **GC encuentra una segunda instancia con solo cinco correspondencias**, justo el umbral `cg_thresh`, y una pose sin relación con la primera. Cada grupo consistente da una hipótesis independiente, y así se detectan varias instancias, pero también se cuelan hipótesis débiles.
+- **GC encuentra una segunda instancia con solo cinco correspondencias** y una pose sin relación con la primera. Cada grupo consistente da una hipótesis independiente, y así se detectan varias instancias, pero también se cuelan hipótesis débiles.
 
 ### Cómo funciona
 
@@ -1203,7 +1203,7 @@ Los pasos y sus parámetros:
 - **Puntos clave**: `pcl::UniformSampling` con radio `model_ss` (0,01) en el modelo y `scene_ss` (0,03) en la escena, más grueso porque la escena es mucho mayor.
 - **Descriptores**: `pcl::SHOTEstimationOMP`, un histograma de orientaciones de 352 valores calculado en un sistema de referencia local, con radio `descr_rad` (0,02). Debe abarcar geometría suficiente para ser distintivo y no tanta que incluya el fondo. Es el parámetro que más afecta al resultado.
 - **Emparejamiento**: un `pcl::KdTreeFLANN` sobre los descriptores del modelo busca, para cada descriptor de la escena, el más cercano, y se acepta si la distancia al cuadrado es menor que 0,25.
-- **Agrupamiento**: `pcl::Hough3DGrouping` vota en un acumulador tridimensional de celdas de lado `cg_size` (0,01), igual que la transformada de Hough, y necesita un sistema de referencia por punto clave, que calcula `pcl::BOARDLocalReferenceFrameEstimation` con radio `rf_rad` (0,015). `pcl::GeometricConsistencyGrouping` acepta grupos de correspondencias cuyas distancias mutuas concuerdan. En los dos, `cg_thresh` (5) es el mínimo de correspondencias de un grupo.
+- **Agrupamiento**: `pcl::Hough3DGrouping` vota en un acumulador tridimensional de celdas de lado `cg_size` (0,01), igual que la transformada de Hough, y necesita un sistema de referencia por punto clave, que calcula `pcl::BOARDLocalReferenceFrameEstimation` con radio `rf_rad` (0,015). `pcl::GeometricConsistencyGrouping` acepta grupos de correspondencias cuyas distancias mutuas concuerdan. `cg_thresh` (5) es el mínimo de votos en Hough3D; en GC el grupo debe superarlo, pero el refinado final puede dejar menos.
 
 `recognize()` devuelve una transformación 4 × 4 y las correspondencias de cada instancia.
 

@@ -178,7 +178,7 @@ XOR: Symmetric difference (non-overlapping regions)
 NOT: Inverted circle 1
 ```
 
-- **AND and OR are the intersection and the union.** AND leaves white only the area where the circles overlap, and OR the outline of both together.
+- **AND and OR are the intersection and the union.** AND leaves white only the area where the circles overlap, and OR the whole silhouette of both together.
 - **XOR is the union minus the intersection**: two crescents, the parts of each circle not shared with the other. It is the operation that marks where two binary images differ.
 - **NOT has a single operand**: it inverts circle 1, which ends up black on a white background.
 
@@ -407,7 +407,7 @@ The order of the corrections matters. The lost lines are found by comparing mean
 
 1. Change the order: correct the dead pixels first and leave the banding for the end. How many are replaced, and what error is left inside the band?
 2. Lower `BAND_GAIN` to 1.2. Is the band corrected? What happens to the healthy columns if you also lower `GAIN_TOLERANCE` to 0.1 to find it?
-3. Change `STUCK_SIDE` to 1, the size of a real dead pixel, and `MEDIAN_SIZE` to 3. How many healthy pixels are marked now with both conditions?
+3. Change `STUCK_SIDE` to 1, the size of a real dead pixel, which also takes `MEDIAN_SIZE` to 3. How many healthy pixels are marked now with both conditions?
 4. Raise `LINE_THICKNESS` up to 0.03. From what thickness does the interpolation show on the buildings?
 
 ---

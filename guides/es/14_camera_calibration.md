@@ -1,4 +1,4 @@
-<!-- source_digest: daf1c6a7e34e -->
+<!-- source_digest: 564ecc711587 -->
 # Capítulo 14 · Geometría y calibración de la cámara
 
 [English version](../en/14_camera_calibration.md) · [Índice de guías](README.md)
@@ -119,7 +119,7 @@ double cv::calibrateCamera(cv::InputArrayOfArrays objectPoints,
 
 - `objectPoints`: un vector de vectores, con los puntos 3D del patrón **repetidos** para cada vista, (j · 15, i · 15, 0) en milímetros. Es siempre el mismo tablero, pero la función espera una copia por imagen.
 - `imagePoints`: las esquinas detectadas en cada vista, en píxeles y en el mismo orden.
-- `cameraMatrix`, `distCoeffs`: entradas y salidas a la vez. Si se pasan inicializadas y se activa la bandera correspondiente, se usan como valor de partida en vez de estimarse. El ejemplo inicializa K con la identidad, y no por casualidad: con `cv::CALIB_FIX_ASPECT_RATIO`, la proporción `fx/fy` que se conserva es la de la matriz de entrada.
+- `cameraMatrix`, `distCoeffs`: entradas y salidas a la vez. Si se pasan inicializadas y se activa la bandera correspondiente, la estimación parte de ellas. El ejemplo inicializa K con la identidad, y no por casualidad: con `cv::CALIB_FIX_ASPECT_RATIO`, la proporción `fx/fy` que se conserva es la de la matriz de entrada.
 - `rvecs`, `tvecs`: los extrínsecos de cada vista, con la rotación en formato de Rodrigues.
 - El **valor devuelto** es el RMS del error de reproyección sobre todas las vistas, en píxeles. Es la primera cifra que hay que mirar, aunque no basta por sí sola.
 
@@ -173,7 +173,7 @@ void cv::initUndistortRectifyMap(cv::InputArray cameraMatrix,
 
 1. Quita de `flags` las cuatro banderas y vuelve a ejecutarlo. ¿Cuánto cambian la focal, el punto principal y el error de reproyección?
 2. Cambia `ERROR_THRESHOLD` a 1,0 y a 3,0. ¿Cuántas vistas se descartan en cada caso, y qué pasa con la focal?
-3. Pon `patternSize` a 25 × 18, el número de casillas. ¿Qué mensajes da el programa?
+3. Pon `chess_board_size` a 25 × 18, el número de casillas. ¿Qué mensajes da el programa?
 4. Calcula la nueva matriz con `cv::getOptimalNewCameraMatrix` y `alpha` igual a 0 y a 1, y pásala como `newCameraMatrix`. ¿Qué cambia en *Distortion corrected with remap()*?
 
 <a id="14_02"></a>
@@ -194,7 +194,7 @@ cd vision_examples/bin
 
 Necesita el módulo `aruco` de **opencv_contrib**. Hasta OpenCV 4.6, todo `cv::aruco` estaba ahí. Desde la 4.7, la detección de marcadores y tableros ChArUco está en el núcleo, dentro de `objdetect`, con clases nuevas como `cv::aruco::CharucoDetector`. Las tres funciones del ejemplo son las de la API anterior, que solo se conservan en opencv_contrib, así que el ejemplo lo necesita con cualquier versión. En Ubuntu lo instala el paquete `libopencv-contrib-dev`. A cambio, compila con las dos versiones, porque lo único que cambia en él es cómo se crean el diccionario y el tablero.
 
-El segundo argumento es el fichero de calibración, con las claves `camera_matrix` y `distortion_coefficients`, las mismas que escribe [14_01](#14_01). La geometría del tablero (5 × 7 casillas de 4 cm, marcadores de 2 cm, diccionario `DICT_6X6_250`) está fija en `Config`: con otro tablero hay que cambiarla en el código.
+El segundo argumento es el fichero de calibración, con las claves `camera_matrix` y `distortion_coefficients`, las mismas que escribe [14_01](#14_01). La geometría del tablero (5 × 7 casillas de 4 cm, marcadores de 2 cm) está fija en `Config`, y su diccionario (`DICT_6X6_250`), en `main`: con otro tablero hay que cambiarlos en el código.
 
 Se abren dos ventanas: *Original* y *Detected markers + corners + pose axes*, con los marcadores detectados, las esquinas ChArUco y los tres ejes en el origen del tablero (X en rojo, Y en verde, Z en azul). Cualquier tecla las cierra.
 
@@ -335,7 +335,7 @@ double cv::stereoCalibrate(cv::InputArrayOfArrays objectPoints,
 ```
 
 - `imagePoints1`, `imagePoints2`: las esquinas vistas por cada cámara, que tienen que venir de capturas **simultáneas**, porque lo que se estima es la relación entre lo que ve una y lo que ve la otra en el mismo instante.
-- `R`, `T`: la rotación y la traslación de la segunda cámara respecto de la primera. La norma de `T` es la **línea base**. El ejemplo saca el ángulo del giro de la traza de `R`, con `acos((tr R - 1) / 2)`.
+- `R`, `T`: la rotación y la traslación que llevan un punto del sistema de la primera cámara al de la segunda. La norma de `T` es la **línea base**. El ejemplo saca el ángulo del giro de la traza de `R`, con `acos((tr R - 1) / 2)`.
 - `E`, `F`: las matrices esencial y fundamental, que codifican la geometría epipolar del par y se usan en el capítulo 15.
 - `cv::CALIB_FIX_INTRINSIC`: mantiene las cuatro matrices de entrada como están y estima **solo** la pose relativa. Es lo recomendable cuando cada cámara ya se ha calibrado bien por su cuenta: menos incógnitas y un resultado más estable.
 - Devuelve el RMS del error de reproyección sobre las dos cámaras.
@@ -359,13 +359,13 @@ void cv::stereoRectify(cv::InputArray cameraMatrix1, cv::InputArray distCoeffs1,
 
 Los mapas de rectificación se construyen con la misma `cv::initUndistortRectifyMap` de [14_01](#14_01), pero ahora la rotación que se le pasa no es la identidad sino `R1` o `R2`, y la nueva matriz de cámara es `P1` o `P2`: la misma interpolación corrige la distorsión y rectifica, en una sola pasada de `cv::remap`.
 
-Para medir la ganancia, el ejemplo usa que las esquinas del tablero están en correspondencia conocida: la esquina k de la imagen izquierda es la esquina k de la derecha. Antes de rectificar promedia `|y_izq - y_der|` sobre las esquinas detectadas en los 13 pares. Después vuelve a detectar las esquinas en los pares rectificados y promedia lo mismo sobre los pares en los que encuentra el tablero entero.
+Para medir la ganancia, el ejemplo usa que las esquinas del tablero están en correspondencia conocida: la esquina k de la imagen izquierda es la esquina k de la derecha. Vuelve a detectar las esquinas en los pares rectificados y, sobre los pares en los que encuentra el tablero entero (aquí, los 13), promedia `|y_izq - y_der|` con las esquinas originales y con las nuevas.
 
 ### Para probar
 
 1. Cambia `alpha` a 1 y a -1. ¿Qué aparece en los bordes del par rectificado?
 2. Quita `cv::CALIB_FIX_INTRINSIC` para que `cv::stereoCalibrate` reajuste también los intrínsecos. ¿Cuánto cambian la línea base y el error estéreo?
-3. Calibra con solo los cinco primeros pares (cambia el patrón de nombres). ¿Sigue bajando la diferencia vertical a una décima de píxel?
+3. Calibra con solo cuatro pares (patrón `"../../data/stereo_chessboard/left1?.jpg"`, con las comillas). ¿Sigue bajando la diferencia vertical a una décima de píxel?
 4. Pon `SQUARE_SIZE` al lado real de una casilla, si lo conoces o lo estimas. ¿Qué valores del YAML cambian y cuáles no?
 
 ---

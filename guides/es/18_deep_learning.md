@@ -1,4 +1,4 @@
-<!-- source_digest: be3adf45c817 -->
+<!-- source_digest: 935f5ef8d4c5 -->
 # Capítulo 18 · Aprendizaje profundo
 
 [English version](../en/18_deep_learning.md) · [Índice de guías](README.md)
@@ -244,7 +244,7 @@ Error: cannot load ../../data/models/yolo11/yolo11n.onnx
 The file is there, so this is almost certainly the OpenCV version: YOLO11 needs >= 4.9 and you have 4.6.0
 ```
 
-Con OpenCV 4.9 o posterior, la consola muestra la misma cabecera que 18_02 con una línea más, `Model: yolo11n.onnx (nano)`, y el resto está en la ventana.
+Con OpenCV 4.9 o posterior, la consola muestra una cabecera como la de 18_02 con una línea más, `Model: yolo11n.onnx (nano)`, y el resto está en la ventana.
 
 - **El error distingue las dos causas posibles.** `readNetFromONNX` no devuelve una red vacía, sino que lanza una excepción, y el ejemplo mira si el fichero existe: si existe, el problema es la versión de OpenCV, y si no, falta exportarlo.
 - **Los umbrales son más permisivos que los de 18_02**: confianza 0,25 y supresión con IoU 0,45, frente a 0,5 y 0,4. Fíjate en las cajas de baja confianza que sobreviven y en si son objetos de verdad.

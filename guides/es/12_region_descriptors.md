@@ -1,4 +1,4 @@
-<!-- source_digest: 9684e9232104 -->
+<!-- source_digest: e2b299978851 -->
 # Capítulo 12 · Descriptores de región
 
 [English version](../en/12_region_descriptors.md) · [Índice de guías](README.md)
@@ -81,7 +81,7 @@ void cv::convexityDefects(cv::InputArray contour, cv::InputArray convexhull,
 
 - `contour`: el mismo contorno.
 - `convexhull`: la envolvente como índices, no como puntos.
-- `convexityDefects`: un `cv::Vec4i` por defecto, con el índice del punto de entrada, el del de salida, el del punto más alejado de la envolvente y la **profundidad**. Esa cuarta componente viene en **coma fija con ocho bits decimales**, así que hay que dividirla entre 256 para leerla en píxeles. Es el error clásico con esta función, y pasa desapercibido porque no rompe nada: simplemente deja todas las profundidades 256 veces mayores.
+- `convexityDefects`: un `cv::Vec4i` por defecto, con el índice del punto de entrada, el del de salida, el del punto más alejado de la envolvente y la **profundidad**. Esa cuarta componente viene en **coma fija con ocho bits fraccionarios**, así que hay que dividirla entre 256 para leerla en píxeles. Es el error clásico con esta función, y pasa desapercibido porque no rompe nada: simplemente deja todas las profundidades 256 veces mayores.
 
 El ejemplo solo la llama si la envolvente tiene más de tres vértices, y descarta los defectos con una profundidad menor que `--depth`.
 

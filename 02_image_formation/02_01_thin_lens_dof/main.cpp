@@ -31,7 +31,7 @@
  *
  * @note Everything here is arithmetic on the camera parameters: no image is
  *       read and no OpenCV image structure is used. cv::CommandLineParser is
- *       used for the arguments, the same as in every other example.
+ *       used for the arguments, the same as in almost every other example.
  */
 
 #include <opencv2/core.hpp>

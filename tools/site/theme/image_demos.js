@@ -167,7 +167,7 @@ export const IMAGE_DEMOS = {
     controls: [
       { id: 'mode', label: say('Method', 'Método'), value: 0, options: say(['Each RGB channel', 'V channel only', 'CLAHE on V'], ['Cada canal RGB', 'Solo el canal V', 'CLAHE sobre V']) },
       { id: 'clip', label: say('CLAHE: contrast limit', 'CLAHE: límite de contraste'), value: 2, min: 1, max: 10, step: 0.5 },
-      { id: 'tiles', label: say('CLAHE: tiles per side', 'CLAHE: teselas por lado'), value: 8, min: 2, max: 16 }],
+      { id: 'tiles', label: say('CLAHE: tiles per side', 'CLAHE: bloques por lado'), value: 8, min: 2, max: 16 }],
     enabled: (v) => ({ clip: v.mode === 2, tiles: v.mode === 2 }),
     run(cv, src, dst, v) {
       if (v.mode === 0) {
@@ -185,7 +185,7 @@ export const IMAGE_DEMOS = {
         clahe.delete();
       });
       return v.mode === 1 ? say('The hue is preserved', 'El matiz se conserva')
-        : say('One histogram per tile, with its peaks cut', 'Un histograma por tesela, con los picos recortados');
+        : say('One histogram per tile, with its peaks cut', 'Un histograma por bloque, con los picos recortados');
     },
   },
   filtering: {
@@ -230,7 +230,7 @@ export const IMAGE_DEMOS = {
       const { minVal, maxVal } = cv.minMaxLoc(filtered);
       const range = `${number(minVal, 1)} … ${number(maxVal, 1)}`;
       m.free();
-      return v.filter > 1 ? say(`Gray levels from ${range}, shown with 128 added`, `Niveles de gris: ${range}, mostrados sumando 128`)
+      return v.filter > 1 ? say(`Gray levels: ${range}, shown with 128 added`, `Niveles de gris: ${range}, mostrados sumando 128`)
         : say(`Gray levels: ${range}. The original goes from 0 to 255`, `Niveles de gris: ${range}. Los de la original van de 0 a 255`);
     },
   },
@@ -316,8 +316,8 @@ export const IMAGE_DEMOS = {
       cv.normalize(kernel, inset, 0, 255, cv.NORM_MINMAX, cv.CV_8U);
       cv.resize(inset, inset, new cv.Size(124, 124), 0, 0, cv.INTER_NEAREST);
       m.free();
-      return { inset, text: say(`It responds to stripes at ${(v.theta + 90) % 180}° · mean response ${number(1000 * energy, 2)} ‰. Below, the mask`,
-        `Responde a franjas a ${(v.theta + 90) % 180}° · respuesta media ${number(1000 * energy, 2)} ‰. Debajo, la máscara`) };
+      return { inset, text: say(`It responds to stripes at ${(v.theta + 90) % 180}° · mean absolute response ${number(1000 * energy, 2)} ‰. Below, the mask`,
+        `Responde a franjas a ${(v.theta + 90) % 180}° · respuesta media en valor absoluto ${number(1000 * energy, 2)} ‰. Debajo, la máscara`) };
     },
   },
   homomorphic: {

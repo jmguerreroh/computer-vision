@@ -29,7 +29,7 @@ source install/setup.bash
 
 `source install/setup.bash` also sources ROS 2, but it only holds for the terminal it is typed in. Every new terminal that runs a node needs it again, from the root or with the full path: `source ~/computer-vision/install/setup.bash`.
 
-Every node works the same against a live camera or against a recording (`ros2 bag play`). With neither, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publishes a still image from `data/` on the topic you ask for, which is how the outputs of this guide were obtained (ROS 2 Jazzy).
+Every node works the same against a live camera or against a recording (`ros2 bag play`). With neither, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publishes a still image from `data/` on the topic you ask for, which is how the outputs of the first three packages were obtained (ROS 2 Jazzy).
 
 <a id="opencv_demo"></a>
 ## opencv_demo · The bridge to OpenCV
@@ -77,7 +77,7 @@ average rate: 10.000
 
 - **The node is called `image_processing`.** The executable is `opencv_processing`, but the node name is set by the constructor (`Node("image_processing")`), and that is the one in `ros2 node list` and in every log line.
 - **The header goes through untouched.** The `frame_id` is that of the input image (`camera`, the one of `image_publisher`) and so is the timestamp: the result can be related to any other message of that camera. And it comes out at the rate it comes in, 10 Hz.
-- **An image that is not color raises the exception.** Publishing a 2 × 2 depth image on `/color/image` (`encoding: 16UC1`, with `ros2 topic pub`), the callback catches it and the node stays alive:
+- **A depth image raises the exception.** Publishing a 2 × 2 depth image on `/color/image` (`encoding: 16UC1`, with `ros2 topic pub`), the callback catches it and the node stays alive:
 
   ```
   [ERROR] [...] [image_processing]: cv_bridge exception: [16UC1] is not a color format. but [bgr8] is. The conversion does not make sense
@@ -259,7 +259,7 @@ $ ros2 node info /sync_processing
 ```
 
 - **The console says nothing per pair.** The proof that the synchronizer pairs is the two windows: they do not open until the first pair is formed. If they do not appear, none has arrived.
-- **The two publishers do not share a clock.** Each `image_publisher` stamps its images with its own timer, so the timestamps never match exactly. Even so, the windows open: `ApproximateTime` pairs the closest ones.
+- **The two publishers are not synchronized.** Each `image_publisher` stamps its images with its own timer, so the timestamps never match exactly. Even so, the windows open: `ApproximateTime` pairs the closest ones.
 - **Two subscriptions, one callback.** `ros2 node info` lists the two `message_filters` subscriptions as ordinary subscriptions of the node.
 
 ### How it works
@@ -301,7 +301,7 @@ ros2 launch launch_demo depth_processing.launch.py
 ros2 launch launch_demo depth_processing.launch.py --show-args    # its arguments
 ```
 
-It expects the raw depth on `/stereo/depth` with its `CameraInfo` on `/stereo/camera_info`, and the color image, rectified and registered on the depth one, on `/color/image` with `/color/camera_info`. If the camera uses other names, the arguments `depth_topic`, `depth_info_topic`, `rgb_topic`, `rgb_info_topic` and `points_topic` change them (for example, `depth_topic:=/camera/depth/image_raw`). Ctrl+C stops both nodes.
+It expects the raw depth on `/stereo/depth` and the color image, rectified and registered on the depth one, on `/color/image`, with its `CameraInfo` on `/color/camera_info`: the node looks for it next to the color image. If the camera uses other names, the arguments `depth_topic`, `rgb_topic` and `points_topic` change them (for example, `depth_topic:=/camera/depth/image_raw`). Ctrl+C stops both nodes.
 
 ### What to look at
 
@@ -344,7 +344,7 @@ launch_ros.actions.Node(package='depth_image_proc',
 - `remappings`: (internal name, actual name) pairs, what `ros2 run` would write as `-r image_raw:=/stereo/depth`. The link between the two nodes is the intermediate topic `/stereo/converted_depth`: output (`image`) of `convert_metric` and input (`depth_registered/image_rect`) of `point_cloud_xyzrgb`.
 - `output='screen'`: the node log goes to the terminal and not only to the file in `~/.ros/log`.
 
-The actual topic names are arguments (`DeclareLaunchArgument`), read with `LaunchConfiguration`, that can be changed at launch time without touching the file. The order matters: the other `depth_image_proc` nodes work on depth in meters (`32FC1`), which is why `convert_metric` comes first.
+The actual topic names are arguments (`DeclareLaunchArgument`), read with `LaunchConfiguration`, that can be changed at launch time without touching the file. `convert_metric` leaves the depth in meters (`32FC1`), the format REP 118 recommends. `point_cloud_xyzrgb` would also accept the `16UC1` one in millimeters.
 
 ### Things to try
 
@@ -578,7 +578,7 @@ Measured with StrataSLAM v1.3.2 and the commands above (`rate:=4`), 3 to 12 runs
 - **During a blackout, it is all that matters.** With the camera alone, a blackout of more than two seconds (`multifloor.tracking_loss_timeout`) makes the log say `tracking lost: new session` when the images come back, and the map goes on in a second piece that starts from scratch, tied to the first only by a "bridge" whose uncertainty grows with the blind time. What joins the two pieces are the loop closures at the end of the loop, when the robot comes back to the starting area: with a 3 or a 10 second blackout the map ends up whole and the ATE stays in centimeters. Without the vocabulary (`loop_closure:=false`) nothing joins them, the second piece stays where the bridge left it, and the ATE jumps to meters. With the wheels, or the filter, the pose is carried through the ten seconds, no session is opened, and the map stays whole without needing any closure. It is the stretch without visual odometry of the chapter 16 figure on sensor fusion with an EKF, now on a complete system.
 - **One level.** The profiles use `multifloor.mode: planar`: without an IMU or a barometer, StrataSLAM cannot tell a lost camera from a ride in an elevator, and in its default mode it would file the second piece as a new floor 3 m above.
 - **Without loop closure, nothing corrects an error.** With the filter and `loop_closure:=false`, 6 of the 9 runs give 0.074 m and the other 3, the same 0.031 m as the wheels. The trajectories are identical up to the last corner, where in the first six the visual odometry gets the turn wrong by 1.1°, and that error is carried to the end. With the vocabulary, the closures correct it and the three options end up the same.
-- Playback is live, so two identical runs are not identical: they usually differ by a few millimeters, and by a centimeter at most after a blackout without wheels. Compare differences larger than that. The recording takes a few seconds to start (`--delay` in the launch file) so that its beginning is not lost: without that wait, the first 12 s were sometimes missing, and the map of the ten-second blackout could end up in two pieces.
+- Playback is live, so two identical runs are not identical: with loop closure, they usually differ by a few millimeters, and by a centimeter at most after a blackout without wheels. Compare differences larger than that. The recording takes a few seconds to start (`--delay` in the launch file) so that its beginning is not lost: without that wait, the first 12 s were sometimes missing, and the map of the ten-second blackout could end up in two pieces.
 
 ### How it works
 

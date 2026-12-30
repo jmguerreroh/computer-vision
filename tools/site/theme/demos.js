@@ -257,8 +257,8 @@ const CLOUD_DEMOS = {
   head: {
     clouds: [{ file: 'head.bin', color: null }],
     size: 0.6,
-    note: say('100,000 points, colored by height. Drag to rotate, wheel or pinch to zoom.',
-      '100.000 puntos, coloreados por altura. Arrastra para girar; rueda o pellizco para acercar.'),
+    note: say('100 000 points, colored by height. Drag to rotate, wheel or pinch to zoom.',
+      '100 000 puntos, coloreados por altura. Arrastra para girar; rueda o pellizco para acercar.'),
   },
 };
 

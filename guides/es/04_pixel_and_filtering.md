@@ -1,4 +1,4 @@
-<!-- source_digest: 97b20466dbe5 -->
+<!-- source_digest: 2ec509e25054 -->
 # Capítulo 4 · Operaciones sobre el píxel y filtrado espacial
 
 [English version](../en/04_pixel_and_filtering.md) · [Índice de guías](README.md)
@@ -408,7 +408,7 @@ El orden de las correcciones importa. Las líneas perdidas se detectan comparand
 
 1. Cambia el orden: corrige primero los píxeles muertos y deja el bandeado para el final. ¿Cuántos se sustituyen, y cómo queda el error de dentro de la banda?
 2. Baja `BAND_GAIN` a 1,2. ¿Se corrige la banda? ¿Qué pasa con las columnas sanas si, para encontrarla, bajas también `GAIN_TOLERANCE` a 0,1?
-3. Cambia `STUCK_SIDE` a 1, el tamaño de un píxel muerto de verdad, y `MEDIAN_SIZE` a 3. ¿Cuántos píxeles sanos se marcan ahora con las dos condiciones?
+3. Cambia `STUCK_SIDE` a 1, el tamaño de un píxel muerto de verdad, con lo que `MEDIAN_SIZE` pasa a 3. ¿Cuántos píxeles sanos se marcan ahora con las dos condiciones?
 4. Aumenta `LINE_THICKNESS` hasta 0,03. ¿A partir de qué grosor se nota la interpolación en los edificios?
 
 ---

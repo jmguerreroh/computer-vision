@@ -17,7 +17,7 @@ Guide to the examples of chapter 3 of the book. Each section covers one example 
 
 Code: [`03_01_read_image`](../../03_digital_image_and_color/03_01_read_image/main.cpp)
 
-Reads an image from disk, checks that it was read correctly, prints its size, number of channels and type to the console, and shows it in a window until a key is pressed. It is the skeleton every example in the book repeats.
+Reads an image from disk, checks that it was read correctly, prints its size, number of channels and type to the console, and shows it in a window until a key is pressed. It is the skeleton almost every example in the book repeats.
 
 ### Build and run
 

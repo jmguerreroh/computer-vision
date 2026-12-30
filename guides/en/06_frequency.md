@@ -35,7 +35,7 @@ cd vision_examples/bin
 
 `06_01_dft` opens five windows: *Original Image*, *Spectrum Before DC Shift*, *Spectrum After DC Shift*, *Spectrum After Rearrangement* and *Reconstructed (IDFT)*. Any key closes them.
 
-`06_01_dft_frequencies` has two modes. With `--u` and `--v` (always both) it draws only that basis wave, 256 × 256 unless `--size` is given, in a window that any key closes. Without them, it resizes the image to a square of side `--size` and opens one window with three panels: the image, the basis wave of the current frequency and the reconstruction with the frequencies added so far. The title shows `(u, v)`, how many frequencies have been added and the magnitude of the coefficient. The space bar pauses and resumes, and Q or Esc quit. When it reaches the last frequency it stops, and any key closes it.
+`06_01_dft_frequencies` has two modes. With `--u` and `--v` (always both) it draws only that basis wave, 256 × 256 unless `--size` is given, in a window that any key closes. Without them, it resizes the image to a square of side `--size` and opens one window with three panels: the image, the basis wave of the current frequency and the reconstruction with the frequencies added so far. The title shows `(u, v)`, how many frequencies have been added and the magnitude of the coefficient. The space bar pauses and resumes, and Q or Esc quit. When it reaches the last frequency it stops, and any key except the space bar closes it.
 
 This second mode works at 64 × 64 by default, because every frame adds one frequency and computes an inverse DFT: with `--size=256` there are already 129 × 129 frames. `--maxfreq` limits `u` and `v`. Without it they reach half the size, which is the whole spectrum, because from there on the coefficients are the conjugates of those already added.
 
@@ -355,7 +355,7 @@ cv::Mat cv::getGaborKernel(cv::Size ksize, double sigma, double theta,
                            double psi = CV_PI*0.5, int ktype = CV_64F);
 ```
 
-- `ksize`: kernel size, odd (31 × 31). It must be large enough to hold the whole Gaussian envelope, about 6σ. If it falls short, the filter is truncated and responds to frequencies it should not.
+- `ksize`: kernel size, odd (31 × 31). It must be large enough to hold the whole Gaussian envelope: about 6σ across the stripes and 6σ/γ along them. If it falls short, the filter is truncated and responds to frequencies it should not.
 - `sigma`, `lambd`, `gamma`: width of the envelope (4), wavelength in pixels (10) and aspect ratio (0.5), the same parameters as the filter equation in the book. A `gamma` below 1 stretches the filter along the stripes and makes it more selective in orientation.
 - `theta`: orientation **in radians**, not degrees. The loop sweeps it as `i · π / 4`.
 - `psi`: phase. With 0 you get the even filter and with `CV_PI/2` the odd one. The default is the odd one, and the example passes 0. Combining both responses with `cv::magnitude` gives the energy of the filter, which, unlike the direct response, does not oscillate with the stripes.
@@ -371,7 +371,7 @@ The filtering is `cv::filter2D(src, response, CV_32F, kernel)`, the same convolu
 2. Reduce `KERNEL_SIZE` to 11 without touching `SIGMA`. What happens to the kernel?
 3. Change `GAMMA` to 1. Do the neighboring orientations respond more?
 4. Run it on `../../data/test_chart.png` with `LAMBDA` set to 5 and to 20. Which areas of the chart light up in each case?
-5. Run it on `../../data/test_chart.png`, the book's test chart, and look at the oriented textures (row 2, column 4 of the chart): four gratings at 0°, 45°, 90° and 135°, each with its own frequency. Which filter of the bank responds to each grating, and does any of them respond to more than one?
+5. Set `LAMBDA` to 5 and run it on `../../data/test_chart.png`, the book's test chart, and look at the oriented textures (row 2, column 4 of the chart): four gratings at 0°, 45°, 90° and 135°, each with its own frequency. Which gratings light up a filter, and why do the others light up none?
 
 <a id="06_05"></a>
 ## 06_05 · Homomorphic filtering
@@ -400,7 +400,7 @@ gammaL = 0.25, gammaH = 1.4, D0 = 8
 Local contrast in the shaded area (31x31 window):
   observed:   13.5775
   filtered:   42.1983
-  undegraded: 38.2928   <- the ceiling, what the filter is trying to recover
+  undegraded: 38.2928   <- the reference, what the filter is trying to recover
 
 Brightness of the lit area divided by the shaded one:
   observed: 2.3198   filtered: 1.09969

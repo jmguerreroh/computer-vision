@@ -118,7 +118,7 @@ double cv::calibrateCamera(cv::InputArrayOfArrays objectPoints,
 
 - `objectPoints`: a vector of vectors, with the 3D points of the pattern **repeated** for each view, (j · 15, i · 15, 0) in millimeters. It is always the same board, but the function expects one copy per image.
 - `imagePoints`: the corners detected in each view, in pixels and in the same order.
-- `cameraMatrix`, `distCoeffs`: inputs and outputs at the same time. If they are passed initialized and the matching flag is set, they are used as a starting value instead of being estimated. The example initializes K to the identity, and not by chance: with `cv::CALIB_FIX_ASPECT_RATIO`, the `fx/fy` ratio that is kept is the one of the input matrix.
+- `cameraMatrix`, `distCoeffs`: inputs and outputs at the same time. If they are passed initialized and the matching flag is set, the estimation starts from them. The example initializes K to the identity, and not by chance: with `cv::CALIB_FIX_ASPECT_RATIO`, the `fx/fy` ratio that is kept is the one of the input matrix.
 - `rvecs`, `tvecs`: the extrinsics of each view, with the rotation in Rodrigues form.
 - The **return value** is the RMS reprojection error over all the views, in pixels. It is the first number to look at, although it is not enough on its own.
 
@@ -172,7 +172,7 @@ void cv::initUndistortRectifyMap(cv::InputArray cameraMatrix,
 
 1. Remove the four flags from `flags` and run it again. How much do the focal length, the principal point and the reprojection error change?
 2. Change `ERROR_THRESHOLD` to 1.0 and to 3.0. How many views are discarded in each case, and what happens to the focal length?
-3. Set `patternSize` to 25 × 18, the number of squares. What messages does the program give?
+3. Set `chess_board_size` to 25 × 18, the number of squares. What messages does the program give?
 4. Compute the new matrix with `cv::getOptimalNewCameraMatrix` and `alpha` equal to 0 and to 1, and pass it as `newCameraMatrix`. What changes in *Distortion corrected with remap()*?
 
 <a id="14_02"></a>
@@ -193,7 +193,7 @@ cd vision_examples/bin
 
 It needs the `aruco` module of **opencv_contrib**. Up to OpenCV 4.6, the whole of `cv::aruco` lived there. Since 4.7, marker and ChArUco detection is in the core, inside `objdetect`, with new classes such as `cv::aruco::CharucoDetector`. The three functions of the example belong to the old API, which is only kept in opencv_contrib, so the example needs it with any version. On Ubuntu it is installed by the `libopencv-contrib-dev` package. In return, it builds with both versions, because the only thing that changes in it is how the dictionary and the board are created.
 
-The second argument is the calibration file, with the keys `camera_matrix` and `distortion_coefficients`, the same ones [14_01](#14_01) writes. The geometry of the board (5 × 7 squares of 4 cm, 2 cm markers, dictionary `DICT_6X6_250`) is fixed in `Config`: for another board it has to be changed in the code.
+The second argument is the calibration file, with the keys `camera_matrix` and `distortion_coefficients`, the same ones [14_01](#14_01) writes. The geometry of the board (5 × 7 squares of 4 cm, 2 cm markers) is fixed in `Config`, and its dictionary (`DICT_6X6_250`) in `main`: for another board they have to be changed in the code.
 
 Two windows open: *Original* and *Detected markers + corners + pose axes*, with the detected markers, the ChArUco corners and the three axes at the origin of the board (X in red, Y in green, Z in blue). Any key closes them.
 
@@ -334,7 +334,7 @@ double cv::stereoCalibrate(cv::InputArrayOfArrays objectPoints,
 ```
 
 - `imagePoints1`, `imagePoints2`: the corners seen by each camera, which must come from **simultaneous** captures, because what is estimated is the relation between what one sees and what the other sees at the same instant.
-- `R`, `T`: the rotation and translation of the second camera with respect to the first. The norm of `T` is the **baseline**. The example gets the angle of the rotation from the trace of `R`, with `acos((tr R - 1) / 2)`.
+- `R`, `T`: the rotation and translation that take a point from the frame of the first camera to that of the second. The norm of `T` is the **baseline**. The example gets the angle of the rotation from the trace of `R`, with `acos((tr R - 1) / 2)`.
 - `E`, `F`: the essential and fundamental matrices, which encode the epipolar geometry of the pair and are used in chapter 15.
 - `cv::CALIB_FIX_INTRINSIC`: keeps the four input matrices as they are and estimates **only** the relative pose. It is the recommended choice when each camera has already been calibrated well on its own: fewer unknowns and a more stable result.
 - It returns the RMS reprojection error over both cameras.
@@ -358,13 +358,13 @@ void cv::stereoRectify(cv::InputArray cameraMatrix1, cv::InputArray distCoeffs1,
 
 The rectification maps are built with the same `cv::initUndistortRectifyMap` of [14_01](#14_01), but now the rotation passed to it is not the identity but `R1` or `R2`, and the new camera matrix is `P1` or `P2`: the same interpolation corrects the distortion and rectifies, in a single `cv::remap` pass.
 
-To measure the gain, the example relies on the board corners being in known correspondence: corner k of the left image is corner k of the right one. Before rectifying it averages `|y_left - y_right|` over the corners detected in the 13 pairs. After, it detects the corners again in the rectified pairs and averages the same over the pairs where it finds the whole board.
+To measure the gain, the example relies on the board corners being in known correspondence: corner k of the left image is corner k of the right one. It detects the corners again in the rectified pairs and, over the pairs where it finds the whole board (here, all 13), averages `|y_left - y_right|` with the original corners and with the new ones.
 
 ### Things to try
 
 1. Change `alpha` to 1 and to -1. What appears at the borders of the rectified pair?
 2. Remove `cv::CALIB_FIX_INTRINSIC` so that `cv::stereoCalibrate` also refits the intrinsics. How much do the baseline and the stereo error change?
-3. Calibrate with only the first five pairs (change the filename pattern). Does the vertical difference still drop to a tenth of a pixel?
+3. Calibrate with only four pairs (pattern `"../../data/stereo_chessboard/left1?.jpg"`, with the quotes). Does the vertical difference still drop to a tenth of a pixel?
 4. Set `SQUARE_SIZE` to the real side of a square, if you know it or can estimate it. Which values of the YAML change and which do not?
 
 ---

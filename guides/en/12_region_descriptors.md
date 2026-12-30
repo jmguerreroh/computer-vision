@@ -166,7 +166,7 @@ The perimeter is `cv::arcLength` of the outer contour, and the circularity, 4π�
 
 Code: [`12_03_texture`](../../12_region_descriptors/12_03_texture/main.cpp)
 
-Describes three textures (sky, façade and aerial view) in three ways: with the statistics of their histogram, with the co-occurrence matrix (GLCM) and with the histogram of local binary patterns (LBP). They are the same 256 × 256 crops the book uses, and they show what each descriptor tells apart and what it misses. The main modules of OpenCV have neither the GLCM nor the LBP, so the example writes both.
+Describes three textures (sky, facade and aerial view) in three ways: with the statistics of their histogram, with the co-occurrence matrix (GLCM) and with the histogram of local binary patterns (LBP). They are the same 256 × 256 crops the book uses, and they show what each descriptor tells apart and what it misses. The main modules of OpenCV have neither the GLCM nor the LBP, so the example writes both.
 
 ### Build and run
 
@@ -209,9 +209,9 @@ Chi-square distance between LBP histograms (0 = same texture)
 Press any key to exit...
 ```
 
-- **The histogram does not tell the façade from the aerial view.** They have almost the same mean, deviation and entropy, although to the eye they look nothing alike. The sky does stand apart: it has hardly any contrast.
+- **The histogram does not tell the facade from the aerial view.** They have almost the same mean, deviation and entropy, although to the eye they look nothing alike. The sky does stand apart: it has hardly any contrast.
 - **Neither does the GLCM at one pixel.** The contrast is 9.1 in both: from one pixel to the next they are equally rough. In the window, the two matrices spread around the diagonal, while that of the sky stays in a few cells next to it, because its neighbors almost always have equal levels.
-- **Distance is what separates them.** At 16 pixels the correlation of the façade is 0.481 and that of the aerial view 0.237, half as much. The façade keeps structure at that scale, because its elements repeat. The offset is the question put to the texture.
+- **Distance is what separates them.** At 16 pixels the correlation of the facade is 0.481 and that of the aerial view 0.237, half as much. The facade keeps structure at that scale, because its elements repeat. The offset is the question put to the texture.
 - **The LBP separates them without choosing a distance**, though not by much: 0.041, against the 0.21 that separates them from the sky.
 
 ### How it works

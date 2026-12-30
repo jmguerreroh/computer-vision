@@ -243,7 +243,7 @@ Error: cannot load ../../data/models/yolo11/yolo11n.onnx
 The file is there, so this is almost certainly the OpenCV version: YOLO11 needs >= 4.9 and you have 4.6.0
 ```
 
-With OpenCV 4.9 or later, the console shows the same header as 18_02 with one more line, `Model: yolo11n.onnx (nano)`, and the rest is in the window.
+With OpenCV 4.9 or later, the console shows a header like that of 18_02 with one more line, `Model: yolo11n.onnx (nano)`, and the rest is in the window.
 
 - **The error tells the two possible causes apart.** `readNetFromONNX` does not return an empty network but throws an exception, and the example checks whether the file exists: if it does, the problem is the OpenCV version, and if not, the model still has to be exported.
 - **The thresholds are more permissive than those of 18_02**: confidence 0.25 and suppression at IoU 0.45, against 0.5 and 0.4. Look at the low-confidence boxes that survive and at whether they are real objects.

@@ -4,7 +4,7 @@
 
 Guide to the examples of chapter 11 of the book. Each section covers one example of the [`11_morphological_operations`](../../11_morphological_operations/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
-Almost every example is interactive: it opens a window with trackbars that control the operation, the shape of the structuring element (SE) and its size. Moving them is the fastest way to see the effect of the SE size, which the figures of the book can only show frozen. The exceptions are [11_04](#11_04) and [11_08](#11_08), which run everything at once and print their figures to the console.
+Almost every example is interactive: it opens a window with trackbars that control the operation and, in most of them, the shape of the structuring element (SE) or its size. Moving them is the fastest way to see the effect of the SE size, which the figures of the book can only show frozen. The exceptions are [11_04](#11_04) and [11_08](#11_08), which run everything at once and print their figures to the console.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
@@ -209,7 +209,7 @@ const cv::Mat corner = (cv::Mat_<schar>(3, 3) << -1, -1, -1,
 cv::morphologyEx(binary, found, cv::MORPH_HITMISS, corner);
 ```
 
-- The kernel must be of a **signed** type, such as `cv::Mat_<schar>`. With a `uchar` one, the −1 entries become 255, every position becomes "must be object" and the operation degenerates into an erosion.
+- The kernel must be of a **signed** type, such as `cv::Mat_<schar>`. With a `uchar` one, the −1 entries become 255, which OpenCV ignores as if they were "don't care", and the operation degenerates into an erosion with only the +1 entries.
 - The input image must be binary and of type `CV_8UC1`: that is why the example reads it in gray and thresholds it with `cv::THRESH_BINARY_INV`, since the shapes are dark.
 - The output is another binary image, with one pixel set for each match, and the count comes from `cv::countNonZero`. A single pixel is invisible, so the example draws a red circle on each one.
 - The four masks are the same one rotated by 90 degrees. With a full set of orientations, and deleting what it detects, Hit-or-Miss becomes the thinning of the book.
@@ -219,7 +219,7 @@ The rotation is done by `cv::warpAffine` with `cv::INTER_NEAREST` (chapter 7). A
 ### Things to try
 
 1. Declare the mask as `cv::Mat_<uchar>` instead of `cv::Mat_<schar>`. How many matches does it give now? Which operation does the result match?
-2. Move the rotation trackbar one degree at a time between 0 and 10 with each of the four masks. At what angle does each corner of the square stop being found?
+2. Move the rotation trackbar one degree at a time between 0 and 10 with each of the four masks. Which corners of the square stop being found, and at what angles?
 3. Change the center of the mask to 0 (don't care). What new matches appear?
 4. Design a mask that detects the end points of a one-pixel-thick line and try it on the skeleton of [11_04](#11_04).
 
@@ -274,7 +274,7 @@ The comparison is `cv::absdiff` between the two skeletons followed by `cv::count
 
 ### Things to try
 
-1. Change `thinningStep` so that it deletes each pixel as soon as it meets the conditions, without waiting for the end of the sub-pass. How many pixels does it differ from OpenCV now? Does the skeleton break anywhere?
+1. Change `thinningStep` so that it deletes each pixel as soon as it meets the conditions, without waiting for the end of the sub-pass. In how many pixels does it differ from OpenCV now? Does the skeleton break anywhere?
 2. Run it on `../../data/horse.png`. How many iterations does it need? How do they relate to the thickness of the widest part of the silhouette?
 3. Call `zhangSuenThinning(skeleton_manual, true)` to watch the skeleton form iteration by iteration. Where does the thinning start?
 4. Run the program several times and write down the timings. How much do they vary? What would you do to measure them more reliably?
@@ -392,7 +392,7 @@ A window opens, *Compound Morphological Operations Demo*, with three trackbars: 
 
 The program prints nothing to the console. Raise *Kernel size* step by step with each operation:
 
-- **Opening removes the bright parts that do not fit in the SE, and closing fills the dark parts that do not fit.** Both keep the size of what survives, unlike the plain erosion and dilation of [11_01](#11_01).
+- **Opening removes the bright parts where the SE does not fit, and closing fills the dark parts where it does not fit.** Both keep the size of what survives, unlike the plain erosion and dilation of [11_01](#11_01).
 - **The gradient is a band on both sides of the boundary**, wider as the SE grows. [11_02](#11_02) splits it into its two halves.
 - **Top-hat keeps exactly what the opening removes, and black-hat what the closing fills.** With a small SE almost nothing is left on the horse, and as it grows the narrow parts of the silhouette (in the top-hat) and the narrow holes and inlets (in the black-hat) appear.
 
@@ -411,7 +411,7 @@ void cv::morphologyEx(cv::InputArray src, cv::OutputArray dst, int op,
 ```
 
 - `op`: the operation. Besides `cv::MORPH_ERODE` and `cv::MORPH_DILATE`, there are `cv::MORPH_OPEN` (erosion then dilation), `cv::MORPH_CLOSE` (the other way round), `cv::MORPH_GRADIENT` (dilation minus erosion), `cv::MORPH_TOPHAT` (original minus opening), `cv::MORPH_BLACKHAT` (closing minus original) and `cv::MORPH_HITMISS`, used by [11_03](#11_03).
-- `kernel`: in top-hat and black-hat it defines what counts as a "detail". What survives is what does **not** fit inside the SE, so choosing its size is choosing the size of the objects to extract ([11_07](#11_07)).
+- `kernel`: in top-hat and black-hat it defines what counts as a "detail". What survives is the parts where the SE does **not** fit, so choosing its size is choosing the size of the objects to extract ([11_07](#11_07)).
 - `iterations`: in the compound operations it does **not** repeat the operation, but each of its halves. With 2, the opening erodes twice and then dilates twice, which is not the same as opening twice: opening twice would change nothing, because opening is idempotent.
 - `anchor`, `borderType`, `borderValue`: as in `cv::erode` ([11_01](#11_01)).
 

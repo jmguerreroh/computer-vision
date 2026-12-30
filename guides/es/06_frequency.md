@@ -1,4 +1,4 @@
-<!-- source_digest: 53d6644568f7 -->
+<!-- source_digest: 30ddd0ec1be4 -->
 # Capítulo 6 · Transformaciones en el dominio de la frecuencia
 
 [English version](../en/06_frequency.md) · [Índice de guías](README.md)
@@ -36,7 +36,7 @@ cd vision_examples/bin
 
 `06_01_dft` abre cinco ventanas: *Original Image*, *Spectrum Before DC Shift*, *Spectrum After DC Shift*, *Spectrum After Rearrangement* y *Reconstructed (IDFT)*. Cualquier tecla las cierra.
 
-`06_01_dft_frequencies` tiene dos modos. Con `--u` y `--v` (siempre los dos) dibuja solo esa onda base, de 256 × 256 si no se indica `--size`, en una ventana que se cierra con cualquier tecla. Sin ellos, redimensiona la imagen a un cuadrado de lado `--size` y abre una ventana con tres paneles: la imagen, la onda base de la frecuencia actual y la reconstrucción con las frecuencias sumadas hasta ese momento. El título muestra `(u, v)`, cuántas frecuencias lleva y la magnitud del coeficiente. La barra espaciadora pausa y reanuda, y Q o Esc salen. Al llegar a la última frecuencia se detiene y cualquier tecla cierra.
+`06_01_dft_frequencies` tiene dos modos. Con `--u` y `--v` (siempre los dos) dibuja solo esa onda base, de 256 × 256 si no se indica `--size`, en una ventana que se cierra con cualquier tecla. Sin ellos, redimensiona la imagen a un cuadrado de lado `--size` y abre una ventana con tres paneles: la imagen, la onda base de la frecuencia actual y la reconstrucción con las frecuencias sumadas hasta ese momento. El título muestra `(u, v)`, cuántas frecuencias lleva y la magnitud del coeficiente. La barra espaciadora pausa y reanuda, y Q o Esc salen. Al llegar a la última frecuencia se detiene, y cualquier tecla menos la barra espaciadora la cierra.
 
 Este segundo modo trabaja por defecto a 64 × 64, porque cada fotograma añade una frecuencia y calcula una DFT inversa: con `--size=256` ya son 129 × 129 fotogramas. `--maxfreq` limita `u` y `v`. Sin él se llega a la mitad del tamaño, que es el espectro entero, porque a partir de ahí los coeficientes son los conjugados de los ya sumados.
 
@@ -356,7 +356,7 @@ cv::Mat cv::getGaborKernel(cv::Size ksize, double sigma, double theta,
                            double psi = CV_PI*0.5, int ktype = CV_64F);
 ```
 
-- `ksize`: tamaño del kernel, impar (31 × 31). Debe ser lo bastante grande para contener la envolvente gaussiana completa, del orden de 6σ. Si se queda corto, el filtro aparece truncado y responde a frecuencias que no le corresponden.
+- `ksize`: tamaño del kernel, impar (31 × 31). Debe ser lo bastante grande para contener la envolvente gaussiana completa: unos 6σ a través de las franjas y 6σ/γ a lo largo. Si se queda corto, el filtro aparece truncado y responde a frecuencias que no le corresponden.
 - `sigma`, `lambd`, `gamma`: anchura de la envolvente (4), longitud de onda en píxeles (10) y relación de aspecto (0,5), los mismos parámetros de la ecuación del filtro en el libro. Un `gamma` menor que 1 alarga el filtro en el sentido de las franjas y lo hace más selectivo en orientación.
 - `theta`: orientación **en radianes**, no en grados. El bucle la recorre como `i · π / 4`.
 - `psi`: fase. Con 0 se obtiene el filtro par y con `CV_PI/2` el impar. El valor por omisión es el impar, y el ejemplo pasa 0. Combinando las dos respuestas con `cv::magnitude` se obtiene la energía del filtro, que a diferencia de la respuesta directa no oscila con las franjas.
@@ -372,7 +372,7 @@ El filtrado es `cv::filter2D(src, response, CV_32F, kernel)`, la misma convoluci
 2. Reduce `KERNEL_SIZE` a 11 sin tocar `SIGMA`. ¿Qué le pasa al kernel?
 3. Cambia `GAMMA` a 1. ¿Responden más las orientaciones vecinas?
 4. Ejecútalo sobre `../../data/test_chart.png` con `LAMBDA` a 5 y a 20. ¿Qué zonas de la carta se encienden en cada caso?
-5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira las texturas orientadas (fila 2, columna 4 de la carta): cuatro rejillas a 0°, 45°, 90° y 135°, cada una con su frecuencia. ¿Qué filtro del banco responde a cada rejilla, y alguna responde a más de uno?
+5. Pon `LAMBDA` a 5 y ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira las texturas orientadas (fila 2, columna 4 de la carta): cuatro rejillas a 0°, 45°, 90° y 135°, cada una con su frecuencia. ¿Qué rejillas encienden un filtro, y por qué las demás no encienden ninguno?
 
 <a id="06_05"></a>
 ## 06_05 · Filtrado homomórfico
@@ -401,7 +401,7 @@ gammaL = 0.25, gammaH = 1.4, D0 = 8
 Local contrast in the shaded area (31x31 window):
   observed:   13.5775
   filtered:   42.1983
-  undegraded: 38.2928   <- the ceiling, what the filter is trying to recover
+  undegraded: 38.2928   <- the reference, what the filter is trying to recover
 
 Brightness of the lit area divided by the shaded one:
   observed: 2.3198   filtered: 1.09969

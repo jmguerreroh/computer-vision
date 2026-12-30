@@ -1,4 +1,4 @@
-<!-- source_digest: 1f97aa636f6c -->
+<!-- source_digest: 17774767b965 -->
 # Capítulo 13 · Puntos de interés
 
 [English version](../en/13_keypoints.md) · [Índice de guías](README.md)
@@ -55,7 +55,7 @@ Press any key to exit...
 
 La consola no da el recuento, que va en el rótulo de la ventana: con el umbral inicial de 120 sobre `chess.png`, `Pixels above threshold: 328 | Threshold: 120`.
 
-- **Lo que se cuenta son píxeles, no esquinas.** El ejemplo umbraliza la respuesta, pero no busca sus máximos locales, el paso que el libro exige para pasar de la respuesta a una lista de esquinas. Cada esquina da un grupo de píxeles marcados: los 328 forman 115 grupos. Al bajar el umbral, los grupos crecen y el rótulo sube mucho más deprisa que el número de esquinas reales.
+- **Lo que se cuenta son píxeles, no esquinas.** El ejemplo umbraliza la respuesta, pero no busca sus máximos locales, el paso que el libro exige para pasar de la respuesta a una lista de esquinas. Cada esquina da un grupo de píxeles marcados: los 328 forman 115 grupos si se juntan los que están a pocos píxeles. Al bajar el umbral, los grupos crecen y el rótulo sube mucho más deprisa que el número de esquinas reales.
 - **El umbral no es sobre R, sino sobre R normalizada.** `cv::NORM_MINMAX` lleva el valor más negativo de R a 0 y el más alto a 255. Los bordes dan R negativa, así que en *Corner Response Map* salen más oscuros que el fondo, y las zonas planas (R ≈ 0) quedan en un gris intermedio, en torno a 104 con esta imagen. Con un umbral por debajo de ese valor se marca casi toda la imagen.
 - **El mismo umbral no significa lo mismo en otra imagen.** Como la escala la fijan el mínimo y el máximo de cada imagen, 120 es «el 47 % del camino entre la peor y la mejor respuesta», no un valor de R.
 
@@ -204,7 +204,7 @@ SIFT Keypoints and Scale
 
 La última línea se reescribe cada vez que se mueve una barra. La banda de la primera ventana dice `2488 keypoints, 436 with diameter >= 16 px`.
 
-- **Los puntos pequeños se pierden y los grandes resisten.** Al reducir la imagen a la mitad se repite el 62,1 % de todos los puntos, pero el 79,4 % de los que miden 16 píxeles o más. La mediana del diámetro es de 5,7 píxeles: la mitad de los puntos describen un detalle que la reducción borra.
+- **Los puntos pequeños se pierden y los grandes resisten.** Al reducir la imagen a la mitad se repite el 62,1 % de todos los puntos, pero el 79,4 % de los que miden 16 píxeles o más. La mediana del diámetro es de 5,7 píxeles: de la mitad que queda por debajo solo se repite el 41 %.
 - **Cada punto lleva su escala.** Es lo que permite separar los dos grupos, y lo que Harris no puede hacer: sus esquinas no tienen tamaño.
 - **Los círculos grandes no son esquinas.** Fíjate en dónde caen: los extremos del DoG responden a manchas, y en un tablero las manchas son las casillas.
 

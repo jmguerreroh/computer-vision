@@ -1,11 +1,11 @@
-<!-- source_digest: 0d68a599ffdc -->
+<!-- source_digest: 80c9003c896a -->
 # Capítulo 11 · Operaciones morfológicas
 
 [English version](../en/11_morphological_operations.md) · [Índice de guías](README.md)
 
 Guía de los ejemplos del capítulo 11 del libro. Cada apartado corresponde a un ejemplo del directorio [`11_morphological_operations`](../../11_morphological_operations/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
-Casi todos los ejemplos son interactivos: abren una ventana con barras deslizantes que controlan la operación, la forma del elemento estructurante (EE) y su tamaño. Moverlas es la forma más rápida de ver el efecto del tamaño del EE, que las figuras del libro solo pueden mostrar congelado. Las excepciones son [11_04](#11_04) y [11_08](#11_08), que hacen todo de una vez y escriben sus cifras en la consola.
+Casi todos los ejemplos son interactivos: abren una ventana con barras deslizantes que controlan la operación y, en la mayoría, la forma del elemento estructurante (EE) o su tamaño. Moverlas es la forma más rápida de ver el efecto del tamaño del EE, que las figuras del libro solo pueden mostrar congelado. Las excepciones son [11_04](#11_04) y [11_08](#11_08), que hacen todo de una vez y escriben sus cifras en la consola.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -210,7 +210,7 @@ const cv::Mat esquina = (cv::Mat_<schar>(3, 3) << -1, -1, -1,
 cv::morphologyEx(binary, found, cv::MORPH_HITMISS, esquina);
 ```
 
-- El kernel debe ser de un tipo **con signo**, como `cv::Mat_<schar>`. Con uno de `uchar`, los −1 se convierten en 255, todas las posiciones pasan a ser «debe ser objeto» y la operación degenera en una erosión.
+- El kernel debe ser de un tipo **con signo**, como `cv::Mat_<schar>`. Con uno de `uchar`, los −1 se convierten en 255, que OpenCV pasa por alto como si fueran «indiferente», y la operación degenera en una erosión con solo los +1.
 - La imagen de entrada debe ser binaria y de tipo `CV_8UC1`: por eso el ejemplo la lee en gris y la umbraliza con `cv::THRESH_BINARY_INV`, ya que las formas son oscuras.
 - La salida es otra imagen binaria, con un píxel encendido por cada coincidencia, y el recuento sale de `cv::countNonZero`. Un píxel suelto no se ve, así que el ejemplo dibuja un círculo rojo sobre cada uno.
 - Las cuatro máscaras son la misma girada 90 grados. Con un juego completo de orientaciones, y borrando lo que detecta, el Hit-or-Miss se convierte en el adelgazamiento del libro.
@@ -220,7 +220,7 @@ El giro lo hace `cv::warpAffine` con `cv::INTER_NEAREST` (capítulo 7). Cualquie
 ### Para probar
 
 1. Declara la máscara como `cv::Mat_<uchar>` en lugar de `cv::Mat_<schar>`. ¿Cuántas coincidencias da ahora? ¿Con qué operación coincide el resultado?
-2. Mueve la barra de giro de grado en grado entre 0 y 10 con cada una de las cuatro máscaras. ¿En qué ángulo deja de encontrarse cada esquina del cuadrado?
+2. Mueve la barra de giro de grado en grado entre 0 y 10 con cada una de las cuatro máscaras. ¿Qué esquinas del cuadrado dejan de encontrarse, y en qué ángulos?
 3. Cambia el centro de la máscara por un 0 (indiferente). ¿Qué coincidencias nuevas aparecen?
 4. Diseña una máscara que detecte los extremos de una línea de un píxel de grosor y pruébala sobre el esqueleto de [11_04](#11_04).
 
@@ -275,7 +275,7 @@ La comparación es `cv::absdiff` entre los dos esqueletos seguida de `cv::countN
 
 ### Para probar
 
-1. Cambia `thinningStep` para que borre cada píxel en cuanto cumple las condiciones, sin esperar al final de la subpasada. ¿Cuántos píxeles difiere ahora de OpenCV? ¿Se rompe el esqueleto en algún sitio?
+1. Cambia `thinningStep` para que borre cada píxel en cuanto cumple las condiciones, sin esperar al final de la subpasada. ¿En cuántos píxeles difiere ahora de OpenCV? ¿Se rompe el esqueleto en algún sitio?
 2. Ejecútalo sobre `../../data/horse.png`. ¿Cuántas iteraciones hacen falta? ¿Qué relación tienen con el grosor de la parte más ancha de la silueta?
 3. Llama a `zhangSuenThinning(skeleton_manual, true)` para ver el esqueleto formándose iteración a iteración. ¿Desde dónde empieza a adelgazar?
 4. Ejecuta el programa varias veces y anota los tiempos. ¿Cuánto varían? ¿Qué harías para medirlos de forma más fiable?
@@ -393,7 +393,7 @@ Se abre una ventana, *Compound Morphological Operations Demo*, con tres barras: 
 
 El programa no escribe nada en la consola. Sube *Kernel size* poco a poco con cada operación:
 
-- **La apertura borra lo claro que no cabe en el EE, y el cierre rellena lo oscuro que no cabe.** Las dos conservan el tamaño de lo que sobrevive, a diferencia de la erosión y la dilatación sueltas de [11_01](#11_01).
+- **La apertura borra lo claro donde no cabe el EE, y el cierre rellena lo oscuro donde no cabe.** Las dos conservan el tamaño de lo que sobrevive, a diferencia de la erosión y la dilatación sueltas de [11_01](#11_01).
 - **El gradiente es una banda a los dos lados de la frontera**, más ancha cuanto mayor es el EE. [11_02](#11_02) la separa en sus dos mitades.
 - **El top-hat se queda justo con lo que borra la apertura, y el black-hat con lo que rellena el cierre.** Con un EE pequeño, sobre el caballo casi no queda nada, y a medida que crece aparecen las partes estrechas de la silueta (en el top-hat) y los huecos y entrantes estrechos (en el black-hat).
 
@@ -412,7 +412,7 @@ void cv::morphologyEx(cv::InputArray src, cv::OutputArray dst, int op,
 ```
 
 - `op`: la operación. Además de `cv::MORPH_ERODE` y `cv::MORPH_DILATE`, están `cv::MORPH_OPEN` (erosión y luego dilatación), `cv::MORPH_CLOSE` (al revés), `cv::MORPH_GRADIENT` (dilatación menos erosión), `cv::MORPH_TOPHAT` (original menos apertura), `cv::MORPH_BLACKHAT` (cierre menos original) y `cv::MORPH_HITMISS`, que usa [11_03](#11_03).
-- `kernel`: en top-hat y black-hat es el que define qué cuenta como «detalle». Sobrevive lo que **no** cabe dentro del EE, así que elegir su tamaño es elegir el tamaño de los objetos que se quieren extraer ([11_07](#11_07)).
+- `kernel`: en top-hat y black-hat es el que define qué cuenta como «detalle». Sobreviven las partes donde el EE **no** cabe, así que elegir su tamaño es elegir el tamaño de los objetos que se quieren extraer ([11_07](#11_07)).
 - `iterations`: en las operaciones compuestas **no** repite la operación, sino cada una de sus mitades. Con 2, la apertura erosiona dos veces y después dilata dos veces, que no es lo mismo que abrir dos veces: abrir dos veces no cambiaría nada, porque la apertura es idempotente.
 - `anchor`, `borderType`, `borderValue`: como en `cv::erode` ([11_01](#11_01)).
 

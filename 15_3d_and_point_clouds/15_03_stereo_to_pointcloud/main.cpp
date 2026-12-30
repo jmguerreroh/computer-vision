@@ -30,9 +30,10 @@
  * where stereo_calibration.yml is what 14_03_stereo_calibration writes. That
  * is the whole point of calibrating: with it the cloud is metric, in the units
  * of the calibration pattern. Without it the example falls back to a Q built
- * from an assumed rig, and then the shapes are correct but the absolute scale
- * is not. The aloe pair shipped with the repository comes pre-rectified and
- * without its calibration, so it uses the fallback.
+ * from an assumed rig: a wrong baseline only changes the size of the cloud, but
+ * a wrong focal length also stretches it in depth. The aloe pair shipped with
+ * the repository comes pre-rectified and without its calibration, so it uses
+ * the fallback.
  *
  * @note Plain OpenCV: no opencv_contrib needed (15_02 does need ximgproc for
  *       the WLS filter, this one only uses StereoSGBM).
@@ -175,7 +176,7 @@ int main(int argc, char ** argv)
   // ways to get it. The good one is the Q that cv::stereoRectify() produced
   // during stereo calibration, which is exactly what 14_03_stereo_calibration
   // writes to stereo_calibration.yml. The other is to guess the rig and build
-  // Q by hand, which gives the right SHAPES and an arbitrary SCALE.
+  // Q by hand, which gives an arbitrary SCALE and, if the focal is wrong, DEPTH.
   //
   // Passing --calib is what closes the loop between the calibration of chapter
   // 14 and the 3D of chapter 15, and it does two things, not one: it rectifies
@@ -253,7 +254,7 @@ int main(int argc, char ** argv)
       0, 0, 1.0 / Config::BASELINE_M, 0);
     std::cout << "No --calib given: using an assumed rig (focal "
               << Config::FOCAL_PX << " px, baseline " << Config::BASELINE_M
-              << " m).\n  Shapes are correct, absolute scale is not. Run "
+              << " m).\n  Neither the scale nor the depth is reliable. Run "
               << "14_03_stereo_calibration and pass its\n  stereo_calibration.yml "
               << "with --calib to get a metric cloud." << std::endl;
   }

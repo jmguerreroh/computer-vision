@@ -1,9 +1,9 @@
-<!-- source_digest: ad3f9ff836f0 -->
+<!-- source_digest: 37879c2f5cae -->
 # Capítulo 17 · Aprendizaje automático clásico
 
 [English version](../en/17_classical_ml.md) · [Índice de guías](README.md)
 
-Guía de los ejemplos del capítulo 17 del libro. Cada apartado corresponde a un ejemplo del directorio [`17_classical_ml`](../../17_classical_ml/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Todos menos el último usan el módulo `ml` de OpenCV.
+Guía de los ejemplos del capítulo 17 del libro. Cada apartado corresponde a un ejemplo del directorio [`17_classical_ml`](../../17_classical_ml/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md). Los cuatro primeros usan el módulo `ml` de OpenCV.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -39,7 +39,7 @@ Se abre una ventana, *points*, con un lienzo negro de 640 × 480. Los controles 
 | `i` | Borra todos los puntos |
 | `Esc` | Sale |
 
-Las regiones se pintan en una rejilla de un píxel de cada cinco en x y en y, así que se ven como una trama de puntos de color sobre el fondo negro, con los puntos de entrenamiento encima. Puedes añadir más puntos y volver a pulsar `r` tantas veces como quieras.
+Las regiones se pintan en una rejilla de un píxel de cada cinco en x y en y, así que se ven como una trama de puntos de color sobre el fondo negro y sobre los puntos de entrenamiento. Puedes añadir más puntos y volver a pulsar `r` tantas veces como quieras.
 
 ### Qué mirar
 
@@ -56,7 +56,7 @@ Use:
 
 Si pulsas `r` sin ningún punto de la clase 1, escribe `Each class should have at least 1 point` y no entrena.
 
-- **K = 3 respeta los puntos aislados y K = 15 los borra.** Pon un punto rojo en medio de un grupo de verdes: en *kNN 3* puede ganar una pequeña isla roja, y en *kNN 15* sus votos se pierden entre los de los catorce vecinos verdes. Es el sobreajuste de la figura del libro sobre el efecto de k, visto en vivo.
+- **K = 3 respeta los grupos muy pequeños y K = 15 los borra.** Pon dos puntos rojos juntos en medio de un grupo de verdes: en *kNN 3* aparece una pequeña isla roja, y en *kNN 15* sus dos votos se pierden entre los de los trece vecinos verdes. Es el sobreajuste de la figura del libro sobre el efecto de k, visto en vivo.
 - **Con menos de 15 puntos, *kNN 15* pinta todo el lienzo de un color.** Si hay menos puntos que vecinos, OpenCV consulta todos, y todos los píxeles reciben la clase mayoritaria del conjunto.
 - **La frontera sigue la distancia euclídea en píxeles.** Las dos coordenadas tienen la misma escala, así que ninguna domina a la otra (ver la cuarta propuesta de *Para probar*).
 
@@ -96,7 +96,7 @@ float cv::ml::KNearest::findNearest(cv::InputArray samples, int k,
 
 ### Para probar
 
-1. Pon un punto de una clase en medio de la otra y pulsa `r`. ¿En cuál de las dos ventanas sobrevive?
+1. Pon un punto de una clase en medio de la otra y pulsa `r`, y después otro a su lado. ¿Con cuántos aparece una isla en cada una de las dos ventanas?
 2. Cambia `TEST_STEP` a 1 para clasificar todos los píxeles. ¿Cuánto tarda ahora en aparecer el mapa?
 3. Sustituye `predict()` por `findNearest()` con `neighborResponses` y `dist`, y haz que cada vecino vote con peso 1/d². ¿Cambia la frontera de *kNN 15*?
 4. Multiplica la coordenada y por 100 antes de entrenar y de clasificar. ¿Qué forma toman las regiones?
@@ -133,7 +133,7 @@ Finished training process
 
 - **La salida es la misma en cada ejecución.** Los puntos salen de `cv::RNG rng(100)`, con la semilla fija, y dos ejecuciones dan la misma imagen bit a bit.
 - **La frontera es una recta.** El fondo verde oscuro es la región de la clase 1 y el azul oscuro, la de la clase 2. Con el kernel lineal no hay otra forma posible, por mucho que la franja central mezcle las clases.
-- **En la franja central hay puntos en el lado equivocado.** Son los que el margen blando tolera: con C = 0,1, equivocarse con unos pocos cuesta menos que estrechar el margen para acertar con todos.
+- **En la franja central hay puntos en el lado equivocado.** Son los que el margen blando tolera: ninguna recta acierta con todos, y con C = 0,1 cada violación cuesta poco.
 - **Los anillos grises son los vectores soporte.** Son las únicas muestras que definen la recta: las demás se podrían quitar sin que cambiara.
 
 ### Cómo funciona
@@ -173,7 +173,7 @@ Después, cada píxel (x, y) se clasifica con `svm->predict()` y se pinta de ver
 1. Cambia C a 1, 10 y 100. ¿Cuántos anillos grises quedan en cada caso, y cómo se mueve la recta?
 2. Cambia el kernel a `RBF` y prueba `setGamma()` con 1e-4, 1e-3 y 1e-2. ¿Con qué valor empieza a fragmentarse la frontera?
 3. Baja el tope de iteraciones a 100. ¿Cuánto tarda ahora, y dónde queda la recta?
-4. Pon `FRAC_LINEAR_SEP` a 1 para que no haya franja central. ¿Cuántos vectores soporte quedan?
+4. Pon `FRAC_LINEAR_SEP` a 0,99, para que en la franja central solo caiga un punto de cada clase. ¿Cuántos vectores soporte quedan?
 
 <a id="17_03"></a>
 ## 17_03 · Comparación de clasificadores
@@ -208,7 +208,7 @@ Use:
 
 - **Bayes normal dibuja una cónica.** Modela cada clase con una sola gaussiana, y la frontera entre dos gaussianas es una elipse, una parábola o una hipérbola. Si una clase forma dos grupos separados, no puede representarla bien.
 - **La SVM y el perceptrón cierran la frontera alrededor de una clase.** El kernel RBF y la capa oculta les permiten rodear un grupo, y también separar dos clases colocadas en cruz (XOR), cada una en dos esquinas opuestas.
-- **Con K = 15, k-NN necesita muchos puntos.** Los vecinos de la clase mayoritaria acaban imponiéndose, y una clase con menos de ocho puntos no gana en ninguna parte.
+- **Con K = 15, k-NN necesita muchos puntos.** Los vecinos de la clase mayoritaria acaban imponiéndose, y, con 15 puntos o más en el lienzo, una clase con menos de ocho no gana en ninguna parte.
 - **Los puntos blancos de las SVM son los vectores soporte.** Compara cuántos hay con C = 1 y con C = 10.
 
 ### Cómo funciona

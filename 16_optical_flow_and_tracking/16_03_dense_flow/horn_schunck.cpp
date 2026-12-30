@@ -84,8 +84,8 @@ cv::Mat makeFrame(
  */
 cv::Mat hornSchunck(const cv::Mat & prev, const cv::Mat & next, double alpha, int iterations)
 {
-  // Spatial derivatives: the mean of both frames. The Sobel mask adds up to 8 on
-  // each side, so the sum of the two is divided by 16
+  // Spatial derivatives: the mean of both frames. The absolute values of
+  // the Sobel mask add up to 8, so the sum of the two is divided by 16
   cv::Mat ix, iy, other, it;
   cv::Sobel(prev, ix, CV_32F, 1, 0);
   cv::Sobel(next, other, CV_32F, 1, 0);

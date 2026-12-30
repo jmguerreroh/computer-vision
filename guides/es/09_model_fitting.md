@@ -1,4 +1,4 @@
-<!-- source_digest: 45b4768d183e -->
+<!-- source_digest: 19583ffb048b -->
 # Capítulo 9 · Ajuste de modelos
 
 [English version](../en/09_model_fitting.md) · [Índice de guías](README.md)
@@ -39,8 +39,8 @@ Probabilistic Hough: 144 segments
 
 - **Las rectas de la ventana 4 son infinitas, y los segmentos de la 5, no.** La transformada estándar solo da la recta, sin saber dónde empieza ni dónde acaba el borde que la ha votado. La probabilística devuelve los extremos de cada tramo de borde, y por eso sus trazos se quedan sobre los bordes.
 - **Las rectas de la ventana 4 cruzan toda la imagen.** El dibujo parte del pie de la perpendicular desde el origen y avanza en cada sentido tanto como la diagonal de la imagen, así que los dos extremos quedan siempre fuera.
-- **Sobre un mismo borde salen varias rectas casi iguales.** Los votos de un borde se reparten entre celdas vecinas del acumulador, y varias superan el umbral. Todas las rectas de `chess.png` son casi horizontales o casi verticales, como las filas y las columnas del tablero.
-- **Hay más segmentos que rectas.** Un borde largo con huecos de más de `maxLineGap` píxeles sale partido en varios segmentos.
+- **No todas las rectas encontradas son del tablero.** De las 28, 18 son sus nueve líneas verticales y sus nueve horizontales, una por cada una. Las otras diez son las bases de las piezas: están alineadas en una fila, así que sus píxeles de borde votan a la misma celda y juntos superan el umbral. Todas son exactamente horizontales o verticales.
+- **Hay más segmentos que rectas.** Un borde largo con huecos de más de `maxLineGap` píxeles sale partido en varios segmentos, y la mayoría de los demás son bordes cortos de las piezas, que la transformada estándar no detecta uno a uno.
 
 ### Cómo funciona
 
@@ -211,8 +211,8 @@ Ajusta un contorno deformable con el algoritmo voraz de Williams y Shah al rombo
 cmake --build vision_examples/build --target 09_04_active_contours   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
 ./09_04_active_contours                              # shapes.png, circunferencia de centro (550, 550) y radio 100
-./09_04_active_contours --beta=3 --gamma=1.2         # otros pesos
-./09_04_active_contours --cx=200 --cy=200 --radius=150
+./09_04_active_contours --beta=2 --gamma=2           # otros pesos
+./09_04_active_contours --cx=200 --cy=200 --radius=80
 ```
 
 Las opciones `--cx`, `--cy` y `--radius` fijan la circunferencia de partida, y `--alpha`, `--beta` y `--gamma`, los pesos de continuidad, curvatura e imagen (por omisión, 1, 1 y 1,2). El ejemplo no es interactivo ni anima la evolución: calcula las dos curvas, escribe cuántas iteraciones ha necesitado cada una y muestra tres ventanas con el resultado final. La primera es el módulo del gradiente suavizado (1). Las otras dos son la imagen con la circunferencia de partida en gris y la curva final en magenta, sin esquinas (2) y con esquinas (3). En la tercera, un círculo verde marca cada punto con β = 0. Cualquier tecla las cierra.
@@ -226,7 +226,7 @@ With corners: 8 more iterations, 11 points with zero curvature weight
 
 - **Sin esquinas, la curva redondea los vértices del rombo** (ventana 2). Una esquina es un punto de curvatura alta, justo lo que penaliza el término de curvatura.
 - **Con esquinas, la curva se dobla más, pero no llega a los vértices** (ventana 3). Sigue desde donde se paró la primera y, en 8 iteraciones más, cierra el giro de los puntos marcados, pero sigue cortando cada vértice por dentro. El suavizado de σ = 10 que hace notar el borde desde lejos también redondea sus esquinas: cerca de un vértice, el máximo de la fuerza del borde queda unos píxeles hacia dentro del rombo, y ahí se queda la curva.
-- **Salen 11 puntos con β = 0, no cuatro.** El rombo tiene cuatro vértices, pero alrededor de cada uno la curva redondeada gira en dos o tres puntos seguidos, y cada uno de ellos puede pasar la prueba de esquina.
+- **Salen 11 puntos con β = 0, no cuatro.** El rombo tiene cuatro vértices, pero alrededor de cada uno el giro de la curva redondeada tiene dos o tres máximos locales, separados por unos pocos puntos, y cada uno de ellos pasa la prueba de esquina.
 - **La ventana 1 muestra lo que atrae la curva**: el borde del rombo, convertido por el suavizado de σ = 10 en una franja ancha y difusa. Con un σ pequeño la franja sería estrecha, y una curva que empezara lejos de ella no notaría el borde.
 
 ### Cómo funciona
@@ -258,7 +258,7 @@ Las esquinas se buscan una sola vez, cuando la primera curva ya se ha parado. Un
 
 ### Para probar
 
-1. Ejecútalo con `--beta=0` y con `--beta=5`. ¿Qué les pasa a los vértices en la ventana 2?
+1. Ejecútalo con `--beta=0` y con `--beta=1.5`. ¿Qué les pasa a los vértices en la ventana 2?
 2. Ejecútalo con `--gamma=0.1`. ¿Llega la curva al rombo?
 3. Cambia `SIGMA` a 2 (y `KERNEL` a 13). ¿Llega ahora a los vértices la curva con esquinas? ¿Desde qué radio de partida deja la curva de notar el rombo?
 4. Llama a `findCorners` en cada iteración, dentro de `evolve`, en lugar de una sola vez. ¿Se sigue deteniendo la curva?

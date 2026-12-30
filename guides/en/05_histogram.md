@@ -185,7 +185,7 @@ Bhattacharyya   0.6222        0.4419        lower
 Distinct gray levels: source 150 -> result 135 (reference has 249)
 ```
 
-This is the table of the book. The source is the aerial view with a haze that squeezes its histogram into a high band, from 95 to 250. Aerial image: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
+This is the table of the book. The source is the aerial view with a haze that squeezes its histogram into a high band, from 100 to 249. Aerial image: derived from PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
 
 - **The four metrics agree that the result is closer to the reference, but not on how much.** The chi-square drops by a factor of more than 600, because the source leaves almost empty many levels that the reference does occupy, while the Bhattacharyya distance only goes from 0.62 to 0.44. It compares square roots of probabilities, so the empty bins the matching leaves (the comb in the histogram of the result) weigh heavily on it.
 - **The matching merges levels and never creates new ones**: 150 levels in the source, 135 in the result.
@@ -209,7 +209,7 @@ The comparison uses `cv::compareHist` with the four methods (`cv::HISTCMP_CORREL
 ### Things to try
 
 1. Use the original aerial view, without haze, which is already close to the reference: `./05_03_histogram_matching ../../data/aerial_view.png ../../data/building_facade.png`. Do the four metrics still agree? Why is the Bhattacharyya distance the one that suffers most?
-2. Swap the images: match the façade to the aerial view. Is the table the inverse of the previous one?
+2. Swap the images: match the facade to the aerial view. Is the table the inverse of the previous one?
 3. Match an image to itself. What table comes out, and why?
 4. Replace the "closest level" of step 2 by the first reference level whose cumulative value is not smaller (`>=`). Does the result change?
 5. Compare the histograms with 32 bins instead of 256. Which metrics change the most, and why?

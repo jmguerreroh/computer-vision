@@ -1,11 +1,11 @@
-<!-- source_digest: d013c44521cb -->
+<!-- source_digest: 4ea14f08368f -->
 # Capítulo 16 · Flujo óptico y seguimiento
 
 [English version](../en/16_optical_flow_and_tracking.md) · [Índice de guías](README.md)
 
 Guía de los ejemplos del capítulo 16 del libro. Cada apartado corresponde a un ejemplo del directorio [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
-Los cuatro primeros procesan por omisión el vídeo de la plaza con el que están hechas las figuras del capítulo (`town_square.mp4`, gente andando vista desde arriba, 1920 × 1080 a 25 fps) y aceptan otro como argumento. [16_06](#16_06) usa otro vídeo, y [16_05](#16_05) y [16_07](#16_07) no leen ninguno: el primero sigue al ratón y el segundo simula sus propios datos. Tampoco lo lee `horn_schunck.cpp`, el segundo programa de [16_03](#16_03), que dibuja su escena. Como el vídeo no cabe en una pantalla normal, las ventanas muestran una copia reducida a 800 píxeles por el lado mayor, pero el cálculo se hace siempre a la resolución con la que se lee el fotograma.
+Los cuatro primeros procesan por omisión el vídeo de la plaza con el que están hechas las figuras del capítulo (`town_square.mp4`, gente andando vista desde arriba, 1920 × 1080 a 25 fps) y aceptan otro como argumento. [16_06](#16_06) usa otro vídeo, y [16_05](#16_05) y [16_07](#16_07) no leen ninguno: el primero sigue al ratón y el segundo simula sus propios datos. Tampoco lo lee `horn_schunck.cpp`, el segundo programa de [16_03](#16_03), que dibuja su escena. Como el vídeo no cabe en una pantalla normal, las ventanas muestran una copia reducida a 800 píxeles por el lado mayor, pero el cálculo se hace a la resolución con la que se lee el fotograma, salvo en [16_03](#16_03), que la reduce a la mitad por omisión.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -226,7 +226,7 @@ void cv::calcOpticalFlowFarneback(
 - `pyr_scale` y `levels`: la razón entre niveles de la pirámide (0,5 es la clásica, cada nivel a la mitad) y cuántos niveles se usan. Aquí, 0,5 y 3.
 - `winsize`: el tamaño de la ventana de promediado. Aquí, 15. Aumentarlo hace el campo más robusto y más borroso, y es el equivalente aquí al α de Horn-Schunck.
 - `iterations`: iteraciones en cada nivel de la pirámide. Aquí, 3.
-- `poly_n` y `poly_sigma`: el tamaño de la vecindad sobre la que se ajusta el polinomio de segundo grado y la anchura de la gaussiana que la pondera. La documentación recomienda 5 y 1,1, o 7 y 1,5 para movimientos mayores. El ejemplo usa 5 y 1,2.
+- `poly_n` y `poly_sigma`: el tamaño de la vecindad sobre la que se ajusta el polinomio de segundo grado y la anchura de la gaussiana que la pondera. La documentación recomienda 5 y 1,1, o 7 y 1,5 para un campo más robusto pero más borroso. El ejemplo usa 5 y 1,2.
 - `flags`: 0. `cv::OPTFLOW_USE_INITIAL_FLOW` parte del contenido de `flow` como estimación inicial, y `cv::OPTFLOW_FARNEBACK_GAUSSIAN` promedia con una gaussiana en lugar de con una caja.
 
 Para pintarlo, el campo se separa en sus dos componentes con `cv::split` y se pasa a coordenadas polares:
@@ -252,7 +252,7 @@ u = u_mean - ix.mul(common);
 v = v_mean - iy.mul(common);
 ```
 
-- `ix`, `iy`: las derivadas espaciales, la suma de los Sobel de los dos fotogramas dividida entre 16. Cada máscara de Sobel suma 8 por lado, y son dos imágenes.
+- `ix`, `iy`: las derivadas espaciales, la suma de los Sobel de los dos fotogramas dividida entre 16. Los valores absolutos de cada máscara de Sobel suman 8, y son dos imágenes.
 - `it`: la derivada temporal, la diferencia entre los dos fotogramas.
 - `neighbors`: la máscara de la media, con 1/6 en los cuatro vecinos laterales, 1/12 en las diagonales y 0 en el centro.
 - `denominator`: α² + Ix² + Iy², que no cambia de una iteración a otra. Un α grande lo hace crecer y encoge la corrección.
@@ -319,7 +319,7 @@ El ejemplo usa los tres valores por omisión:
 
 - `history`: cuántos fotogramas influyen en el modelo. Corto significa adaptarse deprisa a los cambios de luz, pero también que un objeto que se detenga se incorpore al fondo y desaparezca.
 - `varThreshold`: distancia de Mahalanobis al cuadrado por encima de la cual un píxel se declara primer plano. Subirlo reduce el ruido y adelgaza las siluetas.
-- `detectShadows`: marca las sombras con el valor 127. Cuesta tiempo de cómputo y obliga a umbralizar por encima de 200 antes de usar la máscara, pero evita que cada objeto arrastre su sombra.
+- `detectShadows`: marca las sombras con el valor 127. Cuesta tiempo de cómputo y obliga a umbralizar por encima de 127 (aquí, 200) antes de usar la máscara, pero evita que cada objeto arrastre su sombra.
 
 El modelo se usa con un solo método, que clasifica el fotograma y actualiza el modelo a la vez:
 
@@ -558,7 +558,7 @@ P_ = (cv::Mat::eye(n_, n_, CV_64F) - K * H) * P_;
 
 1. Pon `R_WHEEL_W` al ruido real de la simulación (0,01) y vuelve a ejecutarlo. ¿Qué estimación empeora, y por qué el filtro no se da cuenta?
 2. Quita la odometría visual de la última ejecución. ¿Puede el filtro estimar todavía el sesgo? ¿Qué sensor haría falta?
-3. Alarga el hueco (`GAP_END`) y representa el error final de la última ejecución frente a su duración. Compáralo con el de las ruedas y el giróscopo. La primera línea de la salida tiene 75 y 90 escritos a mano, así que no cambia con `GAP_END`.
+3. Alarga el hueco (`GAP_END`) y representa el error final de la última ejecución frente a su duración. Compáralo con el de las ruedas y el giróscopo.
 4. Añade un quinto sensor que mida la posición absoluta cada 10 s (un GPS), con su propia `H`. ¿Qué le pasa a la deriva?
 5. Ejecútalo con `--no-gap`. ¿Mejora la última fila al tener la odometría visual todo el recorrido?
 

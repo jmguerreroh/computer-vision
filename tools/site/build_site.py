@@ -119,7 +119,7 @@ ROS2_WINDOWS = {
     'launch_demo': [('color', '/color/image · TUM RGB-D, CC BY 4.0'),
                     ('depth', '/stereo/depth · TUM RGB-D, CC BY 4.0')],
 }
-ROS2_SCENES = {'launch_demo': 'ros2/frame.json', 'pcl_demo': 'ros2/frame.json',
+ROS2_SCENES = {'launch_demo': 'ros2/frame.json', 'pcl_demo': 'ros2/processed.json',
                'slam_demo': 'ros2/map.json'}
 
 # The names of windows and clouds in Spanish, since the programs have them in
@@ -407,7 +407,7 @@ VIEWS_15_09 = {
     'c': ('-c · one custom color', '-c · un color elegido'),
     'n': ('-n · with normals', '-n · con normales'),
     'a': ('-a · with shapes', '-a · con figuras'),
-    'v': ('-v · two viewports', '-v · dos ventanas'),
+    'v': ('-v · two viewports', '-v · dos vistas'),
     'i': ('-i · interactive', '-i · interactivo'),
 }
 MAX_POINTS = 120000       # of a 3D view; larger clouds are thinned at random

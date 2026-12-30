@@ -1,4 +1,4 @@
-<!-- source_digest: eb9c3f03def6 -->
+<!-- source_digest: de42e09591d4 -->
 # Capítulo 7 · Transformaciones geométricas y registro
 
 [English version](../en/07_geometric_and_registration.md) · [Índice de guías](README.md)
@@ -16,7 +16,7 @@ Guía de los ejemplos del capítulo 7 del libro. Cada apartado corresponde a un 
 
 Código: [`07_01_interpolation`](../../07_geometric_and_registration/07_01_interpolation/main.cpp)
 
-Compara los métodos de interpolación de `cv::resize` en las dos situaciones en que importan. Primero amplía × 10 un recorte de 34 × 34 píxeles con el vecino más próximo, la bilineal y la bicúbica, y comprueba cuál se sale del rango de valores del recorte. Después reduce a 1/8 los anillos de la carta de prueba, copiando un píxel de cada ocho y promediando el área, para ver aparecer el *aliasing*.
+Compara los métodos de interpolación de `cv::resize` en las dos situaciones en que importan. Primero amplía × 10 un recorte de 34 × 34 píxeles con el vecino más próximo, la bilineal y la bicúbica, y comprueba cuál se sale del rango de valores del recorte. Después reduce a 1/8 los anillos de la carta de prueba, copiando un píxel de cada bloque de 8 × 8 y promediando el área, para ver aparecer el *aliasing*.
 
 ### Compilar y ejecutar
 
@@ -157,7 +157,7 @@ La deformación general sale de `cv::getAffineTransform`, que deduce la matriz d
 cv::Mat cv::getAffineTransform(const cv::Point2f src[], const cv::Point2f dst[]);
 ```
 
-El ejemplo lleva tres esquinas de la imagen (superior izquierda, superior derecha e inferior izquierda) a tres puntos interiores, y la cuarta esquina va donde la mandan las otras tres. Después gira el resultado con la misma matriz de rotación de antes: dos transformaciones afines seguidas siguen siendo una afín.
+El ejemplo lleva tres esquinas de la imagen (superior izquierda, superior derecha e inferior izquierda) a otros tres puntos del lienzo, y la cuarta esquina va donde la mandan las otras tres. Después gira el resultado con la misma matriz de rotación de antes: dos transformaciones afines seguidas siguen siendo una afín.
 
 Conviene distinguir dos operaciones que usan la misma matriz. `cv::warpAffine` transforma una **imagen** y necesita interpolar, porque los píxeles de destino caen en posiciones fraccionarias del origen. Cuando lo que hay que transformar es una **lista de puntos**, por ejemplo las esquinas detectadas de un objeto, no hay nada que interpolar: basta multiplicar cada punto por la matriz, y de eso se encarga `cv::transform` con la misma `M` de 2 × 3 (`cv::perspectiveTransform` es su equivalente para las de 3 × 3). El ejemplo [07_03](#07_03) usa `cv::transform` para ver adónde va a parar una esquina.
 

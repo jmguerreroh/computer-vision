@@ -1,4 +1,4 @@
-<!-- source_digest: e3b83a3d5148 -->
+<!-- source_digest: d1b018d13ebf -->
 # Capítulo 3 · La imagen digital y el color
 
 [English version](../en/03_digital_image_and_color.md) · [Índice de guías](README.md)
@@ -18,7 +18,7 @@ Guía de los ejemplos del capítulo 3 del libro. Cada apartado corresponde a un 
 
 Código: [`03_01_read_image`](../../03_digital_image_and_color/03_01_read_image/main.cpp)
 
-Lee una imagen del disco, comprueba que se ha leído bien, escribe en la consola su tamaño, su número de canales y su tipo, y la muestra en una ventana hasta que se pulsa una tecla. Es el esqueleto que repiten todos los ejemplos del libro.
+Lee una imagen del disco, comprueba que se ha leído bien, escribe en la consola su tamaño, su número de canales y su tipo, y la muestra en una ventana hasta que se pulsa una tecla. Es el esqueleto que repiten casi todos los ejemplos del libro.
 
 ### Compilar y ejecutar
 

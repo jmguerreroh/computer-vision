@@ -1,4 +1,4 @@
-<!-- source_digest: 308576bd7d1b -->
+<!-- source_digest: 6b6019c4b793 -->
 # Capítulo 19 · Visión en ROS 2
 
 [English version](../en/19_vision_ros2.md) · [Índice de guías](README.md)
@@ -30,7 +30,7 @@ source install/setup.bash
 
 `source install/setup.bash` carga también ROS 2, pero vale solo para la terminal en que se escribe. En cada terminal nueva que vaya a ejecutar un nodo hay que repetirlo desde la raíz, o con la ruta completa: `source ~/computer-vision/install/setup.bash`.
 
-Todos los nodos funcionan igual contra una cámara real que contra una grabación (`ros2 bag play`). Sin ninguna de las dos, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publica una imagen fija de `data/` en el tópico que se le pida, que es como se obtuvieron las salidas de esta guía (ROS 2 Jazzy).
+Todos los nodos funcionan igual contra una cámara real que contra una grabación (`ros2 bag play`). Sin ninguna de las dos, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publica una imagen fija de `data/` en el tópico que se le pida, que es como se obtuvieron las salidas de los tres primeros paquetes (ROS 2 Jazzy).
 
 <a id="opencv_demo"></a>
 ## opencv_demo · El puente con OpenCV
@@ -78,7 +78,7 @@ average rate: 10.000
 
 - **El nodo se llama `image_processing`.** El ejecutable es `opencv_processing`, pero el nombre del nodo lo fija el constructor (`Node("image_processing")`), y es el que aparece en `ros2 node list` y en cada línea del registro.
 - **La cabecera pasa intacta.** El `frame_id` es el de la imagen de entrada (`camera`, el de `image_publisher`) y la marca de tiempo, también: el resultado se puede relacionar con cualquier otro mensaje de esa cámara. Y sale al mismo ritmo que entra, 10 Hz.
-- **Una imagen que no es de color hace saltar la excepción.** Al publicar en `/color/image` una imagen de profundidad de 2 × 2 (`encoding: 16UC1`, con `ros2 topic pub`), el *callback* la captura y el nodo sigue vivo:
+- **Una imagen de profundidad hace saltar la excepción.** Al publicar en `/color/image` una imagen de profundidad de 2 × 2 (`encoding: 16UC1`, con `ros2 topic pub`), el *callback* la captura y el nodo sigue vivo:
 
   ```
   [ERROR] [...] [image_processing]: cv_bridge exception: [16UC1] is not a color format. but [bgr8] is. The conversion does not make sense
@@ -130,7 +130,7 @@ sensor_msgs::msg::Image::SharedPtr cv_bridge::CvImage::toImageMsg() const;
 
 Código: [`transport_demo`](../../19_vision_ros2/transport_demo/src/transport_processing.cpp)
 
-Repite [opencv_demo](#opencv_demo) cambiando el suscriptor y el publicador por los de `image_transport`. El publicador anuncia `/image_processed` y, junto a él, un subtópico por cada formato que tengan instalado los complementos (*plugins*) de transporte. El suscriptor elige uno de ellos por su nombre, aquí `raw`.
+Repite [opencv_demo](#opencv_demo) cambiando el suscriptor y el publicador por los de `image_transport`. El publicador anuncia `/image_processed` y, junto a él, un subtópico por cada formato que aporten los complementos (*plugins*) de transporte instalados. El suscriptor elige uno de ellos por su nombre, aquí `raw`.
 
 ### Compilar y ejecutar
 
@@ -260,7 +260,7 @@ $ ros2 node info /sync_processing
 ```
 
 - **La consola no dice nada por pareja.** La prueba de que el sincronizador empareja son las dos ventanas: no se abren hasta que se forma la primera pareja. Si no aparecen, no ha llegado ninguna.
-- **Los dos publicadores no comparten reloj.** Cada `image_publisher` sella sus imágenes con su propio temporizador, así que las marcas de tiempo nunca coinciden exactamente. Aun así, las ventanas se abren: `ApproximateTime` empareja las más cercanas.
+- **Los dos publicadores no están sincronizados.** Cada `image_publisher` sella sus imágenes con su propio temporizador, así que las marcas de tiempo nunca coinciden exactamente. Aun así, las ventanas se abren: `ApproximateTime` empareja las más cercanas.
 - **Dos suscripciones, un *callback*.** `ros2 node info` muestra las dos suscripciones de `message_filters` como suscripciones normales del nodo.
 
 ### Cómo funciona
@@ -302,7 +302,7 @@ ros2 launch launch_demo depth_processing.launch.py
 ros2 launch launch_demo depth_processing.launch.py --show-args    # sus argumentos
 ```
 
-Espera la profundidad en bruto en `/stereo/depth` con su `CameraInfo` en `/stereo/camera_info`, y el color, rectificado y registrado sobre la profundidad, en `/color/image` con `/color/camera_info`. Si la cámara usa otros nombres, se cambian con los argumentos `depth_topic`, `depth_info_topic`, `rgb_topic`, `rgb_info_topic` y `points_topic` (por ejemplo, `depth_topic:=/camera/depth/image_raw`). Ctrl+C para los dos nodos.
+Espera la profundidad en bruto en `/stereo/depth` y el color, rectificado y registrado sobre la profundidad, en `/color/image`, con su `CameraInfo` en `/color/camera_info`: el nodo lo busca junto a la imagen de color. Si la cámara usa otros nombres, se cambian con los argumentos `depth_topic`, `rgb_topic` y `points_topic` (por ejemplo, `depth_topic:=/camera/depth/image_raw`). Ctrl+C para los dos nodos.
 
 ### Qué mirar
 
@@ -345,7 +345,7 @@ launch_ros.actions.Node(package='depth_image_proc',
 - `remappings`: pares (nombre interno, nombre real), lo que en `ros2 run` sería `-r image_raw:=/stereo/depth`. La conexión entre los dos nodos es el tópico intermedio `/stereo/converted_depth`: salida (`image`) de `convert_metric` y entrada (`depth_registered/image_rect`) de `point_cloud_xyzrgb`.
 - `output='screen'`: el registro del nodo va al terminal y no solo al fichero de `~/.ros/log`.
 
-Los nombres reales de los tópicos son argumentos (`DeclareLaunchArgument`), que se leen con `LaunchConfiguration` y se pueden cambiar al lanzar sin tocar el fichero. El orden importa: el resto de nodos de `depth_image_proc` trabajan con profundidad en metros (`32FC1`), y por eso `convert_metric` va primero.
+Los nombres reales de los tópicos son argumentos (`DeclareLaunchArgument`), que se leen con `LaunchConfiguration` y se pueden cambiar al lanzar sin tocar el fichero. `convert_metric` deja la profundidad en metros (`32FC1`), el formato que recomienda la REP 118. `point_cloud_xyzrgb` admitiría también la `16UC1` en milímetros.
 
 ### Para probar
 
@@ -579,7 +579,7 @@ Medido con StrataSLAM v1.3.2 y los comandos anteriores (`rate:=4`), de 3 a 12 ej
 - **Durante un apagón, es lo único que importa.** Con la cámara sola, un apagón de más de dos segundos (`multifloor.tracking_loss_timeout`) hace que el registro diga `tracking lost: new session` cuando vuelven las imágenes, y el mapa sigue en un segundo trozo que empieza de cero, atado al primero solo por un «puente» cuya incertidumbre crece con el tiempo a ciegas. Lo que une los dos trozos son los cierres de bucle del final de la vuelta, cuando el robot vuelve a la zona de salida: con 3 o con 10 segundos de apagón el mapa acaba entero y el ATE se queda en centímetros. Sin el vocabulario (`loop_closure:=false`) nada los une, el segundo trozo se queda donde lo dejó el puente y el ATE salta a metros. Con las ruedas, o con el filtro, la pose atraviesa los diez segundos, no se abre ninguna sesión y el mapa queda entero sin necesidad de cierres. Es el tramo sin odometría visual de la figura del capítulo 16 sobre la fusión de sensores con un EKF, ahora sobre un sistema completo.
 - **Un solo nivel.** Los perfiles usan `multifloor.mode: planar`: sin IMU ni barómetro, StrataSLAM no puede distinguir una cámara perdida de un viaje en ascensor, y en su modo por defecto archivaría el segundo trozo como una planta nueva, 3 m más arriba.
 - **Sin cierre de bucle, nada corrige un error.** Con el filtro y `loop_closure:=false`, 6 de las 9 ejecuciones dan 0,074 m y las otras 3, los mismos 0,031 m que las ruedas. Las trayectorias son iguales hasta la última esquina, donde en las seis primeras la odometría visual se equivoca en 1,1° de giro, y ese error se arrastra hasta el final. Con el vocabulario, los cierres lo corrigen y las tres opciones acaban igual.
-- La reproducción es en vivo, así que dos ejecuciones idénticas no son idénticas: lo normal es que se separen unos milímetros, y como mucho un centímetro tras un apagón sin ruedas. Compara diferencias mayores que esa. La grabación tarda unos segundos en arrancar (`--delay` en el lanzador) para que no se pierda su principio: sin esa espera, a veces faltaban los primeros 12 s, y el mapa del apagón de diez segundos podía quedar sin unir.
+- La reproducción es en vivo, así que dos ejecuciones idénticas no son idénticas: con cierre de bucle, lo normal es que se separen unos milímetros, y como mucho un centímetro tras un apagón sin ruedas. Compara diferencias mayores que esa. La grabación tarda unos segundos en arrancar (`--delay` en el lanzador) para que no se pierda su principio: sin esa espera, a veces faltaban los primeros 12 s, y el mapa del apagón de diez segundos podía quedar sin unir.
 
 ### Cómo funciona
 

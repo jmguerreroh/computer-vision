@@ -4,7 +4,7 @@
 
 Guide to the examples of chapter 16 of the book. Each section covers one example of the [`16_optical_flow_and_tracking`](../../16_optical_flow_and_tracking/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
-The first four process by default the town-square video the figures of the chapter are made with (`town_square.mp4`, people walking seen from above, 1920 × 1080 at 25 fps) and accept another one as an argument. [16_06](#16_06) uses a different video, and [16_05](#16_05) and [16_07](#16_07) read none: the first follows the mouse and the second simulates its own data. The second program of [16_03](#16_03), `horn_schunck.cpp`, does not read any either: it draws its scene. Since the video does not fit on a normal screen, the windows show a copy reduced to 800 pixels on its longer side, but the computation always runs at the resolution the frame is read at.
+The first four process by default the town-square video the figures of the chapter are made with (`town_square.mp4`, people walking seen from above, 1920 × 1080 at 25 fps) and accept another one as an argument. [16_06](#16_06) uses a different video, and [16_05](#16_05) and [16_07](#16_07) read none: the first follows the mouse and the second simulates its own data. The second program of [16_03](#16_03), `horn_schunck.cpp`, does not read any either: it draws its scene. Since the video does not fit on a normal screen, the windows show a copy reduced to 800 pixels on its longer side, but the computation runs at the resolution the frame is read at, except in [16_03](#16_03), which halves it by default.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
@@ -225,7 +225,7 @@ void cv::calcOpticalFlowFarneback(
 - `pyr_scale` and `levels`: the ratio between pyramid levels (0.5 is the classical one, each level at half size) and how many levels are used. Here, 0.5 and 3.
 - `winsize`: the size of the averaging window. Here, 15. Raising it makes the field more robust and blurrier, and it is the counterpart here of the α of Horn-Schunck.
 - `iterations`: iterations at each pyramid level. Here, 3.
-- `poly_n` and `poly_sigma`: the size of the neighborhood the second-degree polynomial is fitted on and the width of the Gaussian that weights it. The documentation recommends 5 and 1.1, or 7 and 1.5 for larger motions. The example uses 5 and 1.2.
+- `poly_n` and `poly_sigma`: the size of the neighborhood the second-degree polynomial is fitted on and the width of the Gaussian that weights it. The documentation recommends 5 and 1.1, or 7 and 1.5 for a more robust but blurrier field. The example uses 5 and 1.2.
 - `flags`: 0. `cv::OPTFLOW_USE_INITIAL_FLOW` starts from the contents of `flow` as an initial estimate, and `cv::OPTFLOW_FARNEBACK_GAUSSIAN` averages with a Gaussian instead of a box.
 
 To paint it, the field is split into its two components with `cv::split` and taken to polar coordinates:
@@ -251,7 +251,7 @@ u = u_mean - ix.mul(common);
 v = v_mean - iy.mul(common);
 ```
 
-- `ix`, `iy`: the spatial derivatives, the sum of the Sobel derivatives of both frames divided by 16. Each Sobel mask adds up to 8 per side, and there are two images.
+- `ix`, `iy`: the spatial derivatives, the sum of the Sobel derivatives of both frames divided by 16. The absolute values of each Sobel mask add up to 8, and there are two images.
 - `it`: the temporal derivative, the difference between the two frames.
 - `neighbors`: the averaging mask, with 1/6 on the four side neighbors, 1/12 on the diagonals and 0 in the center.
 - `denominator`: α² + Ix² + Iy², which does not change from one iteration to the next. A large α makes it grow and shrinks the correction.
@@ -318,7 +318,7 @@ The example uses the three default values:
 
 - `history`: how many frames influence the model. Short means adapting quickly to lighting changes, but also that an object that stops is absorbed into the background and disappears.
 - `varThreshold`: squared Mahalanobis distance above which a pixel is declared foreground. Raising it reduces the noise and thins the silhouettes.
-- `detectShadows`: marks the shadows with the value 127. It costs computing time and forces a threshold above 200 before using the mask, but it keeps each object from dragging its shadow along.
+- `detectShadows`: marks the shadows with the value 127. It costs computing time and forces a threshold above 127 (200 here) before using the mask, but it keeps each object from dragging its shadow along.
 
 The model is used through a single method, which classifies the frame and updates the model at once:
 
@@ -557,7 +557,7 @@ P_ = (cv::Mat::eye(n_, n_, CV_64F) - K * H) * P_;
 
 1. Set `R_WHEEL_W` to the true noise of the simulation (0.01) and run again. Which estimate gets worse, and why does the filter not notice?
 2. Remove the visual odometry from the last run. Can the filter still estimate the bias? What sensor would be needed?
-3. Make the gap longer (`GAP_END`) and plot the final error of the last run against its length. Compare with the wheels-and-gyro run. The first line of the output has 75 and 90 written by hand, so it does not change with `GAP_END`.
+3. Make the gap longer (`GAP_END`) and plot the final error of the last run against its length. Compare with the wheels-and-gyro run.
 4. Add a fifth sensor that measures the absolute position every 10 s (a GPS), with its own `H`. What happens to the drift?
 5. Run it with `--no-gap`. Does the last row improve when the visual odometry is there the whole way?
 

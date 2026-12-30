@@ -54,7 +54,7 @@ Press any key to exit...
 
 The console does not give the count, which goes on the window label: with the initial threshold of 120 on `chess.png`, `Pixels above threshold: 328 | Threshold: 120`.
 
-- **What is counted are pixels, not corners.** The example thresholds the response but does not look for its local maxima, the step the book requires to go from the response to a list of corners. Each corner gives a cluster of marked pixels: the 328 form 115 clusters. As the threshold goes down, the clusters grow and the label rises much faster than the number of real corners.
+- **What is counted are pixels, not corners.** The example thresholds the response but does not look for its local maxima, the step the book requires to go from the response to a list of corners. Each corner gives a cluster of marked pixels: the 328 form 115 clusters if those a few pixels apart are joined. As the threshold goes down, the clusters grow and the label rises much faster than the number of real corners.
 - **The threshold is not on R but on normalized R.** `cv::NORM_MINMAX` takes the most negative value of R to 0 and the highest to 255. Edges give a negative R, so in *Corner Response Map* they come out darker than the background, and flat areas (R ≈ 0) land on an intermediate gray, around 104 with this image. With a threshold below that value almost the whole image is marked.
 - **The same threshold means something else on another image.** Since the scale is set by the minimum and maximum of each image, 120 is "47 % of the way between the worst and the best response", not a value of R.
 
@@ -203,7 +203,7 @@ SIFT Keypoints and Scale
 
 The last line is rewritten every time a trackbar moves. The band of the first window reads `2488 keypoints, 436 with diameter >= 16 px`.
 
-- **Small keypoints are lost and large ones hold.** Shrinking the image to half repeats 62.1 % of all the keypoints, but 79.4 % of those 16 pixels or more across. The median diameter is 5.7 pixels: half of the keypoints describe a detail that the reduction wipes out.
+- **Small keypoints are lost and large ones hold.** Shrinking the image to half repeats 62.1 % of all the keypoints, but 79.4 % of those 16 pixels or more across. The median diameter is 5.7 pixels: of the half below it, only 41 % repeat.
 - **Each keypoint carries its scale.** That is what makes it possible to tell the two groups apart, and what Harris cannot do: its corners have no size.
 - **The large circles are not corners.** Look at where they fall: DoG extrema respond to blobs, and on a chessboard the blobs are the squares.
 

@@ -193,8 +193,8 @@ function kmeansDemo(root) {
       ctx.stroke();
     });
     status.textContent = say(
-      `${points.length} points drawn around ${groups} centers · compactness ${Math.round(compactness)} after ${done} iterations${done < v.iterations ? ', and it no longer moves' : ''}`,
-      `${points.length} puntos generados alrededor de ${groups} centros · compacidad ${Math.round(compactness)} tras ${done} iteraciones${done < v.iterations ? ', y ya no se mueve' : ''}`);
+      `${points.length} points drawn around ${groups} centers · compactness ${Math.round(compactness)} after ${done} iteration${done === 1 ? '' : 's'}${done < v.iterations ? ', and it no longer moves' : ''}`,
+      `${points.length} puntos generados alrededor de ${groups} centros · compacidad ${Math.round(compactness)} tras ${done} ${done === 1 ? 'iteración' : 'iteraciones'}${done < v.iterations ? ', y ya no se mueve' : ''}`);
   }
 
   rng = new RNG(12345);

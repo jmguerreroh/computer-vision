@@ -132,7 +132,7 @@ void printHelp(char ** argv)
 
 int main(int argc, char ** argv)
 {
-  // Command-line arguments; --help prints the usage, as in every other example.
+  // Command-line arguments; --help prints the usage, as in almost every other example.
   // The two modes are told apart by whether --u and --v are given, instead of
   // by sniffing whether the positional arguments look numeric
   cv::CommandLineParser parser(argc, argv,

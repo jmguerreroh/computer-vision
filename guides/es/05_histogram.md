@@ -1,4 +1,4 @@
-<!-- source_digest: 20a938810bd7 -->
+<!-- source_digest: 7ff60120560f -->
 # Capítulo 5 · El histograma
 
 [English version](../en/05_histogram.md) · [Índice de guías](README.md)
@@ -186,7 +186,7 @@ Bhattacharyya   0.6222        0.4419        lower
 Distinct gray levels: source 150 -> result 135 (reference has 249)
 ```
 
-Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 95 a 250. Imagen aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
+Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime su histograma en una banda alta, de 100 a 249. Imagen aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
 
 - **Las cuatro métricas coinciden en que el resultado se acerca a la referencia, pero no en cuánto.** El chi-cuadrado se divide por más de 600, porque la fuente tiene casi vacíos muchos niveles que la referencia sí ocupa, mientras que la distancia de Bhattacharyya solo pasa de 0,62 a 0,44. Esta compara raíces de probabilidades, así que los bins vacíos que deja la correspondencia (el peine del histograma del resultado) le pesan mucho.
 - **La correspondencia junta niveles y nunca crea otros nuevos**: 150 niveles en la fuente, 135 en el resultado.

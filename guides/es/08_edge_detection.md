@@ -1,4 +1,4 @@
-<!-- source_digest: a73fb61be942 -->
+<!-- source_digest: 0f42c076cd84 -->
 # Capítulo 8 · Detección de bordes
 
 [English version](../en/08_edge_detection.md) · [Índice de guías](README.md)
@@ -78,9 +78,9 @@ Se comparan los gradientes `CV_16S`, con su signo y antes de `cv::convertScaleAb
 
 ### Para probar
 
-1. Cambia `CV_16S` por `CV_8U` en las dos llamadas a `cv::Sobel`. ¿Qué bordes desaparecen de *Gradient X*?
+1. Cambia `CV_16S` por `CV_8U` en las llamadas a `cv::Sobel` que calculan Gx y Gy, y quita la línea que imprime la diferencia, porque `cv::norm` exige que las dos matrices sean del mismo tipo. ¿Qué bordes desaparecen de *Sobel: Gradient X*?
 2. Calcula la magnitud euclídea con `cv::magnitude` sobre los gradientes en `CV_32F` y compárala con la aproximación L1. ¿En qué orientaciones de borde se separan más?
-3. Pasa `ksize = -1` para usar Scharr. ¿Se nota en los bordes inclinados?
+3. Pasa `ksize = -1` en las llamadas de Gx y Gy para usar Scharr. ¿Se nota en los bordes inclinados?
 4. Sustituye las máscaras de Sobel por las de Prewitt del libro en el método manual. ¿Qué cambia en las zonas con textura?
 
 <a id="08_02"></a>
@@ -99,7 +99,7 @@ cd vision_examples/bin
 ./08_02_canny_edges mi_foto.jpg      # cualquier imagen en color
 ```
 
-Se abren cinco ventanas numeradas: la original en color, la gris, *3. Canny Edges (Direct)*, la imagen suavizada y *5. Canny Edges (After Blur)*. Cualquier tecla las cierra. Los umbrales están fijos en el código: no hay barras de desplazamiento.
+Se abren cinco ventanas numeradas: la original en color, la gris, *3. Canny Edges (Direct)*, la imagen suavizada y *5. Canny Edges (After Blur)*. Cualquier tecla las cierra. Los umbrales están fijos en el código: no hay barras deslizantes.
 
 ### Qué mirar
 
@@ -237,7 +237,7 @@ En `points_lines.cpp`, cada máscara de línea tiene doses en su orientación y 
 ### Para probar
 
 1. Suaviza con `cv::GaussianBlur` (σ = 1 y σ = 2) antes de `cv::Laplacian`. ¿Qué pasa con el ruido de las zonas lisas, y con el grosor de los bordes?
-2. Muestra el resultado con signo en lugar del valor absoluto (`convertScaleAbs(lap, out, 0.5, 128)`). ¿De qué lado de cada borde queda el lóbulo positivo?
+2. Muestra el resultado con signo en lugar del valor absoluto (`lap.convertTo(out, CV_8U, 0.5, 128)`). ¿De qué lado de cada borde queda el lóbulo positivo?
 3. Cambia el percentil de los cruces por cero de 95 a 90 y a 99. ¿Qué bordes de la fachada son los primeros en desaparecer? Prueba después `./08_03_laplacian_edges_points_lines --line=200`: ¿qué más marca cada máscara?
 4. Prueba `ksize = 3` y `ksize = 5`. ¿Se parece el resultado a haber suavizado antes?
 
@@ -318,7 +318,7 @@ cd vision_examples/bin
 ./08_05_chain_code mi_silueta.png   # cualquier imagen con objetos oscuros sobre fondo claro
 ```
 
-La imagen por defecto es `data/shapes.png`, cuatro figuras negras sobre blanco. Se abren cinco ventanas: la original, la gris, la binaria (umbral de 127, invertida), *Contours with Landmarks* y *Chain Code Directions*. En las dos últimas, el círculo rojo es el punto de partida de cada contorno, el azul su centroide (la media de sus puntos), y las flechas rojas, una de cada pocas, las direcciones del código. Cualquier tecla las cierra.
+La imagen por defecto es `data/shapes.png`, cuatro figuras negras sobre blanco. Se abren cinco ventanas: la original, la gris, la binaria (umbral de 127, invertida), *Contours with Landmarks* y *Chain Code Directions*. En las dos últimas, el círculo rojo es el punto de partida de cada contorno y el azul, su centroide (la media de sus puntos). En la última, las flechas rojas, una cada pocos puntos, son las direcciones del código. Cualquier tecla las cierra.
 
 ### Qué mirar
 
@@ -355,11 +355,11 @@ Total contours found: 4
 ...
 ```
 
-Los contornos salen en orden inverso al de lectura: el 1 es el triángulo, el 2 el rombo, el 3 el círculo y el 4 el cuadrado. Al final se imprime la leyenda de las ocho direcciones.
+Los contornos salen en orden inverso al de lectura de sus puntos de partida: el 1 es el triángulo, el 2 el rombo, el 3 el círculo y el 4 el cuadrado. Al final se imprime la leyenda de las ocho direcciones.
 
 - **Cada lado recto es una racha de un solo dígito.** El cuadrado empieza en su esquina superior izquierda y baja por el lado izquierdo (6), y el rombo arranca en su vértice superior y baja en diagonal hacia la izquierda (5). El recorrido va en sentido antihorario tal como se ve en pantalla.
 - **Una recta que no es horizontal, vertical ni diagonal alterna dos direcciones contiguas**: el lado del triángulo es 5656565565..., con el 6 suelto entre los 5. El círculo pasa por todas las direcciones.
-- **La primera diferencia es cero a lo largo de un lado recto** y solo cambia en los giros. Como girar la figura 45° suma la misma constante a todos los dígitos, la primera diferencia no cambia con esos giros.
+- **La primera diferencia es cero a lo largo de un lado horizontal, vertical o diagonal** y solo cambia en los giros. Como girar la figura 90° suma la misma constante a todos los dígitos, la primera diferencia no cambia con esos giros. Con 45° sí cambia: la rejilla vuelve a dibujar la figura, y los 400 saltos del cuadrado pasan a ser los 280 del rombo.
 - **Hay un dígito por punto del contorno**: 400 saltos el cuadrado y 280 el rombo, como dice el libro. El último salto vuelve del último punto al primero, y por eso la primera diferencia, que también es circular, empieza en 2: el giro de 90° de la esquina de partida. El área es la del polígono que pasa por los centros de los píxeles: 10000 para un cuadrado que ocupa 101 × 101 píxeles.
 
 ### Cómo funciona
@@ -384,7 +384,7 @@ Con `cv::CHAIN_APPROX_SIMPLE`, la opción habitual, solo se guardan los extremos
 
 ### Para probar
 
-1. Quita de `computeChainCode` el salto que cierra el contorno (que el bucle llegue solo hasta el penúltimo punto). ¿Qué giro desaparece de la primera diferencia del cuadrado?
+1. Quita de `computeChainCode` el salto que cierra el contorno (que el bucle llegue solo hasta el penúltimo punto). ¿Desaparece algún giro de la primera diferencia del cuadrado? ¿Y qué cambia en la del triángulo?
 2. Calcula el histograma de direcciones de cada contorno. ¿Tienen el cuadrado y el rombo el mismo perfil desplazado una casilla?
 3. Normaliza el código respecto al punto de partida: de todas sus rotaciones circulares, quédate con la menor. ¿Da el mismo código el cuadrado si empiezas a recorrerlo desde otra esquina?
 4. Cambia `cv::CHAIN_APPROX_NONE` por `cv::CHAIN_APPROX_SIMPLE`. ¿Cuántos puntos quedan en el cuadrado, y qué hace el `CV_Assert`?

@@ -129,9 +129,11 @@ def main():
     near, far = np.percentile(d, [1, 99])
     grey = np.where(valid, np.clip(255 - 215 * (z - near) / (far - near), 25, 255), 0)
     cv2.imwrite(os.path.join(OUT, 'depth.webp'), grey.astype(np.uint8), write)
-    with open(os.path.join(OUT, 'frame.json'), 'w') as f:
-        json.dump({'up': [0, -1, 0], 'view': [0.25, -0.2, -1],
-                   'views': [{'name': '', 'clouds': [dict(cloud, name='/stereo/points')]}]}, f)
+    # The cloud launch_demo produces, and the same one as pcl_demo publishes it
+    for scene, topic in (('frame', '/stereo/points'), ('processed', '/pcl_processed')):
+        with open(os.path.join(OUT, scene + '.json'), 'w') as f:
+            json.dump({'up': [0, -1, 0], 'view': [0.25, -0.2, -1],
+                       'views': [{'name': '', 'clouds': [dict(cloud, name=topic)]}]}, f)
 
     folder = sys.argv[1] if len(sys.argv) > 1 else max(glob.glob(os.path.join(DEMO, 'maps', '*')))
     raw = open(os.path.join(folder, 'global_cloud.pcd'), 'rb').read()

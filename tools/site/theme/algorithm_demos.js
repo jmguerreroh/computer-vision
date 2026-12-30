@@ -63,7 +63,7 @@ const wavelet = {
   input: say('Input: the photo with Gaussian noise, σ = 20', 'Entrada: la foto con ruido gaussiano, σ = 20'),
   controls: [
     { id: 't', label: say('Threshold T', 'Umbral T'), value: 30, min: 0, max: 120 },
-    { id: 'rule', label: say('Shrinkage', 'Encogimiento'), value: 3, options: say(['None', 'Hard', 'Soft', 'Garrote'], ['Ninguno', 'Duro', 'Blando', 'Garrote']) },
+    { id: 'rule', label: say('Shrinkage', 'Encogimiento'), value: 3, options: say(['None', 'Hard', 'Soft', 'Garrote'], ['Ninguno', 'Duro', 'Suave', 'Garrote']) },
     { id: 'levels', label: say('Levels', 'Niveles'), value: 3, min: 1, max: 5 },
     { id: 'view', label: say('Show', 'Mostrar'), value: 0, options: say(['The clean image', 'The coefficients kept'], ['La imagen sin ruido', 'Los coeficientes conservados']) }],
   enabled: (v) => ({ t: v.rule > 0 }),
@@ -292,8 +292,8 @@ const snake = {
     }
     marks.forEach((mark, i) => { if (mark) cv.circle(dst, new cv.Point(...round(...curve[i])), 6, [0, 200, 0, 255], 2, cv.LINE_AA); });
     const n = marks.filter(Boolean).length;
-    return v.corners ? say(`${first} iterations, and ${second} more with ${n} points without curvature`, `${first} iteraciones, y ${second} más con ${n} puntos sin curvatura`)
-      : say(`${first} iterations`, `${first} iteraciones`);
+    return v.corners ? say(`${first} iteration${first === 1 ? '' : 's'}, and ${second} more with ${n} point${n === 1 ? '' : 's'} without curvature`, `${first} ${first === 1 ? 'iteración' : 'iteraciones'}, y ${second} más con ${n} ${n === 1 ? 'punto' : 'puntos'} sin curvatura`)
+      : say(`${first} iteration${first === 1 ? '' : 's'}`, `${first} ${first === 1 ? 'iteración' : 'iteraciones'}`);
   },
 };
 
@@ -305,7 +305,7 @@ const splitmerge = {
     { id: 'split', label: say('Split: maximum distance to the mean', 'División: distancia máxima a la media'), value: 20, min: 4, max: 100 },
     { id: 'merge', label: say('Merge: difference of means', 'Fusión: diferencia de medias'), value: 8, min: 1, max: 60 },
     { id: 'least', label: say('Smallest block', 'Bloque mínimo'), value: 0, options: ['4 × 4', '8 × 8', '16 × 16', '32 × 32'] },
-    { id: 'view', label: say('Show', 'Mostrar'), value: 0, options: say(['Split: the quadtree', 'Merge with the same criterion', 'Merge by difference of means'], ['División: el árbol cuaternario', 'Fusión con el mismo criterio', 'Fusión por diferencia de medias']) }],
+    { id: 'view', label: say('Show', 'Mostrar'), value: 0, options: say(['Split: the quadtree', 'Merge with the same criterion', 'Merge by difference of means'], ['División: el quadtree', 'Fusión con el mismo criterio', 'Fusión por diferencia de medias']) }],
   enabled: (v) => ({ merge: v.view === 2 }),
   // Sum, minimum and maximum of every block of every size, each from its four quarters
   prepare(cv, src) {
@@ -395,7 +395,7 @@ const splitmerge = {
       }
     }
     const area = number((100 * largest) / (SIDE * SIDE), 1);
-    return say(`${n} leaves joined into ${count} regions, the largest one with ${area} % of the image`, `${n} hojas unidas en ${count} regiones; la mayor ocupa el ${area} % de la imagen`);
+    return say(`${n} leaves joined into ${count} regions, the largest one with ${area} % of the crop`, `${n} hojas unidas en ${count} regiones; la mayor ocupa el ${area} % del recorte`);
   },
 };
 
@@ -497,7 +497,7 @@ function arrow(cv, dst, from, to, color) {
 const flow = {
   input: say('Input: the first of the two frames', 'Entrada: el primero de los dos fotogramas'),
   controls: [
-    { id: 'method', label: say('Method', 'Método'), value: 0, options: ['Horn-Schunck', 'Farneback'] },
+    { id: 'method', label: say('Method', 'Método'), value: 0, options: ['Horn-Schunck', 'Farnebäck'] },
     { id: 'alpha', label: say('α, weight of the smoothness', 'α, peso de la suavidad'), value: 8, min: 0.5, max: 60, step: 0.5 },
     { id: 'iterations', label: say('Iterations', 'Iteraciones'), value: 300, min: 10, max: 600, step: 10 },
     { id: 'shift', label: say('Motion of the disk (px)', 'Desplazamiento del disco (px)'), value: 1.5, min: 0, max: 12, step: 0.5 }],

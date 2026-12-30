@@ -2,7 +2,7 @@
 
 [Versión en español](../es/17_classical_ml.md) · [Guide index](README.md)
 
-Guide to the examples of chapter 17 of the book. Each section covers one example of the [`17_classical_ml`](../../17_classical_ml/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains. All but the last one use the OpenCV `ml` module.
+Guide to the examples of chapter 17 of the book. Each section covers one example of the [`17_classical_ml`](../../17_classical_ml/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains. The first four use the OpenCV `ml` module.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
@@ -38,7 +38,7 @@ One window opens, *points*, with a 640 × 480 black canvas. The controls are:
 | `i` | Clears all the points |
 | `Esc` | Exits |
 
-The regions are painted on a grid of one pixel in every five in x and y, so they look like a pattern of colored dots over the black background, with the training points on top. You can add more points and press `r` again as many times as you like.
+The regions are painted on a grid of one pixel in every five in x and y, so they look like a pattern of colored dots over the black background and over the training points. You can add more points and press `r` again as many times as you like.
 
 ### What to look at
 
@@ -55,7 +55,7 @@ Use:
 
 If you press `r` with no point of class 1, it prints `Each class should have at least 1 point` and does not train.
 
-- **K = 3 keeps isolated points and K = 15 erases them.** Place a red point in the middle of a group of green ones: in *kNN 3* a small red island can win, and in *kNN 15* its vote is lost among those of the fourteen green neighbors. It is the overfitting of the book figure on the effect of k, seen live.
+- **K = 3 keeps very small groups and K = 15 erases them.** Place two red points close together in the middle of a group of green ones: in *kNN 3* a small red island appears, and in *kNN 15* their two votes are lost among those of the thirteen green neighbors. It is the overfitting of the book figure on the effect of k, seen live.
 - **With fewer than 15 points, *kNN 15* paints the whole canvas in one color.** If there are fewer points than neighbors, OpenCV queries them all, and every pixel gets the majority class of the set.
 - **The boundary follows the Euclidean distance in pixels.** Both coordinates have the same scale, so neither dominates the other (see the fourth item of *Things to try*).
 
@@ -95,7 +95,7 @@ float cv::ml::KNearest::findNearest(cv::InputArray samples, int k,
 
 ### Things to try
 
-1. Place a point of one class in the middle of the other and press `r`. In which of the two windows does it survive?
+1. Place one point of a class in the middle of the other and press `r`, and then a second one next to it. With how many does an island appear in each of the two windows?
 2. Set `TEST_STEP` to 1 to classify every pixel. How long does the map take to appear now?
 3. Replace `predict()` with `findNearest()` with `neighborResponses` and `dist`, and make each neighbor vote with weight 1/d². Does the boundary of *kNN 15* change?
 4. Multiply the y coordinate by 100 before training and classifying. What shape do the regions take?
@@ -132,7 +132,7 @@ Finished training process
 
 - **The output is the same on every run.** The points come from `cv::RNG rng(100)`, with a fixed seed, and two runs give the same image bit for bit.
 - **The boundary is a straight line.** The dark green background is the region of class 1 and the dark blue one that of class 2. With the linear kernel no other shape is possible, however much the central band mixes the classes.
-- **In the central band there are points on the wrong side.** They are the ones the soft margin tolerates: with C = 0.1, getting a few wrong costs less than narrowing the margin to get them all right.
+- **In the central band there are points on the wrong side.** They are the ones the soft margin tolerates: no straight line gets them all right, and with C = 0.1 each violation costs little.
 - **The gray rings are the support vectors.** They are the only samples that define the line: the others could be removed without changing it.
 
 ### How it works
@@ -172,7 +172,7 @@ Then each pixel (x, y) is classified with `svm->predict()` and painted green or 
 1. Change C to 1, 10 and 100. How many gray rings are left in each case, and how does the line move?
 2. Change the kernel to `RBF` and try `setGamma()` with 1e-4, 1e-3 and 1e-2. At which value does the boundary start to break up?
 3. Lower the iteration cap to 100. How long does it take now, and where does the line end up?
-4. Set `FRAC_LINEAR_SEP` to 1 so that there is no central band. How many support vectors are left?
+4. Set `FRAC_LINEAR_SEP` to 0.99, so that only one point of each class falls in the central band. How many support vectors are left?
 
 <a id="17_03"></a>
 ## 17_03 · Classifier comparison
@@ -207,7 +207,7 @@ Use:
 
 - **Normal Bayes draws a conic.** It models each class with a single Gaussian, and the boundary between two Gaussians is an ellipse, a parabola or a hyperbola. If a class forms two separate groups, it cannot represent it well.
 - **The SVM and the perceptron close the boundary around a class.** The RBF kernel and the hidden layer let them surround a group, and also separate two classes placed crosswise (XOR), each in two opposite corners.
-- **With K = 15, k-NN needs many points.** The neighbors of the larger class end up winning, and a class with fewer than eight points wins nowhere.
+- **With K = 15, k-NN needs many points.** The neighbors of the larger class end up winning, and, with 15 points or more on the canvas, a class with fewer than eight wins nowhere.
 - **The white dots of the SVMs are the support vectors.** Compare how many there are with C = 1 and with C = 10.
 
 ### How it works

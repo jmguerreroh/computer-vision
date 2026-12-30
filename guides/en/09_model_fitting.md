@@ -38,8 +38,8 @@ Probabilistic Hough: 144 segments
 
 - **The lines of window 4 are infinite, and the segments of window 5 are not.** The standard transform only gives the line, with no knowledge of where the edge that voted for it starts or ends. The probabilistic one returns the end points of each stretch of edge, which is why its strokes stay on the edges.
 - **The lines of window 4 cross the whole image.** The drawing starts at the foot of the perpendicular from the origin and moves each way as far as the diagonal of the image, so both end points always fall outside it.
-- **Several almost identical lines come out on the same edge.** The votes of an edge spread over neighboring cells of the accumulator, and several of them pass the threshold. All the lines of `chess.png` are almost horizontal or almost vertical, like the rows and columns of the board.
-- **There are more segments than lines.** A long edge with gaps of more than `maxLineGap` pixels is split into several segments.
+- **Not all the lines found belong to the board.** Of the 28, 18 are its nine vertical and nine horizontal lines, one each. The other ten are the bases of the pieces: they are lined up in a row, so their edge pixels vote for the same cell and together pass the threshold. All of them are exactly horizontal or vertical.
+- **There are more segments than lines.** A long edge with gaps of more than `maxLineGap` pixels is split into several segments, and most of the others are short edges of the pieces, which the standard transform does not detect one by one.
 
 ### How it works
 
@@ -138,7 +138,7 @@ Each circle comes out as a `cv::Vec3f` with the center and the radius, `(x, y, r
 
 Code: [`09_03_least_squares_ransac`](../../09_model_fitting/09_03_least_squares_ransac/main.cpp)
 
-Fits a line to the edge pixels of a cornice of the façade, with and without those of a bird flying above it, by least squares and by RANSAC. It reproduces the figures of the chapter. The fit uses no OpenCV function: the two key functions are written in the example with the formulas of the book.
+Fits a line to the edge pixels of a cornice of the facade, with and without those of a bird flying above it, by least squares and by RANSAC. It reproduces the figures of the chapter. The fit uses no OpenCV function: the two key functions are written in the example with the formulas of the book.
 
 ### Build and run
 
@@ -210,8 +210,8 @@ Fits an active contour with the greedy algorithm of Williams and Shah to the rho
 cmake --build vision_examples/build --target 09_04_active_contours   # or: make, in the example folder
 cd vision_examples/bin
 ./09_04_active_contours                              # shapes.png, circle of center (550, 550) and radius 100
-./09_04_active_contours --beta=3 --gamma=1.2         # other weights
-./09_04_active_contours --cx=200 --cy=200 --radius=150
+./09_04_active_contours --beta=2 --gamma=2           # other weights
+./09_04_active_contours --cx=200 --cy=200 --radius=80
 ```
 
 The options `--cx`, `--cy` and `--radius` set the starting circle, and `--alpha`, `--beta` and `--gamma` the weights of continuity, curvature and image (by default 1, 1 and 1.2). The example is not interactive and does not animate the evolution: it computes both curves, prints how many iterations each one needed and shows three windows with the final result. The first one is the magnitude of the smoothed gradient (1). The other two are the image with the starting circle in gray and the final curve in magenta, without corners (2) and with corners (3). In the third one, a green circle marks each point with β = 0. Any key closes them.
@@ -225,7 +225,7 @@ With corners: 8 more iterations, 11 points with zero curvature weight
 
 - **Without corners, the curve rounds the vertices of the rhombus** (window 2). A corner is a point of high curvature, exactly what the curvature term penalizes.
 - **With corners, the curve bends more, but it does not reach the vertices** (window 3). It carries on from where the first one stopped and, in 8 more iterations, tightens the turn of the marked points, but it still cuts each vertex on the inside. The σ = 10 smoothing that lets the curve notice the edge from far away also rounds its corners: near a vertex, the maximum of the edge strength lies a few pixels inside the rhombus, and that is where the curve stays.
-- **11 points get β = 0, not four.** The rhombus has four vertices, but around each of them the rounded curve turns over two or three consecutive points, and each of them can pass the corner test.
+- **11 points get β = 0, not four.** The rhombus has four vertices, but around each of them the turn of the rounded curve has two or three local maxima, a few points apart, and each of them passes the corner test.
 - **Window 1 shows what attracts the curve**: the outline of the rhombus, turned by the σ = 10 smoothing into a wide and diffuse band. With a small σ the band would be narrow, and a curve starting far from it would not notice the edge.
 
 ### How it works
@@ -257,7 +257,7 @@ The corners are looked for only once, when the first curve has stopped. A point 
 
 ### Things to try
 
-1. Run it with `--beta=0` and with `--beta=5`. What happens to the vertices in window 2?
+1. Run it with `--beta=0` and with `--beta=1.5`. What happens to the vertices in window 2?
 2. Run it with `--gamma=0.1`. Does the curve reach the rhombus?
 3. Change `SIGMA` to 2 (and `KERNEL` to 13). Does the curve with corners reach the vertices now? From which starting radius does the curve stop noticing the rhombus?
 4. Call `findCorners` at every iteration, inside `evolve`, instead of only once. Does the curve still stop?

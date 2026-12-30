@@ -77,9 +77,9 @@ What is compared are the `CV_16S` gradients, with their sign and before `cv::con
 
 ### Things to try
 
-1. Replace `CV_16S` with `CV_8U` in the two calls to `cv::Sobel`. Which edges disappear from *Gradient X*?
+1. Replace `CV_16S` with `CV_8U` in the calls to `cv::Sobel` that compute Gx and Gy, and remove the line that prints the difference, because `cv::norm` requires both matrices to have the same type. Which edges disappear from *Sobel: Gradient X*?
 2. Compute the Euclidean magnitude with `cv::magnitude` on the gradients in `CV_32F` and compare it with the L1 approximation. At which edge orientations do they differ most?
-3. Pass `ksize = -1` to use Scharr. Can you tell the difference on slanted edges?
+3. Pass `ksize = -1` in the calls for Gx and Gy to use Scharr. Can you tell the difference on slanted edges?
 4. Replace the Sobel masks with the Prewitt masks of the book in the manual method. What changes in the textured areas?
 
 <a id="08_02"></a>
@@ -236,7 +236,7 @@ In `points_lines.cpp`, each line mask has twos along its orientation and −1 el
 ### Things to try
 
 1. Smooth with `cv::GaussianBlur` (σ = 1 and σ = 2) before `cv::Laplacian`. What happens to the noise of flat areas, and to the width of the edges?
-2. Display the signed result instead of the absolute value (`convertScaleAbs(lap, out, 0.5, 128)`). On which side of each edge is the positive lobe?
+2. Display the signed result instead of the absolute value (`lap.convertTo(out, CV_8U, 0.5, 128)`). On which side of each edge is the positive lobe?
 3. Change the percentile of the zero crossings from 95 to 90 and to 99. Which edges of the facade disappear first? Then try `./08_03_laplacian_edges_points_lines --line=200`: what else does each mask mark?
 4. Try `ksize = 3` and `ksize = 5`. Does the result look like smoothing first?
 
@@ -317,7 +317,7 @@ cd vision_examples/bin
 ./08_05_chain_code my_silhouette.png   # any image with dark objects on a light background
 ```
 
-The default image is `data/shapes.png`, four black shapes on white. Five windows open: the original, the gray image, the binary one (threshold of 127, inverted), *Contours with Landmarks* and *Chain Code Directions*. In the last two, the red circle is the starting point of each contour, the blue one its centroid (the mean of its points), and the red arrows, one every few points, the directions of the code. Any key closes them.
+The default image is `data/shapes.png`, four black shapes on white. Five windows open: the original, the gray image, the binary one (threshold of 127, inverted), *Contours with Landmarks* and *Chain Code Directions*. In the last two, the red circle is the starting point of each contour and the blue one its centroid (the mean of its points). In the last one, the red arrows, one every few points, are the directions of the code. Any key closes them.
 
 ### What to look at
 
@@ -354,11 +354,11 @@ Total contours found: 4
 ...
 ```
 
-The contours come out in reverse reading order: 1 is the triangle, 2 the diamond, 3 the circle and 4 the square. At the end the legend of the eight directions is printed.
+The contours come out in reverse reading order of their starting points: 1 is the triangle, 2 the diamond, 3 the circle and 4 the square. At the end the legend of the eight directions is printed.
 
 - **Each straight side is a run of a single digit.** The square starts at its top-left corner and goes down its left side (6), and the diamond starts at its top vertex and goes down diagonally to the left (5). The contour is traversed counterclockwise as seen on the screen.
 - **A line that is not horizontal, vertical or diagonal alternates two neighboring directions**: the side of the triangle is 5656565565..., with the 6 isolated among the 5s. The circle goes through every direction.
-- **The first difference is zero along a straight side** and only changes at the turns. Since rotating the shape by 45° adds the same constant to every digit, the first difference does not change with those rotations.
+- **The first difference is zero along a horizontal, vertical or diagonal side** and only changes at the turns. Since rotating the shape by 90° adds the same constant to every digit, the first difference does not change with those rotations. With 45° it does: the grid draws the shape again, and the 400 steps of the square become the 280 of the diamond.
 - **There is one digit per contour point**: 400 steps for the square and 280 for the diamond, as the book says. The last step goes from the last point back to the first, which is why the first difference, circular as well, starts with 2: the 90° turn at the starting corner. The area is that of the polygon through the pixel centers: 10000 for a square that covers 101 × 101 pixels.
 
 ### How it works
@@ -383,7 +383,7 @@ With `cv::CHAIN_APPROX_SIMPLE`, the usual option, only the end points of each st
 
 ### Things to try
 
-1. Remove from `computeChainCode` the step that closes the contour (let the loop stop at the last but one point). Which turn disappears from the first difference of the square?
+1. Remove from `computeChainCode` the step that closes the contour (let the loop stop at the last but one point). Does any turn disappear from the first difference of the square? And what changes in that of the triangle?
 2. Compute the direction histogram of each contour. Do the square and the diamond have the same profile shifted by one bin?
 3. Normalize the code with respect to the starting point: of all its circular rotations, keep the smallest. Does the square give the same code if you start from another corner?
 4. Replace `cv::CHAIN_APPROX_NONE` with `cv::CHAIN_APPROX_SIMPLE`. How many points are left in the square, and what does the `CV_Assert` do?
