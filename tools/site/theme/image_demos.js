@@ -67,7 +67,13 @@ export const IMAGE_DEMOS = {
       cv.cvtColor(src, dst, codes[v.space]);
       if (v.space > 0 && v.channel === 0) cv.cvtColor(dst, dst, cv.COLOR_RGB2BGR);
       else if (v.space > 0) extractChannel(cv, dst, dst, v.channel - 1);
-      return { text: say(`Values of the pixel (${x}, ${y}). Click on the input to read another`, `Valores del píxel (${x}, ${y}). Haz clic en la entrada para leer otro`), table };
+      let text = say(`Values of the pixel (${x}, ${y}). Click on the input to read another`, `Valores del píxel (${x}, ${y}). Haz clic en la entrada para leer otro`);
+      // V is 255 all over the wheel: without a word, the white result looks like a failure
+      if (dst.channels() === 1) {
+        const { minVal, maxVal } = cv.minMaxLoc(dst);
+        if (minVal === 255 && maxVal === 255) text = `${say('The result is entirely white because this channel is 255 at every pixel', 'El resultado sale entero blanco porque este canal vale 255 en todos los píxeles')}. ${text}`;
+      }
+      return { text, table };
     },
   },
   points: {

@@ -151,6 +151,8 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .cv-panels { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 .md-typeset .cv-demo figure { margin: 0; width: auto; max-width: none; }
 .md-typeset .cv-demo figcaption { margin: 0.3em 0 0; max-width: none; font-style: normal; color: var(--cv-grey); font-size: 0.72rem; }
+/* The border keeps an image that is white up to its edges apart from the page */
+.md-typeset .cv-stage { border: 1px solid var(--cv-grey-light); }
 .cv-stage { background: var(--cv-black); color: #ffffff; min-height: 9rem; display: grid; place-items: center; height: 100%; }
 .md-typeset .cv-panels figure { display: grid; grid-template-rows: 1fr auto; }
 .cv-stage img, .cv-stage canvas { display: block; width: 100%; height: auto; }
@@ -214,7 +216,7 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 .md-typeset .cv-gallery figure { flex: var(--ratio) 1 calc(var(--ratio) * 9rem); min-width: 0; max-width: min(100%, var(--ratio) * 15rem); margin: 0; width: auto; border: 1px solid var(--cv-grey-light); }
 .md-typeset .cv-gallery figure:only-child { max-width: min(100%, var(--ratio) * 26rem); }
 .md-typeset .cv-gallery img { display: block; width: 100%; height: auto; }
-.md-typeset .cv-gallery figcaption { margin: 0; padding: 0.35em 0.6em; max-width: none; font-style: normal; font-size: 0.7rem; text-align: left; color: var(--cv-grey); }
+.md-typeset .cv-gallery figcaption { border-top: 1px solid var(--cv-grey-light); margin: 0; padding: 0.35em 0.6em; max-width: none; font-style: normal; font-size: 0.7rem; text-align: left; color: var(--cv-grey); }
 
 .md-typeset .cv-lens p { margin: 0.6rem 0 0.25rem; font-size: 0.78rem; }
 .cv-range { position: relative; height: 1rem; background: var(--cv-ground); border: 1px solid var(--cv-grey-light); }
