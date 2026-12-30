@@ -1,0 +1,23 @@
+{#- What GitHub Pages shows for an address that does not exist. MkDocs renders it
+    once per language; hooks.py keeps the two, and puts the reader in theirs. -#}
+{% extends "main.html" %}
+
+{% set es = config.theme.language == 'es' %}
+{% set base = base_url.rstrip('/') ~ ('/es/' if es else '/') %}
+
+{% block htmltitle %}<title>{{ 'Página no encontrada' if es else 'Page not found' }} - {{ config.site_name }}</title>{% endblock %}
+
+{% block extrahead %}
+{{ super() }}
+<meta name="robots" content="noindex">
+{% endblock %}
+
+{% block content %}
+{% if es %}
+<h1>Esta página no existe</h1>
+<p>Puede que la dirección esté mal escrita o que la página haya cambiado de sitio. Puedes ir a la <a href="{{ base }}">portada</a>, donde están todos los capítulos, o usar el buscador de arriba.</p>
+{% else %}
+<h1>This page does not exist</h1>
+<p>The address may be misspelled, or the page may have moved. You can go to the <a href="{{ base }}">home page</a>, which lists all the chapters, or use the search box above.</p>
+{% endif %}
+{% endblock %}

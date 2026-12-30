@@ -1,4 +1,4 @@
-"""MkDocs hooks: the order of the pages, and a search index per language.
+"""MkDocs hooks: the order of the pages, and a search and a 404 per language.
 
 MkDocs orders the pages by file name, which suits the chapters (02_, 03_...)
 but would leave the installation after the last one: it goes right after the
@@ -7,12 +7,19 @@ home page.
 The search plugin writes one index with the pages of every language, so that a
 search in Spanish would also find the English pages. It is split in two, and
 overrides/main.html tells the Spanish pages where theirs is. The Spanish search
-does not mind the accents either: see search_es.js.
+does not mind the accents or the plurals either: see search_es.js. And both
+look for the name of a function without its namespace: see search_names.js.
+
+GitHub Pages has a single 404.html for the whole site, so it is the English one,
+and it sends whoever was in the Spanish pages to es/404.html, which then puts
+back the address that failed.
 """
 
+import glob
 import json
 import os
 import re
+from urllib.parse import urlparse
 
 from mkdocs.plugins import event_priority
 
@@ -30,6 +37,43 @@ def on_nav(nav, config, files):
     for before, page, after in zip([None] + order, order, order[1:] + [None]):
         page.previous_page, page.next_page = before, after
     return nav
+
+
+not_found = {}
+
+
+def on_post_template(output, template_name, config):
+    if template_name != '404.html':
+        return output
+    lang = config.theme['language']
+    root = urlparse(config.site_url).path                      # /computer-vision/
+    # The language selector: to the home page, not to the last page of the menu
+    output = re.sub(r'href="[^"]*"(?= hreflang="(\w+)")',
+                    lambda m: f'href="{root}{"" if m.group(1) == "en" else m.group(1) + "/"}"', output)
+    if lang == 'en':
+        script = (f'if (location.pathname.startsWith("{root}es/")) '
+                  f'location.replace("{root}es/404.html#" + location.pathname)')
+    else:
+        script = (f'if (location.hash.startsWith("#{root}es/")) '
+                  'history.replaceState(null, "", location.hash.slice(1))')
+    not_found[lang] = output.replace('<head>', f'<head><script>{script}</script>', 1)
+    if lang == 'es':
+        os.makedirs(os.path.join(config.site_dir, 'es'), exist_ok=True)
+        with open(os.path.join(config.site_dir, 'es', '404.html'), 'w', encoding='utf-8') as f:
+            f.write(not_found['es'])
+    return not_found['en']                   # the Spanish build comes after the English one
+
+
+def extend(path, before=None, after=None):
+    """Adds one of the scripts next to this file to one of Material."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), before or after), encoding='utf-8') as f:
+        ours = f.read()
+    with open(path, encoding='utf-8') as f:
+        theirs = f.read()
+    if ours in theirs:                       # MkDocs ends a build once per language
+        return
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(ours + theirs if before else theirs + '\n' + ours)
 
 
 # A formula in the text of the index, as MkDocs leaves it: \(...\) or \[...\]
@@ -50,12 +94,10 @@ def on_post_build(config):
         lang = 'es' if doc['location'].startswith('es/') else 'en'
         doc['location'] = doc['location'].removeprefix('es/')
         pages[lang].append(doc)
-    support = os.path.join(config.site_dir, 'assets', 'javascripts', 'lunr', 'min', 'lunr.es.min.js')
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'search_es.js'), encoding='utf-8') as f:
-        accents = f.read()
-    with open(support, 'r+', encoding='utf-8') as f:
-        if accents not in f.read():          # MkDocs ends a build once per language
-            f.write('\n' + accents)
+    scripts = os.path.join(config.site_dir, 'assets', 'javascripts')
+    worker, = glob.glob(os.path.join(scripts, 'workers', 'search.*.min.js'))
+    extend(worker, before='search_names.js')
+    extend(os.path.join(scripts, 'lunr', 'min', 'lunr.es.min.js'), after='search_es.js')
     for lang, folder in (('en', ''), ('es', 'es')):
         out = os.path.join(config.site_dir, folder, 'search')
         os.makedirs(out, exist_ok=True)

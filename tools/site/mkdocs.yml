@@ -53,7 +53,11 @@ hooks:
   - hooks.py
 
 plugins:
-  - search
+  - search:
+      # What parts the words, besides the spaces: any sign around them, so that
+      # GaussianBlur finds cv::GaussianBlur(. Not the signs inside a number (0.5
+      # or 0,5) nor the underscore, and C++, L*a*b* and shapes.png stay whole
+      separator: '(?:&(?:amp|lt|gt|quot|#39);|[\s\-:;!?¡¿=()\[\]{}"''«»“”‘’<>|/\\$·…–—→×]|,(?!\d)|\.(?!\d|(?:png|jpe?g|webp|avi|mp4|pcd|ply|pgm|onnx|ya?ml|xml|txt|md|py|sh|cpp|hpp|h)\b))+'
   - i18n:
       docs_structure: folder
       fallback_to_default: true
