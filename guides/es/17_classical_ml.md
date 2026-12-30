@@ -1,4 +1,4 @@
-<!-- source_digest: 37879c2f5cae -->
+<!-- source_digest: 2948cdf675fa -->
 # Capítulo 17 · Aprendizaje automático clásico
 
 [English version](../en/17_classical_ml.md) · [Índice de guías](README.md)
@@ -7,7 +7,7 @@ Guía de los ejemplos del capítulo 17 del libro. Cada apartado corresponde a un
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
-| [17_01](#17_01) | Pinta las regiones de decisión de k-NN con K = 3 y K = 15 sobre puntos que pones con el ratón | *Los k vecinos más próximos* |
+| [17_01](#17_01) | Pinta las regiones de decisión de k-NN con k = 3 y k = 15 sobre puntos que pones con el ratón | *Los k vecinos más próximos* |
 | [17_02](#17_02) | Entrena una SVM lineal de margen blando sobre dos clases que se mezclan en una franja | *Máquinas de vectores soporte* |
 | [17_03](#17_03) | Compara las fronteras de seis clasificadores del módulo `ml` sobre los mismos puntos | *Aprendizaje supervisado* |
 | [17_04](#17_04) | Clasifica los dígitos manuscritos de `digits.png` con k-NN y SVM y calcula la matriz de confusión | *Métricas de evaluación* |
@@ -19,7 +19,7 @@ Guía de los ejemplos del capítulo 17 del libro. Cada apartado corresponde a un
 
 Código: [`17_01_knn_classification`](../../17_classical_ml/17_01_knn_classification/main.cpp)
 
-Pones con el ratón puntos de dos clases sobre un lienzo negro y el programa entrena con ellos dos k-NN, uno con K = 3 y otro con K = 15, y pinta las regiones de decisión de cada uno. Las características de cada punto son sus coordenadas (x, y) en píxeles.
+Pones con el ratón puntos de dos clases sobre un lienzo negro y el programa entrena con ellos dos k-NN, uno con k = 3 y otro con k = 15, y pinta las regiones de decisión de cada uno. Las características de cada punto son sus coordenadas (x, y) en píxeles.
 
 ### Compilar y ejecutar
 
@@ -56,7 +56,7 @@ Use:
 
 Si pulsas `r` sin ningún punto de la clase 1, escribe `Each class should have at least 1 point` y no entrena.
 
-- **K = 3 respeta los grupos muy pequeños y K = 15 los borra.** Pon dos puntos rojos juntos en medio de un grupo de verdes: en *kNN 3* aparece una pequeña isla roja, y en *kNN 15* sus dos votos se pierden entre los de los trece vecinos verdes. Es el sobreajuste de la figura del libro sobre el efecto de k, visto en vivo.
+- **k = 3 respeta los grupos muy pequeños y k = 15 los borra.** Pon dos puntos rojos juntos en medio de un grupo de verdes: en *kNN 3* aparece una pequeña isla roja, y en *kNN 15* sus dos votos se pierden entre los de los trece vecinos verdes. Es el sobreajuste de la figura del libro sobre el efecto de k, visto en vivo.
 - **Con menos de 15 puntos, *kNN 15* pinta todo el lienzo de un color.** Si hay menos puntos que vecinos, OpenCV consulta todos, y todos los píxeles reciben la clase mayoritaria del conjunto.
 - **La frontera sigue la distancia euclídea en píxeles.** Las dos coordenadas tienen la misma escala, así que ninguna domina a la otra (ver la cuarta propuesta de *Para probar*).
 
@@ -80,7 +80,7 @@ knn->setIsClassifier(true);   // voto por mayoría, no regresión
 knn->train(train_data);
 ```
 
-`train()` no calcula nada más allá de guardar las muestras: en k-NN todo el coste está en clasificar. Por defecto la búsqueda es por fuerza bruta (`cv::ml::KNearest::BRUTE_FORCE`), que compara cada consulta con todas las muestras guardadas. El ejemplo clasifica cada píxel de la rejilla con `knn->predict(test_sample)`, que llama a `findNearest` con el K fijado por `setDefaultK()`:
+`train()` no calcula nada más allá de guardar las muestras: en k-NN todo el coste está en clasificar. Por defecto la búsqueda es por fuerza bruta (`cv::ml::KNearest::BRUTE_FORCE`), que compara cada consulta con todas las muestras guardadas. El ejemplo clasifica cada píxel de la rejilla con `knn->predict(test_sample)`, que llama a `findNearest` con el k fijado por `setDefaultK()`:
 
 ```cpp
 float cv::ml::KNearest::findNearest(cv::InputArray samples, int k,
@@ -180,7 +180,7 @@ Después, cada píxel (x, y) se clasifica con `svm->predict()` y se pinta de ver
 
 Código: [`17_03_classifier_comparison`](../../17_classical_ml/17_03_classifier_comparison/main.cpp)
 
-Sobre el mismo conjunto de puntos dibujado con el ratón, entrena seis clasificadores del módulo `ml` y muestra la frontera de decisión de cada uno: Bayes normal, k-NN con K = 3 y K = 15, SVM con C = 1 y C = 10, y perceptrón multicapa. Es la forma más rápida de formarse una intuición de qué frontera produce cada familia de métodos.
+Sobre el mismo conjunto de puntos dibujado con el ratón, entrena seis clasificadores del módulo `ml` y muestra la frontera de decisión de cada uno: Bayes normal, k-NN con k = 3 y k = 15, SVM con C = 1 y C = 10, y perceptrón multicapa. Es la forma más rápida de formarse una intuición de qué frontera produce cada familia de métodos.
 
 ### Compilar y ejecutar
 
@@ -208,7 +208,7 @@ Use:
 
 - **Bayes normal dibuja una cónica.** Modela cada clase con una sola gaussiana, y la frontera entre dos gaussianas es una elipse, una parábola o una hipérbola. Si una clase forma dos grupos separados, no puede representarla bien.
 - **La SVM y el perceptrón cierran la frontera alrededor de una clase.** El kernel RBF y la capa oculta les permiten rodear un grupo, y también separar dos clases colocadas en cruz (XOR), cada una en dos esquinas opuestas.
-- **Con K = 15, k-NN necesita muchos puntos.** Los vecinos de la clase mayoritaria acaban imponiéndose, y, con 15 puntos o más en el lienzo, una clase con menos de ocho no gana en ninguna parte.
+- **Con k = 15, k-NN necesita muchos puntos.** Los vecinos de la clase mayoritaria acaban imponiéndose, y, con 15 puntos o más en el lienzo, una clase con menos de ocho no gana en ninguna parte.
 - **Los puntos blancos de las SVM son los vectores soporte.** Compara cuántos hay con C = 1 y con C = 10.
 
 ### Cómo funciona
@@ -231,7 +231,7 @@ virtual bool cv::ml::StatModel::train(const cv::Ptr<cv::ml::TrainData> & trainDa
 La configuración de cada clasificador:
 
 - **Bayes normal**: sin parámetros, entrenado con `cv::ml::StatModel::train<cv::ml::NormalBayesClassifier>(datos)`.
-- **k-NN**: como en [17_01](#17_01), con K = 3 y K = 15.
+- **k-NN**: como en [17_01](#17_01), con k = 3 y k = 15.
 - **SVM**: `C_SVC` con kernel gaussiano (`RBF`), K(x, y) = exp(−γ·‖x − y‖²), con C = 1 y C = 10. `gamma` depende de la escala de los datos: las coordenadas van en píxeles, y con γ = 10⁻⁴ el kernel cae a 1/e a 100 píxeles, el tamaño de los grupos que se dibujan.
 - **Perceptrón multicapa** (`cv::ml::ANN_MLP`): capas 2-5-2, sigmoide simétrica, retropropagación con tasa 0,1, momento 0,1 y 300 iteraciones. Necesita las etiquetas en codificación *one-hot*: una matriz N × 2 con un 1 en la columna de la clase.
 
@@ -325,7 +325,7 @@ mosaic(cell_rect).clone().reshape(1, 1).convertTo(feature_row, CV_32F, 1.0 / 255
 
 La partición es **por columnas**: las 50 columnas de la izquierda van al entrenamiento y las 50 de la derecha, al test (`TRAIN_RATIO = 0.5`), de modo que los dos conjuntos tienen 250 muestras de cada dígito. Evaluar sobre las mismas muestras del entrenamiento daría una cifra engañosamente alta, porque el modelo ya ha visto esas imágenes.
 
-El k-NN usa K = 5. La SVM es `C_SVC` lineal con C = 1, con un criterio de parada de 1000 iteraciones o un cambio menor que 1e-6 (`MAX_ITER + EPS`). Con diez clases, OpenCV entrena una SVM por cada par de clases y decide por votación. Las dos clasifican todo el test de una vez:
+El k-NN usa k = 5. La SVM es `C_SVC` lineal con C = 1, con un criterio de parada de 1000 iteraciones o un cambio menor que 1e-6 (`MAX_ITER + EPS`). Con diez clases, OpenCV entrena una SVM por cada par de clases y decide por votación. Las dos clasifican todo el test de una vez:
 
 ```cpp
 float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results = cv::noArray(),
@@ -342,7 +342,7 @@ float cv::ml::StatModel::predict(cv::InputArray samples, cv::OutputArray results
 ### Para probar
 
 1. Cambia `TRAIN_RATIO` a 0,2 y a 0,8. ¿Cuánto pierde o gana cada clasificador?
-2. Evalúa el k-NN con K = 1 sobre el propio conjunto de entrenamiento. ¿Qué exactitud da, y por qué no dice nada de cómo generaliza?
+2. Evalúa el k-NN con k = 1 sobre el propio conjunto de entrenamiento. ¿Qué exactitud da, y por qué no dice nada de cómo generaliza?
 3. Cambia la SVM a kernel `RBF` y entrénala con `trainAuto()`. ¿Cuánto tarda y cuánto gana?
 4. Calcula el índice κ de cada matriz de confusión con la ecuación del libro. ¿Ordena los dos clasificadores igual que la exactitud?
 
@@ -379,8 +379,8 @@ Compactness: 359643
 ```
 
 - **La secuencia se repite en cada ejecución.** Los datos salen de `cv::RNG rng(12345)`, con semilla fija, y la siembra k-means++ usa el generador global de OpenCV, que también arranca siempre en el mismo estado.
-- **K es el número real de nubes.** Cuando dos nubes caen cerca, k-means puede fundirlas en un grupo y partir otra en dos: es el mínimo local de la figura del codo del libro. Los tres intentos (`attempts = 3`) lo hacen menos probable.
-- **La compacidad no sirve para comparar una pantalla con otra.** Es una suma sobre todos los puntos, y cada pantalla tiene un número distinto de puntos y de grupos. Sirve para comparar distintos K sobre los mismos datos.
+- **k es el número real de nubes.** Cuando dos nubes caen cerca, k-means puede fundirlas en un grupo y partir otra en dos: es el mínimo local de la figura del codo del libro. Los tres intentos (`attempts = 3`) lo hacen menos probable.
+- **La compacidad no sirve para comparar una pantalla con otra.** Es una suma sobre todos los puntos, y cada pantalla tiene un número distinto de puntos y de grupos. Sirve para comparar distintos k sobre los mismos datos.
 
 ### Cómo funciona
 
@@ -394,7 +394,7 @@ double cv::kmeans(cv::InputArray data, int K, cv::InputOutputArray bestLabels,
 
 - `data`: las muestras en `CV_32F`, una por fila (aquí, de dos canales).
 - `K`: el número de grupos, que hay que decidir de antemano con el criterio del codo o con conocimiento del problema. Aquí se le da el número de nubes.
-- `bestLabels`: el grupo asignado a cada muestra, de 0 a K − 1.
+- `bestLabels`: el grupo asignado a cada muestra, de 0 a k − 1.
 - `criteria`: cuándo parar, por número de iteraciones o por desplazamiento mínimo de los centroides. Aquí, 10 iteraciones o menos de 1 píxel (`EPS + COUNT`).
 - `attempts`: cuántas veces se repite el agrupamiento con inicializaciones distintas, quedándose con el mejor. Es la defensa directa contra los mínimos locales. Aquí, 3.
 - `flags`: la inicialización de los centroides, aleatoria con `cv::KMEANS_RANDOM_CENTERS` o separada con `cv::KMEANS_PP_CENTERS`, que es k-means++ y la opción preferible salvo que se quiera reproducir el comportamiento clásico. El ejemplo usa k-means++.

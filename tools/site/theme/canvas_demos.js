@@ -101,8 +101,8 @@ function knnDemo(root) {
   });
   canvas.style.cursor = 'crosshair';
   root.append(el('div', { className: 'cv-stage' }, canvas), ui.box, status, el('p', { className: 'cv-note', textContent: say(
-    'Click on the plane to add points. The example trains with K = 3 and K = 15; it opens empty, here there are some points to begin with.',
-    'Haz clic en el plano para añadir puntos. El ejemplo entrena con K = 3 y K = 15; se abre vacío, y aquí hay algunos puntos para empezar.') }));
+    'Click on the plane to add points. The example trains with k = 3 and k = 15; it opens empty, here there are some points to begin with.',
+    'Haz clic en el plano para añadir puntos. El ejemplo entrena con k = 3 y k = 15; se abre vacío, y aquí hay algunos puntos para empezar.') }));
   draw();
 }
 
