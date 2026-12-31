@@ -1,4 +1,4 @@
-<!-- source_digest: 7ff60120560f -->
+<!-- source_digest: c3fd585e1ca2 -->
 # Capítulo 5 · El histograma
 
 [English version](../en/05_histogram.md) · [Índice de guías](README.md)
@@ -193,7 +193,7 @@ Es la tabla del libro. La fuente es la vista aérea con una neblina que comprime
 
 ### Cómo funciona
 
-La correspondencia es `T = CDF_ref⁻¹ ∘ CDF_src`, construida en tres pasos:
+La correspondencia es T = CDF<sub>ref</sub>⁻¹ ∘ CDF<sub>src</sub>, construida en tres pasos:
 
 1. `cv::calcHist` da el histograma de cada imagen. Los dos se dividen por su número de píxeles antes de acumularlos, para poder comparar imágenes de distinto tamaño.
 2. Para cada nivel `r` de la fuente, la tabla toma el nivel `z` de la referencia cuyo valor acumulado está más cerca del de `r`. Los histogramas acumulados discretos son funciones escalonadas sin inversa exacta: de ahí lo de «más cerca».

@@ -1,4 +1,4 @@
-<!-- source_digest: 1409ce695b08 -->
+<!-- source_digest: e2001e4fe455 -->
 # Capítulo 2 · Formación de la imagen
 
 [English version](../en/02_image_formation.md) · [Índice de guías](README.md)
@@ -101,7 +101,7 @@ DepthOfField depthOfField(double focal, double f_number,
 
 - `focal`, `f_number`, `focus_distance`: como arriba.
 - `c_max`: el diámetro máximo del círculo de confusión, es decir, el criterio. El ejemplo la llama dos veces: con `--coc` y con el tamaño de píxel, `sensor / pixels`.
-- Devuelve una estructura con `near_limit`, `far_limit`, `hyperfocal` y `reaches_infinity`. La distancia hiperfocal es `H = f² / (N c_max) + f`, y los límites, `u (H - f) / (H + u - 2f)` y `u (H - f) / (H - u)`. Si se enfoca a `H` o más lejos, el límite lejano es infinito y el programa imprime `far  infinity`.
+- Devuelve una estructura con `near_limit`, `far_limit`, `hyperfocal` y `reaches_infinity`. La distancia hiperfocal es `H = f² / (N c_max) + f`, donde `N` es el número f, y los límites son `u (H - f) / (H + u - 2f)` y `u (H - f) / (H - u)`. Si se enfoca a `H` o más lejos, el límite lejano es infinito y el programa imprime `far  infinity`.
 
 Los argumentos se leen con `cv::CommandLineParser`, como en casi todos los demás ejemplos. `parser.check()` detiene el programa si un valor está mal escrito, en lugar de seguir en silencio con el valor por defecto. La razón entre los dos criterios, `coc / pixel_size`, se imprime al final junto con el número f que iguala las dos profundidades de campo (`f_number * ratio`) y la pérdida de luz (`ratio * ratio`).
 

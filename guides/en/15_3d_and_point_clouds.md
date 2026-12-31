@@ -80,9 +80,7 @@ Right epipole: (-1.68359e+16, 632.964)  OUTSIDE the image
 
 - **Unrectified, the lines are tilted.** RANSAC accepts 77 of the 174 correspondences, which fall 0.41 px from their line, and the lines tilt 9.9° on average. Both epipoles lie outside the frame, the left one at x = 2780 and the right one at x = −899, on the direction of the baseline. These are the numbers of the figure in the book's *Epipolar geometry* section, which uses this same pair.
 - **Rectified, the lines are rows.** The tilt drops to 10⁻¹² degrees and both epipoles go to x = −1.7 × 10¹⁶, that is, to infinity. F itself says so: only two non-zero terms are left, ±0.707, those of two cameras that differ by a horizontal translation.
-- **The distance in pixels is the number to trust.** The algebraic residual
-  |x'ᵀ F x| is ten times larger on the Aloe pair (0.0129) than on the other
-  (0.00125), although there the points fall twenty times closer to their line. It has no units, which is why the program also prints the distance.
+- **The distance in pixels is the number to trust.** The algebraic residual |x'ᵀ F x| is ten times larger on the Aloe pair (0.0129) than on the other (0.00125), although there the points fall twenty times closer to their line. It has no units, which is why the program also prints the distance.
 - **F has rank 2.** The third singular value is some twenty orders of magnitude below the first: `cv::findFundamentalMat` enforces the rank, and what is left is rounding noise.
 
 ### How it works
@@ -298,10 +296,10 @@ void cv::reprojectImageTo3D(cv::InputArray disparity, cv::OutputArray _3dImage,
 
 - `disparity`: the disparity map, in pixels. `cv::StereoSGBM` returns 16-bit integers multiplied by 16, so the example converts to `CV_32F` and divides by 16 before reprojecting.
 - `_3dImage`: a three-channel image with (X, Y, Z) at every pixel.
-- `Q`: the 4 × 4 reprojection matrix, which holds the focal length f, the baseline b and the principal point (cx, cy). With a calibration, it is the one `cv::stereoRectify` left in the file of 14_03. Without it, the example builds it with cx and cy at the image center, f = 800 and 1/b in the last row, with a positive sign: with −1/b the whole cloud would land behind the camera, mirrored.
+- `Q`: the 4 × 4 reprojection matrix, which holds the focal length f, the baseline b and the principal point (c<sub>x</sub>, c<sub>y</sub>). With a calibration, it is the one `cv::stereoRectify` left in the file of 14_03. Without it, the example builds it with c<sub>x</sub> and c<sub>y</sub> at the image center, f = 800 and 1/b in the last row, with a positive sign: with −1/b the whole cloud would land behind the camera, mirrored.
 - `handleMissingValues`: with `true`, the pixels without a match get a huge Z (10 000) instead of the negative one that their disparity of −1 would give. The example discards them, together with the pixels of non-positive disparity and those with |Z| above `--maxz`, before writing.
 
-With `--calib`, the example reads from the file Q, the matrices of both cameras (K1, D1, K2, D2) and the rectification ones (R1, R2, P1, P2), checks the image size and rectifies the pair with `cv::initUndistortRectifyMap` and `cv::remap`, the same maps 14_03 applies. Without rectifying, searching the disparity along a row would make no sense. The focal length is read from Q(2,3) and the baseline is 1/Q(3,2).
+With `--calib`, the example reads from the file `Q`, the matrices of both cameras (`K1`, `D1`, `K2`, `D2`) and the rectification ones (`R1`, `R2`, `P1`, `P2`), checks the image size and rectifies the pair with `cv::initUndistortRectifyMap` and `cv::remap`, the same maps 14_03 applies. Without rectifying, searching the disparity along a row would make no sense. The focal length is read from Q(2,3) and the baseline is 1/Q(3,2).
 
 The SGBM is minimal: window of 5, 160 disparities, P1 and P2 as recommended for three channels, `uniquenessRatio` 10 and a speckle filter of 100 pixels with range 2 ([15_02](#15_02) explores its parameters). The PLY is written by hand: a header with the number of vertices and their properties, and one `x y z r g b` line per point, with the color turned from BGR into RGB.
 

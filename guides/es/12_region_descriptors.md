@@ -1,4 +1,4 @@
-<!-- source_digest: e2b299978851 -->
+<!-- source_digest: f5b7031934aa -->
 # Capítulo 12 · Descriptores de región
 
 [English version](../en/12_region_descriptors.md) · [Índice de guías](README.md)
@@ -131,7 +131,7 @@ Press any key to exit...
 
 ### Cómo funciona
 
-`measureAxes` recorre la máscara una vez y acumula las sumas del libro: el número de píxeles, Σx, Σy, Σx², Σy² y Σxy. De ellas salen el centroide y, restando lo que aporta la posición, los tres momentos centrales Mxx, Myy y Mxy, que forman la matriz de inercia. Los ejes son 4·√(λ/A), con λ cada uno de sus dos autovalores y A el número de píxeles, la elongación es su cociente y la orientación, la del autovector del mayor:
+`measureAxes` recorre la máscara una vez y acumula las sumas del libro: el número de píxeles, Σx, Σy, Σx², Σy² y Σxy. De ellas salen el centroide y, restando lo que aporta la posición, los tres momentos centrales M<sub>xx</sub>, M<sub>yy</sub> y M<sub>xy</sub>, que forman la matriz de inercia. Los ejes son 4·√(λ/A), con λ cada uno de sus dos autovalores y A el número de píxeles, la elongación es su cociente y la orientación, la del autovector del mayor:
 
 ```cpp
 piece.orientation = 0.5 * std::atan2(2.0 * mxy, mxx - myy) * 180.0 / CV_PI;
@@ -417,10 +417,10 @@ Method: CONTOURS_MATCH_I1 (lower = more similar)
 
 Por sus centroides y por la imagen, el contorno 0 es el triángulo, el 1 el cuadrado girado 45° (un rombo), el 2 el círculo y el 3 el cuadrado.
 
-- **La imagen girada y reducida conserva los siete invariantes**: la mayor diferencia en escala logarítmica es la de h7, 0,15, y `cv::matchShapes` entre las dos imágenes da 0.000125. Las diferencias vienen de los bordes, que la reducción a la cuarta parte vuelve a muestrear.
-- **La masa son las figuras.** La imagen original es un lienzo blanco con cuatro figuras negras, y sin invertirla los momentos describirían el lienzo. Como cada píxel de las figuras pesa 255, h1 sale 255 veces menor que sobre una máscara de ceros y unos: el numerador de η20 crece con la intensidad y el denominador, con su cuadrado.
+- **La imagen girada y reducida conserva los siete invariantes**: la mayor diferencia en escala logarítmica es la de `h7`, 0,15, y `cv::matchShapes` entre las dos imágenes da 0.000125. Las diferencias vienen de los bordes, que la reducción a la cuarta parte vuelve a muestrear.
+- **La masa son las figuras.** La imagen original es un lienzo blanco con cuatro figuras negras, y sin invertirla los momentos describirían el lienzo. Como cada píxel de las figuras pesa 255, `h1` sale 255 veces menor que sobre una máscara de ceros y unos: el numerador de η₂₀ crece con la intensidad y el denominador, con su cuadrado.
 - **El rombo y el cuadrado son la misma forma para `cv::matchShapes`**: su distancia es 0.000412, frente a unos 0,03 de cualquiera de los dos con el círculo y más de 0,11 con el triángulo. La matriz es simétrica, con ceros en la diagonal.
-- **Un invariante que debería ser cero da un logaritmo sin sentido.** El rombo es simétrico, y sus invariantes de tercer orden deberían anularse, como los del rectángulo del libro. Salen valores como `-1.514826e-53`, restos del redondeo, cuyo logaritmo es -52.8196. Su signo y su tamaño no dicen nada de la forma. Lo mismo vale para el h7 del triángulo, `5.070675e-25`.
+- **Un invariante que debería ser cero da un logaritmo sin sentido.** El rombo es simétrico, y sus invariantes de tercer orden deberían anularse, como los del rectángulo del libro. Salen valores como `-1.514826e-53`, restos del redondeo, cuyo logaritmo es -52.8196. Su signo y su tamaño no dicen nada de la forma. Lo mismo vale para el `h7` del triángulo, `5.070675e-25`.
 
 ### Cómo funciona
 
@@ -431,7 +431,7 @@ void cv::HuMoments(const cv::Moments & m, double hu[7]);
 ```
 
 - `m`: los momentos de la región, tal como los devuelve `cv::moments`.
-- `hu`: recibe los siete invariantes, en orden, de φ1 a φ7.
+- `hu`: recibe los siete invariantes, en orden, de φ₁ a φ₇ (de `h1` a `h7` en la salida).
 
 Sus magnitudes son muy dispares (en esta salida, de `1.9e-01` a `1.5e-53`), así que el programa los imprime también como `-sign(h)·log10|h|`, la escala de la tabla del libro, y escribe 0 cuando el invariante es exactamente cero. La marca `✓ similar` aparece cuando la diferencia es menor que 0,5, un umbral elegido por el programa.
 

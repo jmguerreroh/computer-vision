@@ -254,7 +254,7 @@ v = v_mean - iy.mul(common);
 - `ix`, `iy`: the spatial derivatives, the sum of the Sobel derivatives of both frames divided by 16. The absolute values of each Sobel mask add up to 8, and there are two images.
 - `it`: the temporal derivative, the difference between the two frames.
 - `neighbors`: the averaging mask, with 1/6 on the four side neighbors, 1/12 on the diagonals and 0 in the center.
-- `denominator`: α² + Ix² + Iy², which does not change from one iteration to the next. A large α makes it grow and shrinks the correction.
+- `denominator`: α² + I<sub>x</sub>² + I<sub>y</sub>², which does not change from one iteration to the next. A large α makes it grow and shrinks the correction.
 - `mul` multiplies element by element. The `*` operator between two `cv::Mat` is the matrix product.
 
 The texture is Gaussian noise smoothed with σ = 2.2. The smoothing is needed: with raw noise, the gradient would change sign from one pixel to the next and the linear approximation would not hold even for a motion of one pixel.
@@ -382,7 +382,7 @@ const cv::Mat & cv::KalmanFilter::predict(const cv::Mat & control = cv::Mat());
 const cv::Mat & cv::KalmanFilter::correct(const cv::Mat & measurement);
 ```
 
-In the constructor, `dynamParams` and `measureParams` are the dimensions of the state and of the measurement. Here, 4 and 2: position and velocity are estimated, (x, y, vx, vy), but only the position is measured. With no control, `controlParams` is 0. The rest of the model is set by assigning the member matrices of the filter:
+In the constructor, `dynamParams` and `measureParams` are the dimensions of the state and of the measurement. Here, 4 and 2: position and velocity are estimated, (x, y, v<sub>x</sub>, v<sub>y</sub>), but only the position is measured. With no control, `controlParams` is 0. The rest of the model is set by assigning the member matrices of the filter:
 
 - `transitionMatrix` (A): the motion model. For constant velocity, the position row adds the velocity, which amounts to taking Δt = 1 between iterations. The velocity is therefore measured in pixels per loop iteration.
 - `measurementMatrix` (H): selects the position, the first two components of the state.

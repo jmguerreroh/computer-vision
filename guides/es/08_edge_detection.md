@@ -1,4 +1,4 @@
-<!-- source_digest: 0f42c076cd84 -->
+<!-- source_digest: 6a0d3e2edd69 -->
 # Capítulo 8 · Detección de bordes
 
 [English version](../en/08_edge_detection.md) · [Índice de guías](README.md)
@@ -41,7 +41,7 @@ Largest difference between the manual masks and cv::Sobel: 0 in x, 0 in y
 
 - **Las dos vías dan exactamente lo mismo.** La diferencia máxima entre los dos gradientes es 0 en las dos direcciones, así que las ventanas *Manual* y *Sobel* son idénticas, píxel a píxel. Detrás de `cv::Sobel` no hay nada distinto de una convolución con la máscara del libro, solo una implementación más rápida (separable).
 - **Cada derivada ve una orientación.** En *Gradient X* solo aparecen los bordes verticales de la fachada, como los laterales de las ventanas, y en *Gradient Y* solo los horizontales. La combinación responde a los dos.
-- **Los bordes claro-oscuro y oscuro-claro salen igual de blancos.** El gradiente tiene signo, pero `cv::convertScaleAbs` toma el valor absoluto antes de pasar a 8 bits. También satura: en esta imagen Gx va de −756 a 786, y todo lo que pasa de 255 se ve igual de blanco.
+- **Los bordes claro-oscuro y oscuro-claro salen igual de blancos.** El gradiente tiene signo, pero `cv::convertScaleAbs` toma el valor absoluto antes de pasar a 8 bits. También satura: en esta imagen G<sub>x</sub> va de −756 a 786, y todo lo que pasa de 255 se ve igual de blanco.
 - **La derivada cruzada se anula en los bordes horizontales y verticales, y responde en las esquinas y en los bordes inclinados.** Por eso no sirve de detector de esquinas ni de bordes diagonales: no distingue unas de otros.
 
 ### Cómo funciona
@@ -55,7 +55,7 @@ void cv::Sobel(cv::InputArray src, cv::OutputArray dst, int ddepth,
 ```
 
 - `ddepth`: profundidad de la salida. Debe ser con signo, `CV_16S` o `CV_32F`: el gradiente es negativo en los bordes que van de claro a oscuro, y con `CV_8U` esa mitad se perdería al recortarse a cero.
-- `dx`, `dy`: orden de la derivada en cada eje. Con `dx = 1, dy = 0` se obtiene Gx y con `dx = 0, dy = 1`, Gy. No tiene sentido poner ambos a cero. Con los dos a 1 se obtiene la derivada cruzada ∂²f/∂x∂y.
+- `dx`, `dy`: orden de la derivada en cada eje. Con `dx = 1, dy = 0` se obtiene G<sub>x</sub> y con `dx = 0, dy = 1`, G<sub>y</sub>. No tiene sentido poner ambos a cero. Con los dos a 1 se obtiene la derivada cruzada ∂²f/∂x∂y.
 - `ksize`: lado de la máscara, impar. Con 3 se usan las matrices del libro, y con −1 (`cv::FILTER_SCHARR`) se aplica el kernel de Scharr, más preciso a ese mismo tamaño.
 - `scale`, `delta`: factor y desplazamiento que se aplican al resultado, útiles para llevarlo a un rango visualizable.
 
@@ -66,7 +66,7 @@ cv::convertScaleAbs(grad_x, abs_grad_x);      // |Gx|, saturado a [0, 255]
 cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
 ```
 
-`cv::convertScaleAbs` toma el valor absoluto y satura, así que los bordes en los dos sentidos se vuelven claros. La magnitud se aproxima con `0,5·|Gx| + 0,5·|Gy|`, que es la norma L1 escalada: mucho más rápida que la raíz cuadrada y suficiente para umbralizar. Los pesos de 0,5 evitan que la suma pase de 255.
+`cv::convertScaleAbs` toma el valor absoluto y satura, así que los bordes en los dos sentidos se vuelven claros. La magnitud se aproxima con 0,5·|G<sub>x</sub>| + 0,5·|G<sub>y</sub>|, que es la norma L1 escalada: mucho más rápida que la raíz cuadrada y suficiente para umbralizar. Los pesos de 0,5 evitan que la suma pase de 255.
 
 La comparación entre los dos métodos usa la norma infinito de la diferencia, que es el mayor valor absoluto:
 
@@ -78,9 +78,9 @@ Se comparan los gradientes `CV_16S`, con su signo y antes de `cv::convertScaleAb
 
 ### Para probar
 
-1. Cambia `CV_16S` por `CV_8U` en las llamadas a `cv::Sobel` que calculan Gx y Gy, y quita la línea que imprime la diferencia, porque `cv::norm` exige que las dos matrices sean del mismo tipo. ¿Qué bordes desaparecen de *Sobel: Gradient X*?
+1. Cambia `CV_16S` por `CV_8U` en las llamadas a `cv::Sobel` que calculan G<sub>x</sub> y G<sub>y</sub>, y quita la línea que imprime la diferencia, porque `cv::norm` exige que las dos matrices sean del mismo tipo. ¿Qué bordes desaparecen de *Sobel: Gradient X*?
 2. Calcula la magnitud euclídea con `cv::magnitude` sobre los gradientes en `CV_32F` y compárala con la aproximación L1. ¿En qué orientaciones de borde se separan más?
-3. Pasa `ksize = -1` en las llamadas de Gx y Gy para usar Scharr. ¿Se nota en los bordes inclinados?
+3. Pasa `ksize = -1` en las llamadas de G<sub>x</sub> y G<sub>y</sub> para usar Scharr. ¿Se nota en los bordes inclinados?
 4. Sustituye las máscaras de Sobel por las de Prewitt del libro en el método manual. ¿Qué cambia en las zonas con textura?
 
 <a id="08_02"></a>
@@ -118,9 +118,9 @@ void cv::Canny(cv::InputArray image, cv::OutputArray edges,
 
 - `image`: imagen de 8 bits. El ejemplo le pasa la gris.
 - `edges`: el mapa de bordes, binario (0 o 255), del mismo tamaño.
-- `threshold1`, `threshold2`: los umbrales bajo y alto de la histéresis (50 y 150 en el ejemplo). El orden no importa, OpenCV toma el menor como T_L. La relación recomendada T_H/T_L está entre 2:1 y 3:1, y aquí es 3:1.
+- `threshold1`, `threshold2`: los umbrales bajo y alto de la histéresis (50 y 150 en el ejemplo). El orden no importa, OpenCV toma el menor como T<sub>L</sub>. La relación recomendada T<sub>H</sub>/T<sub>L</sub> está entre 2:1 y 3:1, y aquí es 3:1.
 - `apertureSize`: tamaño de la máscara de Sobel interna, 3, 5 o 7.
-- `L2gradient`: con `true` la magnitud se calcula como √(Gx² + Gy²) y con `false`, el valor por omisión, como |Gx| + |Gy|.
+- `L2gradient`: con `true` la magnitud se calcula como √(G<sub>x</sub>² + G<sub>y</sub>²) y con `false`, el valor por omisión, como |G<sub>x</sub>| + |G<sub>y</sub>|.
 
 `cv::Canny` **no suaviza la imagen**. La primera etapa del algoritmo original es un filtrado gaussiano, pero la función de OpenCV solo aplica el Sobel de `apertureSize`. Si la imagen tiene ruido, hay que pasarle antes un `cv::GaussianBlur`, como hace la segunda versión del ejemplo:
 

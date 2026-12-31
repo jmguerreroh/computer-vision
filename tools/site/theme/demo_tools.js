@@ -14,8 +14,9 @@ export function el(tag, props = {}, ...children) {
 // --- Controls, shared by all the demos ---------------------------------------
 
 // Each control: {id, label, value, min, max, step}, {id, label, value, options}
-// or {id, label, grid}, a mask of numbers to type. onChange(values, id) gets the
-// control that moved, or null after a reset; `inputs` has a set() for each one.
+// or {id, label, grid}, a mask of numbers to type. The label is HTML, for the
+// subscripts. onChange(values, id) gets the control that moved, or null after a
+// reset; `inputs` has a set() for each one.
 export function buildControls(controls, onChange) {
   const values = {};
   const inputs = {};
@@ -47,7 +48,7 @@ export function buildControls(controls, onChange) {
     input.dataset.id = c.id;
     set(c.grid ?? c.value);
     inputs[c.id] = { input, set, control: c };
-    box.append(el(c.grid ? 'div' : 'label', { className: c.grid ? 'cv-field' : '' }, el('span', {}, c.label, ' ', out), input));
+    box.append(el(c.grid ? 'div' : 'label', { className: c.grid ? 'cv-field' : '' }, el('span', { innerHTML: c.label }, ' ', out), input));
   }
   const reset = el('button', {
     type: 'button', className: 'cv-reset',

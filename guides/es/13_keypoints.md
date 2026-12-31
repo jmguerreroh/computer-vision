@@ -1,4 +1,4 @@
-<!-- source_digest: 17774767b965 -->
+<!-- source_digest: fadb3919d1cb -->
 # Capítulo 13 · Puntos de interés
 
 [English version](../en/13_keypoints.md) · [Índice de guías](README.md)
@@ -72,7 +72,7 @@ void cv::cornerHarris(cv::InputArray src, cv::OutputArray dst,
 - `src`: imagen de un canal, en 8 bits o en coma flotante.
 - `dst`: matriz `CV_32F` con la respuesta R de **cada** píxel. No es una lista de esquinas: hay que umbralizarla y buscar los máximos locales.
 - `blockSize`: lado de la ventana W sobre la que se suma la matriz de estructura. Cuanto mayor, más contexto y menos esquinas, pero más estables. Aquí, 2.
-- `ksize`: apertura del Sobel con el que se calculan Ix e Iy. Aquí, 3.
+- `ksize`: apertura del Sobel con el que se calculan I<sub>x</sub> e I<sub>y</sub>. Aquí, 3.
 - `k`: la constante empírica de la respuesta R = det(M) − k·tr(M)², habitualmente entre 0,04 y 0,06. Aquí, 0,04.
 
 Después, `cv::normalize` con `cv::NORM_MINMAX` lleva R a [0, 255] en coma flotante, `cv::convertScaleAbs` la pasa a 8 bits para mostrarla, y un doble bucle recorre la imagen normalizada y dibuja un círculo en cada píxel cuyo valor, truncado a entero, supera el umbral. La barra se crea con `cv::createTrackbar` y una función de respuesta (`cornerHarris_callback`) que recibe la posición de la barra y un puntero a los datos del ejemplo.
@@ -90,7 +90,7 @@ Después, `cv::normalize` con `cv::NORM_MINMAX` lleva R a [0, 255] en coma flota
 
 Código: [`13_02_shi_tomasi_corners`](../../13_keypoints/13_02_shi_tomasi_corners/main.cpp)
 
-Detecta esquinas con la respuesta de Shi-Tomasi, min(λ1, λ2), en lugar de la de Harris. A diferencia de [13_01](#13_01), la función de OpenCV devuelve directamente la lista de esquinas, ya ordenada y separada. Los parámetros se ajustan con barras deslizantes, y una tecla cambia a la respuesta de Harris con la misma función.
+Detecta esquinas con la respuesta de Shi-Tomasi, min(λ₁, λ₂), en lugar de la de Harris. A diferencia de [13_01](#13_01), la función de OpenCV devuelve directamente la lista de esquinas, ya ordenada y separada. Los parámetros se ajustan con barras deslizantes, y una tecla cambia a la respuesta de Harris con la misma función.
 
 ### Compilar y ejecutar
 

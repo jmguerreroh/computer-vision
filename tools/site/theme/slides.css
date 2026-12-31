@@ -120,6 +120,7 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 
 .md-typeset pre > code { border-left: 3px solid var(--cv-red); }
 .md-typeset code { color: var(--cv-code); }
+.md-typeset sub { margin-left: 0; font-size: 0.68em; }
 .md-typeset a code { color: var(--cv-accent); }
 
 /* --- Home page: the cover --------------------------------------------------- */
@@ -266,6 +267,7 @@ html[lang="es"] .md-typeset h2.example::after { content: "Ejemplo " attr(data-ex
 /* --- Phones: nothing wider than the screen ----------------------------------- */
 
 .md-typeset code, .md-typeset .cv-legend label { overflow-wrap: anywhere; }
+.md-typeset .cv-whole { white-space: nowrap; }   /* --focal: see hooks.py */
 @media (max-width: 44.9em) {
   .md-typeset h2.example { flex-wrap: wrap; gap: 0 1rem; overflow-wrap: anywhere; }
   .md-typeset h2.example::after { margin-left: 0; }

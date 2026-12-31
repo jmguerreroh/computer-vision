@@ -1,4 +1,4 @@
-<!-- source_digest: 30ddd0ec1be4 -->
+<!-- source_digest: 0a74f9280183 -->
 # Capítulo 6 · Transformaciones en el dominio de la frecuencia
 
 [English version](../en/06_frequency.md) · [Índice de guías](README.md)
@@ -128,7 +128,7 @@ void cv::idft(cv::InputArray src, cv::OutputArray dst,
 - `cv::DFT_REAL_OUTPUT` devuelve solo la parte real. La imagen de partida era real, así que la parte imaginaria de la reconstrucción debería ser nula, pero queda un residuo diminuto por el redondeo en coma flotante, y este flag lo descarta.
 - Antes de invertir hay que **deshacer el intercambio de cuadrantes**: la inversa espera la componente continua en las esquinas. Reconstruir a partir del espectro centrado multiplica la imagen por un patrón de tablero.
 
-`filtering.cpp` sigue el proceso completo del libro: DFT, espectro centrado, producto por la máscara `H`, desplazamiento deshecho e inversa. `distanceToCenter` calcula la distancia `D(u, v)` de cada coeficiente al centro, y de ella salen las dos máscaras paso bajo: la ideal con `cv::threshold`, y la de Butterworth con `1 / (1 + (D/D₀)²ⁿ)`. Las de paso alto son `1 − H`. El producto se hace con:
+`filtering.cpp` sigue el proceso completo del libro: DFT, espectro centrado, producto por la máscara `H`, desplazamiento deshecho e inversa. `distanceToCenter` calcula la distancia `D(u, v)` de cada coeficiente al centro, y de ella salen las dos máscaras paso bajo: la ideal con `cv::threshold`, y la de Butterworth con `1 / (1 + (D/D₀)²ⁿ)`, donde D₀ es el radio de corte y n el orden. Las de paso alto son `1 − H`. El producto se hace con:
 
 ```cpp
 void cv::mulSpectrums(cv::InputArray a, cv::InputArray b, cv::OutputArray c,
@@ -213,14 +213,14 @@ void cv::idct(cv::InputArray src, cv::OutputArray dst, int flags = 0);
 - Tampoco hay que reordenar nada.
 - El ejemplo la usa **dos veces**: con todos los coeficientes, lo que reconstruye la imagen, y con el bloque recortado. Para recortarlo pone a cero dos regiones de interés, la franja de la derecha (altas frecuencias horizontales) y la de abajo (altas frecuencias verticales).
 
-La calidad se mide con el PSNR, `10 log10(R² / MSE)` en decibelios, creciente cuanto más se parecen las dos imágenes, entre la imagen original y la reconstrucción con el bloque recortado:
+La calidad se mide con el PSNR, 10 log₁₀(R² / MSE) en decibelios, creciente cuanto más se parecen las dos imágenes, entre la imagen original y la reconstrucción con el bloque recortado:
 
 ```cpp
 double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
 ```
 
 - `src1`, `src2`: las dos imágenes, del mismo tamaño y tipo.
-- `R`: el **valor máximo** que puede tomar un píxel. Por omisión vale 255, lo correcto para imágenes de 8 bits, pero con flotantes en [0, 1], como aquí, hay que pasar `R = 1.0`. Olvidarlo suma 20 log10(255) ≈ 48 dB al resultado y hace que cualquier reconstrucción parezca perfecta.
+- `R`: el **valor máximo** que puede tomar un píxel. Por omisión vale 255, lo correcto para imágenes de 8 bits, pero con flotantes en [0, 1], como aquí, hay que pasar `R = 1.0`. Olvidarlo suma 20 log₁₀(255) ≈ 48 dB al resultado y hace que cualquier reconstrucción parezca perfecta.
 
 ### Para probar
 
@@ -409,7 +409,7 @@ Brightness of the lit area divided by the shaded one:
 Press any key to exit...
 ```
 
-- **El contraste local de la sombra se recupera, y de más.** Pasa de 13,58 a 42,20, por encima de los 38,29 de la imagen sin degradar: con γH = 1,4, el filtro no solo deshace la iluminación, sino que también realza el detalle.
+- **El contraste local de la sombra se recupera, y de más.** Pasa de 13,58 a 42,20, por encima de los 38,29 de la imagen sin degradar: con γ<sub>H</sub> = 1,4, el filtro no solo deshace la iluminación, sino que también realza el detalle.
 - **La iluminación queda casi uniforme.** La zona iluminada era 2,32 veces más brillante que la sombreada, y tras el filtro solo 1,10.
 - Son prácticamente las cifras que cita la sección del libro, calculadas allí con otra implementación.
 
@@ -429,7 +429,7 @@ El núcleo del ejemplo es la construcción del filtro:
 cv::Mat buildTransferFunction(cv::Size size);
 ```
 
-- Evalúa `H(u, v) = (γH − γL) · [1 − exp(−c · D²(u, v) / D0²)] + γL` con γL = 0,25, γH = 1,4, D0 = 8 y c = 1. Recibe el tamaño del espectro ya ampliado y devuelve una matriz `CV_32F` de ese tamaño.
+- Evalúa H(u, v) = (γ<sub>H</sub> − γ<sub>L</sub>) · [1 − exp(−c · D²(u, v) / D₀²)] + γ<sub>L</sub>. La ganancia de las frecuencias bajas es γ<sub>L</sub> = 0,25, la de las altas es γ<sub>H</sub> = 1,4, el radio de corte es D₀ = 8 y c = 1 fija lo brusco que es el paso de una a otra. Recibe el tamaño del espectro ya ampliado y devuelve una matriz `CV_32F` de ese tamaño.
 - La distancia `D` se mide a la **esquina más próxima**, no al centro de la matriz. `cv::dft` deja la componente continua en `(0, 0)` y el espectro enrollado, así que construir `H` en esa disposición evita intercambiar cuadrantes.
 - El filtro es real, de modo que multiplica por igual la parte real y la imaginaria: cambia la amplitud de cada frecuencia y deja intacta su fase, es decir, la posición de las estructuras en la imagen.
 

@@ -100,7 +100,7 @@ BayesFit bayesThreshold(const cv::Mat & histogram, double split);
 - `split`: the initial threshold, that of Otsu. The levels up to it form the dark class, and the rest, the bright one.
 - Returns the two classes, the roots and the threshold. If there is no threshold, `problem` says why.
 
-From each class it takes the share of pixels P, the mean μ and the variance σ², which are the parameters of its normal. The boundary is the level where both contribute the same, P₁·p₁(T) = P₂·p₂(T). Taking logarithms leaves the quadratic equation of the book, A·T² + B·T + C = 0. Of its two roots, the useful one is the one between the two means: here 200.64, because 268.06 is not even a gray level. There are three special cases:
+From each class it takes the share of pixels P and its normal p, with the mean μ and the variance σ² of its levels. The boundary is the level where both contribute the same, P₁·p₁(T) = P₂·p₂(T). Taking logarithms leaves the quadratic equation of the book, A·T² + B·T + C = 0. Of its two roots, the useful one is the one between the two means: here 200.64, because 268.06 is not even a gray level. There are three special cases:
 
 - If the variances are equal, A = 0 and the equation is linear: T = −C/B.
 - If a class is empty or has a single level, no normal can be fitted to it.

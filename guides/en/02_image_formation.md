@@ -100,7 +100,7 @@ DepthOfField depthOfField(double focal, double f_number,
 
 - `focal`, `f_number`, `focus_distance`: as above.
 - `c_max`: the maximum diameter of the circle of confusion, that is, the criterion. The example calls it twice: with `--coc` and with the pixel size, `sensor / pixels`.
-- It returns a structure with `near_limit`, `far_limit`, `hyperfocal` and `reaches_infinity`. The hyperfocal distance is `H = f² / (N c_max) + f`, and the limits, `u (H - f) / (H + u - 2f)` and `u (H - f) / (H - u)`. Focused at `H` or beyond, the far limit is infinite and the program prints `far  infinity`.
+- It returns a structure with `near_limit`, `far_limit`, `hyperfocal` and `reaches_infinity`. The hyperfocal distance is `H = f² / (N c_max) + f`, where `N` is the f-number, and the limits are `u (H - f) / (H + u - 2f)` and `u (H - f) / (H - u)`. Focused at `H` or beyond, the far limit is infinite and the program prints `far  infinity`.
 
 The arguments are read with `cv::CommandLineParser`, as in almost every other example. `parser.check()` stops the program if a value is malformed, instead of silently carrying on with the default. The ratio between the two criteria, `coc / pixel_size`, is printed at the end together with the f-number that makes the two depths of field equal (`f_number * ratio`) and the loss of light (`ratio * ratio`).
 

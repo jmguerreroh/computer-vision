@@ -1,4 +1,4 @@
-<!-- source_digest: 4ea14f08368f -->
+<!-- source_digest: 59abb772698d -->
 # Capítulo 16 · Flujo óptico y seguimiento
 
 [English version](../en/16_optical_flow_and_tracking.md) · [Índice de guías](README.md)
@@ -255,7 +255,7 @@ v = v_mean - iy.mul(common);
 - `ix`, `iy`: las derivadas espaciales, la suma de los Sobel de los dos fotogramas dividida entre 16. Los valores absolutos de cada máscara de Sobel suman 8, y son dos imágenes.
 - `it`: la derivada temporal, la diferencia entre los dos fotogramas.
 - `neighbors`: la máscara de la media, con 1/6 en los cuatro vecinos laterales, 1/12 en las diagonales y 0 en el centro.
-- `denominator`: α² + Ix² + Iy², que no cambia de una iteración a otra. Un α grande lo hace crecer y encoge la corrección.
+- `denominator`: α² + I<sub>x</sub>² + I<sub>y</sub>², que no cambia de una iteración a otra. Un α grande lo hace crecer y encoge la corrección.
 - `mul` multiplica elemento a elemento. El operador `*` entre dos `cv::Mat` es el producto de matrices.
 
 La textura es ruido gaussiano suavizado con σ = 2,2. El suavizado es necesario: con ruido puro, el gradiente cambiaría de signo de un píxel al siguiente y la aproximación lineal no valdría ni para un movimiento de un píxel.
@@ -383,7 +383,7 @@ const cv::Mat & cv::KalmanFilter::predict(const cv::Mat & control = cv::Mat());
 const cv::Mat & cv::KalmanFilter::correct(const cv::Mat & measurement);
 ```
 
-En el constructor, `dynamParams` y `measureParams` son las dimensiones del estado y de la medida. Aquí, 4 y 2: se estiman posición y velocidad, (x, y, vx, vy), pero solo se mide la posición. Sin control, `controlParams` es 0. El resto del modelo se fija asignando las matrices miembro del filtro:
+En el constructor, `dynamParams` y `measureParams` son las dimensiones del estado y de la medida. Aquí, 4 y 2: se estiman posición y velocidad, (x, y, v<sub>x</sub>, v<sub>y</sub>), pero solo se mide la posición. Sin control, `controlParams` es 0. El resto del modelo se fija asignando las matrices miembro del filtro:
 
 - `transitionMatrix` (A): el modelo de movimiento. Para velocidad constante, la fila de la posición suma la velocidad, lo que equivale a tomar Δt = 1 entre iteraciones. La velocidad se mide, por tanto, en píxeles por vuelta del bucle.
 - `measurementMatrix` (H): selecciona la posición, las dos primeras componentes del estado.

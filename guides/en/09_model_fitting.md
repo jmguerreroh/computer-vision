@@ -166,7 +166,7 @@ The seed of the random generator is fixed, so the output is the same on every ru
 
 - **The bird drags least squares.** Its 105 pixels are less than a third of the total, but they are far from the cornice, and each point weighs by the square of its distance: the line tilts 17.88° and the error goes from 0.51 to 63.12 pixels.
 - **The RANSAC consensus is exactly the cornice**: its 260 points and none of the bird. That is why the final fit, a least-squares fit on the consensus, gives the same line as the cornice alone, with -0.04° and 0.51 pixels. Nobody has told it which pixels belong to the bird.
-- **17 iterations are enough**, the number the book's expression for N gives with `e = 0.5` and `p = 0.99`.
+- **17 iterations are enough**, the ones given by the book's expression for the number of iterations N, with `e = 0.5` and `p = 0.99`.
 
 ### How it works
 
@@ -178,7 +178,7 @@ double distanceToLine(const cv::Point2f & p, const cv::Point2f & q,
                       const cv::Point2f & r);
 ```
 
-- `fitLeastSquares`: accumulates the five sums (N, Σx, Σy, Σx² and Σxy) and applies the closed formula for `m` and `b`. It also returns the root mean square of the vertical residuals, `y - (m x + b)`, which are the ones it minimizes.
+- `fitLeastSquares`: accumulates the five sums (the number of points, Σx, Σy, Σx² and Σxy) and applies the closed formula for `m` and `b`. It also returns the root mean square of the vertical residuals, `y - (m x + b)`, which are the ones it minimizes.
 - `distanceToLine`: perpendicular distance from point `r` to the line through `p` and `q`, the one that decides whether a point joins the consensus. It is the cross product of `q - p` and `r - p` (the area of the parallelogram) divided by the length of `q - p` (its base).
 
 RANSAC repeats four steps:

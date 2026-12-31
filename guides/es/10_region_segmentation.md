@@ -1,4 +1,4 @@
-<!-- source_digest: 818fe69ad0de -->
+<!-- source_digest: 1126cadf0488 -->
 # Capítulo 10 · Segmentación de regiones
 
 [English version](../en/10_region_segmentation.md) · [Índice de guías](README.md)
@@ -101,7 +101,7 @@ BayesFit bayesThreshold(const cv::Mat & histogram, double split);
 - `split`: el umbral inicial, el de Otsu. Los niveles hasta él forman la clase oscura, y los demás, la clara.
 - Devuelve las dos clases, las raíces y el umbral. Si no hay umbral, `problem` dice por qué.
 
-De cada clase obtiene la proporción de píxeles P, la media μ y la varianza σ², que son los parámetros de su normal. La frontera está en el nivel en el que las dos contribuyen lo mismo, P₁·p₁(T) = P₂·p₂(T). Al tomar logaritmos queda la ecuación de segundo grado del libro, A·T² + B·T + C = 0. De sus dos raíces sirve la que cae entre las dos medias: aquí 200,64, porque 268,06 ni siquiera es un nivel de gris. Hay tres casos especiales:
+De cada clase obtiene la proporción de píxeles P y su normal p, con la media μ y la varianza σ² de sus niveles. La frontera está en el nivel en el que las dos contribuyen lo mismo, P₁·p₁(T) = P₂·p₂(T). Al tomar logaritmos queda la ecuación de segundo grado del libro, A·T² + B·T + C = 0. De sus dos raíces sirve la que cae entre las dos medias: aquí 200,64, porque 268,06 ni siquiera es un nivel de gris. Hay tres casos especiales:
 
 - Si las varianzas son iguales, A = 0 y la ecuación es de primer grado: T = −C/B.
 - Si una clase está vacía o tiene un solo nivel, no se le puede ajustar una normal.

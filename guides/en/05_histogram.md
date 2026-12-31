@@ -192,7 +192,7 @@ This is the table of the book. The source is the aerial view with a haze that sq
 
 ### How it works
 
-The matching is `T = CDF_ref⁻¹ ∘ CDF_src`, built in three steps:
+The matching is T = CDF<sub>ref</sub>⁻¹ ∘ CDF<sub>src</sub>, built in three steps:
 
 1. `cv::calcHist` gives the histogram of each image. Both are divided by their number of pixels before being accumulated, so that images of different size can be compared.
 2. For every source level `r`, the table takes the reference level `z` whose cumulative value is closest to that of `r`. Discrete cumulative histograms are step functions with no exact inverse, hence "closest".

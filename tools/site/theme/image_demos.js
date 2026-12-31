@@ -330,8 +330,8 @@ export const IMAGE_DEMOS = {
     image: 'building_facade_read.webp', grey: true,
     input: say('Input: the photo under an uneven light', 'Entrada: la foto con una luz desigual'),
     controls: [
-      { id: 'low', label: say('Gain of the illumination γL', 'Ganancia de la iluminación γL'), value: 0.25, min: 0, max: 1, step: 0.05 },
-      { id: 'high', label: say('Gain of the reflectance γH', 'Ganancia de la reflectancia γH'), value: 1.4, min: 1, max: 3, step: 0.05 },
+      { id: 'low', label: say('Gain of the illumination γ<sub>L</sub>', 'Ganancia de la iluminación γ<sub>L</sub>'), value: 0.25, min: 0, max: 1, step: 0.05 },
+      { id: 'high', label: say('Gain of the reflectance γ<sub>H</sub>', 'Ganancia de la reflectancia γ<sub>H</sub>'), value: 1.4, min: 1, max: 3, step: 0.05 },
       { id: 'd0', label: say('Cutoff radius D₀', 'Radio de corte D₀'), value: 8, min: 1, max: 80 }],
     prepare(cv, src) {
       const { rows, cols } = src;

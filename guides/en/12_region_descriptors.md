@@ -130,7 +130,7 @@ Press any key to exit...
 
 ### How it works
 
-`measureAxes` goes through the mask once and accumulates the sums of the book: the number of pixels, Σx, Σy, Σx², Σy² and Σxy. They give the centroid and, subtracting the part due to the position, the three central moments Mxx, Myy and Mxy, which form the inertia matrix. The axes are 4·√(λ/A), with λ each of its two eigenvalues and A the number of pixels, the elongation is their ratio, and the orientation is that of the eigenvector of the larger one:
+`measureAxes` goes through the mask once and accumulates the sums of the book: the number of pixels, Σx, Σy, Σx², Σy² and Σxy. They give the centroid and, subtracting the part due to the position, the three central moments M<sub>xx</sub>, M<sub>yy</sub> and M<sub>xy</sub>, which form the inertia matrix. The axes are 4·√(λ/A), with λ each of its two eigenvalues and A the number of pixels, the elongation is their ratio, and the orientation is that of the eigenvector of the larger one:
 
 ```cpp
 piece.orientation = 0.5 * std::atan2(2.0 * mxy, mxx - myy) * 180.0 / CV_PI;
@@ -416,10 +416,10 @@ Method: CONTOURS_MATCH_I1 (lower = more similar)
 
 From their centroids and the image, contour 0 is the triangle, 1 the square rotated 45° (a diamond), 2 the circle and 3 the square.
 
-- **The rotated and reduced image keeps the seven invariants**: the largest difference on the logarithmic scale is that of h7, 0.15, and `cv::matchShapes` between the two images gives 0.000125. The differences come from the edges, which the reduction to a quarter samples again.
-- **The mass is the shapes.** The original image is a white canvas with four black shapes, and without inverting it the moments would describe the canvas. Since each pixel of the shapes weighs 255, h1 comes out 255 times smaller than on a mask of zeros and ones: the numerator of η20 grows with the intensity and the denominator with its square.
+- **The rotated and reduced image keeps the seven invariants**: the largest difference on the logarithmic scale is that of `h7`, 0.15, and `cv::matchShapes` between the two images gives 0.000125. The differences come from the edges, which the reduction to a quarter samples again.
+- **The mass is the shapes.** The original image is a white canvas with four black shapes, and without inverting it the moments would describe the canvas. Since each pixel of the shapes weighs 255, `h1` comes out 255 times smaller than on a mask of zeros and ones: the numerator of η₂₀ grows with the intensity and the denominator with its square.
 - **The diamond and the square are the same shape for `cv::matchShapes`**: their distance is 0.000412, against about 0.03 between either of them and the circle and more than 0.11 with the triangle. The matrix is symmetric, with zeros on the diagonal.
-- **An invariant that should be zero gives a meaningless logarithm.** The diamond is symmetric, and its third-order invariants should vanish, like those of the book's rectangle. Out come values such as `-1.514826e-53`, rounding leftovers, whose logarithm is -52.8196. Their sign and size say nothing about the shape. The same holds for the h7 of the triangle, `5.070675e-25`.
+- **An invariant that should be zero gives a meaningless logarithm.** The diamond is symmetric, and its third-order invariants should vanish, like those of the book's rectangle. Out come values such as `-1.514826e-53`, rounding leftovers, whose logarithm is -52.8196. Their sign and size say nothing about the shape. The same holds for the `h7` of the triangle, `5.070675e-25`.
 
 ### How it works
 
@@ -430,7 +430,7 @@ void cv::HuMoments(const cv::Moments & m, double hu[7]);
 ```
 
 - `m`: the moments of the region, as `cv::moments` returns them.
-- `hu`: receives the seven invariants, in order, from φ1 to φ7.
+- `hu`: receives the seven invariants, in order, from φ₁ to φ₇ (`h1` to `h7` in the output).
 
 Their magnitudes are very uneven (in this output, from `1.9e-01` to `1.5e-53`), so the program also prints them as `-sign(h)·log10|h|`, the scale of the book's table, and writes 0 when the invariant is exactly zero. The `✓ similar` mark appears when the difference is below 0.5, a threshold chosen by the program.
 

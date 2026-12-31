@@ -71,7 +71,7 @@ void cv::cornerHarris(cv::InputArray src, cv::OutputArray dst,
 - `src`: single-channel image, 8-bit or floating point.
 - `dst`: a `CV_32F` matrix with the response R of **every** pixel. It is not a list of corners: it has to be thresholded and its local maxima found.
 - `blockSize`: side of the window W over which the structure matrix is summed. The larger, the more context and the fewer corners, but more stable ones. Here, 2.
-- `ksize`: aperture of the Sobel used to compute Ix and Iy. Here, 3.
+- `ksize`: aperture of the Sobel used to compute I<sub>x</sub> and I<sub>y</sub>. Here, 3.
 - `k`: the empirical constant of the response R = det(M) − k·tr(M)², usually between 0.04 and 0.06. Here, 0.04.
 
 Then `cv::normalize` with `cv::NORM_MINMAX` takes R to [0, 255] in floating point, `cv::convertScaleAbs` turns it into 8 bits for display, and a double loop walks the normalized image and draws a circle on every pixel whose value, truncated to an integer, exceeds the threshold. The trackbar is created with `cv::createTrackbar` and a callback (`cornerHarris_callback`) that receives the trackbar position and a pointer to the example's data.
@@ -89,7 +89,7 @@ Then `cv::normalize` with `cv::NORM_MINMAX` takes R to [0, 255] in floating poin
 
 Code: [`13_02_shi_tomasi_corners`](../../13_keypoints/13_02_shi_tomasi_corners/main.cpp)
 
-Detects corners with the Shi-Tomasi response, min(λ1, λ2), instead of the Harris one. Unlike [13_01](#13_01), the OpenCV function returns the list of corners directly, already sorted and spread out. The parameters are set with trackbars, and a key switches to the Harris response with the same function.
+Detects corners with the Shi-Tomasi response, min(λ₁, λ₂), instead of the Harris one. Unlike [13_01](#13_01), the OpenCV function returns the list of corners directly, already sorted and spread out. The parameters are set with trackbars, and a key switches to the Harris response with the same function.
 
 ### Build and run
 

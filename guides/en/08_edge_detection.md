@@ -40,7 +40,7 @@ Largest difference between the manual masks and cv::Sobel: 0 in x, 0 in y
 
 - **Both ways give exactly the same result.** The largest difference between the two gradients is 0 in both directions, so the *Manual* and *Sobel* windows are identical, pixel by pixel. Behind `cv::Sobel` there is nothing other than a convolution with the mask of the book, only a faster (separable) implementation.
 - **Each derivative sees one orientation.** *Gradient X* shows only the vertical edges of the facade, such as the sides of the windows, and *Gradient Y* only the horizontal ones. The combination responds to both.
-- **Bright-to-dark and dark-to-bright edges come out equally white.** The gradient has a sign, but `cv::convertScaleAbs` takes the absolute value before going back to 8 bits. It also saturates: in this image Gx goes from −756 to 786, and everything above 255 looks equally white.
+- **Bright-to-dark and dark-to-bright edges come out equally white.** The gradient has a sign, but `cv::convertScaleAbs` takes the absolute value before going back to 8 bits. It also saturates: in this image G<sub>x</sub> goes from −756 to 786, and everything above 255 looks equally white.
 - **The mixed derivative is zero along horizontal and vertical edges, and responds at corners and along slanted edges.** That is why it is neither a corner detector nor a diagonal edge detector: it does not tell one from the other.
 
 ### How it works
@@ -54,7 +54,7 @@ void cv::Sobel(cv::InputArray src, cv::OutputArray dst, int ddepth,
 ```
 
 - `ddepth`: depth of the output. It must be signed, `CV_16S` or `CV_32F`: the gradient is negative on edges that go from bright to dark, and with `CV_8U` that half would be lost when clipped to zero.
-- `dx`, `dy`: order of the derivative along each axis. `dx = 1, dy = 0` gives Gx and `dx = 0, dy = 1` gives Gy. Setting both to zero makes no sense. With both at 1 you get the mixed derivative ∂²f/∂x∂y.
+- `dx`, `dy`: order of the derivative along each axis. `dx = 1, dy = 0` gives G<sub>x</sub> and `dx = 0, dy = 1` gives G<sub>y</sub>. Setting both to zero makes no sense. With both at 1 you get the mixed derivative ∂²f/∂x∂y.
 - `ksize`: side of the mask, odd. With 3 the matrices of the book are used, and with −1 (`cv::FILTER_SCHARR`) the Scharr kernel is applied, more accurate at that same size.
 - `scale`, `delta`: factor and offset applied to the result, useful to bring it to a displayable range.
 
@@ -65,7 +65,7 @@ cv::convertScaleAbs(grad_x, abs_grad_x);      // |Gx|, saturated to [0, 255]
 cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
 ```
 
-`cv::convertScaleAbs` takes the absolute value and saturates, so edges in both directions become bright. The magnitude is approximated with `0.5·|Gx| + 0.5·|Gy|`, which is the scaled L1 norm: much faster than the square root and good enough for thresholding. The 0.5 weights keep the sum from exceeding 255.
+`cv::convertScaleAbs` takes the absolute value and saturates, so edges in both directions become bright. The magnitude is approximated with 0.5·|G<sub>x</sub>| + 0.5·|G<sub>y</sub>|, which is the scaled L1 norm: much faster than the square root and good enough for thresholding. The 0.5 weights keep the sum from exceeding 255.
 
 The comparison between the two methods uses the infinity norm of the difference, which is the largest absolute value:
 
@@ -77,9 +77,9 @@ What is compared are the `CV_16S` gradients, with their sign and before `cv::con
 
 ### Things to try
 
-1. Replace `CV_16S` with `CV_8U` in the calls to `cv::Sobel` that compute Gx and Gy, and remove the line that prints the difference, because `cv::norm` requires both matrices to have the same type. Which edges disappear from *Sobel: Gradient X*?
+1. Replace `CV_16S` with `CV_8U` in the calls to `cv::Sobel` that compute G<sub>x</sub> and G<sub>y</sub>, and remove the line that prints the difference, because `cv::norm` requires both matrices to have the same type. Which edges disappear from *Sobel: Gradient X*?
 2. Compute the Euclidean magnitude with `cv::magnitude` on the gradients in `CV_32F` and compare it with the L1 approximation. At which edge orientations do they differ most?
-3. Pass `ksize = -1` in the calls for Gx and Gy to use Scharr. Can you tell the difference on slanted edges?
+3. Pass `ksize = -1` in the calls for G<sub>x</sub> and G<sub>y</sub> to use Scharr. Can you tell the difference on slanted edges?
 4. Replace the Sobel masks with the Prewitt masks of the book in the manual method. What changes in the textured areas?
 
 <a id="08_02"></a>
@@ -117,9 +117,9 @@ void cv::Canny(cv::InputArray image, cv::OutputArray edges,
 
 - `image`: 8-bit image. The example passes the gray one.
 - `edges`: the edge map, binary (0 or 255), of the same size.
-- `threshold1`, `threshold2`: the low and high hysteresis thresholds (50 and 150 in the example). Their order does not matter, OpenCV takes the smaller one as T_L. The recommended ratio T_H/T_L is between 2:1 and 3:1, and here it is 3:1.
+- `threshold1`, `threshold2`: the low and high hysteresis thresholds (50 and 150 in the example). Their order does not matter, OpenCV takes the smaller one as T<sub>L</sub>. The recommended ratio T<sub>H</sub>/T<sub>L</sub> is between 2:1 and 3:1, and here it is 3:1.
 - `apertureSize`: size of the internal Sobel mask, 3, 5 or 7.
-- `L2gradient`: with `true` the magnitude is computed as √(Gx² + Gy²), and with `false`, the default, as |Gx| + |Gy|.
+- `L2gradient`: with `true` the magnitude is computed as √(G<sub>x</sub>² + G<sub>y</sub>²), and with `false`, the default, as |G<sub>x</sub>| + |G<sub>y</sub>|.
 
 `cv::Canny` **does not smooth the image**. The first stage of the original algorithm is a Gaussian filter, but the OpenCV function only applies the Sobel of `apertureSize`. If the image is noisy, you must pass it through a `cv::GaussianBlur` first, as the second version of the example does:
 

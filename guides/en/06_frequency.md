@@ -127,7 +127,7 @@ void cv::idft(cv::InputArray src, cv::OutputArray dst,
 - `cv::DFT_REAL_OUTPUT` returns only the real part. The input image was real, so the imaginary part of the reconstruction should be zero, but a tiny residue is left by floating-point rounding, and this flag discards it.
 - Before inverting, the **quadrant swap must be undone**: the inverse expects the DC component in the corners. Reconstructing from the centered spectrum multiplies the image by a checkerboard pattern.
 
-`filtering.cpp` follows the whole process of the book: DFT, centered spectrum, product by the mask `H`, shift undone and inverse. `distanceToCenter` computes the distance `D(u, v)` of each coefficient to the center, and the two low-pass masks come from it: the ideal one with `cv::threshold`, and the Butterworth one with `1 / (1 + (D/D₀)²ⁿ)`. The high-pass ones are `1 − H`. The product is done with:
+`filtering.cpp` follows the whole process of the book: DFT, centered spectrum, product by the mask `H`, shift undone and inverse. `distanceToCenter` computes the distance `D(u, v)` of each coefficient to the center, and the two low-pass masks come from it: the ideal one with `cv::threshold`, and the Butterworth one with `1 / (1 + (D/D₀)²ⁿ)`, where D₀ is the cutoff radius and n the order. The high-pass ones are `1 − H`. The product is done with:
 
 ```cpp
 void cv::mulSpectrums(cv::InputArray a, cv::InputArray b, cv::OutputArray c,
@@ -212,14 +212,14 @@ void cv::idct(cv::InputArray src, cv::OutputArray dst, int flags = 0);
 - Nothing has to be reordered either.
 - The example uses it **twice**: with every coefficient, which reconstructs the image, and with the cropped block. To crop it, it zeroes two regions of interest, the strip on the right (high horizontal frequencies) and the one at the bottom (high vertical frequencies).
 
-Quality is measured with the PSNR, `10 log10(R² / MSE)` in decibels, which grows the more alike the two images are, between the original image and the reconstruction from the cropped block:
+Quality is measured with the PSNR, 10 log₁₀(R² / MSE) in decibels, which grows the more alike the two images are, between the original image and the reconstruction from the cropped block:
 
 ```cpp
 double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
 ```
 
 - `src1`, `src2`: the two images, of the same size and type.
-- `R`: the **maximum value** a pixel can take. It defaults to 255, which is right for 8-bit images, but with floats in [0, 1], as here, you must pass `R = 1.0`. Forgetting it adds 20 log10(255) ≈ 48 dB to the result and makes any reconstruction look perfect.
+- `R`: the **maximum value** a pixel can take. It defaults to 255, which is right for 8-bit images, but with floats in [0, 1], as here, you must pass `R = 1.0`. Forgetting it adds 20 log₁₀(255) ≈ 48 dB to the result and makes any reconstruction look perfect.
 
 ### Things to try
 
@@ -408,7 +408,7 @@ Brightness of the lit area divided by the shaded one:
 Press any key to exit...
 ```
 
-- **The local contrast of the shade is recovered, and then some.** It goes from 13.58 to 42.20, above the 38.29 of the undegraded image: with γH = 1.4, the filter not only undoes the illumination but also enhances the detail.
+- **The local contrast of the shade is recovered, and then some.** It goes from 13.58 to 42.20, above the 38.29 of the undegraded image: with γ<sub>H</sub> = 1.4, the filter not only undoes the illumination but also enhances the detail.
 - **The illumination becomes almost uniform.** The lit area was 2.32 times as bright as the shaded one, and after the filter only 1.10.
 - These are practically the figures quoted in the book section, computed there with a different implementation.
 
@@ -428,7 +428,7 @@ The core of the example is building the filter:
 cv::Mat buildTransferFunction(cv::Size size);
 ```
 
-- It evaluates `H(u, v) = (γH − γL) · [1 − exp(−c · D²(u, v) / D0²)] + γL` with γL = 0.25, γH = 1.4, D0 = 8 and c = 1. It takes the size of the already padded spectrum and returns a `CV_32F` matrix of that size.
+- It evaluates H(u, v) = (γ<sub>H</sub> − γ<sub>L</sub>) · [1 − exp(−c · D²(u, v) / D₀²)] + γ<sub>L</sub>. The gain of the low frequencies is γ<sub>L</sub> = 0.25, that of the high ones is γ<sub>H</sub> = 1.4, the cutoff radius is D₀ = 8, and c = 1 sets how steep the step between the two is. It takes the size of the already padded spectrum and returns a `CV_32F` matrix of that size.
 - The distance `D` is measured to the **nearest corner**, not to the center of the matrix. `cv::dft` leaves the DC component at `(0, 0)` and the spectrum wrapped around, so building `H` in that layout avoids swapping quadrants.
 - The filter is real, so it multiplies the real and imaginary parts alike: it changes the amplitude of each frequency and leaves its phase, that is, the position of the structures in the image, untouched.
 

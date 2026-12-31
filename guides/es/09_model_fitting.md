@@ -1,4 +1,4 @@
-<!-- source_digest: 19583ffb048b -->
+<!-- source_digest: 60a515feb6ec -->
 # Capítulo 9 · Ajuste de modelos
 
 [English version](../en/09_model_fitting.md) · [Índice de guías](README.md)
@@ -167,7 +167,7 @@ La semilla del generador aleatorio es fija, así que la salida es la misma en ca
 
 - **El pájaro arrastra los mínimos cuadrados.** Sus 105 píxeles son menos de un tercio del total, pero están lejos de la cornisa, y cada punto pesa por el cuadrado de su distancia: la recta se inclina 17,88° y el error pasa de 0,51 a 63,12 píxeles.
 - **El consenso de RANSAC es exactamente la cornisa**: sus 260 puntos y ninguno del pájaro. Por eso el ajuste final, que es un ajuste por mínimos cuadrados sobre el consenso, da la misma recta que la cornisa sola, con -0,04° y 0,51 píxeles. Nadie le ha dicho qué píxeles son del pájaro.
-- **Bastan 17 iteraciones**, las que da la expresión de N del libro con `e = 0,5` y `p = 0,99`.
+- **Bastan 17 iteraciones**, las que da la expresión del libro para el número de iteraciones N con `e = 0,5` y `p = 0,99`.
 
 ### Cómo funciona
 
@@ -179,7 +179,7 @@ double distanceToLine(const cv::Point2f & p, const cv::Point2f & q,
                       const cv::Point2f & r);
 ```
 
-- `fitLeastSquares`: acumula los cinco sumatorios (N, Σx, Σy, Σx² y Σxy) y aplica la fórmula directa de `m` y `b`. Devuelve también la raíz del error cuadrático medio de los residuos verticales, `y - (m x + b)`, que son los que minimiza.
+- `fitLeastSquares`: acumula los cinco sumatorios (el número de puntos, Σx, Σy, Σx² y Σxy) y aplica la fórmula directa de `m` y `b`. Devuelve también la raíz del error cuadrático medio de los residuos verticales, `y - (m x + b)`, que son los que minimiza.
 - `distanceToLine`: distancia perpendicular del punto `r` a la recta que pasa por `p` y `q`, la que decide si un punto entra en el consenso. Es el producto vectorial de `q - p` y `r - p` (el área del paralelogramo) dividido por la longitud de `q - p` (su base).
 
 RANSAC repite cuatro pasos:

@@ -1,4 +1,4 @@
-<!-- source_digest: f5d6bb920ffc -->
+<!-- source_digest: fac12c4a3712 -->
 # Capítulo 15 · Visión 3D y nubes de puntos
 
 [English version](../en/15_3d_and_point_clouds.md) · [Índice de guías](README.md)
@@ -81,9 +81,7 @@ Right epipole: (-1.68359e+16, 632.964)  OUTSIDE the image
 
 - **Sin rectificar, las rectas están inclinadas.** RANSAC acepta 77 de las 174 correspondencias, que caen a 0,41 px de su recta, y las rectas se inclinan 9,9° de media. Los dos epipolos quedan fuera del encuadre, el izquierdo en x = 2780 y el derecho en x = −899, sobre la dirección de la línea base. Son las cifras de la figura de la sección *Geometría epipolar* del libro, que usa este mismo par.
 - **Rectificado, las rectas son filas.** La inclinación cae a 10⁻¹² grados y los dos epipolos se van a x = −1,7 × 10¹⁶, es decir, al infinito. La propia F lo dice: solo le quedan dos términos no nulos, ±0,707, los de dos cámaras que se diferencian en una traslación horizontal.
-- **La distancia en píxeles es la cifra de fiar.** El residuo algebraico
-  |x'ᵀ F x| es diez veces mayor en el par Aloe (0,0129) que en el otro
-  (0,00125), aunque allí los puntos caen veinte veces más cerca de su recta. No tiene unidades, y por eso el programa imprime también la distancia.
+- **La distancia en píxeles es la cifra de fiar.** El residuo algebraico |x'ᵀ F x| es diez veces mayor en el par Aloe (0,0129) que en el otro (0,00125), aunque allí los puntos caen veinte veces más cerca de su recta. No tiene unidades, y por eso el programa imprime también la distancia.
 - **F tiene rango 2.** El tercer valor singular está unos veinte órdenes de magnitud por debajo del primero: `cv::findFundamentalMat` impone el rango, y lo que queda es ruido de redondeo.
 
 ### Cómo funciona
@@ -299,10 +297,10 @@ void cv::reprojectImageTo3D(cv::InputArray disparity, cv::OutputArray _3dImage,
 
 - `disparity`: el mapa de disparidad, en píxeles. `cv::StereoSGBM` devuelve enteros de 16 bits multiplicados por 16, así que el ejemplo convierte a `CV_32F` y divide entre 16 antes de reproyectar.
 - `_3dImage`: una imagen de tres canales con (X, Y, Z) en cada píxel.
-- `Q`: la matriz 4 × 4 de reproyección, que encierra la focal f, la línea base b y el punto principal (cx, cy). Con calibración, es la que `cv::stereoRectify` dejó en el fichero de 14_03. Sin ella, el ejemplo la construye con cx y cy en el centro de la imagen, f = 800 y 1/b en la última fila, con signo positivo: con −1/b toda la nube saldría detrás de la cámara, reflejada.
+- `Q`: la matriz 4 × 4 de reproyección, que encierra la focal f, la línea base b y el punto principal (c<sub>x</sub>, c<sub>y</sub>). Con calibración, es la que `cv::stereoRectify` dejó en el fichero de 14_03. Sin ella, el ejemplo la construye con c<sub>x</sub> y c<sub>y</sub> en el centro de la imagen, f = 800 y 1/b en la última fila, con signo positivo: con −1/b toda la nube saldría detrás de la cámara, reflejada.
 - `handleMissingValues`: con `true`, los píxeles sin correspondencia reciben una Z enorme (10 000) en lugar de la negativa que daría su disparidad de −1. El ejemplo los descarta, junto con los de disparidad no positiva y los de |Z| mayor que `--maxz`, antes de escribir.
 
-Con `--calib`, el ejemplo lee del fichero Q, las matrices de las dos cámaras (K1, D1, K2, D2) y las de rectificación (R1, R2, P1, P2), comprueba el tamaño de imagen y rectifica el par con `cv::initUndistortRectifyMap` y `cv::remap`, los mismos mapas que aplica 14_03. Sin rectificar, buscar la disparidad a lo largo de una fila no tendría sentido. La focal se lee en Q(2,3) y la línea base es 1/Q(3,2).
+Con `--calib`, el ejemplo lee del fichero `Q`, las matrices de las dos cámaras (`K1`, `D1`, `K2`, `D2`) y las de rectificación (`R1`, `R2`, `P1`, `P2`), comprueba el tamaño de imagen y rectifica el par con `cv::initUndistortRectifyMap` y `cv::remap`, los mismos mapas que aplica 14_03. Sin rectificar, buscar la disparidad a lo largo de una fila no tendría sentido. La focal se lee en Q(2,3) y la línea base es 1/Q(3,2).
 
 El SGBM es mínimo: ventana de 5, 160 disparidades, P1 y P2 recomendados para tres canales, `uniquenessRatio` 10 y filtro de *speckle* de 100 píxeles con rango 2 ([15_02](#15_02) explora sus parámetros). El PLY se escribe a mano: una cabecera con el número de vértices y sus propiedades, y una línea `x y z r g b` por punto, con el color pasado de BGR a RGB.
 

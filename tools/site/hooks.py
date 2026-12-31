@@ -1,8 +1,12 @@
-"""MkDocs hooks: the order of the pages, and a search and a 404 per language.
+"""MkDocs hooks: the order of the pages, the hyphens of the code in the text, and
+a search and a 404 per language.
 
 MkDocs orders the pages by file name, which suits the chapters (02_, 03_...)
 but would leave the installation after the last one: it goes right after the
 home page.
+
+A browser ends a line after any hyphen, which would leave the dashes of --focal on
+one line and its name on the next. The pieces of code with a hyphen are kept whole.
 
 The search plugin writes one index with the pages of every language, so that a
 search in Spanish would also find the English pages. It is split in two, and
@@ -17,6 +21,7 @@ back the address that failed.
 """
 
 import glob
+import html
 import json
 import os
 import re
@@ -38,6 +43,24 @@ def on_nav(nav, config, files):
     for before, page, after in zip([None] + order, order, order[1:] + [None]):
         page.previous_page, page.next_page = before, after
     return nav
+
+
+LISTING_OR_CODE = re.compile(r'<pre\b.*?</pre>|(?<=<code>)[^<]*-[^<]*(?=</code>)', re.S)
+LONGEST = 30                   # characters that fit in a line of a phone
+
+
+def keep_whole(match):
+    """Keeps a word of code in one line or, if it does not fit, its dashes and its name, or its arrow."""
+    word = match.group()
+    if len(html.unescape(word)) <= LONGEST:
+        return f'<span class="cv-whole">{word}</span>'
+    return re.sub(r'^--?\w+|\w+-&gt;', r'<span class="cv-whole">\g<0></span>', word)
+
+
+def on_page_content(content, page, config, files):
+    return LISTING_OR_CODE.sub(
+        lambda m: m.group() if m.group().startswith('<pre') else re.sub(r'\S*-\S+', keep_whole, m.group()),
+        content)
 
 
 not_found = {}
