@@ -8,10 +8,9 @@ Guide to the examples of chapter 10 of the book. Each section covers one example
 |---------|--------------|--------------|
 | [10_01](#10_01) | Compares a fixed threshold, those of Otsu, Ridler-Calvard, the triangle method and the Gaussian Bayes classifier, and an adaptive one on the same image | *Thresholding* |
 | [10_02](#10_02) | Binarizes with Otsu, labels the connected components and discards the noise by area | *Connected component labeling* |
-| [10_03](#10_03) | Splits the image into homogeneous blocks with a quadtree and merges the neighbors that look alike, with two criteria | *Split and merge* |
-| [10_04](#10_04) | Segments colors by hue with `cv::inRange`, using two ranges for red | *Color segmentation* |
-
-The other region method of the chapter, growing from a seed, is in [11_05](11_morphological_operations.md#11_05): `cv::floodFill` does it, with a mouse click as the seed.
+| [10_03](#10_03) | Grows a region from the point under the mouse with one click, comparing with the seed or with the neighbor | *Region growing* |
+| [10_04](#10_04) | Splits the image into homogeneous blocks with a quadtree and merges the neighbors that look alike, with two criteria | *Split and merge* |
+| [10_05](#10_05) | Segments colors by hue with `cv::inRange`, using two ranges for red | *Color segmentation* |
 
 <a id="10_01"></a>
 ## 10_01 · Thresholding
@@ -210,20 +209,111 @@ The loop goes through the labels from 1, prints the statistics of each one and s
 4. Use `cv::THRESH_BINARY` instead of `cv::THRESH_BINARY_INV`. Which component becomes the largest?
 
 <a id="10_03"></a>
-## 10_03 · Split and merge
+## 10_03 · Region growing with `cv::floodFill`
 
-Code: [`10_03_split_and_merge`](../../10_region_segmentation/10_03_split_and_merge/main.cpp)
+Code: [`10_03_flood_fill`](../../10_region_segmentation/10_03_flood_fill/main.cpp)
+
+Grows a region from the point under the mouse and fills it with color. It is the region growing of the book, with the click as the seed: a pixel joins if it touches the region and looks enough like it. The two trackbars set the tolerance, and the keyboard chooses what each pixel is compared with (the seed or its neighbor) and the connectivity, to see how far the region reaches in each case. It is also the connected component labeling of [10_02](#10_02) reduced to a single region: `cv::floodFill` labels the one that contains the seed, and `cv::connectedComponents`, all of them.
+
+### Build and run
+
+```bash
+cmake --build vision_examples/build --target 10_03_flood_fill   # or: make, in the example folder
+cd vision_examples/bin
+./10_03_flood_fill                  # fruits.jpg
+./10_03_flood_fill my_photo.jpg     # any image, read in color
+```
+
+A window opens, *Flood Fill Demo*, with two trackbars, *Lower tolerance* and *Upper tolerance* (0 to 255, both at 20 at the start). A left click fills the region containing the point with a random color. The keys are:
+
+| Key | Effect |
+|-----|--------|
+| `f` | Fixed range: each candidate is compared with the seed (initial mode) |
+| `g` | Floating range: each candidate is compared with its already accepted neighbor |
+| `s` | Simple: tolerance 0, only the exact color of the seed gets in |
+| `4`, `8` | Connectivity (4 at the start) |
+| `m` | Turns the mask on or off, shown in the *mask* window |
+| `c` | Switches between color and gray, and restores the image |
+| `r` | Restores the original image and clears the mask |
+| `Esc` | Exits |
+
+### What to look at
+
+At start-up the program prints the help, and every click adds a line with the filled area. These are four, in fixed-range mode, with connectivity 4 and tolerances of 20:
+
+```
+=== Flood Fill Demo ===
+Click on image to fill connected region with random color.
+
+Keyboard controls:
+  ESC  - Exit program
+  c    - Toggle color/grayscale mode
+  m    - Toggle mask visualization
+  r    - Restore original image
+  s    - Simple mode (exact color match)
+  f    - Fixed range mode (compare to seed)
+  g    - Gradient mode (compare to neighbors)
+  4    - Use 4-connectivity
+  8    - Use 8-connectivity
+
+Filled 315 pixels at (256, 240)
+Filled 1065 pixels at (100, 100)
+Filled 19460 pixels at (400, 350)
+Filled 7686 pixels at (50, 450)
+```
+
+- **The number is the value returned by `cv::floodFill`**, the area of the region in pixels. It is the way to measure, without looking, how much the fill changes when you touch the tolerance or the connectivity.
+- **Fixed range versus floating range.** With a fixed range, everything that gets in resembles the seed, and the fill stops as soon as the image drifts away from it. With a floating range, each pixel is compared with its already accepted neighbor, so the front can travel along a whole gradient and end in a color that looks nothing like the starting one. That is the drift of the book: it is more expressive and, for the same reason, it leaks easily.
+- **With the mask on (`m`), fills block each other.** What one click fills is off limits for the next ones: a second fill stops at the border of the first, and a click on an already filled area fills nothing. In the *mask* window, the latest fill is white and the previous ones gray.
+
+### How it works
+
+```cpp
+int cv::floodFill(cv::InputOutputArray image, cv::InputOutputArray mask,
+                  cv::Point seedPoint, cv::Scalar newVal,
+                  cv::Rect * rect = 0,
+                  cv::Scalar loDiff = cv::Scalar(),
+                  cv::Scalar upDiff = cv::Scalar(),
+                  int flags = 4);
+```
+
+- `image`: modified **in place**. The example keeps a separate copy so that it can restore it with `r`.
+- `mask`: must be of type `CV_8U` and have **two more pixels** in each dimension. That extra frame acts as a wall for the algorithm, which then does not have to check the image bounds at every step. The non-zero pixels of the mask **block** the expansion, so the mask is also the way to confine the fill to an area. Without the `m` key, the example uses the other version of the function, the one without a mask.
+- `seedPoint`, `newVal`: the seed and the fill color. The seed is the clicked point: `cv::setMouseCallback` tells OpenCV which function to call on every mouse event, and that function, `onMouse`, only attends to the press of the left button. In gray mode, the random color is converted to luminance with 0.299 R + 0.587 G + 0.114 B.
+- `rect`: if given, returns the bounding box of the filled region.
+- `loDiff`, `upDiff`: how much a candidate pixel may differ to join the region, below and above. They come from the two trackbars, and in simple mode they are 0.
+- `flags`: a packed field. The low bits hold the connectivity (4 or 8). Bits 8 to 15 hold the value written to the mask, hence the `mask_value << 8` in the code. On top of that, `cv::FLOODFILL_FIXED_RANGE` compares each candidate with the seed instead of with the already accepted neighbor, and `cv::FLOODFILL_MASK_ONLY` writes only to the mask and leaves the image untouched.
+- It returns the **number of filled pixels**, the area of the region.
+
+```cpp
+int flags = app.connectivity + (app.mask_value << 8) +
+  (app.fill_mode == 1 ? cv::FLOODFILL_FIXED_RANGE : 0);
+```
+
+With the mask on, before each call the example lowers whatever is already in it to 128 (`cv::threshold(app.mask, app.mask, 1, 128, cv::THRESH_BINARY)`) and writes the new fill at 255, so the mask window tells the latest fill apart from the earlier ones. 128 is still non-zero and still blocks: for a fill to cross another one, the mask must be cleared, with `r` or by turning it off and on again with `m`.
+
+### Things to try
+
+1. Click on the same point with `f` and with `g`, restoring with `r` in between. How much does the area change? Where does the floating mode leak?
+2. Repeat a click with connectivity 4 and with 8. Is there a region where the difference is large? Where does the fill escape?
+3. Turn the mask on with `m`, fill a region and click next to it. Where does the second fill stop?
+4. Change the example to use `cv::FLOODFILL_MASK_ONLY` and count regions without painting the image. What would you have to do to label every region of the image this way, like `cv::connectedComponents`?
+
+<a id="10_04"></a>
+## 10_04 · Split and merge
+
+Code: [`10_04_split_and_merge`](../../10_region_segmentation/10_04_split_and_merge/main.cpp)
 
 Segments a crop of `coins.png` in two steps. First it splits: a block whose pixels are not all close to its mean is cut into four, and so on down to a minimum size. Then it merges the neighboring regions that look alike, with two different criteria to compare what each one does. OpenCV does not include this method, so the example programs all of it.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 10_03_split_and_merge   # or: make, in the example folder
+cmake --build vision_examples/build --target 10_04_split_and_merge   # or: make, in the example folder
 cd vision_examples/bin
-./10_03_split_and_merge                       # coins.png
-./10_03_split_and_merge --split=40 --merge=15 # looser thresholds
-./10_03_split_and_merge my_photo.jpg --min=8  # any image, with leaves of 8 × 8 at least
+./10_04_split_and_merge                       # coins.png
+./10_04_split_and_merge --split=40 --merge=15 # looser thresholds
+./10_04_split_and_merge my_photo.jpg --min=8  # any image, with leaves of 8 × 8 at least
 ```
 
 Options: `--split`, the largest distance from a pixel to the mean of its block (20); `--merge`, the largest difference between the means of two regions that are joined (8); and `--min`, the side of the smallest block, a power of two (4). The example takes the largest central square whose side is a power of two, up to 1024.
@@ -284,20 +374,20 @@ void cv::minMaxLoc(cv::InputArray src, double * minVal, double * maxVal = 0,
 3. Pass `--min=1`. Is it worth going down to the pixel? Look at how many new leaves appear and how many regions are left after merging.
 4. Go through the pairs in reverse order (`pairs.rbegin()`). How many regions come out with each criterion, and which of the two depends more on the order?
 
-<a id="10_04"></a>
-## 10_04 · Color segmentation
+<a id="10_05"></a>
+## 10_05 · Color segmentation
 
-Code: [`10_04_color_segmentation`](../../10_region_segmentation/10_04_color_segmentation/main.cpp)
+Code: [`10_05_color_segmentation`](../../10_region_segmentation/10_05_color_segmentation/main.cpp)
 
 Converts an image to HSV and selects with `cv::inRange` the pixels of four colors: orange, green and blue with one hue interval each, and red with two, because it sits on the seam of the hue. For each color it shows the mask and the image cut out by it, and prints how much of the image it covers. The ranges are those of the figures of the chapter.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 10_04_color_segmentation   # or: make, in the example folder
+cmake --build vision_examples/build --target 10_05_color_segmentation   # or: make, in the example folder
 cd vision_examples/bin
-./10_04_color_segmentation                  # smarties.png
-./10_04_color_segmentation my_photo.jpg     # any color image
+./10_05_color_segmentation                  # smarties.png
+./10_05_color_segmentation my_photo.jpg     # any color image
 ```
 
 Nine windows open: the original and, for each color, the mask (*Mask Orange*, *Mask Green*, *Mask Blue*, *Mask Red (two ranges OR-ed)*) and the segmented image (*Segmented Orange*, etc.). Any key closes them.

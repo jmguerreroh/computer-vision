@@ -1,4 +1,4 @@
-<!-- source_digest: 1126cadf0488 -->
+<!-- source_digest: b42c84fdc258 -->
 # Capítulo 10 · Segmentación de regiones
 
 [English version](../en/10_region_segmentation.md) · [Índice de guías](README.md)
@@ -9,10 +9,9 @@ Guía de los ejemplos del capítulo 10 del libro. Cada apartado corresponde a un
 |---------|----------|-------------------|
 | [10_01](#10_01) | Compara sobre la misma imagen el umbral fijo, los de Otsu, Ridler-Calvard, el triángulo y el clasificador de Bayes gaussiano, y el adaptativo | *Umbralización* |
 | [10_02](#10_02) | Binariza con Otsu, etiqueta las componentes conexas y descarta por área las que son ruido | *Etiquetado de componentes conexas* |
-| [10_03](#10_03) | Divide la imagen en bloques homogéneos con un *quadtree* y fusiona los vecinos que se parecen, con dos criterios | *División y fusión* |
-| [10_04](#10_04) | Segmenta colores por su matiz con `cv::inRange`, con dos rangos para el rojo | *Segmentación por color* |
-
-El otro método de regiones del capítulo, el crecimiento desde una semilla, está en [11_05](11_morphological_operations.md#11_05): lo hace `cv::floodFill`, con un clic del ratón como semilla.
+| [10_03](#10_03) | Hace crecer con un clic una región desde el punto que hay bajo el ratón, comparando con la semilla o con el vecino | *Crecimiento de regiones* |
+| [10_04](#10_04) | Divide la imagen en bloques homogéneos con un *quadtree* y fusiona los vecinos que se parecen, con dos criterios | *División y fusión* |
+| [10_05](#10_05) | Segmenta colores por su matiz con `cv::inRange`, con dos rangos para el rojo | *Segmentación por color* |
 
 <a id="10_01"></a>
 ## 10_01 · Umbralización
@@ -211,20 +210,111 @@ El bucle recorre las etiquetas desde la 1, imprime las estadísticas de cada una
 4. Usa `cv::THRESH_BINARY` en lugar de `cv::THRESH_BINARY_INV`. ¿Qué componente pasa a ser la más grande?
 
 <a id="10_03"></a>
-## 10_03 · División y fusión
+## 10_03 · Crecimiento de regiones con `cv::floodFill`
 
-Código: [`10_03_split_and_merge`](../../10_region_segmentation/10_03_split_and_merge/main.cpp)
+Código: [`10_03_flood_fill`](../../10_region_segmentation/10_03_flood_fill/main.cpp)
+
+Hace crecer una región desde el punto que hay bajo el ratón y la rellena de color. Es el crecimiento de regiones del libro, con el clic como semilla: un píxel entra si toca la región y se le parece lo suficiente. Las dos barras fijan la tolerancia, y el teclado elige con qué se compara cada píxel (con la semilla o con su vecino) y la conectividad, para ver hasta dónde llega la región en cada caso. Es también el etiquetado de componentes conexas de [10_02](#10_02) reducido a una sola región: `cv::floodFill` etiqueta la que contiene la semilla, y `cv::connectedComponents`, todas.
+
+### Compilar y ejecutar
+
+```bash
+cmake --build vision_examples/build --target 10_03_flood_fill   # o: make, en la carpeta del ejemplo
+cd vision_examples/bin
+./10_03_flood_fill                  # fruits.jpg
+./10_03_flood_fill mi_foto.jpg      # cualquier imagen, que se lee en color
+```
+
+Se abre una ventana, *Flood Fill Demo*, con dos barras, *Lower tolerance* y *Upper tolerance* (de 0 a 255, las dos a 20 al empezar). Un clic con el botón izquierdo rellena con un color al azar la región que contiene el punto. Las teclas son:
+
+| Tecla | Efecto |
+|-------|--------|
+| `f` | Rango fijo: cada candidato se compara con la semilla (modo inicial) |
+| `g` | Rango flotante: cada candidato se compara con su vecino ya aceptado |
+| `s` | Simple: tolerancia 0, solo entra el color exacto de la semilla |
+| `4`, `8` | Conectividad (4 al empezar) |
+| `m` | Activa o desactiva la máscara, que se ve en la ventana *mask* |
+| `c` | Alterna entre color y gris, y restaura la imagen |
+| `r` | Restaura la imagen original y vacía la máscara |
+| `Esc` | Sale |
+
+### Qué mirar
+
+Al arrancar, el programa escribe la ayuda, y cada clic añade una línea con el área rellenada. Estas son cuatro, en modo de rango fijo, conectividad 4 y tolerancias de 20:
+
+```
+=== Flood Fill Demo ===
+Click on image to fill connected region with random color.
+
+Keyboard controls:
+  ESC  - Exit program
+  c    - Toggle color/grayscale mode
+  m    - Toggle mask visualization
+  r    - Restore original image
+  s    - Simple mode (exact color match)
+  f    - Fixed range mode (compare to seed)
+  g    - Gradient mode (compare to neighbors)
+  4    - Use 4-connectivity
+  8    - Use 8-connectivity
+
+Filled 315 pixels at (256, 240)
+Filled 1065 pixels at (100, 100)
+Filled 19460 pixels at (400, 350)
+Filled 7686 pixels at (50, 450)
+```
+
+- **El número es el valor que devuelve `cv::floodFill`**, el área de la región en píxeles. Es la forma de medir sin mirar cuánto ha cambiado el relleno al tocar la tolerancia o la conectividad.
+- **Rango fijo frente a rango flotante.** Con rango fijo, todo lo que entra se parece a la semilla, y el relleno se detiene en cuanto la imagen se aleja de ella. Con rango flotante, cada píxel se compara con su vecino ya aceptado, de modo que el frente puede recorrer un degradado entero y acabar en un color que no se parece en nada al de partida. Es la deriva del libro: es más expresivo y, por lo mismo, se desborda con facilidad.
+- **Con la máscara activada (`m`), los rellenos se bloquean entre sí.** Lo que rellena un clic queda vetado para los siguientes: un segundo relleno se detiene en la frontera del primero, y un clic sobre una zona ya rellenada no rellena nada. En la ventana *mask*, el último relleno sale en blanco y los anteriores en gris.
+
+### Cómo funciona
+
+```cpp
+int cv::floodFill(cv::InputOutputArray image, cv::InputOutputArray mask,
+                  cv::Point seedPoint, cv::Scalar newVal,
+                  cv::Rect * rect = 0,
+                  cv::Scalar loDiff = cv::Scalar(),
+                  cv::Scalar upDiff = cv::Scalar(),
+                  int flags = 4);
+```
+
+- `image`: se modifica **en el sitio**. El ejemplo conserva una copia aparte para poder restaurarla con `r`.
+- `mask`: debe ser de tipo `CV_8U` y tener **dos píxeles más** en cada dimensión. Ese marco extra le sirve de pared al algoritmo, que así no tiene que comprobar los límites de la imagen en cada paso. Los píxeles no nulos de la máscara **bloquean** la expansión, así que la máscara es también la forma de limitar el relleno a una zona. Sin la tecla `m`, el ejemplo usa la otra versión de la función, la que no lleva máscara.
+- `seedPoint`, `newVal`: la semilla y el color de relleno. La semilla es el punto del clic: `cv::setMouseCallback` le dice a OpenCV a qué función llamar en cada evento del ratón, y esa función, `onMouse`, solo atiende a la pulsación del botón izquierdo. En modo gris, el color al azar se convierte a luminancia con 0,299 R + 0,587 G + 0,114 B.
+- `rect`: si se pasa, devuelve la caja envolvente de la región rellenada.
+- `loDiff`, `upDiff`: cuánto puede diferir un píxel candidato para entrar en la región, por debajo y por encima. Salen de las dos barras, y en modo simple valen 0.
+- `flags`: es un campo empaquetado. En los bits bajos va la conectividad (4 u 8). En los bits 8 a 15, el valor con el que se marca la máscara, de ahí el `mask_value << 8` del código. Y además `cv::FLOODFILL_FIXED_RANGE`, que compara cada candidato con la semilla en lugar de con el vecino ya aceptado, y `cv::FLOODFILL_MASK_ONLY`, que escribe solo en la máscara y deja intacta la imagen.
+- Devuelve el **número de píxeles rellenados**, el área de la región.
+
+```cpp
+int flags = app.connectivity + (app.mask_value << 8) +
+  (app.fill_mode == 1 ? cv::FLOODFILL_FIXED_RANGE : 0);
+```
+
+Con la máscara activada, antes de cada llamada el ejemplo rebaja a 128 lo que ya hay en ella (`cv::threshold(app.mask, app.mask, 1, 128, cv::THRESH_BINARY)`) y escribe el relleno nuevo a 255, de modo que en la ventana de la máscara se distingue lo recién rellenado de lo anterior. El 128 sigue sin ser cero y sigue bloqueando: para que un relleno pueda pasar por encima de otro hay que vaciar la máscara, con `r` o desactivándola y volviéndola a activar con `m`.
+
+### Para probar
+
+1. Haz clic en el mismo punto con `f` y con `g`, restaurando con `r` entre uno y otro. ¿Cuánto cambia el área? ¿En qué zonas se desborda el modo flotante?
+2. Repite un clic con conectividad 4 y con 8. ¿Hay alguna región en la que la diferencia sea grande? ¿Por dónde se escapa el relleno?
+3. Activa la máscara con `m`, rellena una región y haz clic al lado. ¿Dónde se detiene el segundo relleno?
+4. Cambia el ejemplo para que use `cv::FLOODFILL_MASK_ONLY` y cuente regiones sin pintar la imagen. ¿Qué tendrías que hacer para etiquetar así todas las regiones de la imagen, como `cv::connectedComponents`?
+
+<a id="10_04"></a>
+## 10_04 · División y fusión
+
+Código: [`10_04_split_and_merge`](../../10_region_segmentation/10_04_split_and_merge/main.cpp)
 
 Segmenta un recorte de `coins.png` en dos pasos. Primero lo divide: un bloque cuyos píxeles no están todos cerca de su media se parte en cuatro, y así hasta un tamaño mínimo. Después fusiona las regiones vecinas que se parecen, con dos criterios distintos para comparar lo que hace cada uno. OpenCV no trae este método, así que el ejemplo lo programa entero.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 10_03_split_and_merge   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 10_04_split_and_merge   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./10_03_split_and_merge                       # coins.png
-./10_03_split_and_merge --split=40 --merge=15 # umbrales más permisivos
-./10_03_split_and_merge mi_foto.jpg --min=8   # cualquier imagen, con hojas de 8 × 8 como mínimo
+./10_04_split_and_merge                       # coins.png
+./10_04_split_and_merge --split=40 --merge=15 # umbrales más permisivos
+./10_04_split_and_merge mi_foto.jpg --min=8   # cualquier imagen, con hojas de 8 × 8 como mínimo
 ```
 
 Opciones: `--split`, la distancia máxima de un píxel a la media de su bloque (20); `--merge`, la diferencia máxima entre las medias de dos regiones que se unen (8); y `--min`, el lado del bloque más pequeño, una potencia de dos (4). De la imagen se toma el mayor cuadrado central cuyo lado sea una potencia de dos, hasta 1024.
@@ -285,20 +375,20 @@ void cv::minMaxLoc(cv::InputArray src, double * minVal, double * maxVal = 0,
 3. Pasa `--min=1`. ¿Merece la pena llegar hasta el píxel? Mira cuántas hojas nuevas aparecen y cuántas regiones quedan después de fusionar.
 4. Recorre las parejas en orden inverso (`pairs.rbegin()`). ¿Cuántas regiones salen con cada criterio, y cuál de los dos depende más del orden?
 
-<a id="10_04"></a>
-## 10_04 · Segmentación por color
+<a id="10_05"></a>
+## 10_05 · Segmentación por color
 
-Código: [`10_04_color_segmentation`](../../10_region_segmentation/10_04_color_segmentation/main.cpp)
+Código: [`10_05_color_segmentation`](../../10_region_segmentation/10_05_color_segmentation/main.cpp)
 
 Convierte una imagen a HSV y selecciona con `cv::inRange` los píxeles de cuatro colores: naranja, verde y azul con un intervalo de matiz cada uno, y rojo con dos, porque cae en la costura del matiz. Para cada color muestra la máscara y la imagen recortada por ella, e imprime qué parte de la imagen ocupa. Los rangos son los de las figuras del capítulo.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 10_04_color_segmentation   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 10_05_color_segmentation   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./10_04_color_segmentation                  # smarties.png
-./10_04_color_segmentation mi_foto.jpg      # cualquier imagen en color
+./10_05_color_segmentation                  # smarties.png
+./10_05_color_segmentation mi_foto.jpg      # cualquier imagen en color
 ```
 
 Se abren nueve ventanas: la original y, para cada color, la máscara (*Mask Orange*, *Mask Green*, *Mask Blue*, *Mask Red (two ranges OR-ed)*) y la imagen segmentada (*Segmented Orange*, etc.). Cualquier tecla las cierra.

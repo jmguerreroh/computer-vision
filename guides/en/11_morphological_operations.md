@@ -4,7 +4,7 @@
 
 Guide to the examples of chapter 11 of the book. Each section covers one example of the [`11_morphological_operations`](../../11_morphological_operations/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
-Almost every example is interactive: it opens a window with trackbars that control the operation and, in most of them, the shape of the structuring element (SE) or its size. Moving them is the fastest way to see the effect of the SE size, which the figures of the book can only show frozen. The exceptions are [11_04](#11_04) and [11_08](#11_08), which run everything at once and print their figures to the console.
+Most of the examples are interactive: they open a window with trackbars that control the operation and, in almost all of them, the shape of the structuring element (SE) or its size. Moving them is the fastest way to see the effect of the SE size, which the figures of the book can only show frozen. The exceptions are [11_04](#11_04) and [11_07](#11_07), which run everything at once and print their figures to the console.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
@@ -12,10 +12,11 @@ Almost every example is interactive: it opens a window with trackbars that contr
 | [11_02](#11_02) | Computes the inner contour, the outer contour and the gradient by hand, and checks that they add up | *Morphological contours and gradient* |
 | [11_03](#11_03) | Looks for right-angle corners with Hit-or-Miss and lets you rotate the image | *Hit-or-Miss transform* |
 | [11_04](#11_04) | Implements Zhang-Suen thinning and compares it with OpenCV's | *Zhang-Suen algorithm* |
-| [11_05](#11_05) | Fills the connected region under the mouse with one click | *Hole filling* |
-| [11_06](#11_06) | Steps through the five compound operations of `cv::morphologyEx` | *Opening and closing*, *Morphological contours and gradient*, *Top-hat: separating the object from its illumination* |
-| [11_07](#11_07) | Removes the uneven lighting of a page with a black-hat before thresholding it | *Top-hat: separating the object from its illumination* |
-| [11_08](#11_08) | Separates touching coins with the distance transform and watershed | *Watershed segmentation* |
+| [11_05](#11_05) | Steps through the five compound operations of `cv::morphologyEx` | *Opening and closing*, *Morphological contours and gradient*, *Top-hat: separating the object from its illumination* |
+| [11_06](#11_06) | Removes the uneven lighting of a page with a black-hat before thresholding it | *Top-hat: separating the object from its illumination* |
+| [11_07](#11_07) | Separates touching coins with the distance transform and watershed | *Watershed segmentation* |
+
+The *Hole filling* section has no example of its own. [11_07](#11_07) fills the holes of its coins before measuring distances, and `cv::floodFill`, which fills one from a seed, is in [10_03](10_region_segmentation.md#10_03).
 
 <a id="11_01"></a>
 ## 11_01 · Dilation and erosion
@@ -138,7 +139,7 @@ The order of the subtraction matters: subtracting two 8-bit `cv::Mat` **saturate
 
 A saturated subtraction cannot be undone: once at 0, there is no telling how far below it went. When the magnitude of the difference matters, regardless of sign, the function is `cv::absdiff` (used in [11_04](#11_04)). When the sign matters, you have to leave unsigned 8 bits before subtracting, with `cv::subtract(a, b, dst, cv::noArray(), CV_16S)`.
 
-Here no subtraction saturates, because the dilation is never smaller than the original nor the original smaller than the erosion, and the sum identity is exact. The check uses a helper, `countPixels`, which counts the pixels with any non-zero channel (`cv::countNonZero` only accepts one channel, and the image is read in color), applied to `app.dst != internal + external` and to `app.dst != reference`, where `reference` comes from `cv::morphologyEx`, which takes the image, the operation (here `cv::MORPH_GRADIENT`) and the SE, and which [11_06](#11_06) covers in full.
+Here no subtraction saturates, because the dilation is never smaller than the original nor the original smaller than the erosion, and the sum identity is exact. The check uses a helper, `countPixels`, which counts the pixels with any non-zero channel (`cv::countNonZero` only accepts one channel, and the image is read in color), applied to `app.dst != internal + external` and to `app.dst != reference`, where `reference` comes from `cv::morphologyEx`, which takes the image, the operation (here `cv::MORPH_GRADIENT`) and the SE, and which [11_05](#11_05) covers in full.
 
 ### Things to try
 
@@ -280,110 +281,19 @@ The comparison is `cv::absdiff` between the two skeletons followed by `cv::count
 4. Run the program several times and write down the timings. How much do they vary? What would you do to measure them more reliably?
 
 <a id="11_05"></a>
-## 11_05 · Filling with `cv::floodFill`
+## 11_05 · Compound operations
 
-Code: [`11_05_flood_fill`](../../11_morphological_operations/11_05_flood_fill/main.cpp)
-
-Fills with color the connected region under the mouse. It is the conditional dilation of the book's hole filling, solved with a queue, and the keyboard lets you change the comparison mode and the connectivity to see how far the fill reaches in each case. It is also the connected component labeling of chapter 10 reduced to a single region: `cv::floodFill` labels the one that contains the seed, and `cv::connectedComponents`, all of them.
-
-### Build and run
-
-```bash
-cmake --build vision_examples/build --target 11_05_flood_fill   # or: make, in the example folder
-cd vision_examples/bin
-./11_05_flood_fill                  # fruits.jpg
-./11_05_flood_fill my_photo.jpg     # any image, read in color
-```
-
-A window opens, *Flood Fill Demo*, with two trackbars, *Lower tolerance* and *Upper tolerance* (0 to 255, both at 20 at the start). A left click fills the region containing the point with a random color. The keys are:
-
-| Key | Effect |
-|-----|--------|
-| `f` | Fixed range: each candidate is compared with the seed (initial mode) |
-| `g` | Floating range: each candidate is compared with its already accepted neighbor |
-| `s` | Simple: tolerance 0, only the exact color of the seed gets in |
-| `4`, `8` | Connectivity (4 at the start) |
-| `m` | Turns the mask on or off, shown in the *mask* window |
-| `c` | Switches between color and gray, and restores the image |
-| `r` | Restores the original image and clears the mask |
-| `Esc` | Exits |
-
-### What to look at
-
-At start-up the program prints the help, and every click adds a line with the filled area. These are four, in fixed-range mode, with connectivity 4 and tolerances of 20:
-
-```
-=== Flood Fill Demo ===
-Click on image to fill connected region with random color.
-
-Keyboard controls:
-  ESC  - Exit program
-  c    - Toggle color/grayscale mode
-  m    - Toggle mask visualization
-  r    - Restore original image
-  s    - Simple mode (exact color match)
-  f    - Fixed range mode (compare to seed)
-  g    - Gradient mode (compare to neighbors)
-  4    - Use 4-connectivity
-  8    - Use 8-connectivity
-
-Filled 315 pixels at (256, 240)
-Filled 1065 pixels at (100, 100)
-Filled 19460 pixels at (400, 350)
-Filled 7686 pixels at (50, 450)
-```
-
-- **The number is the value returned by `cv::floodFill`**, the area of the region in pixels. It is the way to measure, without looking, how much the fill changes when you touch the tolerance or the connectivity.
-- **Fixed range versus floating range.** With a fixed range, everything that gets in resembles the seed, and the fill stops as soon as the image drifts away from it. With a floating range, each pixel is compared with its already accepted neighbor, so the front can travel along a whole gradient and end in a color that looks nothing like the starting one: it is more expressive and, for the same reason, it leaks easily.
-- **With the mask on (`m`), fills block each other.** What one click fills is off limits for the next ones: a second fill stops at the border of the first, and a click on an already filled area fills nothing. In the *mask* window, the latest fill is white and the previous ones gray.
-
-### How it works
-
-```cpp
-int cv::floodFill(cv::InputOutputArray image, cv::InputOutputArray mask,
-                  cv::Point seedPoint, cv::Scalar newVal,
-                  cv::Rect * rect = 0,
-                  cv::Scalar loDiff = cv::Scalar(),
-                  cv::Scalar upDiff = cv::Scalar(),
-                  int flags = 4);
-```
-
-- `image`: modified **in place**. The example keeps a separate copy so that it can restore it with `r`.
-- `mask`: must be of type `CV_8U` and have **two more pixels** in each dimension. That extra frame acts as a wall for the algorithm, which then does not have to check the image bounds at every step. The non-zero pixels of the mask **block** the expansion, so the mask is also the way to confine the fill to an area. Without the `m` key, the example uses the other version of the function, the one without a mask.
-- `seedPoint`, `newVal`: the seed (the clicked point) and the fill color. In gray mode, the random color is converted to luminance with 0.299 R + 0.587 G + 0.114 B.
-- `rect`: if given, returns the bounding box of the filled region.
-- `loDiff`, `upDiff`: how much a candidate pixel may differ to join the region, below and above. They come from the two trackbars, and in simple mode they are 0.
-- `flags`: a packed field. The low bits hold the connectivity (4 or 8). Bits 8 to 15 hold the value written to the mask, hence the `mask_value << 8` in the code. On top of that, `cv::FLOODFILL_FIXED_RANGE` compares each candidate with the seed instead of with the already accepted neighbor, and `cv::FLOODFILL_MASK_ONLY` writes only to the mask and leaves the image untouched.
-- It returns the **number of filled pixels**, the area of the region.
-
-```cpp
-int flags = app.connectivity + (app.mask_value << 8) +
-  (app.fill_mode == 1 ? cv::FLOODFILL_FIXED_RANGE : 0);
-```
-
-With the mask on, before each call the example lowers whatever is already in it to 128 (`cv::threshold(app.mask, app.mask, 1, 128, cv::THRESH_BINARY)`) and writes the new fill at 255, so the mask window tells the latest fill apart from the earlier ones. 128 is still non-zero and still blocks: for a fill to cross another one, the mask must be cleared, with `r` or by turning it off and on again with `m`.
-
-### Things to try
-
-1. Click on the same point with `f` and with `g`, restoring with `r` in between. How much does the area change? Where does the floating mode leak?
-2. Repeat a click with connectivity 4 and with 8. Is there a region where the difference is large? Where does the fill escape?
-3. Turn the mask on with `m`, fill a region and click next to it. Where does the second fill stop?
-4. Change the example to use `cv::FLOODFILL_MASK_ONLY` and count regions without painting the image. What would you have to do to label every region of the image this way, like `cv::connectedComponents`?
-
-<a id="11_06"></a>
-## 11_06 · Compound operations
-
-Code: [`11_06_morphology_ex`](../../11_morphological_operations/11_06_morphology_ex/main.cpp)
+Code: [`11_05_morphology_ex`](../../11_morphological_operations/11_05_morphology_ex/main.cpp)
 
 Steps with a trackbar through the five compound operations: opening, closing, morphological gradient, top-hat and black-hat. These are the book's sections on opening and closing, on contours and on top-hat in a single window, all built with `cv::morphologyEx` on top of the two primitives of [11_01](#11_01).
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 11_06_morphology_ex   # or: make, in the example folder
+cmake --build vision_examples/build --target 11_05_morphology_ex   # or: make, in the example folder
 cd vision_examples/bin
-./11_06_morphology_ex                  # horse.png
-./11_06_morphology_ex my_photo.jpg     # any image, read in color
+./11_05_morphology_ex                  # horse.png
+./11_05_morphology_ex my_photo.jpg     # any image, read in color
 ```
 
 A window opens, *Compound Morphological Operations Demo*, with three trackbars: *Op* (0 opening, 1 closing, 2 gradient, 3 top-hat, 4 black-hat), *Element* (0 rectangle, 1 cross, 2 ellipse) and *Kernel size* (n, for an SE of side 2n + 1). It starts with an opening with the 3 × 3 rectangle. Any key closes it.
@@ -411,7 +321,7 @@ void cv::morphologyEx(cv::InputArray src, cv::OutputArray dst, int op,
 ```
 
 - `op`: the operation. Besides `cv::MORPH_ERODE` and `cv::MORPH_DILATE`, there are `cv::MORPH_OPEN` (erosion then dilation), `cv::MORPH_CLOSE` (the other way round), `cv::MORPH_GRADIENT` (dilation minus erosion), `cv::MORPH_TOPHAT` (original minus opening), `cv::MORPH_BLACKHAT` (closing minus original) and `cv::MORPH_HITMISS`, used by [11_03](#11_03).
-- `kernel`: in top-hat and black-hat it defines what counts as a "detail". What survives is the parts where the SE does **not** fit, so choosing its size is choosing the size of the objects to extract ([11_07](#11_07)).
+- `kernel`: in top-hat and black-hat it defines what counts as a "detail". What survives is the parts where the SE does **not** fit, so choosing its size is choosing the size of the objects to extract ([11_06](#11_06)).
 - `iterations`: in the compound operations it does **not** repeat the operation, but each of its halves. With 2, the opening erodes twice and then dilates twice, which is not the same as opening twice: opening twice would change nothing, because opening is idempotent.
 - `anchor`, `borderType`, `borderValue`: as in `cv::erode` ([11_01](#11_01)).
 
@@ -432,20 +342,20 @@ cv::morphologyEx(app.src, app.dst, OPERATIONS[morph_operator], element);
 3. Run it on `../../data/page_uneven.png` with black-hat and a large SE. What is left of the text? And of the shadow?
 4. Apply an opening and then a closing with the same SE, and compare it with the reverse order. Do they give the same result?
 
-<a id="11_07"></a>
-## 11_07 · Top-hat and uneven illumination
+<a id="11_06"></a>
+## 11_06 · Top-hat and uneven illumination
 
-Code: [`11_07_tophat_illumination`](../../11_morphological_operations/11_07_tophat_illumination/main.cpp)
+Code: [`11_06_tophat_illumination`](../../11_morphological_operations/11_06_tophat_illumination/main.cpp)
 
 Repeats the experiment of the book's *Top-hat* section on the same page lit from one corner: it thresholds with Otsu directly and after a black-hat, and prints how much of the image is marked each time. Trackbars change the SE size and switch between black-hat and top-hat.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 11_07_tophat_illumination   # or: make, in the example folder
+cmake --build vision_examples/build --target 11_06_tophat_illumination   # or: make, in the example folder
 cd vision_examples/bin
-./11_07_tophat_illumination                  # page_uneven.png
-./11_07_tophat_illumination my_page.png      # any image, read in gray
+./11_06_tophat_illumination                  # page_uneven.png
+./11_06_tophat_illumination my_page.png      # any image, read in gray
 ```
 
 A window opens, *Top-hat Illumination Demo*, with a 2 × 2 grid: the original and Otsu on it at the top, and the result of the black-hat (or top-hat) and Otsu on it at the bottom, each panel with its caption. It has two trackbars: *Op* (0 black-hat, for dark ink, 1 top-hat, for bright details) and *SE size* (n, from 0 to 30, for an ellipse of side 2n + 1, starting at 12, that is, 25 × 25). Any key closes it.
@@ -486,7 +396,7 @@ cv::threshold(corrected, otsu_corrected, 0, 255,
 ```
 
 - `cv::MORPH_ELLIPSE`: an SE with no privileged direction, which favors neither horizontal nor vertical strokes. Here the shape matters less than it seems: a 25 × 25 cross has only 49 active pixels against the ellipse's 477, and it behaves like an SE of smaller effective size, but it is enough as long as it stays larger than the stroke width. What decides is the size, not the shape.
-- `cv::MORPH_BLACKHAT` and `cv::MORPH_TOPHAT`: the two of [11_06](#11_06). The *Op* trackbar switches to top-hat, which does the same with bright details on a dark background.
+- `cv::MORPH_BLACKHAT` and `cv::MORPH_TOPHAT`: the two of [11_05](#11_05). The *Op* trackbar switches to top-hat, which does the same with bright details on a dark background.
 - The **sense of the threshold changes** between the two calls to `cv::threshold`, and it is the easiest mistake to make: on the original the ink is dark and `cv::THRESH_BINARY_INV` is needed, whereas the black-hat already returns it bright and it is thresholded with `cv::THRESH_BINARY`. Since the top-hat also gives bright details on black, the second threshold works for both.
 
 The marked percentage is `cv::countNonZero` of the binary image divided by the number of pixels. The panels are reduced before the captions are written, so that the grid fits in 800 pixels and the text stays readable.
@@ -498,20 +408,20 @@ The marked percentage is `cv::countNonZero` of the binary image divided by the n
 3. Set *Op* to 1 (top-hat). What does Otsu mark now? What is bright on a dark background on this page?
 4. Run it on `../../data/coins.png`, which has uniform lighting. Does the black-hat improve on the direct threshold, or make it worse?
 
-<a id="11_08"></a>
-## 11_08 · Distance and watershed
+<a id="11_07"></a>
+## 11_07 · Distance and watershed
 
-Code: [`11_08_distance_watershed`](../../11_morphological_operations/11_08_distance_watershed/main.cpp)
+Code: [`11_07_distance_watershed`](../../11_morphological_operations/11_07_distance_watershed/main.cpp)
 
 Runs the complete pipeline of the *Watershed segmentation* section on ten coins touching in pairs, which binarization turns into five blobs: it binarizes with Otsu, cleans up with an opening, fills the holes, computes the distance transform, extracts one marker per coin from its maxima and lets the watershed share out the rest. It chains almost the whole chapter and solves the problem that the connected component labeling of chapter 10 could not handle.
 
 ### Build and run
 
 ```bash
-cmake --build vision_examples/build --target 11_08_distance_watershed   # or: make, in the example folder
+cmake --build vision_examples/build --target 11_07_distance_watershed   # or: make, in the example folder
 cd vision_examples/bin
-./11_08_distance_watershed                  # coins_overlap.png
-./11_08_distance_watershed my_photo.jpg     # dark objects on a light background
+./11_07_distance_watershed                  # coins_overlap.png
+./11_07_distance_watershed my_photo.jpg     # dark objects on a light background
 ```
 
 It has no trackbars. Six numbered windows open: the original (1), the binary image after the opening and the hole filling (2), the normalized distance transform (3), the sure foreground the markers come from (4), the watershed regions, each in its own color (5), and the watershed lines in red on the original (6). Any key closes them.
@@ -557,7 +467,7 @@ void cv::watershed(cv::InputArray image, cv::InputOutputArray markers);
 The steps, in the order of the code:
 
 1. Inverted Otsu (`cv::THRESH_BINARY_INV`, the coins are dark) and an opening with a 3 × 3 ellipse and two iterations (`OPENING_ITERATIONS`).
-2. Hole filling: `cv::findContours` with `cv::RETR_CCOMP` returns two levels, the outer contours and those of the holes. Every contour with a parent is a hole, and painting it white with `cv::drawContours` closes it. It is the hole filling of the book without the need for seeds. A morphological closing would also work, but it would need an SE as large as the largest hole and it would round the outline of the coins.
+2. Hole filling: `cv::findContours` with `cv::RETR_CCOMP` returns two levels, the outer contours and those of the holes. Every contour with a parent is a hole, and painting it white with `cv::drawContours` closes it. It is the hole filling of the book with contours instead of conditional dilation, and without the need for seeds. A morphological closing would also work, but it would need an SE as large as the largest hole and it would round the outline of the coins.
 3. Sure background: the dilation of the mask with three iterations (`DILATE_ITERATIONS`). What lies **outside** it is background for sure.
 4. Sure foreground: the distance map thresholded at `FG_THRESHOLD = 0.5` of its maximum.
 5. Unknown region: the dilation minus the sure foreground (`cv::subtract`).

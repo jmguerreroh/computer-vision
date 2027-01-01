@@ -297,7 +297,7 @@ const snake = {
   },
 };
 
-// --- 10_03: split and merge ------------------------------------------------------------
+// --- 10_04: split and merge ------------------------------------------------------------
 
 const splitmerge = {
   image: 'coins_read.webp', grey: true,

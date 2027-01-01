@@ -214,7 +214,7 @@ def main():
     ALLOWED = {
         # "Sure BACKGROUND" is watershed vocabulary, not a reference to
         # 16_04_background_subtraction. The word matches by chance.
-        ('11_morphological_operations/11_08_distance_watershed/main.cpp', 20),
+        ('11_morphological_operations/11_07_distance_watershed/main.cpp', 20),
     }
 
     ex_source, ex_tokens = {}, {}
@@ -292,10 +292,9 @@ def main():
     # with that. It is the same defect as 4b, and it hid right next to it: the
     # renumbering shifted the chapters and the NN_MM citations of other
     # examples were fixed, but not the loose chapter numbers, which are a
-    # different thing. 22 of 33 pointed at the neighboring chapter. Two gave
+    # different thing. 22 of 33 pointed at the neighboring chapter. Some gave
     # themselves away, because the example number was right and the chapter
-    # number was not: "are chapter 11 (12_04_region_moments)" and
-    # "Chapter 10 (11_05_flood_fill)".
+    # number was not: "are chapter 11 (12_04_region_moments)".
     #
     # Chapter N of the book is folder NN, so the vocabulary of a chapter is that
     # of all its examples together. The same criterion as in 4b applies:

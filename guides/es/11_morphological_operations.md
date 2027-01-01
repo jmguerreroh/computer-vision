@@ -1,11 +1,11 @@
-<!-- source_digest: ee5477299f46 -->
+<!-- source_digest: 073bb4afb99f -->
 # Capítulo 11 · Operaciones morfológicas
 
 [English version](../en/11_morphological_operations.md) · [Índice de guías](README.md)
 
 Guía de los ejemplos del capítulo 11 del libro. Cada apartado corresponde a un ejemplo del directorio [`11_morphological_operations`](../../11_morphological_operations/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
-Casi todos los ejemplos son interactivos: abren una ventana con barras deslizantes que controlan la operación y, en la mayoría, la forma del elemento estructurante (EE) o su tamaño. Moverlas es la forma más rápida de ver el efecto del tamaño del EE, que las figuras del libro solo pueden mostrar congelado. Las excepciones son [11_04](#11_04) y [11_08](#11_08), que hacen todo de una vez y escriben sus cifras en la consola.
+La mayoría de los ejemplos son interactivos: abren una ventana con barras deslizantes que controlan la operación y, en casi todos, la forma del elemento estructurante (EE) o su tamaño. Moverlas es la forma más rápida de ver el efecto del tamaño del EE, que las figuras del libro solo pueden mostrar congelado. Las excepciones son [11_04](#11_04) y [11_07](#11_07), que hacen todo de una vez y escriben sus cifras en la consola.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -13,10 +13,11 @@ Casi todos los ejemplos son interactivos: abren una ventana con barras deslizant
 | [11_02](#11_02) | Calcula a mano el contorno interior, el exterior y el gradiente, y comprueba que cuadran | *Contornos morfológicos y gradiente* |
 | [11_03](#11_03) | Busca esquinas en ángulo recto con el Hit-or-Miss y deja girar la imagen | *Transformada Hit-or-Miss* |
 | [11_04](#11_04) | Implementa el adelgazamiento de Zhang-Suen y lo compara con el de OpenCV | *Algoritmo de Zhang-Suen* |
-| [11_05](#11_05) | Rellena con un clic la región conexa que hay bajo el ratón | *Rellenado de huecos* |
-| [11_06](#11_06) | Recorre las cinco operaciones compuestas de `cv::morphologyEx` | *Apertura y cierre*, *Contornos morfológicos y gradiente*, *Top-hat: separar el objeto de su iluminación* |
-| [11_07](#11_07) | Quita con un black-hat la iluminación desigual de una página antes de umbralizarla | *Top-hat: separar el objeto de su iluminación* |
-| [11_08](#11_08) | Separa monedas que se tocan con la transformada de distancia y el watershed | *Segmentación watershed* |
+| [11_05](#11_05) | Recorre las cinco operaciones compuestas de `cv::morphologyEx` | *Apertura y cierre*, *Contornos morfológicos y gradiente*, *Top-hat: separar el objeto de su iluminación* |
+| [11_06](#11_06) | Quita con un black-hat la iluminación desigual de una página antes de umbralizarla | *Top-hat: separar el objeto de su iluminación* |
+| [11_07](#11_07) | Separa monedas que se tocan con la transformada de distancia y el watershed | *Segmentación watershed* |
+
+La sección *Rellenado de huecos* no tiene un ejemplo propio. [11_07](#11_07) rellena los de sus monedas antes de medir distancias, y `cv::floodFill`, que rellena uno a partir de una semilla, está en [10_03](10_region_segmentation.md#10_03).
 
 <a id="11_01"></a>
 ## 11_01 · Dilatación y erosión
@@ -139,7 +140,7 @@ El orden de la resta importa: la resta de dos `cv::Mat` de 8 bits **satura** en 
 
 La resta saturada no se puede deshacer: una vez a 0, ya no se sabe cuánto se pasó. Cuando interesa la magnitud de la diferencia, sin signo, la función es `cv::absdiff` (la usa [11_04](#11_04)). Cuando interesa el signo, hay que salir de los 8 bits sin signo antes de restar, con `cv::subtract(a, b, dst, cv::noArray(), CV_16S)`.
 
-Aquí ninguna resta satura, porque la dilatación nunca es menor que el original ni el original menor que la erosión, y la identidad de la suma es exacta. La comprobación usa una función auxiliar, `countPixels`, que cuenta los píxeles con algún canal distinto de cero (`cv::countNonZero` solo admite un canal, y la imagen se lee en color), aplicada a `app.dst != internal + external` y a `app.dst != reference`, donde `reference` sale de `cv::morphologyEx`, que recibe la imagen, la operación (aquí `cv::MORPH_GRADIENT`) y el EE, y que [11_06](#11_06) recorre entera.
+Aquí ninguna resta satura, porque la dilatación nunca es menor que el original ni el original menor que la erosión, y la identidad de la suma es exacta. La comprobación usa una función auxiliar, `countPixels`, que cuenta los píxeles con algún canal distinto de cero (`cv::countNonZero` solo admite un canal, y la imagen se lee en color), aplicada a `app.dst != internal + external` y a `app.dst != reference`, donde `reference` sale de `cv::morphologyEx`, que recibe la imagen, la operación (aquí `cv::MORPH_GRADIENT`) y el EE, y que [11_05](#11_05) recorre entera.
 
 ### Para probar
 
@@ -281,110 +282,19 @@ La comparación es `cv::absdiff` entre los dos esqueletos seguida de `cv::countN
 4. Ejecuta el programa varias veces y anota los tiempos. ¿Cuánto varían? ¿Qué harías para medirlos de forma más fiable?
 
 <a id="11_05"></a>
-## 11_05 · Rellenado con `cv::floodFill`
+## 11_05 · Operaciones compuestas
 
-Código: [`11_05_flood_fill`](../../11_morphological_operations/11_05_flood_fill/main.cpp)
-
-Rellena de color la región conexa que hay bajo el ratón. Es la dilatación condicional del rellenado de huecos del libro, resuelta con una cola, y el teclado permite cambiar el modo de comparación y la conectividad para ver hasta dónde llega el relleno en cada caso. Es también el etiquetado de componentes conexas del capítulo 10 reducido a una sola región: `cv::floodFill` etiqueta la que contiene la semilla, y `cv::connectedComponents`, todas.
-
-### Compilar y ejecutar
-
-```bash
-cmake --build vision_examples/build --target 11_05_flood_fill   # o: make, en la carpeta del ejemplo
-cd vision_examples/bin
-./11_05_flood_fill                  # fruits.jpg
-./11_05_flood_fill mi_foto.jpg      # cualquier imagen, que se lee en color
-```
-
-Se abre una ventana, *Flood Fill Demo*, con dos barras, *Lower tolerance* y *Upper tolerance* (de 0 a 255, las dos a 20 al empezar). Un clic con el botón izquierdo rellena con un color al azar la región que contiene el punto. Las teclas son:
-
-| Tecla | Efecto |
-|-------|--------|
-| `f` | Rango fijo: cada candidato se compara con la semilla (modo inicial) |
-| `g` | Rango flotante: cada candidato se compara con su vecino ya aceptado |
-| `s` | Simple: tolerancia 0, solo entra el color exacto de la semilla |
-| `4`, `8` | Conectividad (4 al empezar) |
-| `m` | Activa o desactiva la máscara, que se ve en la ventana *mask* |
-| `c` | Alterna entre color y gris, y restaura la imagen |
-| `r` | Restaura la imagen original y vacía la máscara |
-| `Esc` | Sale |
-
-### Qué mirar
-
-Al arrancar, el programa escribe la ayuda, y cada clic añade una línea con el área rellenada. Estas son cuatro, en modo de rango fijo, conectividad 4 y tolerancias de 20:
-
-```
-=== Flood Fill Demo ===
-Click on image to fill connected region with random color.
-
-Keyboard controls:
-  ESC  - Exit program
-  c    - Toggle color/grayscale mode
-  m    - Toggle mask visualization
-  r    - Restore original image
-  s    - Simple mode (exact color match)
-  f    - Fixed range mode (compare to seed)
-  g    - Gradient mode (compare to neighbors)
-  4    - Use 4-connectivity
-  8    - Use 8-connectivity
-
-Filled 315 pixels at (256, 240)
-Filled 1065 pixels at (100, 100)
-Filled 19460 pixels at (400, 350)
-Filled 7686 pixels at (50, 450)
-```
-
-- **El número es el valor que devuelve `cv::floodFill`**, el área de la región en píxeles. Es la forma de medir sin mirar cuánto ha cambiado el relleno al tocar la tolerancia o la conectividad.
-- **Rango fijo frente a rango flotante.** Con rango fijo, todo lo que entra se parece a la semilla, y el relleno se detiene en cuanto la imagen se aleja de ella. Con rango flotante, cada píxel se compara con su vecino ya aceptado, de modo que el frente puede recorrer un degradado entero y acabar en un color que no se parece en nada al de partida: es más expresivo y, por lo mismo, se desborda con facilidad.
-- **Con la máscara activada (`m`), los rellenos se bloquean entre sí.** Lo que rellena un clic queda vetado para los siguientes: un segundo relleno se detiene en la frontera del primero, y un clic sobre una zona ya rellenada no rellena nada. En la ventana *mask*, el último relleno sale en blanco y los anteriores en gris.
-
-### Cómo funciona
-
-```cpp
-int cv::floodFill(cv::InputOutputArray image, cv::InputOutputArray mask,
-                  cv::Point seedPoint, cv::Scalar newVal,
-                  cv::Rect * rect = 0,
-                  cv::Scalar loDiff = cv::Scalar(),
-                  cv::Scalar upDiff = cv::Scalar(),
-                  int flags = 4);
-```
-
-- `image`: se modifica **en el sitio**. El ejemplo conserva una copia aparte para poder restaurarla con `r`.
-- `mask`: debe ser de tipo `CV_8U` y tener **dos píxeles más** en cada dimensión. Ese marco extra le sirve de pared al algoritmo, que así no tiene que comprobar los límites de la imagen en cada paso. Los píxeles no nulos de la máscara **bloquean** la expansión, así que la máscara es también la forma de limitar el relleno a una zona. Sin la tecla `m`, el ejemplo usa la otra versión de la función, la que no lleva máscara.
-- `seedPoint`, `newVal`: la semilla (el punto del clic) y el color de relleno. En modo gris, el color al azar se convierte a luminancia con 0,299 R + 0,587 G + 0,114 B.
-- `rect`: si se pasa, devuelve la caja envolvente de la región rellenada.
-- `loDiff`, `upDiff`: cuánto puede diferir un píxel candidato para entrar en la región, por debajo y por encima. Salen de las dos barras, y en modo simple valen 0.
-- `flags`: es un campo empaquetado. En los bits bajos va la conectividad (4 u 8). En los bits 8 a 15, el valor con el que se marca la máscara, de ahí el `mask_value << 8` del código. Y además `cv::FLOODFILL_FIXED_RANGE`, que compara cada candidato con la semilla en lugar de con el vecino ya aceptado, y `cv::FLOODFILL_MASK_ONLY`, que escribe solo en la máscara y deja intacta la imagen.
-- Devuelve el **número de píxeles rellenados**, el área de la región.
-
-```cpp
-int flags = app.connectivity + (app.mask_value << 8) +
-  (app.fill_mode == 1 ? cv::FLOODFILL_FIXED_RANGE : 0);
-```
-
-Con la máscara activada, antes de cada llamada el ejemplo rebaja a 128 lo que ya hay en ella (`cv::threshold(app.mask, app.mask, 1, 128, cv::THRESH_BINARY)`) y escribe el relleno nuevo a 255, de modo que en la ventana de la máscara se distingue lo recién rellenado de lo anterior. El 128 sigue sin ser cero y sigue bloqueando: para que un relleno pueda pasar por encima de otro hay que vaciar la máscara, con `r` o desactivándola y volviéndola a activar con `m`.
-
-### Para probar
-
-1. Haz clic en el mismo punto con `f` y con `g`, restaurando con `r` entre uno y otro. ¿Cuánto cambia el área? ¿En qué zonas se desborda el modo flotante?
-2. Repite un clic con conectividad 4 y con 8. ¿Hay alguna región en la que la diferencia sea grande? ¿Por dónde se escapa el relleno?
-3. Activa la máscara con `m`, rellena una región y haz clic al lado. ¿Dónde se detiene el segundo relleno?
-4. Cambia el ejemplo para que use `cv::FLOODFILL_MASK_ONLY` y cuente regiones sin pintar la imagen. ¿Qué tendrías que hacer para etiquetar así todas las regiones de la imagen, como `cv::connectedComponents`?
-
-<a id="11_06"></a>
-## 11_06 · Operaciones compuestas
-
-Código: [`11_06_morphology_ex`](../../11_morphological_operations/11_06_morphology_ex/main.cpp)
+Código: [`11_05_morphology_ex`](../../11_morphological_operations/11_05_morphology_ex/main.cpp)
 
 Recorre con una barra deslizante las cinco operaciones compuestas: apertura, cierre, gradiente morfológico, top-hat y black-hat. Son las secciones de apertura y cierre, de contornos y de top-hat del libro en una sola ventana, todas construidas con `cv::morphologyEx` sobre las dos primitivas de [11_01](#11_01).
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 11_06_morphology_ex   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 11_05_morphology_ex   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./11_06_morphology_ex                  # horse.png
-./11_06_morphology_ex mi_foto.jpg      # cualquier imagen, que se lee en color
+./11_05_morphology_ex                  # horse.png
+./11_05_morphology_ex mi_foto.jpg      # cualquier imagen, que se lee en color
 ```
 
 Se abre una ventana, *Compound Morphological Operations Demo*, con tres barras: *Op* (0 apertura, 1 cierre, 2 gradiente, 3 top-hat, 4 black-hat), *Element* (0 rectángulo, 1 cruz, 2 elipse) y *Kernel size* (n, para un EE de lado 2n + 1). Arranca con una apertura con el rectángulo de 3 × 3. Cualquier tecla la cierra.
@@ -412,7 +322,7 @@ void cv::morphologyEx(cv::InputArray src, cv::OutputArray dst, int op,
 ```
 
 - `op`: la operación. Además de `cv::MORPH_ERODE` y `cv::MORPH_DILATE`, están `cv::MORPH_OPEN` (erosión y luego dilatación), `cv::MORPH_CLOSE` (al revés), `cv::MORPH_GRADIENT` (dilatación menos erosión), `cv::MORPH_TOPHAT` (original menos apertura), `cv::MORPH_BLACKHAT` (cierre menos original) y `cv::MORPH_HITMISS`, que usa [11_03](#11_03).
-- `kernel`: en top-hat y black-hat es el que define qué cuenta como «detalle». Sobreviven las partes donde el EE **no** cabe, así que elegir su tamaño es elegir el tamaño de los objetos que se quieren extraer ([11_07](#11_07)).
+- `kernel`: en top-hat y black-hat es el que define qué cuenta como «detalle». Sobreviven las partes donde el EE **no** cabe, así que elegir su tamaño es elegir el tamaño de los objetos que se quieren extraer ([11_06](#11_06)).
 - `iterations`: en las operaciones compuestas **no** repite la operación, sino cada una de sus mitades. Con 2, la apertura erosiona dos veces y después dilata dos veces, que no es lo mismo que abrir dos veces: abrir dos veces no cambiaría nada, porque la apertura es idempotente.
 - `anchor`, `borderType`, `borderValue`: como en `cv::erode` ([11_01](#11_01)).
 
@@ -433,20 +343,20 @@ cv::morphologyEx(app.src, app.dst, OPERATIONS[morph_operator], element);
 3. Ejecútalo sobre `../../data/page_uneven.png` con el black-hat y un EE grande. ¿Qué queda del texto? ¿Y de la sombra?
 4. Aplica una apertura y después un cierre con el mismo EE, y compáralo con hacerlo en el orden inverso. ¿Dan lo mismo?
 
-<a id="11_07"></a>
-## 11_07 · Top-hat e iluminación desigual
+<a id="11_06"></a>
+## 11_06 · Top-hat e iluminación desigual
 
-Código: [`11_07_tophat_illumination`](../../11_morphological_operations/11_07_tophat_illumination/main.cpp)
+Código: [`11_06_tophat_illumination`](../../11_morphological_operations/11_06_tophat_illumination/main.cpp)
 
 Repite el experimento de la sección *Top-hat* del libro sobre la misma página iluminada desde una esquina: umbraliza con Otsu directamente y después de un black-hat, e imprime qué parte de la imagen marca cada vez. Unas barras deslizantes cambian el tamaño del EE y conmutan entre black-hat y top-hat.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 11_07_tophat_illumination   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 11_06_tophat_illumination   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./11_07_tophat_illumination                  # page_uneven.png
-./11_07_tophat_illumination mi_pagina.png    # cualquier imagen, que se lee en gris
+./11_06_tophat_illumination                  # page_uneven.png
+./11_06_tophat_illumination mi_pagina.png    # cualquier imagen, que se lee en gris
 ```
 
 Se abre una ventana, *Top-hat Illumination Demo*, con una rejilla de 2 × 2: la original y Otsu sobre ella arriba, y el resultado del black-hat (o del top-hat) y Otsu sobre él abajo, cada panel con su rótulo. Tiene dos barras: *Op* (0 black-hat, para tinta oscura, 1 top-hat, para detalles claros) y *SE size* (n, de 0 a 30, para una elipse de lado 2n + 1, que empieza en 12, es decir, 25 × 25). Cualquier tecla la cierra.
@@ -487,7 +397,7 @@ cv::threshold(corrected, otsu_corrected, 0, 255,
 ```
 
 - `cv::MORPH_ELLIPSE`: un EE sin dirección privilegiada, que no favorece los trazos horizontales ni los verticales. Aquí la forma importa menos de lo que parece: una cruz de 25 × 25 tiene solo 49 píxeles activos frente a los 477 de la elipse, y se comporta como un EE de menor tamaño efectivo, pero basta mientras siga siendo mayor que el grosor de los trazos. Lo que decide es el tamaño, no la forma.
-- `cv::MORPH_BLACKHAT` y `cv::MORPH_TOPHAT`: los dos de [11_06](#11_06). La barra *Op* conmuta al top-hat, que hace lo mismo con los detalles claros sobre fondo oscuro.
+- `cv::MORPH_BLACKHAT` y `cv::MORPH_TOPHAT`: los dos de [11_05](#11_05). La barra *Op* conmuta al top-hat, que hace lo mismo con los detalles claros sobre fondo oscuro.
 - El **sentido del umbral cambia** entre las dos llamadas a `cv::threshold`, y es el error más fácil de cometer: sobre la original la tinta es oscura y hace falta `cv::THRESH_BINARY_INV`, mientras que el black-hat ya la devuelve clara y se umbraliza con `cv::THRESH_BINARY`. Como el top-hat también da detalles claros sobre negro, la segunda umbralización sirve para los dos.
 
 El porcentaje marcado es `cv::countNonZero` de la binaria dividido por el número de píxeles. Los paneles se reducen antes de escribir los rótulos, para que la rejilla quepa en 800 píxeles y el texto se siga leyendo.
@@ -499,20 +409,20 @@ El porcentaje marcado es `cv::countNonZero` de la binaria dividido por el númer
 3. Pon *Op* en 1 (top-hat). ¿Qué marca Otsu ahora? ¿Qué hay de claro sobre fondo oscuro en esta página?
 4. Ejecútalo sobre `../../data/coins.png`, que tiene una iluminación uniforme. ¿Mejora el black-hat el umbral directo, o lo empeora?
 
-<a id="11_08"></a>
-## 11_08 · Distancia y watershed
+<a id="11_07"></a>
+## 11_07 · Distancia y watershed
 
-Código: [`11_08_distance_watershed`](../../11_morphological_operations/11_08_distance_watershed/main.cpp)
+Código: [`11_07_distance_watershed`](../../11_morphological_operations/11_07_distance_watershed/main.cpp)
 
 Ejecuta el *pipeline* completo de la sección *Segmentación watershed* sobre diez monedas que se tocan por parejas, que la binarización deja en cinco manchas: binariza con Otsu, limpia con una apertura, rellena los huecos, calcula la transformada de distancia, extrae un marcador por moneda de sus máximos y deja que el watershed reparta lo que queda. Encadena casi todo el capítulo y resuelve el problema que el etiquetado de componentes conexas del capítulo 10 no podía abordar.
 
 ### Compilar y ejecutar
 
 ```bash
-cmake --build vision_examples/build --target 11_08_distance_watershed   # o: make, en la carpeta del ejemplo
+cmake --build vision_examples/build --target 11_07_distance_watershed   # o: make, en la carpeta del ejemplo
 cd vision_examples/bin
-./11_08_distance_watershed                  # coins_overlap.png
-./11_08_distance_watershed mi_foto.jpg      # objetos oscuros sobre fondo claro
+./11_07_distance_watershed                  # coins_overlap.png
+./11_07_distance_watershed mi_foto.jpg      # objetos oscuros sobre fondo claro
 ```
 
 No tiene barras. Se abren seis ventanas numeradas: la original (1), la binaria después de la apertura y el rellenado de huecos (2), la transformada de distancia normalizada (3), el primer plano seguro del que salen los marcadores (4), las regiones del watershed, cada una de un color (5), y las líneas del watershed en rojo sobre la original (6). Cualquier tecla las cierra.
@@ -558,7 +468,7 @@ void cv::watershed(cv::InputArray image, cv::InputOutputArray markers);
 Los pasos, en el orden del código:
 
 1. Otsu invertido (`cv::THRESH_BINARY_INV`, las monedas son oscuras) y una apertura con una elipse de 3 × 3 y dos iteraciones (`OPENING_ITERATIONS`).
-2. Rellenado de huecos: `cv::findContours` con `cv::RETR_CCOMP` devuelve dos niveles, los contornos exteriores y los de los agujeros. Todo contorno con padre es un agujero, y pintarlo de blanco con `cv::drawContours` lo cierra. Es el rellenado de huecos del libro sin necesidad de semillas. Un cierre morfológico también serviría, pero necesitaría un EE tan grande como el mayor agujero y redondearía el contorno de las monedas.
+2. Rellenado de huecos: `cv::findContours` con `cv::RETR_CCOMP` devuelve dos niveles, los contornos exteriores y los de los agujeros. Todo contorno con padre es un agujero, y pintarlo de blanco con `cv::drawContours` lo cierra. Es el rellenado de huecos del libro con contornos en lugar de la dilatación condicional, y sin necesidad de semillas. Un cierre morfológico también serviría, pero necesitaría un EE tan grande como el mayor agujero y redondearía el contorno de las monedas.
 3. Fondo seguro: la dilatación de la máscara con tres iteraciones (`DILATE_ITERATIONS`). Lo que queda **fuera** de ella es fondo con seguridad.
 4. Primer plano seguro: el mapa de distancias umbralizado a `FG_THRESHOLD = 0.5` de su máximo.
 5. Zona desconocida: la dilatación menos el primer plano seguro (`cv::subtract`).

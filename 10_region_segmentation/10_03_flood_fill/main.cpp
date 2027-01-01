@@ -1,11 +1,11 @@
 /**
  * @file main.cpp
- * @brief Flood Fill Demo - Interactive demonstration of cv::floodFill()
+ * @brief Flood Fill Demo - Region growing from a mouse click with cv::floodFill()
  * @author José Miguel Guerrero Hernández
  *
- * @note Demonstrates cv::floodFill() for filling connected regions based on
- *          color similarity. The function starts from a seed point and fills
- *          all connected pixels that match the color criteria.
+ * @note Region growing: cv::floodFill() starts from a seed point and adds the
+ *          connected pixels whose color is similar enough, either to the seed
+ *          or to the neighbor that is already in the region.
  *
  *          Relation to 10_02_connected_components: floodFill labels ONE
  *          region interactively from a seed; connectedComponents labels ALL

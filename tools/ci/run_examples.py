@@ -66,12 +66,12 @@ RUN_ENV = {
 }
 
 # With --capture, what the user of an interactive example does before leaving
-# (AUTOPILOT_SCRIPT, see autopilot.cpp): the four clicks of its guide in 11_05,
+# (AUTOPILOT_SCRIPT, see autopilot.cpp): the four clicks of its guide in 10_03,
 # and two groups of points and a training in the classifiers.
 POINTS = ('0 120,110 170,180 90,240 210,130 150,300 250,210 300,120 '
           '1 430,330 500,260 380,390 540,370 460,420 330,300 400,200 r')
 CAPTURE_SCRIPTS = {
-    '11_05_flood_fill': '256,240 100,100 400,350 50,450',
+    '10_03_flood_fill': '256,240 100,100 400,350 50,450',
     '17_01_knn_classification': POINTS,
     '17_03_classifier_comparison': POINTS,
 }

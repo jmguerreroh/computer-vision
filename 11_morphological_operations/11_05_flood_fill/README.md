@@ -1,5 +1,0 @@
-# 11_05 · Filling with cv::floodFill
-
-Fills the connected region under the mouse, with fixed or floating range, 4- or 8-connectivity and an optional blocking mask.
-
-Guide: [English](../../guides/en/11_morphological_operations.md#11_05) · Guía: [español](../../guides/es/11_morphological_operations.md#11_05)

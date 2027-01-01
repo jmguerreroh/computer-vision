@@ -181,18 +181,18 @@ add_cv_example(09_model_fitting/09_04_active_contours)
 # --- 10 Region segmentation ----------------------------------------------------
 add_cv_example(10_region_segmentation/10_01_threshold)
 add_cv_example(10_region_segmentation/10_02_connected_components)
-add_cv_example(10_region_segmentation/10_03_split_and_merge)
-add_cv_example(10_region_segmentation/10_04_color_segmentation)
+add_cv_example(10_region_segmentation/10_03_flood_fill)
+add_cv_example(10_region_segmentation/10_04_split_and_merge)
+add_cv_example(10_region_segmentation/10_05_color_segmentation)
 
 # --- 11 Morphological operations -----------------------------------------------
 add_cv_example(11_morphological_operations/11_01_erode_dilate)
 add_cv_example(11_morphological_operations/11_02_morphological_contours)
 add_cv_example(11_morphological_operations/11_03_hit_or_miss)
 add_cv_example(11_morphological_operations/11_04_skeletonization)
-add_cv_example(11_morphological_operations/11_05_flood_fill)
-add_cv_example(11_morphological_operations/11_06_morphology_ex)
-add_cv_example(11_morphological_operations/11_07_tophat_illumination)
-add_cv_example(11_morphological_operations/11_08_distance_watershed)
+add_cv_example(11_morphological_operations/11_05_morphology_ex)
+add_cv_example(11_morphological_operations/11_06_tophat_illumination)
+add_cv_example(11_morphological_operations/11_07_distance_watershed)
 
 # --- 12 Region descriptors -----------------------------------------------------
 add_cv_example(12_region_descriptors/12_01_convex_hull)
