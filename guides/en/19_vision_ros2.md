@@ -29,7 +29,7 @@ source install/setup.bash
 
 `source install/setup.bash` also sources ROS 2, but it only holds for the terminal it is typed in. Every new terminal that runs a node needs it again, from the root or with the full path: `source ~/computer-vision/install/setup.bash`.
 
-Every node works the same against a live camera or against a recording (`ros2 bag play`). With neither, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publishes a still image from `data/` on the topic you ask for, which is how the outputs of the first three packages were obtained (ROS 2 Jazzy).
+Every node works the same against a live camera or against a recording (`ros2 bag play`). With neither, `image_publisher`, which `rosdep` installs with the rest, publishes a still image from `data/` on the topic you ask for, which is how the outputs of the first three packages were obtained (ROS 2 Jazzy).
 
 <a id="opencv_demo"></a>
 ## opencv_demo · The bridge to OpenCV
@@ -325,7 +325,7 @@ And the first time, with the color image published best effort:
 
 - **One file, two processes.** Each node starts in its own process, with its own `pid`, and `output='screen'` prefixes each line with the process name.
 - **The `gop_size` warning shows up again.** `convert_metric` publishes through `image_transport`, like [transport_demo](#transport_demo), and the `ffmpeg` plugin is created with it.
-- **`point_cloud_xyzrgb` subscribes to the color image as reliable.** With the color image best effort, no cloud came out, only these warnings. With the color image reliable, the 640 × 480 cloud reached `pcl_demo`. It is the combination that fails in the QoS figure of the book, now between nodes that are not ours.
+- **`point_cloud_xyzrgb` subscribes to the color image as reliable.** With the color image best effort, no cloud came out, only these warnings. With the color image reliable, the 640 × 480 cloud reached `pcl_demo`. It is the combination that fails in the QoS figure of the book, now between nodes that are not ours. This happens on Jazzy: on Lyrical the node subscribes best effort, and neither the warnings nor the problem appear.
 
 ### How it works
 
@@ -369,7 +369,7 @@ ros2 launch launch_demo depth_processing.launch.py    # terminal 1: produces /st
 ros2 run pcl_demo pcl_processing                       # terminal 2
 ```
 
-The input cloud is produced by [launch_demo](#launch_demo) from an RGB-D camera or a recording. The node opens no window: the cloud is shown in RViz2 (topic `/pcl_processed`, with the *Fixed Frame* set to the `frame_id` of the cloud). Ctrl+C stops it.
+The input cloud is produced by [launch_demo](#launch_demo) from an RGB-D camera or a recording. The node opens no window: the cloud is shown in RViz2 (topic `/pcl_processed`, with the *Fixed Frame* set to the `frame_id` of the cloud). On Jazzy, also open the *Topic* of the display and set its *Reliability Policy* to *Best Effort*: RViz2 asks for a reliable topic and the node publishes best effort, so the view would stay empty. On Lyrical it is not needed. Ctrl+C stops it.
 
 ### What to look at
 
@@ -399,7 +399,7 @@ is_dense: false
 ```
 
 - **The cloud is organized.** It has the shape of the image, 480 rows by 640 columns, with one point per pixel, including those without depth. Those are NaN, which is why `is_dense` is false.
-- **Four fields, 32 bytes per point.** The fields are `x`, `y`, `z` and `rgb` (at offsets 0, 4, 8 and 16), four `float` values that would take 16 bytes, but `pcl::PointXYZRGB` is aligned to 16 and leaves gaps. Each cloud thus weighs about 9.8 MB. The input one, `/stereo/points`, has the same layout.
+- **Four fields, 32 bytes per point.** The fields are `x`, `y`, `z` and `rgb` (at offsets 0, 4, 8 and 16), four `float` values that would take 16 bytes, but `pcl::PointXYZRGB` is aligned to 16 and leaves gaps. Each cloud thus weighs about 9.8 MB. The input one, `/stereo/points`, has the same layout. That is the output on Jazzy. On Lyrical, `/pcl_processed` comes out without the gaps: 16 bytes per point, with `rgb` at offset 12, and half the size. `/stereo/points` still has 32.
 - **Large messages get lost.** `ros2 topic echo` reported three lost messages before receiving one, and `ros2 topic hz /stereo/points` measured an average of 2.6 Hz for clouds published at 5 Hz. On Lyrical it is worse: with its default transport, Fast DDS often drops large best-effort messages, and a 640×480 cloud can take tens of seconds to arrive, or never arrive, while a small one arrives at once. Enabling the large-data mode of Fast DDS, with `export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA` in every terminal that runs a node, fixes it: over five runs each, 4 of 5 clouds arrived without it, after 7 to 55 s, and 5 of 5 with it, in 1 to 2 s. Jazzy does not show this.
 
 ### How it works
@@ -575,7 +575,7 @@ Measured with StrataSLAM v1.3.2 and the commands above (`rate:=4`), 3 to 12 runs
 | `odometry:=ekf blackout_duration:=10` | 0.022 m | 0.022 m | 1 | 3 |
 
 - **While the camera sees, the prior does not matter.** The wheels only predict where the next frame will be, and the camera corrects it at once. The difference with and without loop closure is that of the chapter 15 figure on visual odometry before and after closing the loop.
-- **During a blackout, it is all that matters.** With the camera alone, a blackout of more than two seconds (`multifloor.tracking_loss_timeout`) makes the log say `tracking lost: new session` when the images come back, and the map goes on in a second piece that starts from scratch, tied to the first only by a "bridge" whose uncertainty grows with the blind time. What joins the two pieces are the loop closures at the end of the loop, when the robot comes back to the starting area: with a 3 or a 10 second blackout the map ends up whole and the ATE stays in centimeters. Without the vocabulary (`loop_closure:=false`) nothing joins them, the second piece stays where the bridge left it, and the ATE jumps to meters. With the wheels, or the filter, the pose is carried through the ten seconds, no session is opened, and the map stays whole without needing any closure. It is the stretch without visual odometry of the chapter 16 figure on sensor fusion with an EKF, now on a complete system.
+- **During a blackout, it is all that matters.** With the camera alone, a blackout clearly longer than two seconds (`multifloor.tracking_loss_timeout`) makes the log say `tracking lost: new session` when the images come back, and the map goes on in a second piece that starts from scratch, tied to the first only by a "bridge" whose uncertainty grows with the blind time. What joins the two pieces are the loop closures at the end of the loop, when the robot comes back to the starting area: with a 3 or a 10 second blackout the map ends up whole and the ATE stays in centimeters. Without the vocabulary (`loop_closure:=false`) nothing joins them, the second piece stays where the bridge left it, and the ATE jumps to meters. With the wheels, or the filter, the pose is carried through the ten seconds, no session is opened, and the map stays whole without needing any closure. It is the stretch without visual odometry of the chapter 16 figure on sensor fusion with an EKF, now on a complete system.
 - **One level.** The profiles use `multifloor.mode: planar`: without an IMU or a barometer, StrataSLAM cannot tell a lost camera from a ride in an elevator, and in its default mode it would file the second piece as a new floor 3 m above.
 - **Without loop closure, nothing corrects an error.** With the filter and `loop_closure:=false`, 6 of the 9 runs give 0.074 m and the other 3, the same 0.031 m as the wheels. The trajectories are identical up to the last corner, where in the first six the visual odometry gets the turn wrong by 1.1°, and that error is carried to the end. With the vocabulary, the closures correct it and the three options end up the same.
 - Playback is live, so two identical runs are not identical: with loop closure, they usually differ by a few millimeters, and by a centimeter at most after a blackout without wheels. Compare differences larger than that. The recording takes a few seconds to start (`--delay` in the launch file) so that its beginning is not lost: without that wait, the first 12 s were sometimes missing, and the map of the ten-second blackout could end up in two pieces.
@@ -594,7 +594,7 @@ Measured with StrataSLAM v1.3.2 and the commands above (`rate:=4`), 3 to 12 runs
 
 ### Things to try
 
-1. Try other blackout lengths (`blackout_duration:=1`, `2`, `2.1`, `3`, `10`) with `odometry:=none`. From what length does a new session open (`multifloor.tracking_loss_timeout`, see *What can be changed, and where*)? Repeat the ten-second blackout with `loop_closure:=false`: what was joining the two pieces before?
+1. Try other blackout lengths (`blackout_duration:=1`, `2`, `2.5`, `3`, `10`) with `odometry:=none`. From what length does a new session open (`multifloor.tracking_loss_timeout`, see *What can be changed, and where*)? With `2.1`, run it several times: why is the result not always the same? Repeat the ten-second blackout with `loop_closure:=false`: what was joining the two pieces before?
 2. Change `multifloor.mode` to `floors` in `19_vision_ros2/slam_demo/profiles/camera.yaml` and repeat the ten-second blackout. Open the map with `view_map.launch.py`: where is the second piece, and why?
 3. With `odometry:=ekf` and the blackout, declare the gyroscope perfect (`gyro_sigma:=0.0001`) or useless (`gyro_sigma:=1.0`), and do the same with `wheel_sigma_w`. Does the ATE change by more than the run-to-run noise? Why might ten seconds be too short for it to show?
 4. Record `/odometry/filtered` during a blackout run (`ros2 bag record`) and plot it against `19_vision_ros2/slam_demo/data/trajectory.tum`, with honest and with wrong sigmas.

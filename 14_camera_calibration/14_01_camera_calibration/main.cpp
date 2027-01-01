@@ -61,7 +61,12 @@ int main(int argc, char ** argv)
 
   // Get filenames
   std::vector<std::string> file_names;
-  cv::glob(parser.get<std::string>("@images"), file_names, false);
+  const std::string pattern = parser.get<std::string>("@images");
+  try {
+    cv::glob(pattern, file_names, false);
+  } catch (const cv::Exception &) {
+    // The folder does not exist: the list stays empty, as when no file matches
+  }
   const std::string out_path = parser.get<std::string>("out");
 
   // Without this, a malformed value (--frames=xyz) is reported by the parser
@@ -74,7 +79,7 @@ int main(int argc, char ** argv)
   }
 
   if (file_names.empty()) {
-    std::cerr << "No calibration images found" << std::endl;
+    std::cerr << "No calibration images found: " << pattern << std::endl;
     return EXIT_FAILURE;
   }
 

@@ -1,4 +1,4 @@
-<!-- source_digest: d1b018d13ebf -->
+<!-- source_digest: dbe6efa4fead -->
 # Capítulo 3 · La imagen digital y el color
 
 [English version](../en/03_digital_image_and_color.md) · [Índice de guías](README.md)
@@ -141,8 +141,10 @@ void cv::cvtColor(cv::InputArray src, cv::OutputArray dst,
 ```
 
 - `src`, `dst`: la imagen de entrada y la de salida. Pueden ser el mismo `cv::Mat`, pero el número de canales de la salida lo fija el código, no la entrada.
-- `code`: la conversión. El ejemplo usa `cv::COLOR_BGR2GRAY` (ponderación BT.601), `cv::COLOR_BGR2HSV` (H en [0, 180) para que quepa en 8 bits), `cv::COLOR_BGR2Lab`, `cv::COLOR_BGR2YCrCb` y, para volver, `cv::COLOR_HSV2BGR`. Otro código frecuente es `cv::COLOR_BGR2RGB`, que se limita a intercambiar los canales B y R.
+- `code`: la conversión. El ejemplo usa `cv::COLOR_BGR2GRAY` (ponderación BT.601), `cv::COLOR_BGR2HSV` (H en [0, 180) para que quepa en 8 bits), `cv::COLOR_BGR2Lab` (también reescalado, como se explica abajo), `cv::COLOR_BGR2YCrCb` y, para volver, `cv::COLOR_HSV2BGR`. Otro código frecuente es `cv::COLOR_BGR2RGB`, que se limita a intercambiar los canales B y R.
 - `dstCn`: número de canales de salida. Con 0, el valor por defecto, se deduce del código.
+
+En 8 bits, L\*a\*b\* no sale con los valores de su definición, en la que L\* va de 0 a 100 y a\* y b\* pueden ser negativos: OpenCV guarda L\* multiplicado por 255/100, y a\* y b\* con 128 sumado. El blanco es, por tanto, (255, 128, 128), y un píxel no tiene color cuando sus dos últimos canales valen 128, no 0.
 
 Como `cv::imshow` no sabe en qué espacio está la imagen que recibe, para inspeccionar un espacio hay que separar sus canales con `cv::split` y mostrarlos uno a uno, cada uno como una imagen en gris, o convertirlo de vuelta a BGR:
 

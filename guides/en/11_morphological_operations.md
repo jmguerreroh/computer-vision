@@ -531,7 +531,8 @@ Press any key to exit...
 
 - **Ten objects out of five blobs.** In window 2, the coins that touch form a single connected region. The distance transform (window 3) puts a maximum at the center of each coin, and thresholding it leaves ten islands (window 4), one per coin: these are the ten markers.
 - **694 holes filled.** The relief of the coins leaves the binary image full of holes. Each hole is background, so without filling them the distance transform would find several ridges inside one coin and the count would come out wrong: 15 objects instead of 10.
-- **The boundaries fall on the real edge between coins** (window 6), because the watershed floods the color image, not the binary one.
+- **The boundaries fall on the edges of the color image** (window 6), because that is the image the watershed floods, not the binary one. In nine coins, that edge is their outline.
+- **The 1 euro coin loses its ring** (windows 5 and 6). It is made of two metals, and the edge between them is stronger than the one between the golden ring and the background: the front of the marker stops at the silver disk, and the background takes the ring. The count is still right, because there is one marker per coin, but the area of that region is not that of the coin.
 
 ### How it works
 
@@ -550,7 +551,7 @@ void cv::distanceTransform(cv::InputArray src, cv::OutputArray dst,
 void cv::watershed(cv::InputArray image, cv::InputOutputArray markers);
 ```
 
-- `image`: an 8-bit, **three-channel** image. With a single-channel one the function raises an error. The example passes the color original, because the algorithm uses the color differences between neighbors as relief, and so the boundary falls on the real edge between coins. The binary image converted to three channels also works, but it is flat, and the boundary ends up wherever the fronts meet.
+- `image`: an 8-bit, **three-channel** image. With a single-channel one the function raises an error. The example passes the color original, because the algorithm uses the color differences between neighbors as relief, and so the boundary falls on the real edges, for better (between two coins) and for worse (between the two metals of one). The binary image converted to three channels also works: inside the coins it is flat, so nothing stops a front before the outline, and between two touching coins the boundary ends up wherever the fronts meet.
 - `markers`: a `CV_32S` matrix the size of the image, which is both input and output. On input, 0 means "to be decided" and each positive value is a seed. On output, each pixel carries the label of its basin and the boundaries are −1.
 
 The steps, in the order of the code:
@@ -577,7 +578,7 @@ cv::watershed(src, markers);
 
 1. Change `FG_THRESHOLD` to 0.3, 0.4, 0.7 and 0.8. How many objects does it detect with each value? Between which values do the ten coins come out?
 2. Comment out the loop that fills the holes. How many objects does it detect now? What do you see in window 3?
-3. Pass the binary image converted to three channels (`cv::cvtColor(cleaned, x, cv::COLOR_GRAY2BGR)`) to `cv::watershed` instead of the original. Where do the boundaries fall now?
+3. Pass the binary image converted to three channels (`cv::cvtColor(cleaned, x, cv::COLOR_GRAY2BGR)`) to `cv::watershed` instead of the original. What happens to the 1 euro coin? And where does the boundary between two touching coins fall now?
 4. Replace `cv::DIST_L2` with `cv::DIST_L1` and with `cv::DIST_C`. Does the number of objects change?
 
 ---

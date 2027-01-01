@@ -202,7 +202,7 @@ The operations are **bitwise**. With images that only hold 0 and 255 (all eight 
 
 1. Move the centers further apart, to 200 pixels or more. What is left of the AND? What does the XOR become?
 2. Count the white pixels of each result with `cv::countNonZero`. Is the area of the OR the sum of the areas of the two circles minus that of the AND?
-3. Use circle 2 as a mask to invert only that area of a photograph: `cv::bitwise_not(photo, out, circle2)`. What is `out` outside the circle?
+3. Use circle 2 as a mask to invert only that area of a photograph. The mask must have the size of the image, so crop the photograph to 400 × 400 first: `cv::bitwise_not(photo(cv::Rect(0, 0, 400, 400)), out, circle2)`. What is `out` outside the circle?
 4. Replace one of the circles with a gray image with intermediate levels. Does it still make sense to read the AND as an intersection?
 
 <a id="04_04"></a>

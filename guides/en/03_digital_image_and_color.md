@@ -140,8 +140,10 @@ void cv::cvtColor(cv::InputArray src, cv::OutputArray dst,
 ```
 
 - `src`, `dst`: the input and output images. They may be the same `cv::Mat`, but the number of output channels is set by the code, not by the input.
-- `code`: the conversion. The example uses `cv::COLOR_BGR2GRAY` (BT.601 weighting), `cv::COLOR_BGR2HSV` (H in [0, 180) so that it fits in 8 bits), `cv::COLOR_BGR2Lab`, `cv::COLOR_BGR2YCrCb` and, for the way back, `cv::COLOR_HSV2BGR`. Another frequent code is `cv::COLOR_BGR2RGB`, which just swaps the B and R channels.
+- `code`: the conversion. The example uses `cv::COLOR_BGR2GRAY` (BT.601 weighting), `cv::COLOR_BGR2HSV` (H in [0, 180) so that it fits in 8 bits), `cv::COLOR_BGR2Lab` (also rescaled, as explained below), `cv::COLOR_BGR2YCrCb` and, for the way back, `cv::COLOR_HSV2BGR`. Another frequent code is `cv::COLOR_BGR2RGB`, which just swaps the B and R channels.
 - `dstCn`: number of output channels. With 0, the default, it is deduced from the code.
+
+In 8 bits, L\*a\*b\* does not come out with the values of its definition, where L\* goes from 0 to 100 and a\* and b\* can be negative: OpenCV stores L\* multiplied by 255/100, and a\* and b\* with 128 added. White is thus (255, 128, 128), and a pixel has no color when its last two channels are 128, not 0.
 
 Since `cv::imshow` does not know which space the image it receives is in, inspecting a space means splitting its channels with `cv::split` and showing them one by one, each as a gray image, or converting it back to BGR:
 

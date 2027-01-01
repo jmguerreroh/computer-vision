@@ -17,6 +17,8 @@
   <!-- The formats beyond raw (compressed, theora, zstd...) are plugins loaded at
        run time. Without them the node only offers raw, which defeats its point. -->
   <exec_depend>image_transport_plugins</exec_depend>
+  <!-- Publishes a still image where there is no camera, as the guide does -->
+  <exec_depend>image_publisher</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

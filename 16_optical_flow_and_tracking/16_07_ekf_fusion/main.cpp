@@ -346,9 +346,13 @@ int main(int argc, char ** argv)
       cv::LINE_AA);
   }
   if (!output.empty()) {
-    // cv::imwrite throws if the extension is not an image format it knows
+    // cv::imwrite throws if the extension is not an image format it knows, and
+    // returns false if it cannot write there, as when the folder does not exist
     try {
-      cv::imwrite(output, canvas);
+      if (!cv::imwrite(output, canvas)) {
+        std::cerr << "Error: could not write " << output << std::endl;
+        return EXIT_FAILURE;
+      }
       std::cout << "\nSaved " << output << "\n";
     } catch (const cv::Exception &) {
       std::cerr << "Error: could not write " << output

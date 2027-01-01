@@ -191,7 +191,9 @@ int main(int argc, char ** argv)
   // Step 7: watershed
   // ========================================
   // Floods the "relief" of the color image from the markers; pixels where
-  // two basins meet are set to -1 (the watershed lines between objects)
+  // two basins meet are set to -1 (the watershed lines between objects).
+  // The strongest edge wins, whatever it is: in the 1 euro coin, that is the one
+  // between its two metals, and the golden ring ends up in the background
   cv::watershed(src, markers);
 
   // ========================================

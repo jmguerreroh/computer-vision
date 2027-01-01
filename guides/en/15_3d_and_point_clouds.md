@@ -219,7 +219,7 @@ The numbers come from `cv::ximgproc::computeMSE` and `cv::ximgproc::computeBadPi
 
 ### Things to try
 
-1. Try `--window_size` 3, 5, 11 and 21 with BM. How do the MSE and the percentage of bad pixels of the raw map change?
+1. Try `--window_size` 5, 11 and 21 with BM, which does not accept less than 5. How do the MSE and the percentage of bad pixels of the raw map change?
 2. Set `--wls_lambda` to 800 and 80000, and `--wls_sigma` to 0.8 and 2.0. Which areas of the filtered map change?
 3. Save the confidence map with `--dst_conf_path=conf.png`. Where is the confidence lowest, and does it match the edges of the leaves?
 4. Lower `--max_disparity` to 32. Which part of the scene is no longer measured?

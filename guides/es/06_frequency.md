@@ -40,7 +40,7 @@ cd vision_examples/bin
 
 Este segundo modo trabaja por defecto a 64 × 64, porque cada fotograma añade una frecuencia y calcula una DFT inversa: con `--size=256` ya son 129 × 129 fotogramas. `--maxfreq` limita `u` y `v`. Sin él se llega a la mitad del tamaño, que es el espectro entero, porque a partir de ahí los coeficientes son los conjugados de los ya sumados.
 
-`06_01_dft_filtering` abre cuatro ventanas: *Original Image*; *Masks H(u, v)*, con el centro de las cuatro máscaras; *Low-pass*, con los dos pasos bajos, y *High-pass (+128)*, con los dos pasos altos. Cualquier tecla las cierra.
+`06_01_dft_filtering` abre cuatro ventanas: *Original Image*; *Masks H(u, v)*, con el centro de las cuatro máscaras; *Low-pass*, con los dos pasos bajos; y *High-pass (+128)*, con los dos pasos altos. Cualquier tecla las cierra.
 
 ### Qué mirar
 

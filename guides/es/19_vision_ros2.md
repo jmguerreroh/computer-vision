@@ -1,4 +1,4 @@
-<!-- source_digest: 6b6019c4b793 -->
+<!-- source_digest: 4d56b1023f1d -->
 # Capítulo 19 · Visión en ROS 2
 
 [English version](../en/19_vision_ros2.md) · [Índice de guías](README.md)
@@ -30,7 +30,7 @@ source install/setup.bash
 
 `source install/setup.bash` carga también ROS 2, pero vale solo para la terminal en que se escribe. En cada terminal nueva que vaya a ejecutar un nodo hay que repetirlo desde la raíz, o con la ruta completa: `source ~/computer-vision/install/setup.bash`.
 
-Todos los nodos funcionan igual contra una cámara real que contra una grabación (`ros2 bag play`). Sin ninguna de las dos, `image_publisher` (`ros-${ROS_DISTRO}-image-publisher`) publica una imagen fija de `data/` en el tópico que se le pida, que es como se obtuvieron las salidas de los tres primeros paquetes (ROS 2 Jazzy).
+Todos los nodos funcionan igual contra una cámara real que contra una grabación (`ros2 bag play`). Sin ninguna de las dos, `image_publisher`, que `rosdep` instala con lo demás, publica una imagen fija de `data/` en el tópico que se le pida, que es como se obtuvieron las salidas de los tres primeros paquetes (ROS 2 Jazzy).
 
 <a id="opencv_demo"></a>
 ## opencv_demo · El puente con OpenCV
@@ -326,7 +326,7 @@ Y la primera vez, con el color publicado en *best effort*:
 
 - **Un fichero, dos procesos.** Cada nodo arranca en su propio proceso, con su `pid`, y `output='screen'` antepone a cada línea el nombre del proceso.
 - **El aviso de `gop_size` vuelve a aparecer.** `convert_metric` publica con `image_transport`, como [transport_demo](#transport_demo), y el complemento `ffmpeg` se crea con él.
-- **`point_cloud_xyzrgb` se suscribe al color en *reliable*.** Con el color en *best effort* no salió ninguna nube, solo estos avisos. Con el color en *reliable*, la nube de 640 × 480 llegó a `pcl_demo`. Es la combinación que falla en la figura de QoS del libro, ahora entre nodos que no son nuestros.
+- **`point_cloud_xyzrgb` se suscribe al color en *reliable*.** Con el color en *best effort* no salió ninguna nube, solo estos avisos. Con el color en *reliable*, la nube de 640 × 480 llegó a `pcl_demo`. Es la combinación que falla en la figura de QoS del libro, ahora entre nodos que no son nuestros. Esto ocurre en Jazzy: en Lyrical el nodo se suscribe en *best effort*, y no aparecen ni los avisos ni el problema.
 
 ### Cómo funciona
 
@@ -370,7 +370,7 @@ ros2 launch launch_demo depth_processing.launch.py    # terminal 1: produce /ste
 ros2 run pcl_demo pcl_processing                       # terminal 2
 ```
 
-La nube de entrada la produce [launch_demo](#launch_demo) a partir de una cámara RGB-D o de una grabación. El nodo no abre ventanas: la nube se ve en RViz2 (tópico `/pcl_processed`, con el *Fixed Frame* puesto al `frame_id` de la nube). Ctrl+C lo para.
+La nube de entrada la produce [launch_demo](#launch_demo) a partir de una cámara RGB-D o de una grabación. El nodo no abre ventanas: la nube se ve en RViz2 (tópico `/pcl_processed`, con el *Fixed Frame* puesto al `frame_id` de la nube). En Jazzy, abre además el apartado *Topic* de la vista y pon *Reliability Policy* en *Best Effort*: RViz2 pide un tópico *reliable* y el nodo publica en *best effort*, así que la vista se quedaría vacía. En Lyrical no hace falta. Ctrl+C lo para.
 
 ### Qué mirar
 
@@ -400,8 +400,8 @@ is_dense: false
 ```
 
 - **La nube es organizada.** Tiene la forma de la imagen, 480 filas por 640 columnas, con un punto por píxel, también los que no tienen profundidad. Esos valen NaN, y por eso `is_dense` es falso.
-- **Cuatro campos, 32 bytes por punto.** Los campos son `x`, `y`, `z` y `rgb` (en los desplazamientos 0, 4, 8 y 16), cuatro `float` que ocuparían 16 bytes, pero `pcl::PointXYZRGB` está alineado a 16 y deja huecos. Cada nube pesa así unos 9,8 MB. La de entrada, `/stereo/points`, tiene la misma disposición.
-- **Los mensajes grandes se pierden.** `ros2 topic echo` avisó de tres mensajes perdidos antes de recibir uno, y `ros2 topic hz /stereo/points` midió una media de 2,6 Hz para nubes publicadas a 5 Hz. En Lyrical es peor: con su transporte por defecto, Fast DDS pierde a menudo los mensajes grandes *best effort*, y una nube de 640×480 puede tardar decenas de segundos en llegar, o no llegar, mientras que una pequeña llega al instante. Activar el modo de datos grandes de Fast DDS, con `export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA` en cada terminal que lance un nodo, lo arregla: en cinco ejecuciones de cada caso, sin él llegaron 4 de 5 nubes, tras 7 a 55 s, y con él 5 de 5, en 1 a 2 s. En Jazzy no ocurre.
+- **Cuatro campos, 32 bytes por punto.** Los campos son `x`, `y`, `z` y `rgb` (en los desplazamientos 0, 4, 8 y 16), cuatro `float` que ocuparían 16 bytes, pero `pcl::PointXYZRGB` está alineado a 16 y deja huecos. Cada nube pesa así unos 9,8 MB. La de entrada, `/stereo/points`, tiene la misma disposición. Esa es la salida en Jazzy. En Lyrical, `/pcl_processed` sale sin los huecos: 16 bytes por punto, con `rgb` en el desplazamiento 12, y la mitad de tamaño. `/stereo/points` sigue con 32.
+- **Los mensajes grandes se pierden.** `ros2 topic echo` avisó de tres mensajes perdidos antes de recibir uno, y `ros2 topic hz /stereo/points` midió una media de 2,6 Hz para nubes publicadas a 5 Hz. En Lyrical es peor: con su transporte por defecto, Fast DDS pierde a menudo los mensajes grandes *best effort*, y una nube de 640×480 puede tardar decenas de segundos en llegar, o no llegar, mientras que una pequeña llega al instante. Activar el modo de datos grandes de Fast DDS, con `export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA` en cada terminal que lance un nodo, lo arregla: en cinco ejecuciones de cada caso, sin él llegaron 4 de 5 nubes, tras 7 a 55 s; con él, 5 de 5, en 1 a 2 s. En Jazzy no ocurre.
 
 ### Cómo funciona
 
@@ -550,7 +550,7 @@ colcon build --base-paths 19_vision_ros2 --packages-select slam_demo --symlink-i
 
 ### Qué mirar
 
-Al arrancar, el lanzador escribe de dónde lee la grabación y dónde guardará el mapa, y `sensor_prep`, las sigmas que va a declarar y, si se ha pedido, cuándo será el apagón:
+Al arrancar, el lanzador escribe de dónde lee la grabación y dónde guardará el mapa; `sensor_prep`, las sigmas que va a declarar y, si se ha pedido, cuándo será el apagón:
 
 ```
 [INFO] [launch.user]: recording: /home/<usuario>/computer-vision/19_vision_ros2/slam_demo/data
@@ -576,7 +576,7 @@ Medido con StrataSLAM v1.3.2 y los comandos anteriores (`rate:=4`), de 3 a 12 ej
 | `odometry:=ekf blackout_duration:=10` | 0,022 m | 0,022 m | 1 | 3 |
 
 - **Mientras la cámara ve, la predicción da igual.** Las ruedas solo predicen dónde estará el siguiente fotograma, y la cámara lo corrige enseguida. La diferencia con y sin cierre de bucle es la de la figura del capítulo 15 sobre la odometría visual antes y después de cerrar el bucle.
-- **Durante un apagón, es lo único que importa.** Con la cámara sola, un apagón de más de dos segundos (`multifloor.tracking_loss_timeout`) hace que el registro diga `tracking lost: new session` cuando vuelven las imágenes, y el mapa sigue en un segundo trozo que empieza de cero, atado al primero solo por un «puente» cuya incertidumbre crece con el tiempo a ciegas. Lo que une los dos trozos son los cierres de bucle del final de la vuelta, cuando el robot vuelve a la zona de salida: con 3 o con 10 segundos de apagón el mapa acaba entero y el ATE se queda en centímetros. Sin el vocabulario (`loop_closure:=false`) nada los une, el segundo trozo se queda donde lo dejó el puente y el ATE salta a metros. Con las ruedas, o con el filtro, la pose atraviesa los diez segundos, no se abre ninguna sesión y el mapa queda entero sin necesidad de cierres. Es el tramo sin odometría visual de la figura del capítulo 16 sobre la fusión de sensores con un EKF, ahora sobre un sistema completo.
+- **Durante un apagón, es lo único que importa.** Con la cámara sola, un apagón claramente mayor de dos segundos (`multifloor.tracking_loss_timeout`) hace que el registro diga `tracking lost: new session` cuando vuelven las imágenes, y el mapa sigue en un segundo trozo que empieza de cero, atado al primero solo por un «puente» cuya incertidumbre crece con el tiempo a ciegas. Lo que une los dos trozos son los cierres de bucle del final de la vuelta, cuando el robot vuelve a la zona de salida: con 3 o con 10 segundos de apagón el mapa acaba entero y el ATE se queda en centímetros. Sin el vocabulario (`loop_closure:=false`) nada los une, el segundo trozo se queda donde lo dejó el puente y el ATE salta a metros. Con las ruedas, o con el filtro, la pose atraviesa los diez segundos, no se abre ninguna sesión y el mapa queda entero sin necesidad de cierres. Es el tramo sin odometría visual de la figura del capítulo 16 sobre la fusión de sensores con un EKF, ahora sobre un sistema completo.
 - **Un solo nivel.** Los perfiles usan `multifloor.mode: planar`: sin IMU ni barómetro, StrataSLAM no puede distinguir una cámara perdida de un viaje en ascensor, y en su modo por defecto archivaría el segundo trozo como una planta nueva, 3 m más arriba.
 - **Sin cierre de bucle, nada corrige un error.** Con el filtro y `loop_closure:=false`, 6 de las 9 ejecuciones dan 0,074 m y las otras 3, los mismos 0,031 m que las ruedas. Las trayectorias son iguales hasta la última esquina, donde en las seis primeras la odometría visual se equivoca en 1,1° de giro, y ese error se arrastra hasta el final. Con el vocabulario, los cierres lo corrigen y las tres opciones acaban igual.
 - La reproducción es en vivo, así que dos ejecuciones idénticas no son idénticas: con cierre de bucle, lo normal es que se separen unos milímetros, y como mucho un centímetro tras un apagón sin ruedas. Compara diferencias mayores que esa. La grabación tarda unos segundos en arrancar (`--delay` en el lanzador) para que no se pierda su principio: sin esa espera, a veces faltaban los primeros 12 s, y el mapa del apagón de diez segundos podía quedar sin unir.
@@ -595,7 +595,7 @@ Medido con StrataSLAM v1.3.2 y los comandos anteriores (`rate:=4`), de 3 a 12 ej
 
 ### Para probar
 
-1. Prueba otras duraciones del apagón (`blackout_duration:=1`, `2`, `2.1`, `3`, `10`) con `odometry:=none`. ¿A partir de qué duración se abre una sesión nueva (`multifloor.tracking_loss_timeout`, ver *Qué se puede cambiar y dónde*)? Repite el apagón de diez segundos con `loop_closure:=false`: ¿qué unía antes los dos trozos?
+1. Prueba otras duraciones del apagón (`blackout_duration:=1`, `2`, `2.5`, `3`, `10`) con `odometry:=none`. ¿A partir de qué duración se abre una sesión nueva (`multifloor.tracking_loss_timeout`, ver *Qué se puede cambiar y dónde*)? Con `2.1`, ejecútalo varias veces: ¿por qué no sale siempre lo mismo? Repite el apagón de diez segundos con `loop_closure:=false`: ¿qué unía antes los dos trozos?
 2. Cambia `multifloor.mode` a `floors` en `19_vision_ros2/slam_demo/profiles/camera.yaml` y repite el apagón de diez segundos. Abre el mapa con `view_map.launch.py`: ¿dónde está el segundo trozo, y por qué?
 3. Con `odometry:=ekf` y el apagón, declara el giróscopo perfecto (`gyro_sigma:=0.0001`) o inútil (`gyro_sigma:=1.0`), y haz lo mismo con `wheel_sigma_w`. ¿Cambia el ATE más que el ruido entre ejecuciones? ¿Por qué podrían ser diez segundos demasiado poco para que se note?
 4. Graba `/odometry/filtered` durante una ejecución con apagón (`ros2 bag record`) y dibújala frente a `19_vision_ros2/slam_demo/data/trajectory.tum`, con sigmas honestas y con sigmas equivocadas.

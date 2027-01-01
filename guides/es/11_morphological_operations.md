@@ -1,4 +1,4 @@
-<!-- source_digest: 80c9003c896a -->
+<!-- source_digest: ee5477299f46 -->
 # Capítulo 11 · Operaciones morfológicas
 
 [English version](../en/11_morphological_operations.md) · [Índice de guías](README.md)
@@ -70,7 +70,7 @@ void cv::erode(cv::InputArray src, cv::OutputArray dst,
 
 - `kernel`: el EE, la matriz de unos y ceros que devuelve `cv::getStructuringElement`. Con `cv::Mat()` se usa un cuadrado de 3 × 3.
 - `anchor`: como en `cv::getStructuringElement`.
-- `iterations`: aplica la operación varias veces seguidas. Con el cuadrado de 3 × 3, n iteraciones equivalen a una sola con un cuadrado de lado 2n + 1, porque `A ⊖ B ⊖ B = A ⊖ (B ⊕ B)`, y además cuestan menos: dos erosiones con el de 3 × 3 examinan 18 píxeles por cada uno de la imagen, y una con el de 5 × 5, 25.
+- `iterations`: aplica la operación varias veces seguidas. Con el cuadrado de 3 × 3, n iteraciones equivalen a una sola con un cuadrado de lado 2n + 1, porque `A ⊖ B ⊖ B = A ⊖ (B ⊕ B)`, y además cuestan menos: dos erosiones con el de 3 × 3 examinan 18 píxeles por cada uno de la imagen; una con el de 5 × 5, 25.
 - `borderType`, `borderValue`: qué se supone que hay fuera de la imagen. El valor por omisión, `cv::morphologyDefaultBorderValue()`, actúa como +∞ en la erosión y como −∞ en la dilatación, de manera que el borde no erosiona ni dilata por su cuenta. Con `cv::BORDER_CONSTANT` y valor 0, en cambio, cada erosión se comería un marco de la imagen.
 
 El ejemplo llama a una u otra según la barra *Operator*:
@@ -532,7 +532,8 @@ Press any key to exit...
 
 - **Diez objetos a partir de cinco manchas.** En la ventana 2, las monedas que se tocan forman una sola región conexa. La transformada de distancia (ventana 3) pone un máximo en el centro de cada moneda, y al umbralizarla quedan diez islas (ventana 4), una por moneda: son los diez marcadores.
 - **694 huecos rellenados.** El relieve de las monedas deja la binaria llena de agujeros. Cada agujero es fondo, así que sin rellenarlos la transformada de distancia encontraría varias crestas dentro de una misma moneda y el recuento saldría mal: 15 objetos en lugar de 10.
-- **Las fronteras caen sobre el borde real entre monedas** (ventana 6), porque el watershed inunda la imagen en color, no la binaria.
+- **Las fronteras caen sobre los bordes de la imagen en color** (ventana 6), porque esa es la que inunda el watershed, no la binaria. En nueve monedas, ese borde es su contorno.
+- **La moneda de 1 euro pierde su anillo** (ventanas 5 y 6). Está hecha de dos metales, y el borde entre ellos es más fuerte que el que separa el anillo dorado del fondo: el frente del marcador se detiene en el disco plateado, y el fondo se queda con el anillo. El recuento sigue siendo correcto, porque hay un marcador por moneda, pero el área de esa región no es la de la moneda.
 
 ### Cómo funciona
 
@@ -551,7 +552,7 @@ void cv::distanceTransform(cv::InputArray src, cv::OutputArray dst,
 void cv::watershed(cv::InputArray image, cv::InputOutputArray markers);
 ```
 
-- `image`: una imagen de 8 bits y **tres canales**. Con una de un canal la función da error. El ejemplo le pasa la original en color, porque el algoritmo usa las diferencias de color entre vecinos como relieve, y así la frontera cae sobre el borde real entre monedas. La binaria pasada a tres canales también funciona, pero es plana, y la frontera queda donde se encuentran los frentes.
+- `image`: una imagen de 8 bits y **tres canales**. Con una de un canal la función da error. El ejemplo le pasa la original en color, porque el algoritmo usa las diferencias de color entre vecinos como relieve, y así la frontera cae sobre los bordes reales, para bien (entre dos monedas) y para mal (entre los dos metales de una). La binaria pasada a tres canales también funciona: dentro de las monedas es plana, así que nada detiene un frente antes del contorno, y entre dos monedas que se tocan la frontera queda donde se encuentran los frentes.
 - `markers`: matriz `CV_32S` del tamaño de la imagen, que es a la vez entrada y salida. A la entrada, 0 significa «por decidir» y cada valor positivo es una semilla. A la salida, cada píxel lleva la etiqueta de su cuenca y las fronteras valen −1.
 
 Los pasos, en el orden del código:
@@ -578,7 +579,7 @@ cv::watershed(src, markers);
 
 1. Cambia `FG_THRESHOLD` a 0.3, 0.4, 0.7 y 0.8. ¿Cuántos objetos detecta con cada valor? ¿Entre qué valores salen las diez monedas?
 2. Comenta el bucle que rellena los huecos. ¿Cuántos objetos detecta ahora? ¿Qué se ve en la ventana 3?
-3. Pasa a `cv::watershed` la binaria convertida a tres canales (`cv::cvtColor(cleaned, x, cv::COLOR_GRAY2BGR)`) en lugar de la original. ¿Dónde caen ahora las fronteras?
+3. Pasa a `cv::watershed` la binaria convertida a tres canales (`cv::cvtColor(cleaned, x, cv::COLOR_GRAY2BGR)`) en lugar de la original. ¿Qué le pasa a la moneda de 1 euro? ¿Y dónde cae ahora la frontera entre dos monedas que se tocan?
 4. Cambia `cv::DIST_L2` por `cv::DIST_L1` y por `cv::DIST_C`. ¿Cambia el número de objetos?
 
 ---

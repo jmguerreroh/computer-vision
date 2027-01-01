@@ -186,6 +186,12 @@ int main(int argc, char ** argv)
     std::cerr << "Error: Could not load '" << image_path << "'" << std::endl;
     return EXIT_FAILURE;
   }
+  // The label of each digit comes from its place, so no other image is valid
+  if (mosaic.cols != 100 * Config::CELL_SIZE || mosaic.rows != 50 * Config::CELL_SIZE) {
+    std::cerr << "Error: '" << image_path << "' is not the mosaic of digits: it must be "
+              << 100 * Config::CELL_SIZE << "x" << 50 * Config::CELL_SIZE << " pixels" << std::endl;
+    return EXIT_FAILURE;
+  }
 
   std::cout << "=== Digit Classification with Metrics ===" << std::endl;
 

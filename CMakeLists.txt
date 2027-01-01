@@ -86,6 +86,23 @@ function(add_pcl_example REL_PATH)
   target_link_options(${DIR_NAME} PRIVATE -Wl,--copy-dt-needed-entries)
 endfunction()
 
+# --- Helper: fetch the model of an example -------------------------------------
+# Usage: add_model(<relative/path/to/dir> <comment>)
+#
+# Runs the download_model.sh of the example before building it. It is a target of
+# its own, and not a PRE_BUILD command, because those only run when the binary has
+# to be linked again: this one tries again in every build until the model is there.
+function(add_model REL_PATH TEXT)
+  get_filename_component(DIR_NAME ${REL_PATH} NAME)
+  add_custom_target(${DIR_NAME}_model
+    COMMAND bash ${CMAKE_SOURCE_DIR}/${REL_PATH}/download_model.sh
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/${REL_PATH}
+    COMMENT ${TEXT}
+    VERBATIM
+  )
+  add_dependencies(${DIR_NAME} ${DIR_NAME}_model)
+endfunction()
+
 # --- Helper: add a Python example ---------------------------------------------
 # Usage: add_python_example(<relative/path/to/dir>)
 #
@@ -236,42 +253,22 @@ add_cv_example(17_classical_ml/17_05_kmeans_clustering)
 add_cv_example(17_classical_ml/17_06_som_digits)
 
 # --- 18 Deep learning ----------------------------------------------------------
-# The network of 18_01 is in data/. The other five fetch or export their model on
-# first build, each with the script that lives beside its source
+# The network of 18_01 is in data/. The other five fetch or export their model when
+# they are built, each with the script that lives beside its source
 add_cv_example(18_deep_learning/18_01_cnn_digits)
 
 add_cv_example(18_deep_learning/18_02_yolov4_darknet
   EXTRA_LIBS Threads::Threads)
-add_custom_command(
-  TARGET 18_02_yolov4_darknet PRE_BUILD
-  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_02_yolov4_darknet/download_model.sh
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_02_yolov4_darknet
-  COMMENT "Downloading YOLOv4-tiny model if needed..."
-)
+add_model(18_deep_learning/18_02_yolov4_darknet "Downloading YOLOv4-tiny model if needed...")
 
 add_cv_example(18_deep_learning/18_03_yolo_ultralytics
   EXTRA_LIBS Threads::Threads)
-add_custom_command(
-  TARGET 18_03_yolo_ultralytics PRE_BUILD
-  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_03_yolo_ultralytics/download_model.sh
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_03_yolo_ultralytics
-  COMMENT "Exporting YOLO11 model if needed..."
-)
+add_model(18_deep_learning/18_03_yolo_ultralytics "Exporting YOLO11 model if needed...")
 
 add_cv_example(18_deep_learning/18_04_semantic_segmentation)
-add_custom_command(
-  TARGET 18_04_semantic_segmentation PRE_BUILD
-  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_04_semantic_segmentation/download_model.sh
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_04_semantic_segmentation
-  COMMENT "Exporting DeepLabV3 model if needed..."
-)
+add_model(18_deep_learning/18_04_semantic_segmentation "Exporting DeepLabV3 model if needed...")
 
 add_python_example(18_deep_learning/18_05_promptable_segmentation)
 
 add_cv_example(18_deep_learning/18_06_monocular_depth)
-add_custom_command(
-  TARGET 18_06_monocular_depth PRE_BUILD
-  COMMAND bash ${CMAKE_SOURCE_DIR}/18_deep_learning/18_06_monocular_depth/download_model.sh
-  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/18_deep_learning/18_06_monocular_depth
-  COMMENT "Downloading MiDaS small model if needed..."
-)
+add_model(18_deep_learning/18_06_monocular_depth "Downloading MiDaS small model if needed...")

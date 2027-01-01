@@ -145,13 +145,6 @@ int main(int argc, char ** argv)
     return EXIT_SUCCESS;
   }
 
-  // Without this, a malformed value is reported by the parser but the example
-  // carries on with the default, which is the hardest kind of failure to find
-  if (!parser.check()) {
-    parser.printErrors();
-    return EXIT_FAILURE;
-  }
-
   const double focal = parser.get<double>("focal");
   const double f_number = parser.get<double>("fnumber");
   const double distance = parser.get<double>("distance");
@@ -159,11 +152,21 @@ int main(int argc, char ** argv)
   const double sensor_pixels = parser.get<double>("pixels");
   const double photographic_coc = parser.get<double>("coc");
 
+  // The parser only notices a malformed value (--focal=abc) when it is read, so
+  // this goes after the last get. Without it the example would carry on with a
+  // zero, which is the hardest kind of failure to find
+  if (!parser.check()) {
+    parser.printErrors();
+    return EXIT_FAILURE;
+  }
+
   // The formulas below divide by (u - f) and by f_number, and take the object
   // side as positive. Anything else is not a camera and the results would be
   // silently meaningless rather than obviously wrong
-  if (focal <= 0.0 || f_number <= 0.0 || sensor_width <= 0.0 || sensor_pixels <= 0.0) {
-    std::cerr << "Error: focal, fnumber, sensor and pixels must all be positive."
+  if (focal <= 0.0 || f_number <= 0.0 || sensor_width <= 0.0 || sensor_pixels <= 0.0 ||
+    photographic_coc <= 0.0)
+  {
+    std::cerr << "Error: focal, fnumber, sensor, pixels and coc must all be positive."
               << std::endl;
     return EXIT_FAILURE;
   }

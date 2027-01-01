@@ -23,6 +23,8 @@
  */
 
 #include <cstdlib>
+#include <fstream>
+#include <string>
 #include <opencv2/surface_matching.hpp>
 #include <opencv2/surface_matching/ppf_helpers.hpp>
 #include <opencv2/core/utility.hpp>
@@ -156,7 +158,17 @@ int main(int argc, char ** argv)
   // loadPLYSimple(filename, withNormals)
   //   withNormals=1: expects 6 values per vertex (x,y,z,nx,ny,nz)
   //   withNormals=0: expects 3 values per vertex (x,y,z)
+  // It looks for the end of the header without checking the format, and with a
+  // file that is not a PLY it never finds it: hence the check before each load
   std::cout << "\nLoading point clouds..." << std::endl;
+  for (const std::string & file : {source_file, target_file}) {
+    std::string magic;
+    std::ifstream(file) >> magic;
+    if (magic != "ply") {
+      std::cerr << "Error: " << file << " does not exist or is not a PLY file" << std::endl;
+      return EXIT_FAILURE;
+    }
+  }
   cv::Mat source = cv::ppf_match_3d::loadPLYSimple(source_file.c_str(), 1);
   cv::Mat target = cv::ppf_match_3d::loadPLYSimple(target_file.c_str(), 1);
 

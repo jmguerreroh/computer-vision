@@ -20,9 +20,15 @@
     this.pipeline.add(fold);                 // after the stop words, which have accents
   }, spanish);
 
+  // "de" is not in the index, but the search also takes it for the start of a word,
+  // so "detección de bordes" would find every page with "descriptor" or "desde"
+  const SMALL = /(^|\s)\+?(?:al?|con|del?|el|en|las?|los?|para|por|una?|y)\*?(?=\s|$)/gi;
+
   const { run } = lunr.QueryLexer.prototype;   // the one of search_plurals.js
   lunr.QueryLexer.prototype.run = function () {
     this.str = plain(this.str);
+    const rest = this.str.replace(SMALL, '$1');
+    if (rest.trim()) this.str = rest;
     run.call(this);
   };
 

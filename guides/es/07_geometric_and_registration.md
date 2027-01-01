@@ -28,7 +28,7 @@ cd vision_examples/bin
 ./07_01_interpolation mi_foto.jpg --x=200 --y=120   # una zona de cualquier imagen en color
 ```
 
-Se abren tres ventanas: *Photo and crop*, con el recorte marcado en rojo; *Enlarged x10*, con las tres ampliaciones, y *Shrunk to 1/8*, con los anillos y sus dos reducciones. Cualquier tecla las cierra.
+Se abren tres ventanas: *Photo and crop*, con el recorte marcado en rojo; *Enlarged x10*, con las tres ampliaciones; y *Shrunk to 1/8*, con los anillos y sus dos reducciones. Cualquier tecla las cierra.
 
 ### Qué mirar
 

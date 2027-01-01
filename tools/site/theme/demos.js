@@ -252,13 +252,13 @@ const CLOUD_DEMOS = {
     controls: [{ id: 't', label: say('From the start (0) to the ICP result (100)', 'Del inicio (0) al resultado del ICP (100)'),
       value: 0, min: 0, max: 100 }],
     note: say('Red, the source cloud; green, the target. The slider applies the transformation the example computes. Drag to rotate, wheel or pinch to zoom.',
-      'En rojo, la nube origen; en verde, la de destino. El deslizador aplica la transformación que calcula el ejemplo. Arrastra para girar; rueda o pellizco para acercar.'),
+      'En rojo, la nube origen; en verde, la de destino. El deslizador aplica la transformación que calcula el ejemplo. Arrastra para girar, y usa la rueda o pellizca para acercar.'),
   },
   head: {
     clouds: [{ file: 'head.bin', color: null }],
     size: 0.6,
     note: say('100 000 points, colored by height. Drag to rotate, wheel or pinch to zoom.',
-      '100 000 puntos, coloreados por altura. Arrastra para girar; rueda o pellizco para acercar.'),
+      '100 000 puntos, coloreados por altura. Arrastra para girar, y usa la rueda o pellizca para acercar.'),
   },
 };
 
@@ -356,7 +356,7 @@ async function sceneDemo(root, file) {
   const stage = el('div', { className: 'cv-stage cv-stage-3d', textContent: say('Loading the 3D view…', 'Cargando la vista 3D…') });
   const legend = el('div', { className: 'cv-legend' });
   root.append(stage, legend, el('p', { className: 'cv-note', textContent: say('Drag to rotate, wheel or pinch to zoom, right button to pan.',
-    'Arrastra para girar; rueda o pellizco para acercar; botón derecho para desplazar.') }));
+    'Arrastra para girar, usa la rueda o pellizca para acercar, y arrastra con el botón derecho para desplazar.') }));
   await new Promise((resolve) => {
     const seen = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) { seen.disconnect(); resolve(); }

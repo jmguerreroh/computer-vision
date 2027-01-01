@@ -328,7 +328,7 @@ for (int c = 0; c < 3; ++c) {          // the division by the standard deviation
 ```
 
 - `blobFromImage` computes `scalefactor · (pixel − mean)`, which covers the `1/255` and the subtraction of the ImageNet mean (multiplied by 255 because it is subtracted before scaling), but it has no per-channel standard deviation.
-- The `torchvision` models were trained with the ImageNet normalization, so that division is done by hand on the three planes of the tensor, which in the NCHW layout are three consecutive blocks of 384 × 384 values. Forgetting it raises no error: it returns meaningless masks.
+- The `torchvision` models were trained with the ImageNet normalization, so that division is done by hand on the three planes of the tensor, which in the NCHW layout are three consecutive blocks of 384 × 384 values. Forgetting it raises no error, and how much it costs depends on the photo: with `football_player.png` the mask hardly changes, and with `fruits.jpg` almost the whole image becomes `diningtable`.
 
 `net.forward()` returns a 1 × 21 × 384 × 384 volume, one score per class and per pixel. `argmaxPerPixel` turns it into a label image without visiting the pixels one by one: it starts from channel 0 as the best score and, for each of the other 20, marks with `cv::compare` where it beats it, copies its score there and writes its class number. That is 21 passes over the image.
 
@@ -336,7 +336,7 @@ The label map is taken back to the size of the image with `cv::resize` and `cv::
 
 ### Things to try
 
-1. Remove the division by the standard deviation. What happens to the mask, and why does the program raise no error?
+1. Remove the division by the standard deviation and run it on `football_player.png` and on `../../data/fruits.jpg`. In which of the two would you notice the mistake, and why does the program raise no error?
 2. Run it on `pedestrians.avi`. How long does the first frame take compared with the next ones?
 3. Replace `cv::INTER_NEAREST` with `cv::INTER_LINEAR` when resizing the labels. Which classes appear on the borders of the people?
 4. Count the connected components of the `person` mask with `cv::connectedComponents`. How many come out on `football_player.png`, and would that be enough to count people?
@@ -429,7 +429,7 @@ cmake --build vision_examples/build --target 18_06_monocular_depth   # or: make,
 cd vision_examples/bin
 ./18_06_monocular_depth                          # Aloe at half size, as in the book
 ./18_06_monocular_depth --scale=1                # full size
-./18_06_monocular_depth football_player.png --gt=         # any image, without a reference
+./18_06_monocular_depth ../../data/football_player.png --gt=         # any image, without a reference
 ```
 
 The first build downloads about 66 MB: the ONNX model its authors publish at `github.com/isl-org/MiDaS` (release v2_1), under the MIT license. Nothing is exported locally, so the file is the same on every machine, and it loads with OpenCV 4.6 and later. If the build had no network, run `bash download_model.sh` in the example's folder.
@@ -450,7 +450,7 @@ Error after the fit: mean 7.51 px, median 4.84 px, 57.3 % of the pixels above 3 
 Press any key to quit.
 ```
 
-OpenCV 4.6 adds before each file a `[ WARN ] ... findFile` line saying where it found it. It is not an error. The 40 ms are from an idle desktop CPU: with a busy machine, the same program gave between 101 and 127 ms. The time is measured on the second pass, because the first one includes the set-up of the network.
+The 40 ms are from an idle desktop CPU: with a busy machine, the same program gave between 101 and 127 ms. The time is measured on the second pass, because the first one includes the set-up of the network.
 
 - **The output has no units.** It is a relative inverse depth: larger means closer, and the true disparity is `s · output + t` for some `s` and `t` the image cannot tell. One photograph of a model and one of a building can look the same.
 - **The fit cheats on purpose.** `s` and `t` are fitted against the reference itself, which a real system cannot do. Even so, the error is several times that of the stereo matcher of chapter 15 (1.02 px at this size). In exchange the network answers in *every* pixel, textureless ones included.

@@ -106,7 +106,7 @@ float cv::ml::KNearest::findNearest(cv::InputArray samples, int k,
 
 Código: [`17_02_svm_classification`](../../17_classical_ml/17_02_svm_classification/main.cpp)
 
-Genera dos clases de 100 puntos cada una: el 90 % de cada clase cae en su propia banda vertical, a la izquierda o a la derecha del lienzo, y el 10 % restante, en una franja central donde las dos se mezclan. Entrena con ellas una SVM lineal de margen blando, pinta píxel a píxel la región de decisión y marca los vectores soporte.
+Genera dos clases de 100 puntos cada una: el 90 % de cada clase cae en su propia banda vertical, a la izquierda o a la derecha del lienzo; el 10 % restante, en una franja central donde las dos se mezclan. Entrena con ellas una SVM lineal de margen blando, pinta píxel a píxel la región de decisión y marca los vectores soporte.
 
 ### Compilar y ejecutar
 

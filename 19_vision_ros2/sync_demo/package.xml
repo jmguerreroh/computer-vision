@@ -14,6 +14,8 @@
   <depend>cv_bridge</depend>
   <depend>libopencv-dev</depend>
   <depend>message_filters</depend>
+  <!-- Publishes a still image where there is no camera, as the guide does -->
+  <exec_depend>image_publisher</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

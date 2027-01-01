@@ -118,8 +118,8 @@ int main(int argc, char ** argv)
 {
   const std::string keys =
     "{help h  |            | Show this help message}"
-    "{@input  | aloe_left.jpg  | Image (file name in data/ or a path)}"
-    "{gt      | aloe_disparity.png | Measured disparity, 8-bit, 0 = unknown (empty to skip)}"
+    "{@input  | ../../data/aloe_left.jpg | Input image}"
+    "{gt      | ../../data/aloe_disparity.png | Measured disparity, 0 = unknown (empty to skip)}"
     "{scale   | 0.5        | Resize factor applied to the image and the disparity}";
   cv::CommandLineParser parser(argc, argv, keys);
   parser.about("Depth from a single image with MiDaS (chapter 18)");
@@ -136,6 +136,10 @@ int main(int argc, char ** argv)
   // cv::CommandLineParser ignores an unknown option without complaining
   if (!parser.check()) {
     parser.printErrors();
+    return EXIT_FAILURE;
+  }
+  if (scale <= 0.0) {
+    std::cerr << "Error: --scale must be positive" << std::endl;
     return EXIT_FAILURE;
   }
 

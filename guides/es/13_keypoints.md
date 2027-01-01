@@ -186,7 +186,7 @@ cd vision_examples/bin
 ./13_03_sift_features mi_foto.jpg      # cualquier imagen, que se pasa a gris
 ```
 
-Se abren dos ventanas. *SIFT keypoints* es la imagen original con sus puntos y lleva las dos barras: *Scale %* (de 10 a 100, empieza en 50), el tamaño de la imagen reducida, y *Min diameter* (de 0 a 64, empieza en 16), el diámetro mínimo de los puntos que se dibujan. *SIFT on the shrunk image* es la imagen reducida con los suyos. Cada una lleva arriba una banda con sus recuentos. La tecla `r` vuelve a los valores iniciales y `ESC` cierra las ventanas.
+Se abren dos ventanas. *SIFT keypoints* es la imagen original con sus puntos y lleva las dos barras: *Scale %* (de 10 a 100, empieza en 50), el tamaño de la imagen reducida; y *Min diameter* (de 0 a 64, empieza en 16), el diámetro mínimo de los puntos que se dibujan. *SIFT on the shrunk image* es la imagen reducida con los suyos. Cada una lleva arriba una banda con sus recuentos. La tecla `r` vuelve a los valores iniciales y `ESC` cierra las ventanas.
 
 ### Qué mirar
 

@@ -64,6 +64,8 @@ def ros_env(root):
 def step_deps(root, report, args):
     run(['rosdep', 'update'], cwd=root)
     code, out, _ = run(['apt-get', 'update'], cwd=root)
+    # An image older than the packages would mix versions built for each other
+    run(['apt-get', 'upgrade', '-y'], cwd=root, timeout=1800)
     code, out, _ = run(['rosdep', 'install', '--from-paths', PKG_DIR,
                         '--ignore-src', '-r', '-y'], cwd=root)
     report.add('deps', 'rosdep install', 'PASS' if code == 0 else 'FAIL', out if code else '')
@@ -134,6 +136,15 @@ def step_slam(root, report, args):
         return
     report.add('slam', 'ATE under %.2f m' % SLAM_MAX_ATE,
                'PASS' if ate < SLAM_MAX_ATE else 'FAIL', 'ATE %.3f m' % ate)
+
+    # 4. The filter has to carry the pose through a blackout. If it publishes
+    # nothing the launch ends well all the same, but a new session is opened
+    command = ['odometry:=ekf', 'blackout_duration:=10', 'rate:=4']
+    code, out, secs = run(['ros2', 'launch', 'slam_demo', 'slam_demo.launch.py'] + command,
+                          cwd=root, env=env, timeout=900)
+    fused = code == 0 and 'save_map:' in out and 'tracking lost: new session' not in out
+    report.add('slam', 'slam_demo.launch.py ' + ' '.join(command),
+               'PASS' if fused else 'FAIL', '%.0f s' % secs if fused else out)
 
 
 # --- The smoke test proper, in the sourced environment ----------------------------

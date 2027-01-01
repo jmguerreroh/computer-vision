@@ -111,7 +111,12 @@ int main(int argc, char ** argv)
   // point of stereo calibration is to relate what one camera sees with what
   // the other sees AT THE SAME TIME.
   std::vector<std::string> left_files;
-  cv::glob(parser.get<std::string>("@images"), left_files, false);
+  const std::string pattern = parser.get<std::string>("@images");
+  try {
+    cv::glob(pattern, left_files, false);
+  } catch (const cv::Exception &) {
+    // The folder does not exist: the list stays empty, as when no file matches
+  }
   const std::string out_path = parser.get<std::string>("out");
 
   // Without this, a malformed value (--frames=xyz) is reported by the parser
@@ -123,7 +128,7 @@ int main(int argc, char ** argv)
     return EXIT_FAILURE;
   }
   if (left_files.empty()) {
-    std::cerr << "No stereo images found" << std::endl;
+    std::cerr << "No stereo images found: " << pattern << std::endl;
     return EXIT_FAILURE;
   }
 

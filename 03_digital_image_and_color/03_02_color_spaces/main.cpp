@@ -78,9 +78,11 @@ int main(int argc, char ** argv)
 
   // BGR to LAB
   // LAB is perceptually uniform (distances correlate with human perception):
-  //   L (Lightness): 0-255
+  //   L (Lightness): 0-100
   //   A: Green (-) to Red (+)
   //   B: Blue (-) to Yellow (+)
+  // To fit them in 8 bits, OpenCV stores L * 255 / 100, A + 128 and B + 128,
+  // so a neutral gray has A = B = 128, not 0
   cv::Mat lab;
   cv::cvtColor(image, lab, cv::COLOR_BGR2Lab);
 

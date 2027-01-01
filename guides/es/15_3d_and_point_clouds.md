@@ -1,4 +1,4 @@
-<!-- source_digest: fac12c4a3712 -->
+<!-- source_digest: 08d6056b9bb5 -->
 # Capítulo 15 · Visión 3D y nubes de puntos
 
 [English version](../en/15_3d_and_point_clouds.md) · [Índice de guías](README.md)
@@ -198,7 +198,7 @@ static cv::Ptr<cv::StereoSGBM> cv::StereoSGBM::create(
 - `disp12MaxDiff`: tolerancia de la comprobación izquierda-derecha, que descarta los píxeles en los que las dos disparidades no coinciden.
 - `mode`: el ejemplo usa `cv::StereoSGBM::MODE_SGBM_3WAY`, más rápido que el modo por defecto.
 
-En el modo `wls_conf`, `uniquenessRatio` y los dos de *speckle* quedan a cero, y `disp12MaxDiff`, a 1000000, que anula la comprobación: la confianza y el filtrado corren a cargo del WLS. BM se crea con `cv::StereoBM::create(numDisparities, blockSize)` y trabaja en gris. Los dos devuelven la disparidad en `CV_16S`, multiplicada por 16 para guardar la parte fraccionaria en un entero.
+En el modo `wls_conf`, `uniquenessRatio` y los dos de *speckle* quedan a cero; `disp12MaxDiff`, a 1000000, que anula la comprobación: la confianza y el filtrado corren a cargo del WLS. BM se crea con `cv::StereoBM::create(numDisparities, blockSize)` y trabaja en gris. Los dos devuelven la disparidad en `CV_16S`, multiplicada por 16 para guardar la parte fraccionaria en un entero.
 
 El filtro WLS se crea a partir del emparejador izquierdo:
 
@@ -220,7 +220,7 @@ Las cifras salen de `cv::ximgproc::computeMSE` y `cv::ximgproc::computeBadPixelP
 
 ### Para probar
 
-1. Prueba `--window_size` 3, 5, 11 y 21 con BM. ¿Cómo cambian el MSE y el porcentaje de píxeles malos del mapa crudo?
+1. Prueba `--window_size` 5, 11 y 21 con BM, que no admite menos de 5. ¿Cómo cambian el MSE y el porcentaje de píxeles malos del mapa crudo?
 2. Cambia `--wls_lambda` a 800 y a 80000, y `--wls_sigma` a 0,8 y a 2,0. ¿Qué zonas del mapa filtrado cambian?
 3. Guarda el mapa de confianza con `--dst_conf_path=conf.png`. ¿Dónde es más baja la confianza, y coincide con los bordes de las hojas?
 4. Baja `--max_disparity` a 32. ¿Qué parte de la escena deja de medirse?
@@ -330,7 +330,7 @@ cd vision_examples/bin
 
 No hace falta descargar nada: los dos fotogramas, la profundidad del primero y las dos poses están en el repositorio. Se pueden usar otros pares de la misma cámara, con sus rutas como argumentos y con `--depth` (la profundidad de la primera imagen) y `--gt` (las poses, en el formato de TUM). Los nombres de los ficheros son marcas de tiempo, y con ellas el programa busca la pose de cada imagen; si no hay ninguna a menos de 0,02 s, lo dice y no mide el movimiento. La calibración es la de esa cámara, la misma que usa [15_05](#15_05), así que con fotos de otra el resultado no valdría.
 
-Se abren dos ventanas: *Matches that agree with the motion*, con las dos imágenes y uno de cada cuatro emparejamientos, y *Depth of the triangulated points*, con cada punto en el color de su profundidad. Cualquier tecla las cierra. La nube se guarda con color en `two_view_cloud.ply`, en la carpeta desde la que se ejecuta.
+Se abren dos ventanas: *Matches that agree with the motion*, con las dos imágenes y uno de cada cuatro emparejamientos; y *Depth of the triangulated points*, con cada punto en el color de su profundidad. Cualquier tecla las cierra. La nube se guarda con color en `two_view_cloud.ply`, en la carpeta desde la que se ejecuta.
 
 ### Qué mirar
 
@@ -826,7 +826,7 @@ cd vision_examples/bin
 ./15_10_pcl_icp
 ```
 
-No admite argumentos. Se abren dos ventanas *ICP Visualization* seguidas: la primera con el origen en azul y el destino en verde, y la segunda, tras el ICP, con además la nube alineada en rojo, con puntos grandes y semitransparentes. Cada una se cierra con `q`.
+No admite argumentos. Se abren dos ventanas *ICP Visualization* seguidas: la primera con el origen en azul y el destino en verde; la segunda, tras el ICP, con además la nube alineada en rojo, con puntos grandes y semitransparentes. Cada una se cierra con `q`.
 
 ### Qué mirar
 
@@ -985,7 +985,7 @@ cd vision_examples/bin
 ./15_12_pcl_registration a.pcd b.pcd c.pcd          # cualquier secuencia, en orden
 ```
 
-Se abre una ventana partida en dos: a la izquierda, el origen (rojo) y el destino (verde) de cada pareja tal como llegan, y a la derecha, la alineación iteración a iteración, coloreada por curvatura. **Hay que pulsar Intro en la ventana** para empezar cada pareja y otra vez para pasar a la siguiente. Cerrar la ventana o pulsar `q` termina el programa en cualquier momento. Cada pareja alineada se guarda en la carpeta actual como `result_00N.pcd` (ficheros que git ignora).
+Se abre una ventana partida en dos: a la izquierda, el origen (rojo) y el destino (verde) de cada pareja tal como llegan; a la derecha, la alineación iteración a iteración, coloreada por curvatura. **Hay que pulsar Intro en la ventana** para empezar cada pareja y otra vez para pasar a la siguiente. Cerrar la ventana o pulsar `q` termina el programa en cualquier momento. Cada pareja alineada se guarda en la carpeta actual como `result_00N.pcd` (ficheros que git ignora).
 
 ### Qué mirar
 

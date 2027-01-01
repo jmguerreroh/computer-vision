@@ -43,7 +43,7 @@ function lensDemo(root) {
     { id: 'u', label: say('Focused at (m)', 'Enfocada a (m)'), value: 2, min: 0.5, max: 20, step: 0.1 }], update);
   root.append(ui.box, figures, el('p', { className: 'cv-note', textContent: say(
     'Red, the range that comes out sharp; the mark, the plane in focus. Sensor of 36 mm and 6000 px, as in the example.',
-    'En rojo, el intervalo que sale nítido; la marca, el plano enfocado. Sensor de 36 mm y 6000 px, como en el ejemplo.') }));
+    'En rojo, el intervalo que sale nítido. La marca es el plano enfocado. Sensor de 36 mm y 6000 px, como en el ejemplo.') }));
   update(ui.values);
 }
 

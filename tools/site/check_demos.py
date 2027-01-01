@@ -8,11 +8,15 @@ with the window the example itself showed, captured by run_examples.py
 both are compared pixel by pixel. Where the example prints a number, the demo
 must show the same one.
 
+It also searches the website in both languages, because a search that breaks
+gives no error: it only says that there are no results.
+
   python3 tools/site/build_site.py --captures DIR
   python3 -m http.server -d tools/site/_build/site 8931 &
   python3 tools/site/check_demos.py --captures DIR [--url http://127.0.0.1:8931/]
 
-Needs playwright and Chrome. Exit code 0 if every demo matches.
+Needs playwright and Chrome. Exit code 0 if every demo matches and
+every search finds its page.
 """
 
 import argparse
@@ -237,6 +241,37 @@ def check_page(chapter, args):
     return lines, bad
 
 
+# Start page of each language, query and a word of the title of the first result
+SEARCHES = [('', 'edge detection', 'Edge'), ('', '2.1', ''),
+            ('es/', 'detección de bordes', 'bordes'), ('es/', 'nube de puntos', 'puntos'),
+            ('es/', 'descriptores', 'Descriptores')]
+
+
+def check_search(args):
+    from playwright.sync_api import sync_playwright
+    lines, bad = [], 0
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel='chrome')
+        page = browser.new_page()
+        for start, query, title in SEARCHES:
+            page.goto(args.url + start)
+            page.locator('.md-search__input').click()
+            # The whole query at once: typed letter by letter, the results of "nub" come first
+            page.locator('.md-search__input').fill(query)
+            page.keyboard.press('End')
+            first = page.locator('.md-search-result__item').first
+            try:
+                first.wait_for(timeout=15000)
+                found = first.inner_text().strip().split('\n')[0]
+            except Exception:
+                found = 'nothing'
+            ok = found != 'nothing' and title in found
+            bad += not ok
+            lines.append(f'  [{"ok  " if ok else "FAIL"}] search "{query}": {found}')
+        browser.close()
+    return lines, bad
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0].strip())
     parser.add_argument('--captures', required=True)
@@ -254,7 +289,9 @@ def main():
             print('\n'.join(lines), flush=True)
             bad += n
     print(f'{len(CASES)} comparisons, {bad} different')
-    return 1 if bad else 0
+    lines, lost = check_search(args)
+    print('\n'.join(lines))
+    return 1 if bad or lost else 0
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-<!-- source_digest: 7c9bd9b6dcad -->
+<!-- source_digest: 287180da0ea9 -->
 # Instalación
 
 [English version](../en/installation.md) · [Índice](README.md)
@@ -63,7 +63,7 @@ echo "export OPENCV_SAMPLES_DATA_PATH=$(pwd)/data/" >> ~/.bashrc
 source ~/.bashrc
 ```
 
-La variable le dice a OpenCV dónde están las imágenes de los ejemplos. Si mueves el repositorio, cámbiala en `~/.bashrc`.
+Los ejemplos encuentran sus imágenes por defecto sin la variable. Sirve para escribir menos al elegir otra: con ella, `./08_02_canny_edges coins.png` encuentra la imagen en `data/` solo por su nombre. Si mueves el repositorio, cámbiala en `~/.bashrc`.
 
 <a id="build"></a>
 ## Compilar
@@ -112,7 +112,7 @@ cd vision_examples/bin
 - **Lánzalos desde `vision_examples/bin/` o desde la carpeta del ejemplo.** Las entradas por defecto están escritas como `../../data/...`, una ruta que no existe desde la raíz del repositorio.
 - **Casi todos funcionan sin argumentos.** `15_09` es un menú y necesita una opción, por ejemplo `-s`. `03_05` abre la cámara; si no tienes, dale un fichero, como `../../data/pedestrians.avi`.
 - **Las imágenes son las del libro.** Se procesan a resolución completa y solo se reducen para enseñarlas. La excepción es `16_03`, que reduce los fotogramas a la mitad antes de calcular el flujo (`--scale=1.0` lo evita).
-- **Algunos ejemplos escriben ficheros** en la carpeta actual: `03_05` guarda siempre `output.avi`, `15_03`, un `cloud.ply` de unos 40 MB, y `15_04`, un `two_view_cloud.ply` pequeño. `15_12` escribe un `result_*.pcd` por pareja de nubes. En `14_01`, `14_03`, `15_03`, `15_04` y `17_02` el destino se elige con `--out`, y en `15_02`, con `--dst_path`.
+- **Algunos ejemplos escriben ficheros** en la carpeta actual: `03_05` guarda siempre `output.avi`; `15_03`, un `cloud.ply` de unos 40 MB; y `15_04`, un `two_view_cloud.ply` pequeño. `15_12` escribe un `result_*.pcd` por pareja de nubes. En `14_01`, `14_03`, `15_03`, `15_04` y `17_02` el destino se elige con `--out`, y en `15_02`, con `--dst_path`.
 
 <a id="models"></a>
 ## Opcional: modelos del capítulo 18 y datos de `15_05`
@@ -230,7 +230,7 @@ export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH
 cmake -B vision_examples/build -DPCL_DIR=/usr/local/share/pcl-<versión>
 ```
 
-**El ejemplo no encuentra su imagen.** Se ha lanzado desde otra carpeta, o `OPENCV_SAMPLES_DATA_PATH` no está definida: mira [Ejecutar](#run) y [dónde están los datos](#data).
+**El ejemplo no encuentra su imagen.** Se ha lanzado desde otra carpeta: mira [Ejecutar](#run). Si le has dado solo el nombre de una imagen de `data/`, sin su ruta, `OPENCV_SAMPLES_DATA_PATH` no está definida: mira [dónde están los datos](#data).
 
 **La cámara no se abre.** Comprueba que `ls /dev/video*` la muestra y que tu usuario está en el grupo `video` (`sudo usermod -aG video $USER`, y después cierra la sesión y vuelve a entrar).
 

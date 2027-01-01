@@ -95,6 +95,11 @@ int main(int argc, char ** argv)
   fs["camera_matrix"] >> camera_matrix;
   fs["distortion_coefficients"] >> dist_coeffs;
   fs.release();
+  if (camera_matrix.empty() || dist_coeffs.empty()) {
+    std::cerr << "Error: '" << calib_path << "' has no camera_matrix or no "
+              << "distortion_coefficients. Use a file written by 14_01" << std::endl;
+    return EXIT_FAILURE;
+  }
 
   std::cout << "=== ChArUco Pose Estimation (PnP) ===" << std::endl;
   std::cout << "K =\n" << camera_matrix << std::endl;

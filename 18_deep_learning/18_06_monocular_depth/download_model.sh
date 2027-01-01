@@ -2,7 +2,7 @@
 # Download the MiDaS v2.1 small depth model (ONNX) for OpenCV DNN
 # Author: José Miguel Guerrero Hernández
 #
-# This script runs as a PRE_BUILD step, so it must never break the build: with
+# This script runs in every build, so it must never break the build: with
 # no network it warns and exits 0, like the download scripts of 18_02 to 18_04.
 # A failed transfer never leaves a half-written file behind, so the next run
 # retries instead of trusting it.

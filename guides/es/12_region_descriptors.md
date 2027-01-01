@@ -179,7 +179,7 @@ cd vision_examples/bin
 ./12_03_texture mi_textura.png        # añade el centro de tu imagen como cuarta textura
 ```
 
-Se abren tres ventanas: *Textures*, con los recortes; *Co-occurrence matrices*, con la matriz de cada uno en falso color y escala logarítmica, y *LBP codes and histograms*, con el código de cada píxel como nivel de gris y, debajo, el histograma de los códigos. Cualquier tecla las cierra. Vista aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
+Se abren tres ventanas: *Textures*, con los recortes; *Co-occurrence matrices*, con la matriz de cada uno en falso color y escala logarítmica; y *LBP codes and histograms*, con el código de cada píxel como nivel de gris y, debajo, el histograma de los códigos. Cualquier tecla las cierra. Vista aérea: obra derivada de PNOA 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) scne.es.
 
 ### Qué mirar
 

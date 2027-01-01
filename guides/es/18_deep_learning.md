@@ -1,4 +1,4 @@
-<!-- source_digest: 935f5ef8d4c5 -->
+<!-- source_digest: f108b5d195ca -->
 # Capítulo 18 · Aprendizaje profundo
 
 [English version](../en/18_deep_learning.md) · [Índice de guías](README.md)
@@ -329,7 +329,7 @@ for (int c = 0; c < 3; ++c) {          // la división por la desviación típic
 ```
 
 - `blobFromImage` calcula `scalefactor · (píxel − mean)`, lo que cubre el `1/255` y la resta de la media de ImageNet (multiplicada por 255 porque se resta antes de escalar), pero no tiene desviación típica por canal.
-- Los modelos de `torchvision` se entrenaron con la normalización de ImageNet, así que esa división se hace a mano sobre los tres planos del tensor, que en la disposición NCHW son tres bloques de 384 × 384 valores seguidos. Olvidarla no da ningún error: devuelve máscaras sin sentido.
+- Los modelos de `torchvision` se entrenaron con la normalización de ImageNet, así que esa división se hace a mano sobre los tres planos del tensor, que en la disposición NCHW son tres bloques de 384 × 384 valores seguidos. Olvidarla no da ningún error, y lo que cuesta depende de la foto: con `football_player.png` la máscara apenas cambia, y con `fruits.jpg` casi toda la imagen pasa a ser `diningtable`.
 
 `net.forward()` devuelve un volumen de 1 × 21 × 384 × 384, una puntuación por clase y por píxel. `argmaxPerPixel` lo convierte en una imagen de etiquetas sin recorrer los píxeles uno a uno: parte del canal 0 como mejor puntuación y, para cada uno de los otros 20, marca con `cv::compare` dónde lo supera, copia ahí su puntuación y escribe su número de clase. Son 21 pasadas sobre la imagen.
 
@@ -337,7 +337,7 @@ El mapa de etiquetas se devuelve al tamaño de la imagen con `cv::resize` e inte
 
 ### Para probar
 
-1. Quita la división por la desviación típica. ¿Qué le pasa a la máscara, y por qué el programa no da ningún error?
+1. Quita la división por la desviación típica y ejecútalo con `football_player.png` y con `../../data/fruits.jpg`. ¿En cuál de las dos notarías el fallo, y por qué el programa no da ningún error?
 2. Ejecútalo sobre `pedestrians.avi`. ¿Cuánto tarda el primer fotograma frente a los siguientes?
 3. Cambia `cv::INTER_NEAREST` por `cv::INTER_LINEAR` al reescalar las etiquetas. ¿Qué clases aparecen en los bordes de las personas?
 4. Cuenta las componentes conexas de la máscara de `person` con `cv::connectedComponents`. ¿Cuántas salen en `football_player.png`, y bastaría eso para contar personas?
@@ -405,7 +405,7 @@ sam.predictor.inference = three_masks
 - `conf`: descarta las máscaras con menos puntuación. Con 0 se conservan las tres.
 - `multimask_output`: el parámetro que pide las tres máscaras.
 
-`predictor.set_image(image)` ejecuta el codificador y guarda el resultado. A partir de ahí, `predictor(points=..., labels=...)` solo ejecuta el decodificador. Las máscaras salen en `result.masks.data`, una por canal y del tamaño de la imagen, y las puntuaciones, en `result.boxes.conf`. El ejemplo las ordena por área.
+`predictor.set_image(image)` ejecuta el codificador y guarda el resultado. A partir de ahí, `predictor(points=..., labels=...)` solo ejecuta el decodificador. Las máscaras salen en `result.masks.data`, una por canal y del tamaño de la imagen; las puntuaciones, en `result.boxes.conf`. El ejemplo las ordena por área.
 
 El programa procesa sus argumentos antes de importar `ultralytics`, y así `--help` funciona aunque el paquete no esté instalado. Si falta el paquete o el modelo, dice cómo conseguirlo y termina.
 
@@ -430,12 +430,12 @@ cmake --build vision_examples/build --target 18_06_monocular_depth   # o: make, 
 cd vision_examples/bin
 ./18_06_monocular_depth                          # Aloe a media resolución, como en el libro
 ./18_06_monocular_depth --scale=1                # a resolución completa
-./18_06_monocular_depth football_player.png --gt=         # cualquier imagen, sin referencia
+./18_06_monocular_depth ../../data/football_player.png --gt=         # cualquier imagen, sin referencia
 ```
 
 La primera compilación descarga unos 66 MB: el modelo en ONNX que publican sus autores en `github.com/isl-org/MiDaS` (versión v2_1), con licencia MIT. Nada se exporta en local, así que el fichero es el mismo en todas las máquinas, y se carga con OpenCV 4.6 y posteriores. Si la compilación no tuvo red, ejecuta `bash download_model.sh` en la carpeta del ejemplo.
 
-Opciones: `--gt`, la disparidad medida (8 bits, 0 donde no se conoce), vacía para no comparar, y `--scale`, el factor que se aplica a la imagen y a la disparidad (0,5 por defecto). Se abre una ventana, *Monocular depth (MiDaS)*, con la imagen y la salida de la red arriba y, si hay referencia, la disparidad medida, la salida ajustada y el error abajo. Cualquier tecla la cierra.
+Opciones: `--gt`, la disparidad medida (8 bits, 0 donde no se conoce), vacía para no comparar; y `--scale`, el factor que se aplica a la imagen y a la disparidad (0,5 por defecto). Se abre una ventana, *Monocular depth (MiDaS)*, con la imagen y la salida de la red arriba y, si hay referencia, la disparidad medida, la salida ajustada y el error abajo. Cualquier tecla la cierra.
 
 ### Qué mirar
 
@@ -451,7 +451,7 @@ Error after the fit: mean 7.51 px, median 4.84 px, 57.3 % of the pixels above 3 
 Press any key to quit.
 ```
 
-OpenCV 4.6 añade antes de cada fichero una línea `[ WARN ] ... findFile` que dice dónde lo ha encontrado. No es un error. Los 40 ms son de una CPU de sobremesa desocupada: con la máquina ocupada, el mismo programa ha dado entre 101 y 127 ms. El tiempo se mide en la segunda pasada, porque la primera incluye la preparación de la red.
+Los 40 ms son de una CPU de sobremesa desocupada: con la máquina ocupada, el mismo programa ha dado entre 101 y 127 ms. El tiempo se mide en la segunda pasada, porque la primera incluye la preparación de la red.
 
 - **La salida no tiene unidades.** Es una profundidad inversa relativa: mayor significa más cerca, y la disparidad verdadera es `s · salida + t` para unos `s` y `t` que la imagen no puede decir. Una foto de una maqueta y una de un edificio pueden ser iguales.
 - **El ajuste hace trampa a propósito.** `s` y `t` se ajustan contra la propia referencia, cosa que un sistema real no puede hacer. Aun así, el error es varias veces el del emparejador estéreo del capítulo 15 (1,02 px a este tamaño). A cambio, la red responde en *todos* los píxeles, también en los que no tienen textura.

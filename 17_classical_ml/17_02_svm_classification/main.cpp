@@ -225,7 +225,18 @@ int main(int argc, char ** argv)
 
   // Save and display the result
   // Saved to the current directory (data/ is read-only source material)
-  cv::imwrite(out_path, I);
+  // cv::imwrite throws if the extension is not an image format it knows, and
+  // returns false if it cannot write there, as when the folder does not exist
+  bool saved = false;
+  try {
+    saved = cv::imwrite(out_path, I);
+  } catch (const cv::Exception &) {
+  }
+  if (!saved) {
+    std::cerr << "Error: could not write " << out_path
+              << " (use an existing folder and an image extension)" << std::endl;
+    return EXIT_FAILURE;
+  }
   cv::imshow("SVM for Non-Linear Training Data", I);
   cv::waitKey(0);
 

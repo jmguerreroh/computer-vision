@@ -204,6 +204,11 @@ int main(int argc, char ** argv)
     std::cout << "Incorrect window_size value: it should be positive and odd";
     return EXIT_FAILURE;
   }
+  if (algo == "bm" && wsize < 5) {
+    std::cout << "Incorrect window_size value: BM needs at least 5 (SGBM accepts less)"
+              << std::endl;
+    return EXIT_FAILURE;
+  }
 
   // ----------------------------------------
   // Stereo matching and disparity filtering

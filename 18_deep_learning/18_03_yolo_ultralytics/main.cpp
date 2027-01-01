@@ -199,6 +199,8 @@ int main(int argc, char ** argv)
   std::vector<std::string> classes = loadClassNames("../../data/models/yolo11/coco.names");
   if (classes.empty()) {
     std::cerr << "Error: cannot load ../../data/models/yolo11/coco.names" << std::endl;
+    std::cerr << "Build the examples (CMake runs download_model.sh) or run "
+              << "'bash download_model.sh' in this example's folder." << std::endl;
     return EXIT_FAILURE;
   }
 

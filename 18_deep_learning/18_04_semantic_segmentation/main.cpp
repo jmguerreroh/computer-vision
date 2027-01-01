@@ -138,8 +138,8 @@ std::vector<cv::Vec3b> vocPalette(int num_classes)
  * blobFromImage computes scalefactor * (pixel - mean), which covers the
  * division by 255 and the subtraction of the mean, but it has no per-channel
  * standard deviation. That last division has to be done by hand over the
- * planes of the blob, and forgetting it is the classic reason why a model
- * ported from Python returns nonsense in C++.
+ * planes of the blob. Forgetting it gives no error, and with an easy photo
+ * hardly changes the result, which is what makes it so hard to notice.
  */
 cv::Mat makeBlob(const cv::Mat & frame)
 {

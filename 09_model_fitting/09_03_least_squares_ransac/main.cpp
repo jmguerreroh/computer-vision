@@ -149,6 +149,15 @@ int main(int argc, char ** argv)
     parser.printErrors();
     return EXIT_FAILURE;
   }
+  // The formula of the number of iterations takes logarithms of both fractions:
+  // with a 1, or with a percentage such as 80, the result makes no sense
+  if (threshold <= 0.0 || outliers < 0.0 || outliers >= 1.0 ||
+    confidence <= 0.0 || confidence >= 1.0)
+  {
+    std::cerr << "Error: --threshold must be positive, --outliers must be in [0, 1) "
+              << "and --confidence between 0 and 1" << std::endl;
+    return EXIT_FAILURE;
+  }
   cv::Mat gray = cv::imread(cv::samples::findFile(image_path, false), cv::IMREAD_GRAYSCALE);
 
   if (gray.empty()) {

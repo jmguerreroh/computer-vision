@@ -62,7 +62,7 @@ echo "export OPENCV_SAMPLES_DATA_PATH=$(pwd)/data/" >> ~/.bashrc
 source ~/.bashrc
 ```
 
-The variable tells OpenCV where the images of the examples are. If you move the repository, change it in `~/.bashrc`.
+The examples find their default images without the variable. It saves typing when you choose another one: with it, `./08_02_canny_edges coins.png` finds the image in `data/` by its name alone. If you move the repository, change it in `~/.bashrc`.
 
 <a id="build"></a>
 ## Build
@@ -229,7 +229,7 @@ export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH
 cmake -B vision_examples/build -DPCL_DIR=/usr/local/share/pcl-<version>
 ```
 
-**The example does not find its image.** It was launched from another folder, or `OPENCV_SAMPLES_DATA_PATH` is not set: see [Run](#run) and [the data path](#data).
+**The example does not find its image.** It was launched from another folder: see [Run](#run). If you gave it only the name of an image of `data/`, without its path, `OPENCV_SAMPLES_DATA_PATH` is not set: see [the data path](#data).
 
 **The camera does not open.** Check that `ls /dev/video*` shows it and that your user is in the `video` group (`sudo usermod -aG video $USER`, then log out and in again).
 

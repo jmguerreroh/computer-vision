@@ -1,4 +1,4 @@
-<!-- source_digest: 2ec509e25054 -->
+<!-- source_digest: 13b39cc47e65 -->
 # Capítulo 4 · Operaciones sobre el píxel y filtrado espacial
 
 [English version](../en/04_pixel_and_filtering.md) · [Índice de guías](README.md)
@@ -203,7 +203,7 @@ Las operaciones son **bit a bit**. Con imágenes que solo valen 0 y 255 (los och
 
 1. Separa más los centros, hasta 200 píxeles o más. ¿Qué queda del AND? ¿En qué se convierte el XOR?
 2. Cuenta los píxeles blancos de cada resultado con `cv::countNonZero`. ¿Se cumple que el área del OR es la suma de las de los dos círculos menos la del AND?
-3. Usa el círculo 2 como máscara para invertir solo esa zona de una fotografía: `cv::bitwise_not(foto, salida, circle2)`. ¿Qué vale `salida` fuera del círculo?
+3. Usa el círculo 2 como máscara para invertir solo esa zona de una fotografía. La máscara debe tener el tamaño de la imagen, así que recorta antes la fotografía a 400 × 400: `cv::bitwise_not(foto(cv::Rect(0, 0, 400, 400)), salida, circle2)`. ¿Qué vale `salida` fuera del círculo?
 4. Sustituye uno de los círculos por una imagen en gris con niveles intermedios. ¿Sigue teniendo sentido leer el AND como una intersección?
 
 <a id="04_04"></a>
@@ -385,7 +385,7 @@ Mean error against the original: 1.60 levels outside the band, 7.41 inside
 
 ### Cómo funciona
 
-Cada defecto se busca donde deja huella: el bandeado, en la media de las columnas; las líneas perdidas, en la de las filas, y los píxeles muertos, en su vecindario.
+Cada defecto se busca donde deja huella: el bandeado, en la media de las columnas; las líneas perdidas, en la de las filas; y los píxeles muertos, en su vecindario.
 
 - **Bandeado (`correctBanding`).** La ganancia de cada columna es su media dividida entre la mediana de las medias de su entorno. El radio de ese entorno es tres veces el ancho de la banda: con uno más estrecho que el defecto, la propia banda pasaría por el contenido de la escena y la ganancia saldría 1. La columna se divide por su ganancia solo si se aparta de 1 más de 0,25.
 - **Líneas perdidas (`correctLines`).** Una fila está perdida si su media difiere en más de 25 niveles de la mediana de su entorno. Se reconstruye interpolando entre la fila sana de arriba y la de abajo, y la más cercana pesa más.

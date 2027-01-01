@@ -68,13 +68,14 @@ int main(int argc, char ** argv)
     parser.printMessage();
     return EXIT_SUCCESS;
   }
+  const std::string filename =
+    cv::samples::findFile(parser.get<std::string>("@input"), false);
+  const double scale = parser.get<double>("scale");
+  // The parser only notices a malformed value when it is read
   if (!parser.check()) {
     parser.printErrors();
     return EXIT_FAILURE;
   }
-  const std::string filename =
-    cv::samples::findFile(parser.get<std::string>("@input"), false);
-  const double scale = parser.get<double>("scale");
   if (scale <= 0.0 || scale > 1.0) {
     std::cerr << "--scale must be greater than 0 and at most 1" << std::endl;
     return EXIT_FAILURE;

@@ -70,7 +70,7 @@ constexpr float MAX_Z = 10.0f;
  * @param colors BGR image aligned with 'points' (color source per pixel)
  * @param valid_mask CV_8U mask of pixels with a usable disparity
  * @param max_z Discard points beyond this Z, in the units of Q
- * @return Number of points written
+ * @return Number of points written, or -1 if the file could not be written
  *
  * PLY is the simplest standard 3D format: a small ASCII header declaring
  * the per-vertex properties, then one "x y z r g b" line per point. The
@@ -104,7 +104,7 @@ int savePointCloudPLY(
 
   std::ofstream out(path);
   if (!out) {
-    return 0;
+    return -1;
   }
 
   // PLY header: format + vertex count + per-vertex properties, in order
@@ -295,6 +295,10 @@ int main(int argc, char ** argv)
   // ========================================
   
   const int saved = savePointCloudPLY(output_path, points_3d, left, valid_mask, max_z);
+  if (saved < 0) {
+    std::cerr << "Error: could not write " << output_path << std::endl;
+    return EXIT_FAILURE;
+  }
   if (saved == 0) {
     std::cout << "No point survived the filters. Every pixel was either unmatched "
               << "or beyond\nthe " << max_z << " limit of --maxz, "

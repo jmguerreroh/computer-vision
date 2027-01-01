@@ -2,7 +2,7 @@
 # Download YOLOv4-tiny model files for OpenCV DNN
 # Author: José Miguel Guerrero Hernández
 #
-# This script runs as a PRE_BUILD step, so it must never break the build: with
+# This script runs in every build, so it must never break the build: with
 # no network it warns and exits 0, like the download scripts of 18_03 and 18_04.
 #
 # It also refuses to leave a half-written file behind. `wget -O` creates the

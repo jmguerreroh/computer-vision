@@ -28,4 +28,16 @@
     this.str = this.str.replace(/[a-z]+s(?=\*)/gi, (word) => singular(word.toLowerCase()));
     run.call(this);
   };
+
+  // lunr tells the nodes of its index apart by a text that joins letters and node
+  // numbers with nothing in between: after a word that ends in a digit, "1" and node
+  // 16 read like "11" and node 6. It then merges different nodes, makes up words such
+  // as "descriptors_16", and any query that reaches one of them fails: in Spanish,
+  // everything with "de". The separators remove the ambiguity.
+  lunr.TokenSet.prototype.toString = function () {
+    if (this._str) return this._str;
+    let text = this.final ? '1' : '0';
+    for (const label of Object.keys(this.edges).sort()) text += `\u0001${label}\u0002${this.edges[label].id}`;
+    return (this._str = text);
+  };
 })();

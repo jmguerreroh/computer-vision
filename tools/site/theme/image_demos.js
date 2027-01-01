@@ -68,6 +68,7 @@ export const IMAGE_DEMOS = {
       if (v.space > 0 && v.channel === 0) cv.cvtColor(dst, dst, cv.COLOR_RGB2BGR);
       else if (v.space > 0) extractChannel(cv, dst, dst, v.channel - 1);
       let text = say(`Values of the pixel (${x}, ${y}). Click on the input to read another`, `Valores del píxel (${x}, ${y}). Haz clic en la entrada para leer otro`);
+      if (v.space === 2) text = `${say('In 8 bits, L* is stored multiplied by 255/100, and a* and b* with 128 added', 'En 8 bits, L* se guarda multiplicado por 255/100, y a* y b* con 128 sumado')}. ${text}`;
       // V is 255 all over the wheel: without a word, the white result looks like a failure
       if (dst.channels() === 1) {
         const { minVal, maxVal } = cv.minMaxLoc(dst);

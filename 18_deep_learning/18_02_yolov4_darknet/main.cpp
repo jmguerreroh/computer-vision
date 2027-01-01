@@ -240,12 +240,24 @@ int main(int argc, char ** argv)
   std::vector<std::string> classes = loadClassNames("../../data/models/yolov4/coco.names");
   if (classes.empty()) {
     std::cerr << "Error: cannot load ../../data/models/yolov4/coco.names" << std::endl;
+    std::cerr << "Build the examples (CMake runs download_model.sh) or run "
+              << "'bash download_model.sh' in this example's folder." << std::endl;
     return EXIT_FAILURE;
   }
   // readNetFromDarknet parses the .cfg file to build the layer graph and
-  // loads the corresponding pre-trained weights from the .weights binary.
-  cv::dnn::Net net = cv::dnn::readNetFromDarknet("../../data/models/yolov4/yolov4-tiny.cfg",
-                                                  "../../data/models/yolov4/yolov4-tiny.weights");
+  // loads the corresponding pre-trained weights from the .weights binary. It
+  // throws if one of them is missing, as after a download cut short.
+  cv::dnn::Net net;
+  try {
+    net = cv::dnn::readNetFromDarknet("../../data/models/yolov4/yolov4-tiny.cfg",
+                                      "../../data/models/yolov4/yolov4-tiny.weights");
+  } catch (const cv::Exception &) {
+    std::cerr << "Error: cannot load yolov4-tiny.cfg and yolov4-tiny.weights from "
+              << "../../data/models/yolov4/" << std::endl;
+    std::cerr << "Build the examples (CMake runs download_model.sh) or run "
+              << "'bash download_model.sh' in this example's folder." << std::endl;
+    return EXIT_FAILURE;
+  }
   // DNN_BACKEND_OPENCV uses OpenCV's own optimized backend (no GPU required).
   // DNN_TARGET_CPU runs inference on the CPU; switch to DNN_TARGET_CUDA for GPU.
   net.setPreferableBackend(cv::dnn::DNN_BACKEND_OPENCV);

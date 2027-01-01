@@ -173,7 +173,7 @@ int main(int argc, char ** argv)
   // raw pointer to a ROW, which is contiguous in memory, and the loop walks it.
   // With optimization (-O2, or a CMake Release build) the compiler moves the row
   // address out of the inner loop in both cases, so they cost almost the same.
-  // Without optimization every at<>() is a function call, and it is much slower.
+  // Without optimization every at<>() is a function call, and it is somewhat slower.
   //
   // We compute the average brightness of the whole image with both methods
   // and time them, so the difference is measured instead of just claimed.

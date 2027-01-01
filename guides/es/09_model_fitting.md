@@ -215,7 +215,7 @@ cd vision_examples/bin
 ./09_04_active_contours --cx=200 --cy=200 --radius=80
 ```
 
-Las opciones `--cx`, `--cy` y `--radius` fijan la circunferencia de partida, y `--alpha`, `--beta` y `--gamma`, los pesos de continuidad, curvatura e imagen (por omisión, 1, 1 y 1,2). El ejemplo no es interactivo ni anima la evolución: calcula las dos curvas, escribe cuántas iteraciones ha necesitado cada una y muestra tres ventanas con el resultado final. La primera es el módulo del gradiente suavizado (1). Las otras dos son la imagen con la circunferencia de partida en gris y la curva final en magenta, sin esquinas (2) y con esquinas (3). En la tercera, un círculo verde marca cada punto con β = 0. Cualquier tecla las cierra.
+Las opciones `--cx`, `--cy` y `--radius` fijan la circunferencia de partida; `--alpha`, `--beta` y `--gamma`, los pesos de continuidad, curvatura e imagen (por omisión, 1, 1 y 1,2). El ejemplo no es interactivo ni anima la evolución: calcula las dos curvas, escribe cuántas iteraciones ha necesitado cada una y muestra tres ventanas con el resultado final. La primera es el módulo del gradiente suavizado (1). Las otras dos son la imagen con la circunferencia de partida en gris y la curva final en magenta, sin esquinas (2) y con esquinas (3). En la tercera, un círculo verde marca cada punto con β = 0. Cualquier tecla las cierra.
 
 ### Qué mirar
 

@@ -37,7 +37,7 @@ from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
+from launch_ros.actions import LifecycleNode, Node
 import yaml
 
 # Topics of the recording that go through sensor_prep (it publishes them
@@ -127,10 +127,15 @@ def _setup(context):
 
     actions = [LogInfo(msg=f'recording: {data}'), LogInfo(msg=f'maps: {maps}'), prep, slam]
     if odometry == 'ekf':
-        actions.append(Node(
-            package='robot_localization', executable='ekf_node', name='ekf_filter_node',
-            output='screen',
-            parameters=[os.path.join(share, 'config', 'ekf.yaml'), sim_time]))
+        ekf = {'package': 'robot_localization', 'executable': 'ekf_node',
+               'name': 'ekf_filter_node', 'output': 'screen',
+               'parameters': [os.path.join(share, 'config', 'ekf.yaml'), sim_time]}
+        # After Jazzy it is a lifecycle node: it publishes nothing until it is
+        # configured and activated, which is what autostart does
+        if os.environ.get('ROS_DISTRO') == 'jazzy':
+            actions.append(Node(**ekf))
+        else:
+            actions.append(LifecycleNode(**ekf, namespace='', autostart=True))
 
     play = ExecuteProcess(
         cmd=['ros2', 'bag', 'play', os.path.join(data, 'bag'), '--clock',

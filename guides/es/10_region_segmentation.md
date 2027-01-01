@@ -227,7 +227,7 @@ cd vision_examples/bin
 ./10_03_split_and_merge mi_foto.jpg --min=8   # cualquier imagen, con hojas de 8 × 8 como mínimo
 ```
 
-Opciones: `--split`, la distancia máxima de un píxel a la media de su bloque (20); `--merge`, la diferencia máxima entre las medias de dos regiones que se unen (8), y `--min`, el lado del bloque más pequeño, una potencia de dos (4). De la imagen se toma el mayor cuadrado central cuyo lado sea una potencia de dos, hasta 1024.
+Opciones: `--split`, la distancia máxima de un píxel a la media de su bloque (20); `--merge`, la diferencia máxima entre las medias de dos regiones que se unen (8); y `--min`, el lado del bloque más pequeño, una potencia de dos (4). De la imagen se toma el mayor cuadrado central cuyo lado sea una potencia de dos, hasta 1024.
 
 Se abren cuatro ventanas: el recorte (*1. Crop*), las hojas del árbol (*2. Split: leaves of the quadtree*) y las fronteras que quedan con cada criterio (*3. Merge with the same predicate* y *4. Merge by difference of means*). Cualquier tecla las cierra.
 

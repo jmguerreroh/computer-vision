@@ -34,7 +34,7 @@ cd vision_examples/bin
 ./16_01_frame_difference mi_video.mp4 -f=8       # cualquier vídeo
 ```
 
-Se abre una sola ventana, *Motion Detection*: a la izquierda, el último fotograma del bloque en gris, y a la derecha, la diferencia acumulada. Las teclas son `+` y `-` (también `=` y `_`) para cambiar n entre 2 y 20, `c` para alternar entre el mapa de color y el gris, la barra espaciadora para pausar y `q` o `ESC` para salir. Cada tecla escribe en la consola el valor nuevo. El vídeo vuelve a empezar cuando se acaba.
+Se abre una sola ventana, *Motion Detection*: a la izquierda, el último fotograma del bloque en gris; a la derecha, la diferencia acumulada. Las teclas son `+` y `-` (también `=` y `_`) para cambiar n entre 2 y 20, `c` para alternar entre el mapa de color y el gris, la barra espaciadora para pausar y `q` o `ESC` para salir. Cada tecla escribe en la consola el valor nuevo. El vídeo vuelve a empezar cuando se acaba.
 
 ### Qué mirar
 
@@ -356,7 +356,7 @@ cd vision_examples/bin
 ./16_05_kalman_tracking
 ```
 
-No lee ningún archivo. Se abre una ventana negra de 800 × 600, *Kalman Tracking*, y hay que mover el ratón sobre ella. En rojo se dibujan la medida ruidosa y su rastro, y en verde, la estimación del filtro y el suyo, con los 100 últimos puntos de cada uno. La tecla `h` oculta y vuelve a mostrar el objetivo, `c` borra los rastros y `q` o `ESC` salen.
+No lee ningún archivo. Se abre una ventana negra de 800 × 600, *Kalman Tracking*, y hay que mover el ratón sobre ella. En rojo se dibujan la medida ruidosa y su rastro; en verde, la estimación del filtro y el suyo, con los 100 últimos puntos de cada uno. La tecla `h` oculta y vuelve a mostrar el objetivo, `c` borra los rastros y `q` o `ESC` salen.
 
 ### Qué mirar
 
@@ -421,7 +421,7 @@ cd vision_examples/bin
 
 El vídeo por omisión es `pedestrians.avi`, no el de la plaza: el de la plaza es gris, y sin matiz CamShift no tiene nada que aprender. El ejemplo salta los 400 primeros fotogramas, toma la caja en el fotograma 400 y sigue hasta el 490: 90 fotogramas. Esos límites valen para cualquier vídeo, así que uno de menos de 401 fotogramas no sirve sin cambiar `START_FRAME`, y la caja por omisión, `[30 x 86 from (272, 200)]`, solo tiene sentido en este: con otro vídeo hay que usar `--select`. Con esa opción se abre antes la ventana *Select the object and press ENTER*: se arrastra el ratón y se confirma con `ENTER` o la barra espaciadora. Una región de menos de 5 píxeles de lado acaba con `Error: invalid region`.
 
-Durante el seguimiento hay dos ventanas: *CamShift (green) vs CSRT (red)*, con el rectángulo girado de CamShift en verde y la caja de CSRT en rojo, y *CamShift back-projection*, el mapa sobre el que trabaja CamShift. `q` o `ESC` paran antes de tiempo. Al acabar, el resumen se escribe en la consola y el programa espera una tecla.
+Durante el seguimiento hay dos ventanas: *CamShift (green) vs CSRT (red)*, con el rectángulo girado de CamShift en verde y la caja de CSRT en rojo; y *CamShift back-projection*, el mapa sobre el que trabaja CamShift. `q` o `ESC` paran antes de tiempo. Al acabar, el resumen se escribe en la consola y el programa espera una tecla.
 
 ### Qué mirar
 
@@ -448,7 +448,7 @@ family of tracker.
 Press any key to exit...
 ```
 
-- **Los tiempos dependen de la máquina, y lo demás no.** En cuatro ejecuciones, CamShift tardó entre 0,88 y 0,90 ms por fotograma, con la conversión a HSV incluida porque solo la necesita él, y CSRT, entre 11,7 y 12,5 ms, unas catorce veces más. La distancia y el área salieron idénticas las cuatro veces.
+- **Los tiempos dependen de la máquina, y lo demás no.** En cuatro ejecuciones, CamShift tardó entre 0,88 y 0,90 ms por fotograma, con la conversión a HSV incluida porque solo la necesita él; CSRT, entre 11,7 y 12,5 ms, unas catorce veces más. La distancia y el área salieron idénticas las cuatro veces.
 - **CamShift abandona a la persona en menos de diez fotogramas.** Su ventana se desliza hasta el montón de grava que hay detrás, crece de 2580 a 8519 píxeles cuadrados, 3,3 veces, y ya no se mueve de allí. La ventana de la retroproyección enseña por qué: lo que brilla en ella es lo que CamShift cree que es el objeto. Los vaqueros son lo más brillante, pero la caja tenía también tonos cálidos, y esos los comparten la grava y la fachada de ladrillo. No es un defecto de la implementación, sino su hipótesis fallando: el color basta cuando el del objeto es raro en la escena, y solo entonces.
 - **CSRT no se da por perdido en ningún fotograma** y sigue a la persona hasta el final. Los dos centros están separados 88,6 píxeles de media.
 - **El párrafo final está escrito para el vídeo por omisión.** Se imprime igual con `--select` o con otro vídeo, aunque ya no haya grava.
