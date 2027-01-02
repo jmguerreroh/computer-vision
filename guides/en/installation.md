@@ -35,6 +35,16 @@ If a window opens with *The Starry Night*, everything works: go on with the [gui
 - **`18_03` needs OpenCV 4.9 or later**, so with distribution packages it only runs on 26.04. On an older version it says so and exits; `18_02` covers the same ground with a model that loads anywhere.
 - **Some examples use `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_04`, `14_02`, `15_02`, `15_06` and `16_06`. The Ubuntu package includes it; when building OpenCV yourself, it has to be [added](#from-source).
 
+<a id="other-systems"></a>
+### On Windows or macOS
+
+The examples are built and tested only on Ubuntu. On another system, the simplest way is to run Ubuntu inside it and follow this page from there:
+
+- **Windows**: [WSL 2](https://learn.microsoft.com/windows/wsl/install) with Ubuntu 24.04, installed from PowerShell with `wsl --install -d Ubuntu-24.04`. On Windows 11, and on an up-to-date Windows 10, the windows of the examples should open on the desktop with nothing else to install. The webcam, on the other hand, is not visible from WSL 2 by default: give the examples that use it a video file when they accept one.
+- **macOS**: a virtual machine with Ubuntu 24.04 desktop. On a Mac with an Apple processor it has to be the ARM 64-bit version of Ubuntu.
+
+If a PCL window fails there, look at [Common problems](#problems).
+
 <a id="packages"></a>
 ## Install the libraries
 

@@ -1,4 +1,4 @@
-<!-- source_digest: 69a85a044edd -->
+<!-- source_digest: 5f867db8c3ac -->
 # Instalación
 
 [English version](../en/installation.md) · [Índice](README.md)
@@ -35,6 +35,16 @@ Si se abre una ventana con *La noche estrellada*, todo funciona: sigue con la [g
 - **PCL es opcional.** Si no se encuentra PCL 1.10 o posterior, la compilación avisa y omite sus ocho ejemplos; los demás compilan sin ella.
 - **`18_03` necesita OpenCV 4.9 o posterior**, así que con los paquetes de la distribución solo funciona en 26.04. Con una versión anterior lo dice y termina; `18_02` trata lo mismo con un modelo que carga en cualquiera.
 - **Algunos ejemplos usan `opencv_contrib`** (`ximgproc`, `aruco`, `surface_matching`, `viz`, `tracking`): `11_04`, `14_02`, `15_02`, `15_06` y `16_06`. El paquete de Ubuntu lo incluye; si compilas OpenCV por tu cuenta, hay que [añadirlo](#from-source).
+
+<a id="other-systems"></a>
+### En Windows o macOS
+
+Los ejemplos se compilan y se prueban solo en Ubuntu. En otro sistema, lo más sencillo es ejecutar Ubuntu dentro de él y seguir esta página desde ahí:
+
+- **Windows**: [WSL 2](https://learn.microsoft.com/windows/wsl/install) con Ubuntu 24.04, que se instala desde PowerShell con `wsl --install -d Ubuntu-24.04`. En Windows 11, y en un Windows 10 actualizado, las ventanas de los ejemplos deberían abrirse en el escritorio sin instalar nada más. La cámara web, en cambio, no se ve desde WSL 2 por defecto: a los ejemplos que la usan, pásales un fichero de vídeo cuando lo admitan.
+- **macOS**: una máquina virtual con Ubuntu 24.04 de escritorio. En un Mac con procesador de Apple tiene que ser la versión de Ubuntu para ARM de 64 bits.
+
+Si ahí falla una ventana de PCL, mira [Problemas frecuentes](#problems).
 
 <a id="packages"></a>
 ## Instalar las bibliotecas
