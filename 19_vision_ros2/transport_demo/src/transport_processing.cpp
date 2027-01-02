@@ -11,6 +11,9 @@
  * constructor.
  */
 
+#include <functional>
+#include <string>
+
 #include "transport_demo/transport_processing.hpp"
 
 // image_transport moved from a Node pointer and rmw_qos_profile_t to node

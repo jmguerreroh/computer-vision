@@ -4,7 +4,7 @@
   <name>transport_demo</name>
   <version>0.0.0</version>
   <description>The same node through image_transport: one publisher, several wire formats. Chapter 19 of the book.</description>
-  <maintainer email="josemiguel.guerrero@urjc.es">Jose Miguel Guerrero Hernandez</maintainer>
+  <maintainer email="josemiguel.guerrero@urjc.es">José Miguel Guerrero Hernández</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

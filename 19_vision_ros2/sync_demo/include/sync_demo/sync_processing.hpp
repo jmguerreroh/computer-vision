@@ -14,6 +14,8 @@
 #ifndef SYNC_DEMO__SYNC_PROCESSING_HPP_
 #define SYNC_DEMO__SYNC_PROCESSING_HPP_
 
+#include <memory>
+
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/image.hpp>
 #include <message_filters/subscriber.hpp>

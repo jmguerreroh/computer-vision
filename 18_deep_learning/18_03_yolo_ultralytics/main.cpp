@@ -33,9 +33,11 @@
  * @see https://docs.ultralytics.com/models/yolo11/
  */
 
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <string>
 #include <vector>
 
 #include <opencv2/dnn.hpp>

@@ -1,4 +1,4 @@
-<!-- source_digest: 60c62649f329 -->
+<!-- source_digest: ef8929de564e -->
 # Capítulo 17 · Aprendizaje automático clásico
 
 [English version](../en/17_classical_ml.md) · [Índice de guías](README.md)
@@ -75,7 +75,7 @@ cv::Ptr<cv::ml::TrainData> train_data = cv::ml::TrainData::create(
 
 ```cpp
 cv::Ptr<cv::ml::KNearest> knn = cv::ml::KNearest::create();
-knn->setDefaultK(K);          // 3 o 15
+knn->setDefaultK(k);          // 3 o 15
 knn->setIsClassifier(true);   // voto por mayoría, no regresión
 knn->train(train_data);
 ```
@@ -268,7 +268,7 @@ Tarda menos de un segundo. Se abre una ventana, *digits.png (5000 samples)*, con
 === Digit Classification with Metrics ===
 Train samples: 2500   Test samples: 2500   Features per sample: 400
 
-[KNN] training (K = 5)...
+[KNN] training (k = 5)...
 [KNN] accuracy on TEST set: 91.76%
 
 Confusion matrix (rows = truth, cols = predicted):

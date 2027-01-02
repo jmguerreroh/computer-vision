@@ -125,6 +125,17 @@ void printDepthOfField(const std::string & label, double c_max, const DepthOfFie
   std::cout << std::endl;
 }
 
+/// Focused at the hyperfocal distance H, the far limit has just reached infinity
+/// and the near one is at H/2
+void printHyperfocal(const std::string & label, double hyperfocal)
+{
+  std::cout << std::fixed << std::setprecision(3);
+  std::cout << "  " << std::left << std::setw(26) << label
+            << "H = " << std::setw(8) << hyperfocal / 1000.0 << " m"
+            << "   sharp from " << std::setw(8) << hyperfocal / 2.0 / 1000.0
+            << " m to infinity" << std::endl;
+}
+
 }  // namespace
 
 int main(int argc, char ** argv)
@@ -198,10 +209,10 @@ int main(int argc, char ** argv)
             << "  (negative: the real image is inverted)" << std::endl;
 
   std::cout << "\nDepth of field, by criterion" << std::endl;
-  printDepthOfField("photographic (35 mm)", photographic_coc,
-    depthOfField(focal, f_number, distance, photographic_coc));
-  printDepthOfField("one pixel", pixel_size,
-    depthOfField(focal, f_number, distance, pixel_size));
+  const DepthOfField photographic = depthOfField(focal, f_number, distance, photographic_coc);
+  const DepthOfField pixel = depthOfField(focal, f_number, distance, pixel_size);
+  printDepthOfField("photographic (35 mm)", photographic_coc, photographic);
+  printDepthOfField("one pixel", pixel_size, pixel);
 
   // The ratio between the two criteria is also the ratio between the two
   // f-numbers that make them agree, because c is inversely proportional to N.
@@ -216,6 +227,12 @@ int main(int argc, char ** argv)
   std::cout << "  the photographic one gave at f/" << f_number
             << ", at the cost of " << std::setprecision(1) << ratio * ratio
             << " times less light." << std::endl;
+
+  // The closest distance to focus at that still keeps infinity sharp. It does
+  // not depend on --distance, only on the lens and on the criterion
+  std::cout << "\nHyperfocal distance, by criterion" << std::endl;
+  printHyperfocal("photographic (35 mm)", photographic.hyperfocal);
+  printHyperfocal("one pixel", pixel.hyperfocal);
 
   // A point away from the plane in focus, to show the circle growing
   std::cout << "\nCircle of confusion away from the plane in focus" << std::endl;

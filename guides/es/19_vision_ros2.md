@@ -1,4 +1,4 @@
-<!-- source_digest: 67716b092e5e -->
+<!-- source_digest: 1ea0ec6e740f -->
 # Capítulo 19 · Visión en ROS 2
 
 [English version](../en/19_vision_ros2.md) · [Índice de guías](README.md)
@@ -177,7 +177,7 @@ $ ros2 topic bw /image_processed/zstd
 	Message size mean: 0.18 MB min: 0.18 MB max: 0.18 MB
 ```
 
-- **Un publicador, seis tópicos.** El nodo solo llama una vez a `advertise`. Cada complemento instalado añade el suyo, de modo que la lista depende de la máquina (`ros2 run image_transport list_transports` dice cuáles hay).
+- **Un publicador, seis tópicos.** El nodo solo llama una vez a `advertise`. Cada complemento instalado añade el suyo, de modo que la lista depende de la máquina (`ros2 run image_transport list_transports` dice cuáles hay). El de `ffmpeg` está en un paquete aparte, `ffmpeg_image_transport`, que los pasos de esta guía no instalan: sin él salen cinco tópicos, y no aparecen ni la línea de `FFMPEGPublisher` ni el aviso de `gop_size`.
 - **El tamaño depende de la escena.** La imagen de salida es la de `fruits.jpg` en gris, 512 × 480 bytes (0,25 MB). JPEG la deja en unos 73 KB, y `zstd`, que no pierde información, solo en 0,18 MB. Una escena con más textura o más ruido daría otras proporciones, y medirlas sobre las propias imágenes es la única forma de decidir. El ritmo (MB/s) varía de una medida a otra, el tamaño del mensaje no.
 - **«Subscribed» no quiere decir que haya llegado una imagen.** La línea se escribe al crear la suscripción, antes de recibir nada, y solo informa del transporte elegido.
 - **El aviso de `gop_size` es del complemento `ffmpeg`**, que se crea con el publicador aunque nadie se suscriba a ese subtópico. No es un error del nodo.
@@ -281,7 +281,7 @@ message_filters::Synchronizer<SyncPolicy>(const SyncPolicy & policy, F0 & f0, F1
 
 ### Para probar
 
-1. Baja la cola a `SyncPolicy(1)` y cuenta las parejas con un contador en el *callback*. ¿Cuántas se pierden frente a la cola de 10?
+1. Baja la cola a `SyncPolicy(1)` y cuenta las parejas con un contador en el *callback*. Con las dos imágenes a 10 Hz, ¿se pierde alguna frente a la cola de 10? ¿Cuándo se quedaría corta una cola de 1?
 2. Cambia la política a `ExactTime` con los dos `image_publisher`. ¿Se ejecuta el *callback*? ¿Qué haría falta en un par estéreo real para que lo hiciera?
 3. Publica la izquierda a 10 Hz y la derecha a 3 Hz. ¿A qué ritmo se ejecuta el *callback*, y qué imágenes de la izquierda se descartan?
 4. Limita la separación máxima de una pareja con `setMaxIntervalDuration` de la política. ¿Qué valor deja de emparejar las imágenes del punto anterior?
@@ -338,7 +338,7 @@ Y la primera vez, con el color publicado en *best effort*:
 ```
 
 - **Un fichero, dos procesos.** Cada nodo arranca en su propio proceso, con su `pid`, y `output='screen'` antepone a cada línea el nombre del proceso.
-- **El aviso de `gop_size` vuelve a aparecer.** `convert_metric` publica con `image_transport`, como [transport_demo](#transport_demo), y el complemento `ffmpeg` se crea con él.
+- **El aviso de `gop_size` vuelve a aparecer** si está instalado `ffmpeg_image_transport`. `convert_metric` publica con `image_transport`, como [transport_demo](#transport_demo), y el complemento `ffmpeg` se crea con él.
 - **`point_cloud_xyzrgb` se suscribe al color en *reliable*.** Con el color en *best effort* no salió ninguna nube, solo estos avisos. Con el color en *reliable*, la nube de 640 × 480 llegó a `pcl_demo`. Es la combinación que falla en la figura de QoS del libro, ahora entre nodos que no son nuestros. Esto ocurre en Jazzy: en Lyrical el nodo se suscribe en *best effort*, y no aparecen ni los avisos ni el problema.
 
 ### Cómo funciona
@@ -467,7 +467,7 @@ Las dos últimas las prepara, una sola vez, el script `19_vision_ros2/slam_demo/
 
 | Carpeta | Qué contiene | Quién la llena |
 |---|---|---|
-| `19_vision_ros2/strataslam/` | las fuentes de StrataSLAM v1.3.2 (unos 45 MB; compiladas ocupan unos 65 MB más, en `build/` e `install/`) | el script |
+| `19_vision_ros2/strataslam/` | las fuentes de StrataSLAM v1.3.2 (unos 45 MB; compiladas ocupan unos 100 MB más, en `build/` e `install/`) | el script |
 | `19_vision_ros2/slam_demo/data/` | la grabación (`bag/`, unos 570 MB), la trayectoria real del robot (`trajectory.tum`) y el vocabulario visual del simulador (`vocab.bin`) | el script |
 | `19_vision_ros2/slam_demo/maps/` | un mapa por ejecución, en una carpeta con la fecha y la hora (unos 23 MB cada una) | `slam_demo.launch.py`, al acabar cada ejecución |
 
@@ -610,7 +610,7 @@ Medido con StrataSLAM v1.3.2 y los comandos anteriores (`rate:=4`), de 3 a 12 ej
 
 1. Prueba otras duraciones del apagón (`blackout_duration:=1`, `2`, `2.5`, `3`, `10`) con `odometry:=none`. ¿A partir de qué duración se abre una sesión nueva (`multifloor.tracking_loss_timeout`, ver *Qué se puede cambiar y dónde*)? Con `2.1`, ejecútalo varias veces: ¿por qué no sale siempre lo mismo? Repite el apagón de diez segundos con `loop_closure:=false`: ¿qué unía antes los dos trozos?
 2. Cambia `multifloor.mode` a `floors` en `19_vision_ros2/slam_demo/profiles/camera.yaml` y repite el apagón de diez segundos. Abre el mapa con `view_map.launch.py`: ¿dónde está el segundo trozo, y por qué?
-3. Con `odometry:=ekf` y el apagón, declara el giróscopo perfecto (`gyro_sigma:=0.0001`) o inútil (`gyro_sigma:=1.0`), y haz lo mismo con `wheel_sigma_w`. ¿Cambia el ATE más que el ruido entre ejecuciones? ¿Por qué podrían ser diez segundos demasiado poco para que se note?
+3. Con `odometry:=ekf` y el apagón, declara el giróscopo perfecto (`gyro_sigma:=0.0001`) o inútil (`gyro_sigma:=1.0`), y haz lo mismo con `wheel_sigma_w`. Ejecuta tres veces cada valor. ¿Cambia el ATE más que el ruido entre ejecuciones? ¿Por qué podrían ser diez segundos demasiado poco para que se note?
 4. Graba `/odometry/filtered` durante una ejecución con apagón (`ros2 bag record`) y dibújala frente a `19_vision_ros2/slam_demo/data/trajectory.tum`, con sigmas honestas y con sigmas equivocadas.
 5. Mueve el apagón a otro momento (`blackout_start:=`), en un tramo recto y en un giro. ¿Importa si el robot está girando cuando la cámara se queda ciega?
 

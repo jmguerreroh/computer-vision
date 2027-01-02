@@ -86,6 +86,7 @@ clahe->apply(v_channel, v_channel);
 3. Run it on an image that already has good contrast. How many levels does the global equalization lose there?
 4. Pass `cv::calcHist` a mask that keeps only the upper half of the image and compare the two histograms.
 5. Run it on `../../data/test_chart.png`, the book's test chart, and look at the gray wedges (row 2, column 1 of the chart): sixteen steps on top and a continuous ramp below. What does global equalization do to each half, and what does CLAHE do?
+6. Measure the V channel with `cv::meanStdDev` before equalizing it, after the global equalization and after CLAHE: the mean tells how bright the image is, and the standard deviation, how much contrast it has. Repeat it with `hand_dark.jpg` and `coins.png`. Why does the global equalization end up with almost the same two values in all three images, and CLAHE does not?
 
 <a id="05_02"></a>
 ## 05_02 · Histogram comparison

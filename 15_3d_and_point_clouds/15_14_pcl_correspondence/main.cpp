@@ -31,10 +31,14 @@
  * Output: Visualization showing detected model instances in the scene with transformation matrices
  */
 
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <iomanip>
 #include <sstream>
+#include <string>
+#include <vector>
+#include <cmath>
 
 #include <pcl/io/pcd_io.h>
 #include <pcl/point_cloud.h>
@@ -122,6 +126,25 @@ void parseCommandLine(int argc, char * argv[])
   {
     printHelp(argv[0]);
     exit(0);
+  }
+
+  // PCL's parser does not complain about what it does not know: a mistyped
+  // option would leave the default value without a word
+  const std::vector<std::string> switches = {"-k", "-c", "-r"};
+  const std::vector<std::string> with_value = {"--algorithm", "--model_ss", "--scene_ss",
+    "--rf_rad", "--descr_rad", "--cg_size", "--cg_thresh"};
+  const auto contains = [](const std::vector<std::string> & list, const std::string & name) {
+      return std::find(list.begin(), list.end(), name) != list.end();
+    };
+  for (int i = 1; i < argc; ++i) {
+    const std::string arg = argv[i];
+    if (contains(with_value, arg)) {
+      ++i;  // Its value
+    } else if (!contains(switches, arg) && arg.find(".pcd") == std::string::npos) {
+      std::cerr << "\n[Error] Unknown argument: " << arg << "\n";
+      printHelp(argv[0]);
+      exit(-1);
+    }
   }
 
   std::vector<int> filenames = pcl::console::parse_file_extension_argument(argc, argv, ".pcd");

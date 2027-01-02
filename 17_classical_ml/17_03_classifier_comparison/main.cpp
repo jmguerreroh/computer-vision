@@ -7,7 +7,7 @@
  *          2D point dataset. The user adds training points with the mouse,
  *          then presses 'r' to visualize decision boundaries for all models.
  *
- *          Classifiers: Normal Bayes, KNN (K=3, K=15), SVM (C=1, C=10) and
+ *          Classifiers: Normal Bayes, KNN (k=3, k=15), SVM (C=1, C=10) and
  *                       ANN-MLP
  *
  *          Controls:
@@ -21,6 +21,7 @@
  */
 
 #include <cstdlib>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/ml.hpp>
@@ -76,7 +77,7 @@ MLApp app;
 
 // Preprocessor flags: set to 0 to disable a specific classifier
 #define USE_NBC 1   // Normal Bayes Classifier
-#define USE_KNN 1   // K-Nearest Neighbors (K=3 and K=15)
+#define USE_KNN 1   // k-nearest neighbors (k=3 and k=15)
 #define USE_SVM 1   // Support Vector Machine (C=1 and C=10)
 #define USE_ANN 1   // Artificial Neural Network (MLP with Backprop)
 
@@ -199,20 +200,20 @@ static void findDecisionBoundaryNBC()
 
 #if USE_KNN
 /**
- * @brief KNN decision boundary for a given K.
+ * @brief KNN decision boundary for a given k.
  *
- * Classifies each query point by majority vote among its K nearest training
+ * Classifies each query point by majority vote among its k nearest training
  * neighbors (Euclidean distance). No explicit model is built; all training
- * samples are stored internally. Small K -> fine-grained, noisy boundaries;
- * large K -> smoother, more generalized boundaries.
+ * samples are stored internally. Small k -> fine-grained, noisy boundaries;
+ * large k -> smoother, more generalized boundaries.
  *
- * @param K  Number of nearest neighbors to consult per prediction
+ * @param k  Number of nearest neighbors to consult per prediction
  */
-static void findDecisionBoundaryKNN(int K)
+static void findDecisionBoundaryKNN(int k)
 {
   app.img.copyTo(app.img_dst);
   cv::Ptr<cv::ml::KNearest> knn = cv::ml::KNearest::create();
-  knn->setDefaultK(K);
+  knn->setDefaultK(k);
   knn->setIsClassifier(true);
   knn->train(prepareTrainData());
   predictAndPaint(knn, app.img_dst);
@@ -390,7 +391,7 @@ int main(int argc, char ** argv)
 #endif
 
 #if USE_KNN
-      // Two K values to compare: K=3 (local/noisy) vs K=15 (smooth/global)
+      // Two k values to compare: k=3 (local/noisy) vs k=15 (smooth/global)
       findDecisionBoundaryKNN(3);
       cv::imshow("kNN3", app.img_dst);
 

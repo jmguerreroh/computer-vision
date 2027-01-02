@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>    // cvtColor
 #include <opencv2/imgcodecs.hpp>  // imwrite
@@ -131,8 +132,12 @@ int main(int argc, char ** argv)
       break;
     } else if (key == 's' || key == 'S') {      // 's' to save frame
       std::string filename = "frame_" + std::to_string(frame_count) + ".jpg";
-      cv::imwrite(filename, frame);
-      std::cout << "Saved: " << filename << std::endl;
+      // It returns false if it cannot write, as in a read-only folder
+      if (cv::imwrite(filename, frame)) {
+        std::cout << "Saved: " << filename << std::endl;
+      } else {
+        std::cerr << "Error: could not write " << filename << std::endl;
+      }
     }
   }
 

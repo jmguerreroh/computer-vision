@@ -30,6 +30,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/core.hpp>
@@ -151,6 +152,11 @@ int main(int argc, char ** argv)
   // cv::CommandLineParser ignores an unknown option without complaining
   if (!parser.check()) {
     parser.printErrors();
+    return EXIT_FAILURE;
+  }
+  if (n_features < 1 || max_frames < 0) {
+    std::cerr << "Error: --features must be 1 or more, and --frames 0 (all) or more."
+              << std::endl;
     return EXIT_FAILURE;
   }
 

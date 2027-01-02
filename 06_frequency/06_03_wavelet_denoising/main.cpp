@@ -34,6 +34,7 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -43,7 +44,6 @@
 #include <sstream>
 #include <iomanip>
 #include <cmath>
-#include <cassert>
 
 namespace
 {
@@ -574,8 +574,12 @@ int processVideo(cv::VideoCapture & capture)
         {
           std::ostringstream oss;
           oss << "frame_" << std::setfill('0') << std::setw(3) << frame_count++ << ".jpg";
-          cv::imwrite(oss.str(), frame);
-          std::cout << "Saved: " << oss.str() << std::endl;
+          // It returns false if it cannot write, as in a read-only folder
+          if (cv::imwrite(oss.str(), frame)) {
+            std::cout << "Saved: " << oss.str() << std::endl;
+          } else {
+            std::cerr << "Error: could not write " << oss.str() << std::endl;
+          }
         }
         break;
 

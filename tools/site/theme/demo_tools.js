@@ -1,6 +1,6 @@
 // What all the demos share: languages, controls, OpenCV and its random numbers.
 
-export const OPENCV = 'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js';
+const OPENCV = new URL('vendor/opencv/dist/opencv.js', import.meta.url).href;   // brought by vendor.py
 export const ES = document.documentElement.lang.startsWith('es');
 export const say = (en, es) => (ES ? es : en);
 export const asset = (name) => new URL('demos/' + name, import.meta.url).href;

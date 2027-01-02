@@ -18,6 +18,7 @@
  */
 
 #include <cstdlib>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
@@ -64,30 +65,22 @@ cv::Mat basicWave(int u, int v, int W = 500, int H = 500)
  * @brief Computes the Discrete Fourier Transform of a grayscale image
  *
  * Performs the following steps:
- * 1. Pads the image to optimal size for FFT performance
- * 2. Converts to complex format (real + imaginary planes)
- * 3. Applies DFT to obtain frequency domain representation
+ * 1. Converts to complex format (real + imaginary planes)
+ * 2. Applies DFT to obtain frequency domain representation
+ *
+ * Unlike computeDFT of main.cpp and filtering.cpp, it does not pad the image to
+ * a faster size: the wave of (u, v) in a padded image is not the one drawn in
+ * the middle panel, and at these sizes the speed does not matter.
  *
  * @param image Input grayscale image (CV_8U or CV_32F)
  * @return Complex DFT result (CV_32FC2) with real and imaginary components
- *         Size may be larger than input due to optimal padding
  */
 cv::Mat computeDFT(const cv::Mat & image)
 {
-  // Pad to optimal size for DFT performance (powers of 2, 3, 5)
-  cv::Mat padded;
-  int optimal_rows = cv::getOptimalDFTSize(image.rows);
-  int optimal_cols = cv::getOptimalDFTSize(image.cols);
-
-  cv::copyMakeBorder(image, padded,
-                     0, optimal_rows - image.rows,
-                     0, optimal_cols - image.cols,
-                     cv::BORDER_CONSTANT, cv::Scalar::all(0));
-
   // Create complex image with real and imaginary parts
   cv::Mat real_part;
-  padded.convertTo(real_part, CV_32F);  // Real part = image data
-  cv::Mat imaginary_part = cv::Mat::zeros(padded.size(), CV_32F);  // Imaginary part = 0
+  image.convertTo(real_part, CV_32F);  // Real part = image data
+  cv::Mat imaginary_part = cv::Mat::zeros(image.size(), CV_32F);  // Imaginary part = 0
 
   cv::Mat planes[] = {real_part, imaginary_part};
   cv::Mat complex_image;
@@ -162,6 +155,14 @@ int main(int argc, char ** argv)
 
   if ((single_u >= 0) != (single_v >= 0)) {
     std::cerr << "Error: --u and --v go together; give both or neither." << std::endl;
+    return EXIT_FAILURE;
+  }
+  if (size != -1 && size < 2) {
+    std::cerr << "Error: --size must be 2 or more." << std::endl;
+    return EXIT_FAILURE;
+  }
+  if (max_freq < -1) {
+    std::cerr << "Error: --maxfreq must be 0 or more." << std::endl;
     return EXIT_FAILURE;
   }
 
@@ -265,28 +266,14 @@ int main(int argc, char ** argv)
       cv::Mat basis_wave = basicWave(u, v, size, size);
 
       // --- Step 2: Get DFT coefficient at this frequency ---
-      int dft_u = u;
-      int dft_v = v;
-
-      // Validate frequency is within DFT bounds (may differ from max_freq)
-      if (dft_u >= complex_dft.cols || dft_v >= complex_dft.rows) {
-        // Out of bounds - skip to next frequency
-        v++;
-        if (v > max_freq) {
-          v = 0;
-          u++;
-        }
-        continue;
-      }
-
       // Extract complex coefficient: F(u,v) = real + i*imag
-      cv::Vec2f coefficient = complex_dft.at<cv::Vec2f>(dft_v, dft_u);
+      cv::Vec2f coefficient = complex_dft.at<cv::Vec2f>(v, u);
       float real_part = coefficient[0];
       float imag_part = coefficient[1];
       float magnitude = std::sqrt(real_part * real_part + imag_part * imag_part);
 
       // --- Step 3: Add frequency to partial spectrum ---
-      partial_dft.at<cv::Vec2f>(dft_v, dft_u) = coefficient;
+      partial_dft.at<cv::Vec2f>(v, u) = coefficient;
 
       // For real-valued images, the DFT has conjugate symmetry:
       // F(W-u, H-v) = conjugate(F(u,v))
@@ -320,19 +307,15 @@ int main(int argc, char ** argv)
         reconstruction = reconstructed_complex;  // Already real
       }
 
-      // Remove padding: crop back to working size
-      reconstruction = reconstruction(cv::Rect(0, 0, size, size));
-
       // --- Step 5: Prepare images for display ---
 
       // Basis wave: from [-1,1] to [0,255], always with the same scale
       cv::Mat basis_u8;
       basis_wave.convertTo(basis_u8, CV_8U, 127.5, 127.5);
 
-      // Reconstruction: convert to 8-bit and clamp to valid range
+      // Reconstruction: convertTo saturates what falls outside [0, 255]
       cv::Mat reconstruction_u8;
       reconstruction.convertTo(reconstruction_u8, CV_8U);
-      reconstruction_u8 = cv::max(0, cv::min(255, reconstruction_u8));
 
       // Create 3-panel display: [Original | Basis | Reconstruction]
       cv::Mat combined;

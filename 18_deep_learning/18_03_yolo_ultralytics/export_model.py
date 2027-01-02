@@ -16,6 +16,9 @@ Author: José Miguel Guerrero Hernández
 """
 
 import os
+import sys
+
+import torch
 from ultralytics import YOLO
 
 CFG_DIR = "../../data/models/yolo11"
@@ -25,7 +28,16 @@ os.makedirs(CFG_DIR, exist_ok=True)
 MODEL = "yolo11n.pt"
 ONNX_NAME = MODEL.replace(".pt", ".onnx")
 
+# The weights come from a fixed release and their SHA-256 is checked, so that what
+# arrives is the model this example was tested with
+URL = f"https://github.com/ultralytics/assets/releases/download/v8.3.0/{MODEL}"
+SHA256 = "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
+
 print(f"=== Exporting {MODEL} to ONNX ===")
+try:
+    torch.hub.download_url_to_file(URL, MODEL, hash_prefix=SHA256)
+except (OSError, RuntimeError) as error:       # no network, or another file
+    sys.exit(f"Could not download {URL}: {error}")
 model = YOLO(MODEL)
 model.export(format="onnx", imgsz=640, simplify=True)
 

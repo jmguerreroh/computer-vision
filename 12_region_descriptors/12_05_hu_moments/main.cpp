@@ -9,7 +9,9 @@
  *       false), they also depend on the intensity scale.
  */
 
+#include <algorithm>
 #include <cstdlib>
+#include <string>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 #include <iostream>

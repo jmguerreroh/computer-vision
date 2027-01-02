@@ -147,7 +147,7 @@ return kernel / 9.0f;    // adds up to 1
 
 1. Flip the Sobel masks with `cv::flip(kernel, kernel, -1)` before filtering. What changes in the windows, and what does not?
 2. Remove the conversion to `CV_32F` and filter the 8-bit image with `ddepth = -1`. What is left of the negative responses?
-3. Compute the gradient magnitude with `cv::magnitude(edges_x, edges_y, mag)` and show it. Which edges does it pick up that each mask alone missed?
+3. Combine the two responses with `cv::magnitude(edges_x, edges_y, mag)`, which computes the square root of the sum of their squares, and show it. Which edges does it pick up that each mask alone missed?
 4. Compare `edges_x` with the result of `cv::Sobel(src, dst, CV_32F, 1, 0, 3)` using `cv::norm`. Do they match?
 
 <a id="04_03"></a>
@@ -307,6 +307,7 @@ Press any key to skip to next filter...
   Median Blur (good for salt-and-pepper noise)...
   Bilateral Filter (edge-preserving)...
   Noise comparison (salt-and-pepper, 5% of pixels)...
+    PSNR against the original: noisy 18.2 dB, Gaussian 5x5 24.3 dB, median 5x5 24.6 dB
 Demo completed. Press any key on an image window to exit.
 ```
 
@@ -314,6 +315,7 @@ Demo completed. Press any key on an image window to exit.
 - **The median does not average, it picks.** Each pixel takes a value that already existed in its neighborhood, and the edges between regions are not smeared as with the mean.
 - **The bilateral smooths uniform areas and respects contours**, because neighbors with a very different level hardly weigh.
 - **Salt and pepper: the Gaussian spreads, the median discards.** The Gaussian spreads each corrupted pixel over its neighbors and leaves gray smudges where there were dots. The median removes them, because an extreme value never wins a median vote. The noise is generated with a fixed seed, so it is the same on every run.
+- **The PSNR puts a number on it, and it sees less than the eye.** It measures how close an image is to the original, and the higher, the closer. The noisy one is at 18.2 dB and the two filters raise it almost the same, to 24.3 and 24.6 dB, although only the median has removed the dots. The reason is that the PSNR averages over all the pixels: the Gaussian leaves smudges but keeps more of the brushstrokes, and the median leaves no dots but erases more detail.
 
 ### How it works
 
@@ -334,7 +336,14 @@ void cv::bilateralFilter(cv::InputArray src, cv::OutputArray dst, int d,
 
 With `k = 1` none of the four changes the image: it is the starting point of each sequence.
 
-The final comparison (`demoNoiseComparison`) sets to white or black, in turn, as many pixels as 5 % of the total, at random positions generated with `cv::RNG(12345)`, and applies to that image `cv::GaussianBlur(noisy, gaussian_result, cv::Size(5, 5), 0)` and `cv::medianBlur(noisy, median_result, 5)`.
+The final comparison (`demoNoiseComparison`) sets to white or black, in turn, as many pixels as 5 % of the total, at random positions generated with `cv::RNG(12345)`, and applies to that image `cv::GaussianBlur(noisy, gaussian_result, cv::Size(5, 5), 0)` and `cv::medianBlur(noisy, median_result, 5)`. The PSNR of the three images against the clean one is 10 log₁₀(R² / MSE), in decibels, where MSE is the mean squared error:
+
+```cpp
+double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
+```
+
+- `src1`, `src2`: two images of the same size and type. With color images, the error is averaged over the three channels as well.
+- `R`: the highest value a pixel can take, 255 in 8-bit images, which is the default.
 
 ### Things to try
 
@@ -387,8 +396,8 @@ Mean error against the original: 1.60 levels outside the band, 7.41 inside
 Each defect is looked for where it leaves a trace: banding, in the mean of the columns; lost lines, in the mean of the rows; and dead pixels, in their neighborhood.
 
 - **Banding (`correctBanding`).** The gain of each column is its mean divided by the median of the means around it. The radius of those surroundings is three times the width of the band: with a window narrower than the defect, the band itself would pass for the content of the scene and the gain would come out as 1. The column is divided by its gain only if it differs from 1 by more than 0.25.
-- **Lost lines (`correctLines`).** A row is lost if its mean differs by more than 25 levels from the median of its surroundings. It is rebuilt by interpolating between the healthy row above and the one below, and the closer one weighs more.
-- **Dead and hot pixels (`correctStuckPixels`).** The pixels replaced with the median of their neighborhood (the signature of `cv::medianBlur` is in [04_05](#04_05)) are those that differ from it by more than 40 levels in some channel and are saturated in all of them (≤ 2 or ≥ 253). The window is 9 × 9 because the blocks are 4 × 4: they have to be a minority inside it for the median to come from the healthy pixels.
+- **Lost lines (`correctLines`).** A row is lost if its mean differs by more than 25 levels from the median of its surroundings. It is rebuilt by interpolating between the healthy row above and the one below, and the closer one weighs more: that is what `cv::addWeighted` computes, a weighted sum of two images.
+- **Dead and hot pixels (`correctStuckPixels`).** The pixels replaced with the median of their neighborhood (the signature of `cv::medianBlur` is in [04_05](#04_05)) are those that differ from it by more than 40 levels in some channel and are saturated in all of them (≤ 2 or ≥ 253). Comparing a whole image with a number (`worst > 40`) gives a mask, white where the condition holds, and the two masks are joined with `&`. The window is 9 × 9 because the blocks are 4 × 4: they have to be a minority inside it for the median to come from the healthy pixels.
 
 The gain is applied with the method that converts and scales at once:
 

@@ -12,7 +12,7 @@
  *          - Flow magnitude → Value channel (brightness)
  *          - Saturation is set to 1.0 (fully saturated)
  *
- * @see https://docs.opencv.org/3.4/d4/dee/tutorial_optical_flow.html
+ * @see https://docs.opencv.org/4.x/d4/dee/tutorial_optical_flow.html
  */
 
 #include <string>

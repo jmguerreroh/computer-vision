@@ -16,6 +16,7 @@ set -e
 MODEL_DIR="../../data/models/midas"
 MODEL="$MODEL_DIR/model-small.onnx"
 URL="https://github.com/isl-org/MiDaS/releases/download/v2_1/model-small.onnx"
+SHA256="2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58"
 MIN_BYTES=60000000
 
 mkdir -p "$MODEL_DIR"
@@ -38,10 +39,14 @@ else
 fi
 
 echo "=== Downloading MiDaS v2.1 small (~66 MB) ==="
-if transfer "$MODEL" "$URL" && [ "$(stat -c%s "$MODEL")" -ge "$MIN_BYTES" ]; then
-  echo "=== Done! ==="
-  ls -lh "$MODEL"
-  exit 0
+if transfer "$MODEL" "$URL"; then
+  # What arrives has to be the model this example was tested with
+  if echo "$SHA256  $MODEL" | sha256sum --check --status; then
+    echo "=== Done! ==="
+    ls -lh "$MODEL"
+    exit 0
+  fi
+  echo "WARNING: the file downloaded is not the expected one (its SHA-256 differs)."
 fi
 
 rm -f "$MODEL"          # never leave a half-written file

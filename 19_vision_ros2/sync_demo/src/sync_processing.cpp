@@ -11,6 +11,9 @@
  * It sets no maximum difference: setMaxIntervalDuration would.
  */
 
+#include <functional>
+#include <memory>
+
 #include "sync_demo/sync_processing.hpp"
 
 #include <rclcpp/version.h>

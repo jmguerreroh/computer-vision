@@ -16,6 +16,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# What the token of the run may do: read the repository, nothing else
+permissions:
+  contents: read
+
 jobs:
   check:
     name: check_repo.py

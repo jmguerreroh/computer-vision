@@ -74,7 +74,7 @@ cv::Ptr<cv::ml::TrainData> train_data = cv::ml::TrainData::create(
 
 ```cpp
 cv::Ptr<cv::ml::KNearest> knn = cv::ml::KNearest::create();
-knn->setDefaultK(K);          // 3 or 15
+knn->setDefaultK(k);          // 3 or 15
 knn->setIsClassifier(true);   // majority vote, not regression
 knn->train(train_data);
 ```
@@ -267,7 +267,7 @@ It takes less than a second. One window opens, *digits.png (5000 samples)*, with
 === Digit Classification with Metrics ===
 Train samples: 2500   Test samples: 2500   Features per sample: 400
 
-[KNN] training (K = 5)...
+[KNN] training (k = 5)...
 [KNN] accuracy on TEST set: 91.76%
 
 Confusion matrix (rows = truth, cols = predicted):

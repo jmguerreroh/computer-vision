@@ -88,6 +88,23 @@ const std::string keys =
   "{wls_sigma      | 1.5                   | parameter of wls post-filtering}"
 ;
 
+/// Writes an image and says so if it cannot. cv::imwrite throws if the extension
+/// is not an image format it knows, and returns false if it cannot write there,
+/// as when the folder does not exist
+bool saveImage(const std::string & path, const cv::Mat & image)
+{
+  bool saved = false;
+  try {
+    saved = cv::imwrite(path, image);
+  } catch (const cv::Exception &) {
+  }
+  if (!saved) {
+    std::cerr << "Error: could not write " << path
+              << " (use an existing folder and an image extension)" << std::endl;
+  }
+  return saved;
+}
+
 int main(int argc, char ** argv)
 {
   // ----------------------------------------
@@ -388,15 +405,19 @@ int main(int argc, char ** argv)
   if (dst_path != "None") {
     cv::Mat filtered_disp_vis;
     cv::ximgproc::getDisparityVis(filtered_disp, filtered_disp_vis, vis_mult);
-    cv::imwrite(dst_path, filtered_disp_vis);
+    if (!saveImage(dst_path, filtered_disp_vis)) {
+      return EXIT_FAILURE;
+    }
   }
   if (dst_raw_path != "None") {
     cv::Mat raw_disp_vis;
     cv::ximgproc::getDisparityVis(left_disp, raw_disp_vis, vis_mult);
-    cv::imwrite(dst_raw_path, raw_disp_vis);
+    if (!saveImage(dst_raw_path, raw_disp_vis)) {
+      return EXIT_FAILURE;
+    }
   }
-  if (dst_conf_path != "None") {
-    cv::imwrite(dst_conf_path, conf_map);
+  if (dst_conf_path != "None" && !saveImage(dst_conf_path, conf_map)) {
+    return EXIT_FAILURE;
   }
 
   // ----------------------------------------

@@ -93,7 +93,7 @@ constexpr int CIRCLE_RADIUS = 5;
 constexpr int CIRCLE_THICKNESS = 1;
 constexpr int MAX_LABELED_CORNERS = 20;
 constexpr double LABEL_FONT_SCALE = 0.4;
-constexpr double LABEL_THICKNESS = 1.5;
+constexpr int LABEL_THICKNESS = 1;
 constexpr int LABEL_OFFSET_X = 8;
 constexpr int LABEL_OFFSET_Y = -8;
 
@@ -407,6 +407,7 @@ int main(int argc, char ** argv)
         app.quality_level = Config::DEFAULT_QUALITY_LEVEL;
         app.min_distance = Config::DEFAULT_MIN_DISTANCE;
         app.block_size = Config::DEFAULT_BLOCK_SIZE;
+        app.use_harris = false;
 
         cv::setTrackbarPos(app.trackbar_corners, app.window_name, app.max_corners);
         cv::setTrackbarPos(app.trackbar_quality, app.window_name,

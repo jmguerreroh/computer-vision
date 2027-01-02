@@ -9,7 +9,7 @@
  * - Intersection: measures overlap (higher = more similar)
  * - Bhattacharyya: measures distribution distance (0 = identical)
  *
- * @see https://docs.opencv.org/3.4/d8/dc8/tutorial_histogram_comparison.html
+ * @see https://docs.opencv.org/4.x/d8/dc8/tutorial_histogram_comparison.html
  */
 
 #include <cstdlib>
@@ -173,7 +173,7 @@ int main(int argc, char ** argv)
   }
 
   // Load test images
-  const std::string base_path = parser.get<std::string>("@data");
+  std::string base_path = parser.get<std::string>("@data");
 
   // Without this, a malformed value (--frames=xyz) is reported by the parser
   // but the example carries on with the default, which is the hardest kind
@@ -182,6 +182,10 @@ int main(int argc, char ** argv)
   if (!parser.check()) {
     parser.printErrors();
     return EXIT_FAILURE;
+  }
+  // The names of the images go right after it, so my_folder needs its slash
+  if (!base_path.empty() && base_path.back() != '/') {
+    base_path += '/';
   }
   const cv::Mat img_base = cv::imread(
     cv::samples::findFile(base_path + "hand_base.jpg", false));

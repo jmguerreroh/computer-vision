@@ -12,13 +12,14 @@
  *          3. Draw motion trails connecting previous and current positions
  *          4. Update tracked points for the next iteration
  *
- * @see https://docs.opencv.org/3.4/d4/dee/tutorial_optical_flow.html
+ * @see https://docs.opencv.org/4.x/d4/dee/tutorial_optical_flow.html
  */
 
 #include <string>
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
+#include <vector>
 #include <opencv2/core.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>

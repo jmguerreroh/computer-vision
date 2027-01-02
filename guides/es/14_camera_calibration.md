@@ -1,4 +1,4 @@
-<!-- source_digest: 564ecc711587 -->
+<!-- source_digest: 8f85187974c9 -->
 # Capítulo 14 · Geometría y calibración de la cámara
 
 [English version](../en/14_camera_calibration.md) · [Índice de guías](README.md)
@@ -267,7 +267,7 @@ void cv::drawFrameAxes(cv::InputOutputArray image,
 ### Para probar
 
 1. Pasa como segundo argumento el `calibration.yml` que escribe [14_01](#14_01). ¿Qué distancia sale ahora, y por qué no se puede confiar en ella?
-2. Tapa con un rectángulo negro (`cv::rectangle` relleno) la mitad del tablero antes de detectar. ¿Cuántas esquinas quedan, y cuánto cambian la pose y el error de reproyección?
+2. Tapa con un rectángulo negro (`cv::rectangle` relleno) la mitad del tablero antes de detectar. ¿Cuántas esquinas quedan, y cuánto cambian la pose y el error de reproyección? Prueba con cada una de las cuatro mitades: con alguna no quedan esquinas suficientes para calcular la pose.
 3. Resuelve el PnP con `cv::SOLVEPNP_EPNP` y con `cv::SOLVEPNP_IPPE`. ¿Cuánto se separan las poses de la que da el método por defecto?
 4. Invierte la pose para obtener la posición de la cámara en el sistema del tablero (`-Rᵀ · tvec`). ¿Coincide su norma con la distancia que imprime el ejemplo?
 

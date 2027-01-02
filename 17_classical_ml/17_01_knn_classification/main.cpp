@@ -1,11 +1,11 @@
 /**
  * @file main.cpp
- * @brief KNN (K-Nearest Neighbors) classification demo using OpenCV ML module
+ * @brief KNN (k-nearest neighbors) classification demo using OpenCV ML module
  * @author José Miguel Guerrero Hernández
  *
  * @details Interactive demo where the user adds 2D training points for two classes
  *          using the mouse, then runs KNN classification to visualize the decision
- *          boundaries for K=3 and K=15.
+ *          boundaries for k=3 and k=15.
  *
  *          Controls:
  *            '0'/'1':     Switch to class #0 or #1
@@ -14,10 +14,11 @@
  *            'i':         Clear all data
  *            ESC:         Exit
  *
- * @see https://docs.opencv.org/3.4/d5/d26/tutorial_py_knn_understanding.html
+ * @see https://docs.opencv.org/4.x/d5/d26/tutorial_py_knn_understanding.html
  */
 
 #include <cstdlib>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/ml.hpp>
@@ -114,10 +115,10 @@ static void onMouse(int event, int x, int y, int /*flags*/, void *)
 /**
  * @brief Trains a KNN classifier and paints the decision-region map.
  *
- * KNN (K-Nearest Neighbors) is a non-parametric, lazy classifier:
+ * KNN (k-nearest neighbors) is a non-parametric, lazy classifier:
  * it builds no explicit model during training — it simply memorizes
  * the examples. Classification of a new point is resolved by finding
- * its K nearest neighbors in feature space and assigning the majority
+ * its k nearest neighbors in feature space and assigning the majority
  * class among them (plurality voting).
  *
  * Main steps:
@@ -126,11 +127,11 @@ static void onMouse(int event, int x, int y, int /*flags*/, void *)
  *   3. Classify every pixel (subsampled) of the canvas to paint
  *      the decision boundaries.
  *
- * @param K  Number of nearest neighbors to consider in the vote.
- *           Small values (K=3) yield more irregular/local boundaries;
- *           large values (K=15) smooth the boundaries at the cost of detail.
+ * @param k  Number of nearest neighbors to consider in the vote.
+ *           Small values (k=3) yield more irregular/local boundaries;
+ *           large values (k=15) smooth the boundaries at the cost of detail.
  */
-static void runKNN(int K)
+static void runKNN(int k)
 {
   // ------------------------------------------------------------------
   // 1. Create the KNN classifier
@@ -141,7 +142,7 @@ static void runKNN(int K)
   // or approximate search would be needed.
   // ------------------------------------------------------------------
   cv::Ptr<cv::ml::KNearest> knn = cv::ml::KNearest::create();
-  knn->setDefaultK(K);           // Number of neighbors queried per prediction
+  knn->setDefaultK(k);           // Number of neighbors queried per prediction
   knn->setIsClassifier(true);    // Classification mode (as opposed to regression)
 
   // ------------------------------------------------------------------
@@ -184,7 +185,7 @@ static void runKNN(int K)
   //
   // The image is scanned with a stride of TEST_STEP pixels to reduce the
   // number of predict() calls (classifying every single pixel would be slow).
-  // Each predict() call returns the majority class among the K nearest
+  // Each predict() call returns the majority class among the k nearest
   // neighbors of the query point (x, y).
   // ------------------------------------------------------------------
   cv::Mat test_sample(1, 2, CV_32FC1);  // Reusable row vector [x, y]
@@ -194,7 +195,7 @@ static void runKNN(int K)
       test_sample.at<float>(0) = static_cast<float>(x);  // feature 0: column
       test_sample.at<float>(1) = static_cast<float>(y);  // feature 1: row
 
-      // predict() runs the K-neighbor search and returns the winning class
+      // predict() runs the k-neighbor search and returns the winning class
       int response = static_cast<int>(knn->predict(test_sample));
 
       // Paint the pixel with the predicted class color to visualize
@@ -269,18 +270,18 @@ int main(int argc, char ** argv)
       // the colored circles remain visible on top of the decision regions
       app.img.copyTo(app.img_dst);
 
-      // Run KNN with K=3: more detailed, local decision boundaries
+      // Run KNN with k=3: more detailed, local decision boundaries
       // (sensitive to noise / isolated points)
       runKNN(3);
-      cv::imshow("kNN 3", app.img_dst);   // Display the decision map for K=3
+      cv::imshow("kNN 3", app.img_dst);   // Display the decision map for k=3
 
       // Re-copy the background before the second run, since runKNN writes
       // directly into img_dst
       app.img.copyTo(app.img_dst);
 
-      // Run KNN with K=15: smoother boundaries, more robust to noise
+      // Run KNN with k=15: smoother boundaries, more robust to noise
       runKNN(15);
-      cv::imshow("kNN 15", app.img_dst);  // Display the decision map for K=15
+      cv::imshow("kNN 15", app.img_dst);  // Display the decision map for k=15
     }
   }
 

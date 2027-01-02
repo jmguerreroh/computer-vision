@@ -141,7 +141,7 @@ void cv::mulSpectrums(cv::InputArray a, cv::InputArray b, cv::OutputArray c,
 
 Here the inverse does take `cv::DFT_SCALE`, and the result is not normalized to [0, 1]: it stays in gray levels, and shows how far each filter leaves the original range. When it is displayed, `convertTo` saturates what falls outside [0, 255].
 
-`frequencies.cpp` uses the same pieces. `basicWave` evaluates the basis wave `cos(2π(ux/W + vy/H))` pixel by pixel. In the reconstruction mode, each frame copies the coefficient `F(u, v)` into a spectrum that starts at zero, together with its conjugate at `(W − u, H − v)`, because a real image has a conjugate symmetric spectrum and without the pair the inverse would not be real. Since the scan only visits positive `u` and `v`, it adds at the same time the wave that leans the other way, `(u, H − v)`, with its own pair at `(W − u, v)`: without them almost half of the spectrum would be missing. It then inverts with `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, with the scale this time, because the reconstruction is shown in gray levels without normalizing.
+`frequencies.cpp` uses the same pieces, but without padding the image, so that the wave it draws is exactly the one of the coefficient it adds. `basicWave` evaluates the basis wave `cos(2π(ux/W + vy/H))` pixel by pixel. In the reconstruction mode, each frame copies the coefficient `F(u, v)` into a spectrum that starts at zero, together with its conjugate at `(W − u, H − v)`, because a real image has a conjugate symmetric spectrum and without the pair the inverse would not be real. Since the scan only visits positive `u` and `v`, it adds at the same time the wave that leans the other way, `(u, H − v)`, with its own pair at `(W − u, v)`: without them almost half of the spectrum would be missing. It then inverts with `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, with the scale this time, because the reconstruction is shown in gray levels without normalizing.
 
 ### Things to try
 
@@ -151,6 +151,7 @@ Here the inverse does take `cv::DFT_SCALE`, and the result is not normalized to 
 4. With `./06_01_dft_frequencies`, pause with the space bar as soon as the reconstruction is recognizable. How many frequencies have been added, according to the title?
 5. Run `./06_01_dft_filtering` with `--n=1` and with `--n=8`. With which one does the Butterworth filter look more like the ideal one? With which one does the low-pass stay within the range of the image?
 6. Add the low-pass and the high-pass of the same type in `filtering.cpp`. Which image comes out, and why?
+7. Swap the phases of two images of the same size, such as `building_facade.png` and `coins.png`: take the magnitude and the phase of each DFT with `cv::cartToPolar`, join the magnitude of one with the phase of the other with `cv::polarToCart` and invert. Which of the two images do you recognize in each result? If yours differ in size, crop them first.
 
 <a id="06_02"></a>
 ## 06_02 · Cosine transform
@@ -372,7 +373,7 @@ The filtering is `cv::filter2D(src, response, CV_32F, kernel)`, the same convolu
 1. Also compute the response with `psi = CV_PI/2` and combine the two with `cv::magnitude`. Does the map still oscillate with the stripes?
 2. Reduce `KERNEL_SIZE` to 11 without touching `SIGMA`. What happens to the kernel?
 3. Change `GAMMA` to 1. Do the neighboring orientations respond more?
-4. Run it on `../../data/test_chart.png` with `LAMBDA` set to 5 and to 20. Which areas of the chart light up in each case?
+4. Run it on `../../data/test_chart.png` with `LAMBDA` set to 20. Which areas of the chart light up?
 5. Set `LAMBDA` to 5 and run it on `../../data/test_chart.png`, the book's test chart, and look at the oriented textures (row 2, column 4 of the chart): four gratings at 0°, 45°, 90° and 135°, each with its own frequency. Which gratings light up a filter, and why do the others light up none?
 
 <a id="06_05"></a>

@@ -1,6 +1,6 @@
 // The formulas of a page, which the guides write between $ as GitHub reads them
 // and MkDocs leaves in .arithmatex. KaTeX is only downloaded if there is any.
-const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.19.5/dist/';
+const KATEX = new URL('vendor/katex/dist/', import.meta.url).href;   // brought by vendor.py
 
 let loading;
 function loadKatex() {

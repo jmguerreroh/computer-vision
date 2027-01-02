@@ -18,6 +18,10 @@ on:
         type: string
         required: true
 
+# What the token of the run may do: read the repository, nothing else
+permissions:
+  contents: read
+
 jobs:
   ros2:
     name: ROS 2 ${{ inputs.ros_distro }}

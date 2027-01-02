@@ -26,7 +26,8 @@ What it changes on the way, and only in the copy:
     that is not translated is shown in the original language.
 
 The logo is drawn by make_logo.py when the site is built; the diaphragm was
-chosen among its concepts.
+chosen among its concepts. The libraries and the fonts of the pages are brought
+by vendor.py, the only step that needs the network, and only the first time.
 
   pip install -r tools/site/requirements.txt
   python3 tools/site/build_site.py            # build into tools/site/_build/site
@@ -62,6 +63,7 @@ LANGS = ['en', 'es']
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
 import check_translations as translations  # noqa: E402
 import make_logo  # noqa: E402
+import vendor  # noqa: E402
 
 TEXT = {
     'en': {
@@ -304,6 +306,7 @@ def write_assets():
         f.write(make_logo.svg(256, 256, draw(make_logo.DARK)))
     for name in os.listdir(os.path.join(HERE, 'theme')):
         shutil.copy(os.path.join(HERE, 'theme', name), assets)
+    vendor.install(os.path.join(assets, 'vendor'), os.path.join(BUILD, 'vendor'))
 
 
 def ply_points(path):

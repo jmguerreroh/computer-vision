@@ -35,6 +35,7 @@
  */
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -160,6 +161,16 @@ int main(int argc, char ** argv)
   {
     printHelp();
     exit(0);
+  }
+  // PCL's parser does not complain about what it does not know: a mistyped
+  // option would show the plain points without a word
+  for (int i = 1; i < argc; ++i) {
+    const std::string arg = argv[i];
+    if (arg != "-f" && arg != "-s" && arg != "-sf") {
+      std::cerr << "Unknown option " << arg << std::endl;
+      printHelp();
+      return EXIT_FAILURE;
+    }
   }
 
   // Initialize point clouds:

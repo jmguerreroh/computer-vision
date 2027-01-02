@@ -176,7 +176,7 @@ $ ros2 topic bw /image_processed/zstd
 	Message size mean: 0.18 MB min: 0.18 MB max: 0.18 MB
 ```
 
-- **One publisher, six topics.** The node calls `advertise` only once. Each installed plugin adds its own, so the list depends on the machine (`ros2 run image_transport list_transports` tells which are there).
+- **One publisher, six topics.** The node calls `advertise` only once. Each installed plugin adds its own, so the list depends on the machine (`ros2 run image_transport list_transports` tells which are there). The `ffmpeg` one is in a package of its own, `ffmpeg_image_transport`, that the steps of this guide do not install: without it there are five topics, and neither the `FFMPEGPublisher` line nor the `gop_size` warning appears.
 - **The size depends on the scene.** The output image is `fruits.jpg` in gray, 512 × 480 bytes (0.25 MB). JPEG brings it to about 73 KB, and `zstd`, which loses nothing, only to 0.18 MB. A scene with more texture or more noise would give other ratios, and measuring them on your own images is the only way to decide. The rate (MB/s) varies from one measurement to the next, the message size does not.
 - **"Subscribed" does not mean an image has arrived.** The line is written when the subscription is created, before anything is received, and only reports the chosen transport.
 - **The `gop_size` warning comes from the `ffmpeg` plugin**, which is created with the publisher even if nobody subscribes to that sub-topic. It is not an error of the node.
@@ -280,7 +280,7 @@ message_filters::Synchronizer<SyncPolicy>(const SyncPolicy & policy, F0 & f0, F1
 
 ### Things to try
 
-1. Drop the queue to `SyncPolicy(1)` and count the pairs with a counter in the callback. How many are lost compared with the queue of 10?
+1. Drop the queue to `SyncPolicy(1)` and count the pairs with a counter in the callback. With both images at 10 Hz, are any lost compared with the queue of 10? When would a queue of 1 fall short?
 2. Switch the policy to `ExactTime` with the two `image_publisher` nodes. Does the callback run? What would a real stereo pair need for it to run?
 3. Publish the left image at 10 Hz and the right one at 3 Hz. At what rate does the callback run, and which left images are discarded?
 4. Limit the maximum gap of a pair with the policy's `setMaxIntervalDuration`. What value stops pairing the images of the previous point?
@@ -337,7 +337,7 @@ And the first time, with the color image published best effort:
 ```
 
 - **One file, two processes.** Each node starts in its own process, with its own `pid`, and `output='screen'` prefixes each line with the process name.
-- **The `gop_size` warning shows up again.** `convert_metric` publishes through `image_transport`, like [transport_demo](#transport_demo), and the `ffmpeg` plugin is created with it.
+- **The `gop_size` warning shows up again** if `ffmpeg_image_transport` is installed. `convert_metric` publishes through `image_transport`, like [transport_demo](#transport_demo), and the `ffmpeg` plugin is created with it.
 - **`point_cloud_xyzrgb` subscribes to the color image as reliable.** With the color image best effort, no cloud came out, only these warnings. With the color image reliable, the 640 × 480 cloud reached `pcl_demo`. It is the combination that fails in the QoS figure of the book, now between nodes that are not ours. This happens on Jazzy: on Lyrical the node subscribes best effort, and neither the warnings nor the problem appear.
 
 ### How it works
@@ -466,7 +466,7 @@ The last two are prepared, once, by the script `19_vision_ros2/slam_demo/get_str
 
 | Folder | What it holds | Who fills it |
 |---|---|---|
-| `19_vision_ros2/strataslam/` | StrataSLAM v1.3.2's sources (about 45 MB; built, about 65 MB more, in `build/` and `install/`) | the script |
+| `19_vision_ros2/strataslam/` | StrataSLAM v1.3.2's sources (about 45 MB; built, about 100 MB more, in `build/` and `install/`) | the script |
 | `19_vision_ros2/slam_demo/data/` | the recording (`bag/`, about 570 MB), the robot's true trajectory (`trajectory.tum`) and the simulator's visual vocabulary (`vocab.bin`) | the script |
 | `19_vision_ros2/slam_demo/maps/` | one map per run, in a folder named after the date and time (about 23 MB each) | `slam_demo.launch.py`, at the end of each run |
 
@@ -609,7 +609,7 @@ Measured with StrataSLAM v1.3.2 and the commands above (`rate:=4`), 3 to 12 runs
 
 1. Try other blackout lengths (`blackout_duration:=1`, `2`, `2.5`, `3`, `10`) with `odometry:=none`. From what length does a new session open (`multifloor.tracking_loss_timeout`, see *What can be changed, and where*)? With `2.1`, run it several times: why is the result not always the same? Repeat the ten-second blackout with `loop_closure:=false`: what was joining the two pieces before?
 2. Change `multifloor.mode` to `floors` in `19_vision_ros2/slam_demo/profiles/camera.yaml` and repeat the ten-second blackout. Open the map with `view_map.launch.py`: where is the second piece, and why?
-3. With `odometry:=ekf` and the blackout, declare the gyroscope perfect (`gyro_sigma:=0.0001`) or useless (`gyro_sigma:=1.0`), and do the same with `wheel_sigma_w`. Does the ATE change by more than the run-to-run noise? Why might ten seconds be too short for it to show?
+3. With `odometry:=ekf` and the blackout, declare the gyroscope perfect (`gyro_sigma:=0.0001`) or useless (`gyro_sigma:=1.0`), and do the same with `wheel_sigma_w`. Run each value three times. Does the ATE change by more than the run-to-run noise? Why might ten seconds be too short for it to show?
 4. Record `/odometry/filtered` during a blackout run (`ros2 bag record`) and plot it against `19_vision_ros2/slam_demo/data/trajectory.tum`, with honest and with wrong sigmas.
 5. Move the blackout to another moment (`blackout_start:=`), on a straight stretch and in a turn. Does it matter whether the robot is turning when the camera goes blind?
 

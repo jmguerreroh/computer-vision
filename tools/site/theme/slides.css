@@ -4,6 +4,9 @@
    listings under the code; and the red progress bar along the bottom. */
 
 :root {
+  --md-text-font: "Source Sans 3";   /* brought by vendor.py */
+  --md-code-font: "Source Code Pro";
+
   --cv-red: #CB0017;
   --cv-black: #000000;
   --cv-grey: #555654;

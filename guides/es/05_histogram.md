@@ -1,4 +1,4 @@
-<!-- source_digest: d0623718cefb -->
+<!-- source_digest: 7f350a3a89ff -->
 # Capítulo 5 · El histograma
 
 [English version](../en/05_histogram.md) · [Índice de guías](README.md)
@@ -87,6 +87,7 @@ clahe->apply(v_channel, v_channel);
 3. Ejecútalo sobre una imagen que ya esté bien contrastada. ¿Cuántos niveles pierde ahí la ecualización global?
 4. Pasa a `cv::calcHist` una máscara que deje solo la mitad superior de la imagen y compara los dos histogramas.
 5. Ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira las cuñas de gris (fila 2, columna 1 de la carta): dieciséis escalones arriba y una rampa continua abajo. ¿Qué le hace la ecualización global a cada mitad, y qué hace CLAHE?
+6. Mide el canal V con `cv::meanStdDev` antes de ecualizarlo, después de la ecualización global y después de CLAHE: la media dice cuánto brillo tiene la imagen, y la desviación típica, cuánto contraste. Repítelo con `hand_dark.jpg` y `coins.png`. ¿Por qué la ecualización global acaba casi con los mismos dos valores en las tres imágenes, y CLAHE no?
 
 <a id="05_02"></a>
 ## 05_02 · Comparación de histogramas

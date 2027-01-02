@@ -25,6 +25,7 @@
  *       board and the baseline will come out in millimeters.
  */
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>

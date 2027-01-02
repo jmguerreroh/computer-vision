@@ -25,6 +25,8 @@
 # shows the map while it is built; the map is saved when the recording ends,
 # and everything stops when RViz2 is closed.
 
+import atexit
+import contextlib
 import os
 import tempfile
 
@@ -74,6 +76,12 @@ def folder(value, default, name):
     return default
 
 
+def remove(path):
+    """Delete a file, if it is still there."""
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(path)
+
+
 def _setup(context):
     share = get_package_share_directory('slam_demo')
     arg = lambda name: LaunchConfiguration(name).perform(context)  # noqa: E731
@@ -101,12 +109,14 @@ def _setup(context):
 
     # The profile of this odometry, with the map folder set to maps/. Written to
     # a temporary file: profiles/ keeps the version a student edits, and
-    # StrataSLAM copies the one it used into each map folder anyway.
+    # StrataSLAM copies the one it used into each map folder anyway. It is deleted
+    # when ros2 launch ends, once every node has stopped and the map is saved.
     with open(os.path.join(share, 'profiles', PROFILES[odometry])) as f:
         profile = yaml.safe_load(f)
     profile.setdefault('output', {})['map_dir'] = os.path.join(maps, '{date}_{time}')
     os.makedirs(maps, exist_ok=True)
     fd, profile_path = tempfile.mkstemp(prefix=f'slam_demo_{odometry}_', suffix='.yaml')
+    atexit.register(remove, profile_path)
     with os.fdopen(fd, 'w') as f:
         yaml.safe_dump(profile, f, sort_keys=False)
 

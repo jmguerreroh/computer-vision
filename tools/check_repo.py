@@ -37,6 +37,39 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROS2_CHAPTER = '19_vision_ros2'
 
 
+# What each header of the standard library is for, to find the ones a source
+# forgets: it compiles all the same while another header brings them, until a
+# compiler or a version of OpenCV stops doing it. Only names with a single home.
+STANDARD_HEADERS = {
+    'algorithm': r'std::(?:min|max|sort|stable_sort|partial_sort|nth_element|find|find_if|count|'
+                 r'count_if|clamp|(?:min|max|minmax)_element|fill|copy|transform|any_of|all_of|'
+                 r'none_of|reverse|shuffle|remove_if|(?:lower|upper)_bound|generate)',
+    'array': r'std::array', 'chrono': r'std::chrono', 'cstdint': r'(?:std::)?u?int(?:8|16|32|64)_t',
+    'cmath': r'M_PI|std::(?:abs|sqrt|pow|exp|log|log10|log2|sin|cos|tan|atan|atan2|acos|asin|floor|'
+             r'ceil|round|lround|hypot|isnan|isfinite|isinf|fmod|remainder|cbrt)',
+    'cstdlib': r'EXIT_SUCCESS|EXIT_FAILURE|std::(?:getenv|exit|rand|srand|atoi|atof|system)',
+    'cstring': r'std::(?:strcmp|memcpy|memset|strlen)', 'deque': r'std::deque',
+    'fstream': r'std::[io]?fstream', 'functional': r'std::(?:function|greater|less|bind)',
+    'iomanip': r'std::(?:setw|setprecision|setfill)', 'iostream': r'std::(?:cout|cerr|cin)',
+    'limits': r'std::numeric_limits', 'map': r'std::(?:multi)?map',
+    'memory': r'std::(?:shared_ptr|unique_ptr|make_shared|make_unique)',
+    'numeric': r'std::(?:accumulate|iota|inner_product|partial_sum)',
+    'random': r'std::(?:mt19937|random_device|(?:uniform|normal)_\w+distribution)',
+    'set': r'std::(?:multi)?set', 'sstream': r'std::[io]?stringstream',
+    'stdexcept': r'std::(?:runtime_error|invalid_argument|out_of_range|logic_error)',
+    'string': r'std::(?:string|to_string|stoi|stod|stof|getline)', 'thread': r'std::(?:this_)?thread',
+    'utility': r'std::(?:pair|make_pair|move|swap)', 'vector': r'std::vector',
+}
+
+
+def missing_headers(source):
+    """The standard headers that a C++ source uses and does not include."""
+    code = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+    included = set(re.findall(r'^#include <(\w+)>', source, re.M))
+    return [header for header, names in sorted(STANDARD_HEADERS.items())
+            if header not in included and re.search(r'(?<![\w:])(?:%s)\b' % names, code)]
+
+
 def read(path):
     return io.open(path, encoding='utf-8').read()
 
@@ -105,6 +138,13 @@ def main():
             failures.append('%s/%s has neither main.cpp nor main.py' % (chap, ex))
     for d in sorted(declared - names):
         failures.append('the top-level CMakeLists.txt declares %s, which does not exist on disk' % d)
+
+    # 1b. Every source includes the headers of the standard library that it uses
+    for src in sorted(glob.glob(os.path.join(ROOT, '[0-9][0-9]_*', '[0-9][0-9]_*', '*.cpp')) +
+                      glob.glob(os.path.join(ROOT, ROS2_CHAPTER, '*_demo', '**', '*.[ch]pp'),
+                                recursive=True)):
+        for header in missing_headers(read(src)):
+            failures.append('%s uses <%s> and does not include it' % (os.path.relpath(src, ROOT), header))
 
     # 2. The binary is named after its folder, however it is compiled
     for chap, ex in ex_list:
@@ -311,7 +351,7 @@ def main():
         # The sentence makes two claims: that THIS example belongs to chapter 8,
         # and that moments belong to chapter 12. The evidence of the second one
         # falls on the citation of the first.
-        ('08_edge_detection/08_05_chain_code/main.cpp', 292),
+        ('08_edge_detection/08_05_chain_code/main.cpp', 294),
     }
 
     chap_source, chap_tokens = {}, {}
@@ -684,6 +724,7 @@ def main():
     if not quiet:
         print('%d examples checked.' % len(ex_list))
         print('OK: names, headers, citations, data paths and help are consistent.')
+        print('OK: every source includes the standard headers that it uses.')
         print('OK: every file in data/ is used, and the guides cite files that exist.')
         print('OK: the binary of every example is in .gitignore.')
         print('OK: every NN_MM citation points at the example the comment describes.')

@@ -1,4 +1,4 @@
-<!-- source_digest: 893fe14c81a1 -->
+<!-- source_digest: 0ac4c9920fad -->
 # Capítulo 6 · Transformaciones en el dominio de la frecuencia
 
 [English version](../en/06_frequency.md) · [Índice de guías](README.md)
@@ -142,7 +142,7 @@ void cv::mulSpectrums(cv::InputArray a, cv::InputArray b, cv::OutputArray c,
 
 Aquí la inversa sí lleva `cv::DFT_SCALE`, y el resultado no se normaliza a [0, 1]: así queda en niveles de gris y se ve cuánto se sale cada filtro del rango de partida. Al mostrarlo, `convertTo` satura lo que queda fuera de [0, 255].
 
-`frequencies.cpp` usa las mismas piezas. `basicWave` evalúa la onda base `cos(2π(ux/W + vy/H))` píxel a píxel. En el modo de reconstrucción, cada fotograma copia el coeficiente `F(u, v)` en un espectro que empieza a cero, junto con su conjugado en `(W − u, H − v)`, porque una imagen real tiene un espectro con simetría conjugada y sin el par la inversa no sería real. Como el recorrido solo pasa por `u` y `v` positivas, añade a la vez la onda inclinada hacia el otro lado, `(u, H − v)`, con su propio par en `(W − u, v)`: sin ellas faltaría casi la mitad del espectro. Después invierte con `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, esta vez con la escala, porque la reconstrucción se muestra en niveles de gris sin normalizar.
+`frequencies.cpp` usa las mismas piezas, pero sin rellenar la imagen, para que la onda que dibuja sea exactamente la del coeficiente que suma. `basicWave` evalúa la onda base `cos(2π(ux/W + vy/H))` píxel a píxel. En el modo de reconstrucción, cada fotograma copia el coeficiente `F(u, v)` en un espectro que empieza a cero, junto con su conjugado en `(W − u, H − v)`, porque una imagen real tiene un espectro con simetría conjugada y sin el par la inversa no sería real. Como el recorrido solo pasa por `u` y `v` positivas, añade a la vez la onda inclinada hacia el otro lado, `(u, H − v)`, con su propio par en `(W − u, v)`: sin ellas faltaría casi la mitad del espectro. Después invierte con `cv::DFT_SCALE | cv::DFT_REAL_OUTPUT`, esta vez con la escala, porque la reconstrucción se muestra en niveles de gris sin normalizar.
 
 ### Para probar
 
@@ -152,6 +152,7 @@ Aquí la inversa sí lleva `cv::DFT_SCALE`, y el resultado no se normaliza a [0,
 4. Con `./06_01_dft_frequencies`, pausa con la barra espaciadora en cuanto la reconstrucción se reconozca. ¿Cuántas frecuencias lleva sumadas según el título?
 5. Ejecuta `./06_01_dft_filtering` con `--n=1` y con `--n=8`. ¿Con cuál se parece más el filtro de Butterworth al ideal? ¿Con cuál no se sale el paso bajo del rango de la imagen?
 6. Suma en `filtering.cpp` el paso bajo y el paso alto del mismo tipo. ¿Qué imagen sale, y por qué?
+7. Intercambia las fases de dos imágenes del mismo tamaño, como `building_facade.png` y `coins.png`: saca la magnitud y la fase de cada DFT con `cv::cartToPolar`, junta la magnitud de una con la fase de la otra con `cv::polarToCart` e invierte. ¿Cuál de las dos imágenes se reconoce en cada resultado? Si las tuyas no miden lo mismo, recórtalas antes.
 
 <a id="06_02"></a>
 ## 06_02 · Transformada del coseno
@@ -373,7 +374,7 @@ El filtrado es `cv::filter2D(src, response, CV_32F, kernel)`, la misma convoluci
 1. Calcula también la respuesta con `psi = CV_PI/2` y combina las dos con `cv::magnitude`. ¿Sigue oscilando el mapa con las franjas?
 2. Reduce `KERNEL_SIZE` a 11 sin tocar `SIGMA`. ¿Qué le pasa al kernel?
 3. Cambia `GAMMA` a 1. ¿Responden más las orientaciones vecinas?
-4. Ejecútalo sobre `../../data/test_chart.png` con `LAMBDA` a 5 y a 20. ¿Qué zonas de la carta se encienden en cada caso?
+4. Ejecútalo sobre `../../data/test_chart.png` con `LAMBDA` a 20. ¿Qué zonas de la carta se encienden?
 5. Pon `LAMBDA` a 5 y ejecútalo sobre `../../data/test_chart.png`, la carta de prueba del libro, y mira las texturas orientadas (fila 2, columna 4 de la carta): cuatro rejillas a 0°, 45°, 90° y 135°, cada una con su frecuencia. ¿Qué rejillas encienden un filtro, y por qué las demás no encienden ninguno?
 
 <a id="06_05"></a>

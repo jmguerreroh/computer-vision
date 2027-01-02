@@ -10,13 +10,15 @@
  * - Bilateral Filter: edge-preserving smoothing
  *
  * @note Each filter is applied with increasing kernel sizes to show the effect.
- * @see https://docs.opencv.org/3.4/dc/dd3/tutorial_gausian_median_blur_bilateral_filter.html
+ * @see https://docs.opencv.org/4.x/dc/dd3/tutorial_gausian_median_blur_bilateral_filter.html
  */
 
 #include <algorithm>
 #include <cstdlib>
+#include <iomanip>
 #include <iostream>
 #include <string>
+#include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/highgui.hpp>
@@ -245,6 +247,9 @@ cv::Mat addSaltPepperNoise(const cv::Mat & src, double amount)
  * Shows why the choice of filter must match the type of noise:
  * - Gaussian blur averages the outliers INTO the image (gray smudges remain)
  * - Median blur discards them entirely (outliers never win the median vote)
+ *
+ * The PSNR of the three images against the clean one puts a number on it. It is
+ * an average over every pixel, so it also counts the detail that a filter erases
  */
 void demoNoiseComparison(const cv::Mat & src)
 {
@@ -255,6 +260,12 @@ void demoNoiseComparison(const cv::Mat & src)
   cv::Mat gaussian_result, median_result;
   cv::GaussianBlur(noisy, gaussian_result, cv::Size(5, 5), 0);
   cv::medianBlur(noisy, median_result, 5);
+
+  // cv::PSNR(a, b, R): R is the highest value, 255 by default
+  std::cout << std::fixed << std::setprecision(1)
+            << "    PSNR against the original: noisy " << cv::PSNR(src, noisy)
+            << " dB, Gaussian 5x5 " << cv::PSNR(src, gaussian_result)
+            << " dB, median 5x5 " << cv::PSNR(src, median_result) << " dB" << std::endl;
 
   showFit("Noisy (salt & pepper 5%)", noisy);
   showFit("Gaussian 5x5 on noisy (smudges remain)", gaussian_result);

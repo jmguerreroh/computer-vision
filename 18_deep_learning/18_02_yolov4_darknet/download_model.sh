@@ -10,6 +10,9 @@
 # download used to leave a 0-byte file that the next run reported as "already
 # exists, skipping". That file was never repaired, not even once the network
 # came back.
+#
+# Each file comes from a fixed version and its SHA-256 is checked, so that what
+# arrives is the model this example was tested with.
 
 set -e
 
@@ -31,10 +34,11 @@ else
   exit 0
 fi
 
-# Fetch a file only if it is not already there AND complete. Returns non-zero on
-# failure, after removing whatever the download left, so the next run retries.
+# Fetch a file only if it is not already there AND complete, and check that it is
+# the expected one. Returns non-zero on failure, after removing whatever the
+# download left, so the next run retries.
 download() {
-  local target="$1" url="$2" min_size="$3" description="$4"
+  local target="$1" url="$2" min_size="$3" description="$4" sha256="$5"
 
   if [ -s "$target" ]; then
     local bytes
@@ -49,12 +53,10 @@ download() {
 
   echo "Downloading $(basename "$target") ($description)..."
   if fetch "$target" "$url"; then
-    local bytes
-    bytes=$(stat -c%s "$target")
-    if [ "$bytes" -ge "$min_size" ]; then
+    if echo "$sha256  $target" | sha256sum --check --status; then
       return 0
     fi
-    echo "WARNING: $(basename "$target") came out as $bytes bytes, expected at least $min_size."
+    echo "WARNING: $(basename "$target") is not the expected file (its SHA-256 differs)."
   else
     echo "WARNING: could not download $(basename "$target")."
   fi
@@ -64,12 +66,16 @@ download() {
 
 echo "=== Downloading YOLOv4-tiny model ==="
 
-BASE_RAW="https://raw.githubusercontent.com/AlexeyAB/darknet/master"
+BASE_RAW="https://raw.githubusercontent.com/AlexeyAB/darknet/59596d7880f6504768df41d6daa586f5cb2b932f"
 BASE_REL="https://github.com/AlexeyAB/darknet/releases/download/darknet_yolo_v4_pre"
 
-download "$CFG_DIR/yolov4-tiny.cfg"     "$BASE_RAW/cfg/yolov4-tiny.cfg"  1000     "~3 KB"  || MISSING="$MISSING yolov4-tiny.cfg"
-download "$CFG_DIR/yolov4-tiny.weights" "$BASE_REL/yolov4-tiny.weights"  20000000 "~24 MB" || MISSING="$MISSING yolov4-tiny.weights"
-download "$CFG_DIR/coco.names"          "$BASE_RAW/data/coco.names"      500      "~1 KB"  || MISSING="$MISSING coco.names"
+SHA_CFG="f858e3724962eedf3ac44e3b6cb3f0c3d9ed067c306bb831f539c578b924c90e"
+SHA_WEIGHTS="cf9fbfd0f6d4869b35762f56100f50ed05268084078805f0e7989efe5bb8ca87"
+SHA_NAMES="634a1132eb33f8091d60f2c346ababe8b905ae08387037aed883953b7329af84"
+
+download "$CFG_DIR/yolov4-tiny.cfg"     "$BASE_RAW/cfg/yolov4-tiny.cfg"  1000     "~3 KB"  "$SHA_CFG"     || MISSING="$MISSING yolov4-tiny.cfg"
+download "$CFG_DIR/yolov4-tiny.weights" "$BASE_REL/yolov4-tiny.weights"  20000000 "~24 MB" "$SHA_WEIGHTS" || MISSING="$MISSING yolov4-tiny.weights"
+download "$CFG_DIR/coco.names"          "$BASE_RAW/data/coco.names"      500      "~1 KB"  "$SHA_NAMES"   || MISSING="$MISSING coco.names"
 
 if [ -n "$MISSING" ]; then
   echo ""

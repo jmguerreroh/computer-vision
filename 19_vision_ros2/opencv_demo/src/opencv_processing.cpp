@@ -12,6 +12,8 @@
  * other message of the system.
  */
 
+#include <functional>
+
 #include "opencv_demo/opencv_processing.hpp"
 
 namespace opencv_demo

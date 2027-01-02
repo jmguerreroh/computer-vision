@@ -86,8 +86,12 @@ def step_build(root, report, args):
 def step_test(root, report, args):
     run(['colcon', 'test', '--base-paths', PKG_DIR], cwd=root)
     code, out, _ = run(['colcon', 'test-result', '--verbose'], cwd=root)
-    report.add('test', 'colcon test (ament_lint)', 'PASS' if code == 0 else 'FAIL',
-               out if code else out.strip().splitlines()[-1] if out.strip() else '')
+    summary = out.strip().splitlines()[-1] if out.strip() else 'no summary'
+    # With a package that did not build there is nothing to test, and that is not a pass
+    tests = re.search(r'(\d+) tests', summary)
+    passed = code == 0 and tests and int(tests.group(1)) > 0
+    report.add('test', 'colcon test (ament_lint)', 'PASS' if passed else 'FAIL',
+               summary if passed else out or summary)
 
 
 def step_smoke(root, report, args):

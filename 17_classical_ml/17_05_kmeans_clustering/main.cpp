@@ -1,9 +1,9 @@
 /**
  * @file main.cpp
- * @brief K-Means clustering demo using OpenCV
+ * @brief k-means clustering demo using OpenCV
  * @author José Miguel Guerrero Hernández
  *
- * @details Generates random 2D point clusters and applies K-Means clustering
+ * @details Generates random 2D point clusters and applies k-means clustering
  *          to partition them. Each iteration uses a random number of clusters
  *          (2-5) and random sample count (1-1000).
  *
@@ -16,6 +16,7 @@
  * @see https://github.com/opencv/opencv/blob/master/samples/cpp/kmeans.cpp
  */
 
+#include <algorithm>
 #include <cstdlib>
 #include <opencv2/highgui.hpp>
 #include <opencv2/core.hpp>
@@ -26,7 +27,7 @@
 // Configuration constants
 namespace Config
 {
-constexpr int MAX_CLUSTERS = 5;  // Upper bound for the random number of clusters (K)
+constexpr int MAX_CLUSTERS = 5;  // Upper bound for the random number of clusters (k)
 
 // One BGR color per cluster index (up to MAX_CLUSTERS).
 // Used to paint both the individual points and their cluster center circle.
@@ -62,7 +63,7 @@ int main(int argc, char ** argv)
   //----------------------------------------------------------------------------
   bool finish = false;
   while (!finish) {
-    // Pick a random K in [2, MAX_CLUSTERS] and a random number of points
+    // Pick a random k in [2, MAX_CLUSTERS] and a random number of points
     int cluster_count = rng.uniform(2, Config::MAX_CLUSTERS + 1);
     int sample_count = rng.uniform(1, 1001);
 
@@ -70,22 +71,22 @@ int main(int argc, char ** argv)
     // cv::kmeans for 2D data. labels will hold the assigned cluster index per point.
     cv::Mat points(sample_count, 1, CV_32FC2), labels;
 
-    // K cannot exceed the number of samples (degenerate case)
+    // k cannot exceed the number of samples (degenerate case)
     cluster_count = std::min(cluster_count, sample_count);
     std::vector<cv::Point2f> centers;  // Will be filled by cv::kmeans with final centroids
 
     // --- Generate synthetic Gaussian clusters ---
-    // Each of the K clusters is seeded at a random canvas position.
-    // Points for cluster k are drawn from a 2D normal distribution centered
+    // Each of the k clusters is seeded at a random canvas position.
+    // Points for cluster c are drawn from a 2D normal distribution centered
     // there with std-dev = 5% of canvas size, so clusters are compact blobs.
     // The points are split evenly across clusters using row ranges.
-    for (int k = 0; k < cluster_count; k++) {
+    for (int c = 0; c < cluster_count; c++) {
       cv::Point center;
       center.x = rng.uniform(0, img.cols);
       center.y = rng.uniform(0, img.rows);
       cv::Mat point_chunk = points.rowRange(
-                k * sample_count / cluster_count,
-                k == cluster_count - 1 ? sample_count : (k + 1) * sample_count / cluster_count);
+                c * sample_count / cluster_count,
+                c == cluster_count - 1 ? sample_count : (c + 1) * sample_count / cluster_count);
       rng.fill(point_chunk, cv::RNG::NORMAL, cv::Scalar(center.x, center.y),
                      cv::Scalar(img.cols * 0.05, img.rows * 0.05));
     }
@@ -97,7 +98,7 @@ int main(int argc, char ** argv)
     // ----------------------------------------------------------------------------
     // cv::kmeans(data, K, labels, criteria, attempts, flags, centers)
     //
-    // K-Means partitions N samples into K clusters by alternating two steps:
+    // k-means partitions N samples into k clusters by alternating two steps:
     //   E-step: assign each sample to its nearest centroid (Euclidean distance).
     //   M-step: recompute each centroid as the mean of all assigned samples.
     // The algorithm minimizes the within-cluster sum of squared distances
@@ -113,7 +114,7 @@ int main(int argc, char ** argv)
     //   flags   : KMEANS_PP_CENTERS uses the k-means++ seeding strategy, which
     //             spreads initial centers probabilistically to speed convergence
     //             and improve solution quality over purely random seeding
-    //   centers : output vector of K final centroid positions (Point2f)
+    //   centers : output vector of k final centroid positions (Point2f)
     // ----------------------------------------------------------------------------
     double compactness = cv::kmeans(
       points,         // Input data: N×1 matrix of 2D points (CV_32FC2)
@@ -135,7 +136,7 @@ int main(int argc, char ** argv)
     img = cv::Scalar::all(0);  // Clear canvas to black
 
     // --- Draw individual points colored by their assigned cluster ---
-    // labels.at<int>(i) gives the cluster index (0..K-1) for point i.
+    // labels.at<int>(i) gives the cluster index (0..k-1) for point i.
     // Each point is drawn as a small filled circle (radius 2).
     for (int i = 0; i < sample_count; i++) {
       int cluster_idx = labels.at<int>(i);
@@ -152,7 +153,7 @@ int main(int argc, char ** argv)
     }
 
     // Print compactness: lower values mean tighter clusters. It is a sum, so
-    // it always falls as K grows: compare runs with the same K and data
+    // it always falls as k grows: compare runs with the same k and data
     std::cout << "Compactness: " << compactness << std::endl;
 
     cv::imshow("clusters", img);

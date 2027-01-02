@@ -6,9 +6,12 @@
  * This example demonstrates:
  * - Histogram calculation for BGR color channels
  * - Histogram visualization with line plots
- * - Histogram equalization per channel
+ * - Histogram equalization per channel, which changes the colors
+ * - Equalization of the V channel of HSV only, which keeps them
+ * - Adaptive equalization with CLAHE, tile by tile and with a clip limit
+ * - How many gray levels the global equalization merges
  *
- * @see https://docs.opencv.org/3.4/d8/dbc/tutorial_histogram_calculation.html
+ * @see https://docs.opencv.org/4.x/d8/dbc/tutorial_histogram_calculation.html
  */
 
 #include <string>

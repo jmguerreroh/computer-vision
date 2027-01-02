@@ -34,6 +34,9 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
 
 #include <pcl/common/common_headers.h>
 #include <pcl/features/normal_3d.h>

@@ -21,6 +21,7 @@
  */
 
 #include <cstdlib>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>
@@ -211,7 +212,7 @@ int main(int argc, char ** argv)
   // ========================================
   // Classifier 1: KNN (as introduced in 17_01)
   // ========================================
-  std::cout << "\n[KNN] training (K = " << Config::KNN_K << ")..." << std::endl;
+  std::cout << "\n[KNN] training (k = " << Config::KNN_K << ")..." << std::endl;
   cv::Ptr<cv::ml::KNearest> knn = cv::ml::KNearest::create();
   knn->setDefaultK(Config::KNN_K);
   knn->setIsClassifier(true);

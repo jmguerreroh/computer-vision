@@ -4,7 +4,7 @@
 
 import { asset, number, say } from './demo_tools.js';
 
-const RUNTIME = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs';
+const RUNTIME = new URL('vendor/onnxruntime/dist/ort.wasm.min.mjs', import.meta.url).href;   // brought by vendor.py
 const LOW = 256;                       // side of the masks of the decoder
 const TINT = [255, 40, 160];
 

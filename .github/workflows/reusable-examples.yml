@@ -17,6 +17,10 @@ on:
         type: string
         required: true
 
+# What the token of the run may do: read the repository, nothing else
+permissions:
+  contents: read
+
 jobs:
   examples:
     name: Ubuntu ${{ inputs.ubuntu }}

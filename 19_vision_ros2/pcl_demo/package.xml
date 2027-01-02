@@ -4,7 +4,7 @@
   <name>pcl_demo</name>
   <version>0.0.0</version>
   <description>pcl_conversions: PointCloud2 to pcl::PointCloud and back, with the gap between both conversions left for your own PCL algorithm. Chapter 19 of the book.</description>
-  <maintainer email="josemiguel.guerrero@urjc.es">Jose Miguel Guerrero Hernandez</maintainer>
+  <maintainer email="josemiguel.guerrero@urjc.es">José Miguel Guerrero Hernández</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

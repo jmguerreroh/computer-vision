@@ -266,7 +266,7 @@ void cv::drawFrameAxes(cv::InputOutputArray image,
 ### Things to try
 
 1. Pass as second argument the `calibration.yml` that [14_01](#14_01) writes. What distance comes out now, and why can it not be trusted?
-2. Cover half of the board with a black rectangle (a filled `cv::rectangle`) before detecting. How many corners are left, and how much do the pose and the reprojection error change?
+2. Cover half of the board with a black rectangle (a filled `cv::rectangle`) before detecting. How many corners are left, and how much do the pose and the reprojection error change? Try each of the four halves: with some of them there are not enough corners left to compute the pose.
 3. Solve PnP with `cv::SOLVEPNP_EPNP` and with `cv::SOLVEPNP_IPPE`. How far are the poses from the one the default method gives?
 4. Invert the pose to get the position of the camera in the board frame (`-Rᵀ · tvec`). Does its norm match the distance the example prints?
 

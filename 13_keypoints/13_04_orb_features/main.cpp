@@ -449,8 +449,9 @@ int main(int argc, char ** argv)
   cv::namedWindow(app.window_name, cv::WINDOW_AUTOSIZE);
 
   // Create trackbars for parameter adjustment. Both exist before any position
-  // is set: setTrackbarPos fires onTrackbar, which reads BOTH bars, and a bar
-  // not yet created would read as 0 and be clamped to the minimum
+  // is set: setTrackbarPos fires onTrackbar, which reads BOTH bars. The one not
+  // placed yet reads 0 and is raised to its minimum, so there is a first detection
+  // with few points, replaced as soon as the second bar is placed
   const int initial_features = app.n_features;
   const int initial_levels = app.n_levels;
   cv::createTrackbar(app.trackbar_features, app.window_name,

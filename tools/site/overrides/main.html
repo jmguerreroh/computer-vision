@@ -1,12 +1,15 @@
 {#- Where the 3D demos (theme/demos.js) find three.js: its add-ons import it by
-    name, and only an import map can say what that name is. -#}
+    name, and only an import map can say what that name is. vendor.py brings it,
+    and the addresses of the map have to start with a dot or a slash. -#}
 {% extends "base.html" %}
 
 {% block extrahead %}
+{%- set three = 'assets/vendor/three' | url -%}
+{%- if not three.startswith('/') %}{% set three = './' ~ three %}{% endif %}
 <script type="importmap">
 {"imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three": "{{ three }}/build/three.module.min.js",
+  "three/addons/": "{{ three }}/examples/jsm/"
 }}
 </script>
 {% endblock %}

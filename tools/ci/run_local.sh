@@ -5,7 +5,8 @@
 #   tools/ci/run_local.sh 26.04                    # only one target
 #   tools/ci/run_local.sh 24.04 --steps build,run --only '^15_'
 #
-# Arguments that are not a target go to the script of each target
+# CPUS=4 tools/ci/run_local.sh limits how many processors it takes, to go on
+# working meanwhile. Arguments that are not a target go to the script of each target
 # (run_examples.py or ros2_check.py; see --help of each). The working tree is
 # mounted read only and tested as it is, uncommitted changes included: the
 # scripts copy it into the container before building anything.
@@ -42,7 +43,7 @@ for target in "${targets[@]}"; do
       title="Ubuntu $target"
       ;;
   esac
-  docker run --rm --init -v "$ROOT":/src:ro "vision-ci:$target" \
+  docker run --rm --init ${CPUS:+--cpus "$CPUS"} -v "$ROOT":/src:ro "vision-ci:$target" \
     xvfb-run -a -s "-screen 0 1920x1080x24" \
     python3 "/src/tools/ci/$script" --src /src --work /work --title "$title" "${extra[@]}" \
     || status=1

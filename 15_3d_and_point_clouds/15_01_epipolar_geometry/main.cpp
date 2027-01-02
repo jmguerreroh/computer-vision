@@ -27,6 +27,7 @@
  * @note Plain OpenCV: no contrib modules needed.
  */
 
+#include <algorithm>
 #include <cstdlib>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>

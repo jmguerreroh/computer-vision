@@ -8,6 +8,8 @@
  * optional camera blackout. Parameters and topics: sensor_prep.hpp.
  */
 
+#include <memory>
+
 #include <rclcpp/rclcpp.hpp>
 #include "slam_demo/sensor_prep.hpp"
 

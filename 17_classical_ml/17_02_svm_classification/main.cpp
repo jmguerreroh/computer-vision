@@ -13,11 +13,12 @@
  *          3. Classify every pixel to visualize decision boundaries
  *          4. Highlight support vectors with gray circles
  *
- * @see https://docs.opencv.org/3.4/d0/dcc/tutorial_non_linear_svms.html
+ * @see https://docs.opencv.org/4.x/d0/dcc/tutorial_non_linear_svms.html
  */
 
 #include <cstdlib>
 #include <iostream>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>

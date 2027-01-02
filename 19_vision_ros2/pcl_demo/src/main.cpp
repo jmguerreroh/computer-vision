@@ -9,6 +9,8 @@
  * goes. Everything else is the ROS 2 plumbing around it.
  */
 
+#include <memory>
+
 #include <rclcpp/rclcpp.hpp>
 #include "pcl_demo/pcl_processing.hpp"
 

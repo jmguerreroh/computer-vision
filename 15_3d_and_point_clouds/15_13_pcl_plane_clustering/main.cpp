@@ -21,6 +21,7 @@
  * six objects survive the minimum-size filter.
  */
 
+#include <array>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -71,8 +72,12 @@ int main(int argc, char ** argv)
     return EXIT_SUCCESS;
   }
   std::string input = "../../data/pcl_data/tabletop_scene.pcd";
-  if (argc > 1 && argv[1][0] != '-') {
+  if (argc > 1) {
     input = argv[1];
+    if (input[0] == '-') {
+      std::cerr << "Unknown option " << input << "; see --help" << std::endl;
+      return EXIT_FAILURE;
+    }
   }
 
   // ========================================

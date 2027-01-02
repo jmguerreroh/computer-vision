@@ -24,7 +24,10 @@
  * winner and not only the winner. No other clustering method guarantees that.
  */
 
+#include <cstdint>
 #include <cstdlib>
+#include <limits>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>

@@ -12,6 +12,8 @@
  * other message of the system.
  */
 
+#include <memory>
+
 #include <rclcpp/rclcpp.hpp>
 #include "opencv_demo/opencv_processing.hpp"
 

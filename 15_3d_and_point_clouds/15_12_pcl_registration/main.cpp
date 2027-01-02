@@ -41,6 +41,7 @@
 #include <thread>
 #include <chrono>
 #include <atomic>
+#include <cmath>
 #include <glob.h>
 
 #include <pcl/console/parse.h>

@@ -9,7 +9,9 @@ both are compared pixel by pixel. Where the example prints a number, the demo
 must show the same one.
 
 It also searches the website in both languages, because a search that breaks
-gives no error: it only says that there are no results.
+gives no error: it only says that there are no results. And it fails if a page
+asks anything to another server, as the libraries and the fonts are served by the
+site itself (vendor.py). Only the theme does, for the stars of the repository.
 
   python3 tools/site/build_site.py --captures DIR
   python3 -m http.server -d tools/site/_build/site 8931 &
@@ -26,8 +28,6 @@ import glob
 import os
 import re
 import sys
-import tempfile
-import urllib.request
 
 import cv2
 import numpy as np
@@ -169,15 +169,25 @@ def fit(image):
     return image if side <= 800 else cv2.resize(image, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
 
 
+def watch(page, args):
+    """Notes what a page asks to other servers, in the list it returns."""
+    others = []
+    own = (args.url, 'data:', 'blob:', 'https://api.github.com/')
+    page.on('request', lambda request: request.url.startswith(own) or others.append(request.url))
+    return others
+
+
+def report(others, where):
+    return [f'  [FAIL] {where} asks for {url}' for url in sorted(set(others))]
+
+
 def check_page(chapter, args):
     from playwright.sync_api import sync_playwright
     lines, bad = [], 0
     with sync_playwright() as p:
         browser = p.chromium.launch(channel='chrome')
         page = browser.new_page(viewport={'width': 1300, 'height': 1000})
-        page.route(args.opencv_url, lambda route: route.fulfill(
-            path=args.opencv, content_type='application/javascript',
-            headers={'Access-Control-Allow-Origin': '*'}))
+        others = watch(page, args)
         page.goto(f'{args.url}{PAGES[chapter]}/')
         started = set()
         for example, demo, values, window, pattern in CASES:
@@ -237,6 +247,8 @@ def check_page(chapter, args):
                 ok, what = ok and same, (what + ' · ' if what else '') + f'example {number}, demo "{text if demo != "lens" else shown}"'
             bad += not ok
             lines.append(f'  [{"ok  " if ok else "FAIL"}] {example} {demo} {values or ""}: {what}')
+        lines += report(others, PAGES[chapter])
+        bad += len(set(others))
         browser.close()
     return lines, bad
 
@@ -253,6 +265,7 @@ def check_search(args):
     with sync_playwright() as p:
         browser = p.chromium.launch(channel='chrome')
         page = browser.new_page()
+        others = watch(page, args)
         for start, query, title in SEARCHES:
             page.goto(args.url + start)
             page.locator('.md-search__input').click()
@@ -268,6 +281,19 @@ def check_search(args):
             ok = found != 'nothing' and title in found
             bad += not ok
             lines.append(f'  [{"ok  " if ok else "FAIL"}] search "{query}": {found}')
+        # The chapter of the clouds has no case above, and is the one that uses three.js
+        page.goto(args.url + 'es/15_3d_and_point_clouds/')
+        scene = page.locator('[data-demo="scene"]').first
+        scene.scroll_into_view_if_needed()
+        try:
+            scene.locator('canvas').first.wait_for(timeout=30000)
+            drawn = True
+        except Exception:
+            drawn = False
+        bad += not drawn
+        lines.append(f'  [{"ok  " if drawn else "FAIL"}] the first cloud of chapter 15 is drawn')
+        lines += report(others, 'the search or chapter 15')
+        bad += len(set(others))
         browser.close()
     return lines, bad
 
@@ -277,12 +303,6 @@ def main():
     parser.add_argument('--captures', required=True)
     parser.add_argument('--url', default='http://127.0.0.1:8931/')
     args = parser.parse_args()
-    # OpenCV for the browser is 10 MB: downloaded once, not once per chapter
-    script = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'theme', 'demo_tools.js')).read()
-    args.opencv_url = re.search(r"const OPENCV = '([^']+)'", script).group(1)
-    folder = tempfile.TemporaryDirectory()
-    args.opencv = os.path.join(folder.name, 'opencv.js')
-    urllib.request.urlretrieve(args.opencv_url, args.opencv)
     bad = 0
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         for lines, n in pool.map(check_page, PAGES, [args] * len(PAGES)):

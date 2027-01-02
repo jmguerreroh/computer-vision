@@ -119,7 +119,7 @@ int main(int argc, char ** argv)
   // Where a(0) = sqrt(1/W), a(u) = sqrt(2/W) for u > 0, and likewise with H for v
   //
   // The result is a matrix of DCT coefficients:
-  //   - Top-left corner (0,0): DC coefficient (average brightness)
+  //   - Top-left corner (0,0): DC coefficient (proportional to the average brightness)
   //   - Moving right/down: Increasing horizontal/vertical frequencies
   cv::Mat dct_result;
   cv::dct(src_float, dct_result);

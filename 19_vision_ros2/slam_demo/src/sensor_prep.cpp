@@ -18,7 +18,11 @@
 
 #include <array>
 #include <cmath>
+#include <functional>
+#include <memory>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace slam_demo
 {

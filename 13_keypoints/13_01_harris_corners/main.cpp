@@ -4,7 +4,7 @@
  * @author José Miguel Guerrero Hernández
  * @note This example demonstrates Harris corner detection algorithm with
  *       a trackbar to adjust the corner response threshold in real-time
- * @see https://docs.opencv.org/3.4/d4/d7d/tutorial_harris_detector.html
+ * @see https://docs.opencv.org/4.x/d4/d7d/tutorial_harris_detector.html
  */
 
 #include <algorithm>

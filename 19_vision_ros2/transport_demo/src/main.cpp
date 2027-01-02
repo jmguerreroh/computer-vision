@@ -11,6 +11,8 @@
  * constructor.
  */
 
+#include <memory>
+
 #include <rclcpp/rclcpp.hpp>
 #include "transport_demo/transport_processing.hpp"
 

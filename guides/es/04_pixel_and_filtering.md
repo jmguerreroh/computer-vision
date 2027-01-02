@@ -1,4 +1,4 @@
-<!-- source_digest: 13b39cc47e65 -->
+<!-- source_digest: 9e5c799a6316 -->
 # Capítulo 4 · Operaciones sobre el píxel y filtrado espacial
 
 [English version](../en/04_pixel_and_filtering.md) · [Índice de guías](README.md)
@@ -148,7 +148,7 @@ return kernel / 9.0f;    // que sume 1
 
 1. Voltea las máscaras de Sobel con `cv::flip(kernel, kernel, -1)` antes de filtrar. ¿Qué cambia en las ventanas, y qué no cambia?
 2. Quita la conversión a `CV_32F` y filtra la imagen de 8 bits con `ddepth = -1`. ¿Qué queda de las respuestas negativas?
-3. Calcula la magnitud del gradiente con `cv::magnitude(edges_x, edges_y, mag)` y muéstrala. ¿Qué bordes recoge que cada máscara por separado no recogía?
+3. Combina las dos respuestas con `cv::magnitude(edges_x, edges_y, mag)`, que calcula la raíz cuadrada de la suma de sus cuadrados, y muestra el resultado. ¿Qué bordes recoge que cada máscara por separado no recogía?
 4. Compara `edges_x` con el resultado de `cv::Sobel(src, dst, CV_32F, 1, 0, 3)` usando `cv::norm`. ¿Coinciden?
 
 <a id="04_03"></a>
@@ -308,6 +308,7 @@ Press any key to skip to next filter...
   Median Blur (good for salt-and-pepper noise)...
   Bilateral Filter (edge-preserving)...
   Noise comparison (salt-and-pepper, 5% of pixels)...
+    PSNR against the original: noisy 18.2 dB, Gaussian 5x5 24.3 dB, median 5x5 24.6 dB
 Demo completed. Press any key on an image window to exit.
 ```
 
@@ -315,6 +316,7 @@ Demo completed. Press any key on an image window to exit.
 - **La mediana no promedia, elige.** Cada píxel toma un valor que ya existía en su vecindario, y los bordes entre regiones no se difuminan como con la media.
 - **El bilateral suaviza las zonas uniformes y respeta los contornos**, porque los vecinos con un nivel muy distinto apenas pesan.
 - **Sal y pimienta: el gaussiano reparte, la mediana descarta.** El gaussiano extiende cada píxel corrupto entre sus vecinos y deja manchas grises donde antes había puntos. La mediana los elimina, porque un valor extremo nunca gana una votación por la mediana. El ruido se genera con semilla fija, así que es el mismo en cada ejecución.
+- **El PSNR le pone un número, y ve menos que el ojo.** Mide cuánto se parece una imagen a la original, y cuanto más alto, más se parece. La ruidosa se queda en 18,2 dB y los dos filtros la suben casi lo mismo, a 24,3 y 24,6 dB, aunque solo la mediana ha quitado los puntos. La razón es que el PSNR promedia sobre todos los píxeles: el gaussiano deja manchas, pero conserva más las pinceladas, y la mediana no deja puntos, pero borra más detalle.
 
 ### Cómo funciona
 
@@ -335,7 +337,14 @@ void cv::bilateralFilter(cv::InputArray src, cv::OutputArray dst, int d,
 
 Con `k = 1` ninguno de los cuatro cambia la imagen: es el punto de partida de cada secuencia.
 
-La comparación final (`demoNoiseComparison`) pone a blanco o a negro, de forma alterna, tantos píxeles como el 5 % del total, en posiciones aleatorias generadas con `cv::RNG(12345)`, y aplica sobre esa imagen `cv::GaussianBlur(noisy, gaussian_result, cv::Size(5, 5), 0)` y `cv::medianBlur(noisy, median_result, 5)`.
+La comparación final (`demoNoiseComparison`) pone a blanco o a negro, de forma alterna, tantos píxeles como el 5 % del total, en posiciones aleatorias generadas con `cv::RNG(12345)`, y aplica sobre esa imagen `cv::GaussianBlur(noisy, gaussian_result, cv::Size(5, 5), 0)` y `cv::medianBlur(noisy, median_result, 5)`. El PSNR de las tres imágenes respecto a la limpia es 10 log₁₀(R² / MSE), en decibelios, donde MSE es el error cuadrático medio:
+
+```cpp
+double cv::PSNR(cv::InputArray src1, cv::InputArray src2, double R = 255.);
+```
+
+- `src1`, `src2`: dos imágenes del mismo tamaño y tipo. Con imágenes en color, el error se promedia también entre los tres canales.
+- `R`: el valor más alto que puede tomar un píxel, 255 en las imágenes de 8 bits, que es el valor por defecto.
 
 ### Para probar
 
@@ -388,8 +397,8 @@ Mean error against the original: 1.60 levels outside the band, 7.41 inside
 Cada defecto se busca donde deja huella: el bandeado, en la media de las columnas; las líneas perdidas, en la de las filas; y los píxeles muertos, en su vecindario.
 
 - **Bandeado (`correctBanding`).** La ganancia de cada columna es su media dividida entre la mediana de las medias de su entorno. El radio de ese entorno es tres veces el ancho de la banda: con uno más estrecho que el defecto, la propia banda pasaría por el contenido de la escena y la ganancia saldría 1. La columna se divide por su ganancia solo si se aparta de 1 más de 0,25.
-- **Líneas perdidas (`correctLines`).** Una fila está perdida si su media difiere en más de 25 niveles de la mediana de su entorno. Se reconstruye interpolando entre la fila sana de arriba y la de abajo, y la más cercana pesa más.
-- **Píxeles muertos y calientes (`correctStuckPixels`).** Se sustituyen por la mediana de su vecindario (la firma de `cv::medianBlur` está en [04_05](#04_05)) los que se apartan de ella más de 40 niveles en algún canal y están saturados en todos (≤ 2 o ≥ 253). La ventana es de 9 × 9 porque los bloques son de 4 × 4: tienen que ser minoría dentro de ella para que la mediana salga de los píxeles sanos.
+- **Líneas perdidas (`correctLines`).** Una fila está perdida si su media difiere en más de 25 niveles de la mediana de su entorno. Se reconstruye interpolando entre la fila sana de arriba y la de abajo, y la más cercana pesa más: es lo que calcula `cv::addWeighted`, una suma ponderada de dos imágenes.
+- **Píxeles muertos y calientes (`correctStuckPixels`).** Se sustituyen por la mediana de su vecindario (la firma de `cv::medianBlur` está en [04_05](#04_05)) los que se apartan de ella más de 40 niveles en algún canal y están saturados en todos (≤ 2 o ≥ 253). Comparar una imagen entera con un número (`worst > 40`) da una máscara, blanca donde se cumple la condición, y las dos máscaras se juntan con `&`. La ventana es de 9 × 9 porque los bloques son de 4 × 4: tienen que ser minoría dentro de ella para que la mediana salga de los píxeles sanos.
 
 La ganancia se aplica con el método que convierte y escala a la vez:
 

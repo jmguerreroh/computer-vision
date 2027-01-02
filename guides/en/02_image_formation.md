@@ -13,7 +13,7 @@ Guide to the examples of chapter 2 of the book. The section covers the only exam
 
 Code: [`02_01_thin_lens_dof`](../../02_image_formation/02_01_thin_lens_dof/main.cpp)
 
-It reads no image and opens no window: all it does is arithmetic on the parameters of a camera. From the focal length, the f-number, the focus distance and the size of the sensor, it computes the image distance, the magnification, the depth of field with the photographic criterion and with the pixel criterion, and the diameter of the circle of confusion at several distances from the plane in focus.
+It reads no image and opens no window: all it does is arithmetic on the parameters of a camera. From the focal length, the f-number, the focus distance and the size of the sensor, it computes the image distance, the magnification, the depth of field and the hyperfocal distance with the photographic criterion and with the pixel criterion, and the diameter of the circle of confusion at several distances from the plane in focus.
 
 ### Build and run
 
@@ -51,6 +51,10 @@ Depth of field, by criterion
   Since c is inversely proportional to the f-number, closing down to f/14.0 gives the pixel criterion the same depth of field
   the photographic one gave at f/2.8, at the cost of 25.0 times less light.
 
+Hyperfocal distance, by criterion
+  photographic (35 mm)      H = 29.812   m   sharp from 14.906   m to infinity
+  one pixel                 H = 148.860  m   sharp from 74.430   m to infinity
+
 Circle of confusion away from the plane in focus
   at 1.00   m   c = 0.4579   mm
   at 1.60   m   c = 0.1145   mm
@@ -63,6 +67,7 @@ Circle of confusion away from the plane in focus
 
 - **The same lens has two depths of field.** With the photographic criterion (0.03 mm), the sharp interval runs from 1.877 to 2.140 m, 26 cm. With the pixel criterion (0.006 mm, 36 mm spread over 6000 pixels), from 1.974 to 2.027 m, 5 cm. "Acceptably sharp" is not a property of the lens, but a threshold that has to be chosen.
 - **The relation between the two follows without computing anything.** The diameter of the circle of confusion is inversely proportional to the f-number, so, if the photographic criterion is five times more permissive, the diaphragm has to close five times, from f/2.8 to f/14, for the pixel criterion to give the same depth of field. And that costs 25 times less light, because light goes with the square of the aperture.
+- **From the hyperfocal distance on, the far limit is infinity.** It is the shortest distance you can focus at and still have everything sharp up to infinity, and the near limit is then at half of it. It depends on the criterion as well: 29.8 m with the photographic one, sharp from 14.9 m, and 148.9 m with the pixel one, sharp from 74.4 m. It does not change with `--distance`: only the focal length, the f-number and the criterion matter.
 - **The circle grows faster in front of the plane in focus than behind it.** At 1.90 m it measures 0.0241 mm and at 2.10 m, 0.0218 mm, and at 1 m it is twice as large as at 4 m. That is why the depth of field is not symmetric: it reaches 0.123 m in front of the 2 m and 0.140 m behind.
 - **The sensor sits just behind the focal point.** Focused at 2 m, the image distance is 51.282 mm, little more than the focal length, and the magnification is −0.026: the image is small and inverted.
 
@@ -100,14 +105,14 @@ DepthOfField depthOfField(double focal, double f_number,
 
 - `focal`, `f_number`, `focus_distance`: as above.
 - `c_max`: the maximum diameter of the circle of confusion, that is, the criterion. The example calls it twice: with `--coc` and with the pixel size, `sensor / pixels`.
-- It returns a structure with `near_limit`, `far_limit`, `hyperfocal` and `reaches_infinity`. The hyperfocal distance is `H = f² / (N c_max) + f`, where `N` is the f-number, and the limits are `u (H - f) / (H + u - 2f)` and `u (H - f) / (H - u)`. Focused at `H` or beyond, the far limit is infinite and the program prints `far  infinity`.
+- It returns a structure with `near_limit`, `far_limit`, `hyperfocal` and `reaches_infinity`. The hyperfocal distance, the one from which the far limit is infinite, is `H = f² / (N c_max) + f`, where `N` is the f-number. The limits are `u (H - f) / (H + u - 2f)` and `u (H - f) / (H - u)`. Focused at `H` or beyond, the program prints `far  infinity`. `printHyperfocal` prints `H` and, as the near limit when focused there, `H / 2`, which is what the first expression gives for `u = H`.
 
 The arguments are read with `cv::CommandLineParser`, as in almost every other example. `parser.check()` stops the program if a value is malformed, instead of silently carrying on with the default. The ratio between the two criteria, `coc / pixel_size`, is printed at the end together with the f-number that makes the two depths of field equal (`f_number * ratio`) and the loss of light (`ratio * ratio`).
 
 ### Things to try
 
 1. Run it with `--fnumber=14`. Does the pixel criterion row match the photographic row of the default run?
-2. Move the plane in focus away (`--distance=10000`, `30000`, `100000`). From what distance does the far limit become infinite with each criterion? The program computes the hyperfocal distance but does not print it: add a line that does and compare it with that distance.
+2. Focus at the hyperfocal distance of the photographic criterion (`--distance=29812`), then nearer (`10000`) and farther (`100000`), and look at the two limits of that row. To photograph a landscape with something near in the foreground, why is there nothing to gain by focusing beyond the hyperfocal distance?
 3. Bring the plane in focus close to the focal length (`--distance=100`, `60`, `51`). What happens to the image distance and the magnification? Why does it reject `--distance=50`?
 4. Simulate a small sensor, for instance `--focal=4.3 --sensor=6.17 --pixels=4000`. What value of `--coc` should you pass if the photographic criterion scales with the sensor width, and how far apart are the two criteria then?
 

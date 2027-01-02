@@ -19,6 +19,8 @@ Author: José Miguel Guerrero Hernández
 
 import inspect
 import os
+import sys
+
 import torch
 import torchvision
 
@@ -49,8 +51,13 @@ def main():
     onnx_path = os.path.join(MODEL_DIR, "deeplabv3_mobilenetv3.onnx")
 
     print("=== Exporting DeepLabV3-MobileNetV3 to ONNX ===")
-    model = torchvision.models.segmentation.deeplabv3_mobilenet_v3_large(
-        weights="DEFAULT").eval()
+    # These weights by name, and not "DEFAULT", which may become others in a later
+    # torchvision. It checks the SHA-256 of what it downloads
+    try:
+        model = torchvision.models.segmentation.deeplabv3_mobilenet_v3_large(
+            weights="COCO_WITH_VOC_LABELS_V1").eval()
+    except (OSError, RuntimeError) as error:       # no network, or another file
+        sys.exit(f"Could not download the weights: {error}")
     dummy = torch.randn(1, 3, INPUT_SIZE, INPUT_SIZE)
     # dynamo=False: forces the legacy TorchScript-based exporter. Torch's newer
     # "dynamo" exporter (an option since torch 2.5, the default since 2.9)

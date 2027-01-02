@@ -200,7 +200,8 @@ int main(int argc, char ** argv)
   // Calibrate the camera using the detected 2D and 3D points.
   // The return value is the RMS reprojection error in pixels: the root of the
   // mean SQUARED distance between the detected corners and the same corners
-  // re-projected with the estimated parameters. Below ~0.5 px is an excellent calibration.
+  // re-projected with the estimated parameters. Below 1 px it is
+  // good for most uses, and below ~0.5 px, excellent.
   double error = cv::calibrateCamera(
     chess_board_3d,  // 3D points (object points) in the world coordinate system
     chess_board_2d,  // 2D points: their pixel coordinates in each image

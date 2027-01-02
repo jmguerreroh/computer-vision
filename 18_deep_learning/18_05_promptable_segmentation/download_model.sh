@@ -16,6 +16,7 @@ set -e
 MODEL_DIR="../../data/models/mobile_sam"
 MODEL="$MODEL_DIR/mobile_sam.pt"
 URL="https://github.com/ultralytics/assets/releases/download/v8.3.0/mobile_sam.pt"
+SHA256="6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
 MIN_BYTES=40000000
 
 mkdir -p "$MODEL_DIR"
@@ -38,10 +39,14 @@ else
 fi
 
 echo "=== Downloading MobileSAM (~40 MB) ==="
-if transfer "$MODEL" "$URL" && [ "$(stat -c%s "$MODEL")" -ge "$MIN_BYTES" ]; then
-  echo "=== Done! ==="
-  ls -lh "$MODEL"
-  exit 0
+if transfer "$MODEL" "$URL"; then
+  # What arrives has to be the model this example was tested with
+  if echo "$SHA256  $MODEL" | sha256sum --check --status; then
+    echo "=== Done! ==="
+    ls -lh "$MODEL"
+    exit 0
+  fi
+  echo "WARNING: the file downloaded is not the expected one (its SHA-256 differs)."
 fi
 
 rm -f "$MODEL"          # never leave a half-written file

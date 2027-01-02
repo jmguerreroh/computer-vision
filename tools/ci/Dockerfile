@@ -1,4 +1,4 @@
-# A fresh Ubuntu with exactly what the README installs, plus what a headless
+# A fresh Ubuntu with exactly what guides/en/installation.md installs, plus what a headless
 # run needs. The repository is not copied in: run_examples.py takes it from a
 # mount, so the same image serves every commit.
 #
@@ -9,18 +9,18 @@ FROM ubuntu:${UBUNTU} AS deps
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# README, "From packages": build tools, OpenCV and PCL. wget for the model of
+# "Install the libraries": build tools, OpenCV and PCL. wget for the model of
 # 18_02 and pip for the exports of 18_03 and 18_04, 18_05 and the training of 18_01.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential cmake git pkg-config \
       libopencv-dev libpcl-dev \
       wget ca-certificates python3-pip \
-    # Not in the README, only for the CI: a virtual display, software OpenGL
+    # Not in the guide, only for the CI: a virtual display, software OpenGL
     # for the VTK windows of PCL and viz, and the Xlib headers of the autopilot.
       xvfb xauth libgl1-mesa-dri libx11-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# README, "Deep learning models". torch comes from the CPU index first: the
+# "Optional: models of chapter 18 and data of 15_05". torch comes from the CPU index first: the
 # default wheel drags several GB of CUDA that a CI runner cannot use, and
 # ultralytics then finds its torch already installed.
 ARG WITH_DL=1

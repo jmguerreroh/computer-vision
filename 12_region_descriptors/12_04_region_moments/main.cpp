@@ -4,7 +4,7 @@
  * @author José Miguel Guerrero Hernández
  * @note This example demonstrates how to compute spatial, central, and
  *       normalized central moments from contours, as well as area and perimeter
- * @see https://docs.opencv.org/3.4/d8/d23/classcv_1_1Moments.html
+ * @see https://docs.opencv.org/4.x/d8/d23/classcv_1_1Moments.html
  */
 
 #include <string>

@@ -4,7 +4,7 @@
   <name>launch_demo</name>
   <version>0.0.0</version>
   <description>Launch files that chain the depth_image_proc nodes of Chapter 19 to produce the cloud that pcl_demo consumes.</description>
-  <maintainer email="josemiguel.guerrero@urjc.es">Jose Miguel Guerrero Hernandez</maintainer>
+  <maintainer email="josemiguel.guerrero@urjc.es">José Miguel Guerrero Hernández</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

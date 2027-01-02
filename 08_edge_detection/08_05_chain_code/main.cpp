@@ -7,7 +7,9 @@
  *       8-connectivity directions (0-7)
  */
 
+#include <algorithm>
 #include <cstdlib>
+#include <string>
 #include <opencv2/core.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/imgcodecs.hpp>

@@ -4,7 +4,7 @@
   <name>opencv_demo</name>
   <version>0.0.0</version>
   <description>The cv_bridge round trip: a ROS image message to cv::Mat and back, keeping the original header. Chapter 19 of the book.</description>
-  <maintainer email="josemiguel.guerrero@urjc.es">Jose Miguel Guerrero Hernandez</maintainer>
+  <maintainer email="josemiguel.guerrero@urjc.es">José Miguel Guerrero Hernández</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

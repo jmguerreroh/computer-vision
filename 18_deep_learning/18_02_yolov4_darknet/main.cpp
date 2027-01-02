@@ -25,9 +25,11 @@
  * @see https://docs.opencv.org/4.x/da/d9d/tutorial_dnn_yolo.html
  */
 
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <string>
 #include <vector>
 
 #include <opencv2/dnn.hpp>

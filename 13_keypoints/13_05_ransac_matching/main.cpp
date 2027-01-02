@@ -180,13 +180,15 @@ bool alignImages(
 
 /**
  * @brief Resize image for display if it exceeds threshold
+ *
+ * INTER_AREA is the interpolation meant for shrinking
  */
 cv::Mat resizeForDisplay(const cv::Mat & img)
 {
   cv::Mat result;
   if (img.cols > Config::RESIZE_THRESHOLD) {
     cv::resize(img, result, cv::Size(), Config::RESIZE_SCALE,
-              Config::RESIZE_SCALE, cv::INTER_LANCZOS4);
+              Config::RESIZE_SCALE, cv::INTER_AREA);
     return result;
   }
   return img.clone();
