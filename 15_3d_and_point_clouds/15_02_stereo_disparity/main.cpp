@@ -150,14 +150,14 @@ int main(int argc, char ** argv)
   // Left image
   cv::Mat left = cv::imread(left_im, cv::IMREAD_COLOR);
   if (left.empty()) {
-    std::cout << "Cannot read image file: " << left_im;
+    std::cerr << "Cannot read image file: " << left_im << std::endl;
     return EXIT_FAILURE;
   }
 
   // Right image
   cv::Mat right = cv::imread(right_im, cv::IMREAD_COLOR);
   if (right.empty()) {
-    std::cout << "Cannot read image file: " << right_im;
+    std::cerr << "Cannot read image file: " << right_im << std::endl;
     return EXIT_FAILURE;
   }
 
@@ -169,7 +169,7 @@ int main(int argc, char ** argv)
   } else {
     no_gt = false;
     if (cv::ximgproc::readGT(GT_path, GT_disp) != 0) {
-      std::cout << "Cannot read ground truth image file: " << GT_path << std::endl;
+      std::cerr << "Cannot read ground truth image file: " << GT_path << std::endl;
       return EXIT_FAILURE;
     }
   }
@@ -197,15 +197,16 @@ int main(int argc, char ** argv)
   // Validate parameters
   // ----------------------------------------
   if (max_disp <= 0 || max_disp % 16 != 0) {
-    std::cout << "Incorrect max_disparity value: it should be positive and divisible by 16";
+    std::cerr << "Incorrect max_disparity value: it should be positive and divisible by 16"
+              << std::endl;
     return EXIT_FAILURE;
   }
   if (wsize <= 0 || wsize % 2 != 1) {
-    std::cout << "Incorrect window_size value: it should be positive and odd";
+    std::cerr << "Incorrect window_size value: it should be positive and odd" << std::endl;
     return EXIT_FAILURE;
   }
   if (algo == "bm" && wsize < 5) {
-    std::cout << "Incorrect window_size value: BM needs at least 5 (SGBM accepts less)"
+    std::cerr << "Incorrect window_size value: BM needs at least 5 (SGBM accepts less)"
               << std::endl;
     return EXIT_FAILURE;
   }
@@ -270,7 +271,7 @@ int main(int argc, char ** argv)
         cv::getTickFrequency();
 
     } else {
-      std::cout << "Unsupported algorithm";
+      std::cerr << "Unsupported algorithm" << std::endl;
       return EXIT_FAILURE;
     }
 
@@ -340,7 +341,7 @@ int main(int argc, char ** argv)
         cv::getTickFrequency();
 
     } else {
-      std::cout << "Unsupported algorithm";
+      std::cerr << "Unsupported algorithm" << std::endl;
       return EXIT_FAILURE;
     }
 
@@ -353,7 +354,7 @@ int main(int argc, char ** argv)
       cv::getTickFrequency();
 
   } else {
-    std::cout << "Unsupported filter";
+    std::cerr << "Unsupported filter" << std::endl;
     return EXIT_FAILURE;
   }
 

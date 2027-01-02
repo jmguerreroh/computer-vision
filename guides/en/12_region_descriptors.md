@@ -434,7 +434,7 @@ void cv::HuMoments(const cv::Moments & m, double hu[7]);
 
 Their magnitudes are very uneven (in this output, from `1.9e-01` to `1.5e-53`), so the program also prints them as `-sign(h)·log10|h|`, the scale of the book's table, and writes 0 when the invariant is exactly zero. The `✓ similar` mark appears when the difference is below 0.5, a threshold chosen by the program.
 
-The second part smooths the image, applies Canny with thresholds 50 and 150 and finds the external contours (`cv::RETR_EXTERNAL`), keeping those with an area above 500. Each pair is compared with:
+The second part smooths the image, applies Canny with thresholds 50 and 150 and finds the external contours (`cv::RETR_EXTERNAL`), keeping those with an area above 500. Canny is enough here because the shapes are solid: the edge of each one closes, and `cv::RETR_EXTERNAL` keeps its outer side. In a real image the edges break, and the object has to be segmented first, as in [12_04](#12_04). Each pair is compared with:
 
 ```cpp
 double cv::matchShapes(cv::InputArray contour1, cv::InputArray contour2,
@@ -449,9 +449,9 @@ double cv::matchShapes(cv::InputArray contour1, cv::InputArray contour2,
 ### Things to try
 
 1. Remove the inversion (`cv::bitwise_not`), so that the mass is the white canvas and not the shapes. Are the differences still small? What shape do the invariants describe now?
-2. Pass `true` as the second argument of `cv::moments(mass, ...)`. Which invariants change, and why?
+2. Pass `true` as the second argument in the two calls to `cv::moments`, the one of the original image and the one of the transformed image. Which invariants change, and why?
 3. Change `ROTATION_ANGLE` to 45. Is any shape cut by the edge of the canvas, and how does it affect the comparison?
-4. Change `cv::CONTOURS_MATCH_I1` to `I2` and to `I3`. Is the diamond still the shape closest to the square? Does the order of the others change?
+4. Change `cv::CONTOURS_MATCH_I1` to `I2` and to `I3`. Is the diamond still the shape closest to the square? Does the order of the others change? And is the matrix still symmetric with both?
 5. Crop from `../../data/test_chart.png`, the book's test chart, the tile of canonical shapes (row 3, column 1: x from 0 to 255, y from 512 to 767), which holds a circle, a rotated square, a triangle and a star, and give it to the example. Which pair of shapes gives the lowest `cv::matchShapes` value, and did you expect it?
 
 ---

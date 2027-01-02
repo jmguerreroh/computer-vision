@@ -91,7 +91,7 @@ int main(int argc, char ** argv)
 
   cv::VideoCapture cap(filename);
   if (!cap.isOpened()) {
-    std::cerr << "Error: Cannot open video: " << filename << std::endl;
+    std::cerr << "Error: Cannot open video: " << parser.get<std::string>("@video") << std::endl;
     return EXIT_FAILURE;
   }
 

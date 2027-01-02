@@ -5,8 +5,9 @@
  *
  * @details Detects motion by computing weighted differences between the first
  *          frame of each block of N and the ones that follow it. More recent
- *          frames have higher weight, creating a temporal decay effect that
- *          highlights current movement.
+ *          frames have higher weight, so what moves leaves a trail that fades:
+ *          brightest is where it was in the first frame, because all the
+ *          differences of the block add up there.
  *
  *          Algorithm:
  *          1. Capture N consecutive frames
@@ -115,7 +116,7 @@ int main(int argc, char ** argv)
   // Open video
   cv::VideoCapture cap(filename);
   if (!cap.isOpened()) {
-    std::cerr << "Error: Cannot open video: " << filename << std::endl;
+    std::cerr << "Error: Cannot open video: " << parser.get<std::string>("@video") << std::endl;
     return EXIT_FAILURE;
   }
 

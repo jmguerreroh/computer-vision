@@ -205,7 +205,7 @@ Press any key to exit...
 
 - **The last row is not (0, 0, 1).** Its first two terms are small, but they are multiplied by coordinates of hundreds of pixels, so the third homogeneous coordinate changes from one point to another. That division, different for each pixel, is what lets parallel lines converge.
 - **The last element is exactly 1.** The homography is defined up to a scale factor, and `cv::getPerspectiveTransform` fixes it this way. Eight unknowns remain for the eight equations of the four correspondences.
-- **In the rectified view the squares are square.** The output is 290 × 464 pixels, 5 × 8 squares of 58 pixels, the same proportion as the inner grid of the board.
+- **In the rectified view the squares are square.** The output is 290 × 464 pixels, 5 × 8 squares of 58 pixels, the same proportion as the inner grid of the board. Look closely and some edges bend a few pixels: that is the distortion of the lens, which no homography can remove and which is corrected in [14_01](14_camera_calibration.md#14_01).
 - **The affine transform misses the fourth point.** Fixed by three corners, the fourth one lands 84.9755 pixels from its place, even outside the output image. In *Affine attempt (3 points)* the board is still skewed and the squares are not square.
 
 ### How it works

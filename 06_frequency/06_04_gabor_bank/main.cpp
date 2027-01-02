@@ -109,7 +109,7 @@ int main(int argc, char ** argv)
             << "  lambda=" << Config::LAMBDA
             << "  gamma=" << Config::GAMMA << std::endl;
   std::cout << "Orientations: " << Config::NUM_ORIENTATIONS
-            << " (0, 45, 90, 135 degrees)" << std::endl;
+            << " (0, 45, 90, 135 degrees, clockwise)" << std::endl;
 
   showFit("Original", src);
 

@@ -1,4 +1,4 @@
-<!-- source_digest: 287180da0ea9 -->
+<!-- source_digest: 69a85a044edd -->
 # Instalación
 
 [English version](../en/installation.md) · [Índice](README.md)
@@ -15,7 +15,7 @@ sudo apt update
 sudo apt install build-essential cmake git pkg-config libopencv-dev libpcl-dev
 git clone https://github.com/jmguerreroh/computer-vision.git && cd computer-vision
 echo "export OPENCV_SAMPLES_DATA_PATH=$(pwd)/data/" >> ~/.bashrc && source ~/.bashrc
-cmake -B vision_examples/build && cmake --build vision_examples/build
+cmake -B vision_examples/build && cmake --build vision_examples/build -j4
 cd vision_examples/bin && ./03_01_read_image
 ```
 
@@ -46,6 +46,8 @@ sudo apt install libopencv-dev                          # OpenCV, con contrib
 sudo apt install libpcl-dev                             # PCL
 ```
 
+Con todo lo que arrastran, ocupan 3,4 GB en Ubuntu 24.04 y 4,8 GB en 26.04.
+
 Para ver qué versiones se han instalado:
 
 ```bash
@@ -72,8 +74,10 @@ Los ejemplos encuentran sus imágenes por defecto sin la variable. Sirve para es
 
 ```bash
 cmake -B vision_examples/build
-cmake --build vision_examples/build
+cmake --build vision_examples/build -j4   # cuatro ficheros a la vez
 ```
+
+Con `-j4` tarda alrededor de un minuto en un ordenador reciente, en lugar de tres, aparte de lo que tarden en descargarse la primera vez los modelos del capítulo 18. Sube el número si te sobran núcleos y memoria, y bájalo si el equipo se queda sin memoria: los ejemplos de PCL son los que más necesitan.
 
 Los ejecutables quedan en `vision_examples/bin/`, cada uno con el nombre de su carpeta. Para compilar solo uno, añade `--target`:
 
@@ -134,19 +138,21 @@ Para los que usan Python:
 
 ```bash
 sudo apt install python3-pip
-pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim  # 18_03 y 18_05
-pip install --user --break-system-packages torch torchvision onnxscript           # 18_04 y el entrenamiento de 18_01
+pip install --user --break-system-packages torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install --user --break-system-packages ultralytics onnx onnxruntime onnxslim onnxscript
 ```
+
+PyTorch lo usan `18_03`, `18_04`, `18_05` y el entrenamiento de `18_01`. La primera línea instala la versión para la CPU, que basta para todo lo de aquí: entre las dos ocupan 1,5 GB. Sin `--index-url`, `pip` instala la de las tarjetas de NVIDIA, que ocupa varios GB más. Respeta el orden: `ultralytics` traería esa por su cuenta si PyTorch no estuviera ya.
 
 Después, vuelve a compilar o ejecuta `bash download_model.sh` en la carpeta del ejemplo. El paquete `ultralytics` y sus pesos de YOLO11 tienen licencia AGPL-3.0, no MIT: tenlo en cuenta antes de incluirlos en un producto. Los pesos de MobileSAM son Apache-2.0, pero `18_05` los ejecuta con ese mismo paquete.
 
 <a id="ros2"></a>
 ## ROS 2: el capítulo 19
 
-Los paquetes de `19_vision_ros2` se compilan aparte, con `colcon`, y necesitan [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (Ubuntu 24.04) o Lyrical (Ubuntu 26.04). El espacio de trabajo es la propia raíz del repositorio:
+Los paquetes de `19_vision_ros2` se compilan aparte, con `colcon`, y necesitan [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/Installation.html) (Ubuntu 24.04) o [Lyrical](https://docs.ros.org/en/lyrical/Installation.html) (Ubuntu 26.04). El espacio de trabajo es la propia raíz del repositorio:
 
 ```bash
-source /opt/ros/$ROS_DISTRO/setup.bash # jazzy o lyrical, si no está en ~/.bashrc
+source /opt/ros/jazzy/setup.bash       # o /opt/ros/lyrical/setup.bash
 sudo rosdep init && rosdep update      # una sola vez por equipo, si nunca se ha hecho
 rosdep install --from-paths 19_vision_ros2 --ignore-src -r -y
 colcon build --base-paths 19_vision_ros2 --symlink-install

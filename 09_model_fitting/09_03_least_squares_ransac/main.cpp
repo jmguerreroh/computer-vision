@@ -202,6 +202,12 @@ int main(int argc, char ** argv)
     }
   }
 
+  if (cornice.size() < 2 || bird.empty()) {
+    std::cerr << "Error: the cornice and the bird are located for building_facade.png;"
+              << " there are no edges where this image should have them." << std::endl;
+    return EXIT_FAILURE;
+  }
+
   // All of them together: this is what a fitting method gets, with nothing that
   // tells which point comes from which structure
   std::vector<cv::Point2f> all = cornice;

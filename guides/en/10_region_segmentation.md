@@ -252,7 +252,7 @@ Keyboard controls:
   r    - Restore original image
   s    - Simple mode (exact color match)
   f    - Fixed range mode (compare to seed)
-  g    - Gradient mode (compare to neighbors)
+  g    - Floating range mode (compare to neighbors)
   4    - Use 4-connectivity
   8    - Use 8-connectivity
 
@@ -344,7 +344,7 @@ Merge: 33657 pairs of neighboring leaves
 - **Splitting alone cuts the background into squares**, because a block can only be cut in half. Fixing that is the job of the merge, which joins neighbors even if they hang from different branches of the tree.
 - **With the same predicate, the background is left in several pieces** (window 3). Each merge widens the range of levels of the region, and there comes a point where a large region admits nobody else.
 - **With the difference of means, the background is a single region** (window 4), 71 % of the crop. In exchange, the criterion chains: every step is small, but the two ends of a region can be very different.
-- **Neither of them gives one region per coin.** The relief has too much contrast for a predicate based on gray level: thousands of small regions are left inside the coins.
+- **With these thresholds, neither of them gives one region per coin.** The relief of the coins has a lot of contrast, and thousands of small regions are left inside them. Raising `--merge` joins them (proposal 2).
 
 ### How it works
 
@@ -370,7 +370,7 @@ void cv::minMaxLoc(cv::InputArray src, double * minVal, double * maxVal = 0,
 ### Things to try
 
 1. Pass `--split=40` and then `--split=10`. How do the number of leaves and their distribution by size change?
-2. Raise `--merge` from 8 to 30 little by little. When do the coins start to join the background?
+2. Raise `--merge` from 8 to 110 little by little. With which value is there one region per coin, plus the background? And from which one do the coins join the background?
 3. Pass `--min=1`. Is it worth going down to the pixel? Look at how many new leaves appear and how many regions are left after merging.
 4. Go through the pairs in reverse order (`pairs.rbegin()`). How many regions come out with each criterion, and which of the two depends more on the order?
 

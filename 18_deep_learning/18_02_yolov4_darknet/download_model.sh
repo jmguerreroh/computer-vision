@@ -16,14 +16,14 @@ set -e
 CFG_DIR="../../data/models/yolov4"
 mkdir -p "$CFG_DIR"
 
-FALTAN=""
+MISSING=""
 
 # wget if it is there, curl otherwise: a fresh Ubuntu ships neither, and saying
 # only "could not download" hid the real reason, which was the missing tool.
 if command -v wget > /dev/null 2>&1; then
-  transferir() { wget -q --show-progress -O "$1" "$2"; }
+  fetch() { wget -q --show-progress -O "$1" "$2"; }
 elif command -v curl > /dev/null 2>&1; then
-  transferir() { curl -fL --progress-bar -o "$1" "$2"; }
+  fetch() { curl -fL --progress-bar -o "$1" "$2"; }
 else
   echo "WARNING: neither wget nor curl is installed, so the YOLOv4-tiny model"
   echo "cannot be downloaded. Install one (sudo apt install wget) and re-run"
@@ -33,32 +33,32 @@ fi
 
 # Fetch a file only if it is not already there AND complete. Returns non-zero on
 # failure, after removing whatever the download left, so the next run retries.
-descargar() {
-  local destino="$1" url="$2" tamano_minimo="$3" descripcion="$4"
+download() {
+  local target="$1" url="$2" min_size="$3" description="$4"
 
-  if [ -s "$destino" ]; then
+  if [ -s "$target" ]; then
     local bytes
-    bytes=$(stat -c%s "$destino")
-    if [ "$bytes" -ge "$tamano_minimo" ]; then
-      echo "$(basename "$destino") already exists, skipping."
+    bytes=$(stat -c%s "$target")
+    if [ "$bytes" -ge "$min_size" ]; then
+      echo "$(basename "$target") already exists, skipping."
       return 0
     fi
-    echo "$(basename "$destino") is only $bytes bytes, too small: downloading again."
-    rm -f "$destino"
+    echo "$(basename "$target") is only $bytes bytes, too small: downloading again."
+    rm -f "$target"
   fi
 
-  echo "Downloading $(basename "$destino") ($descripcion)..."
-  if transferir "$destino" "$url"; then
+  echo "Downloading $(basename "$target") ($description)..."
+  if fetch "$target" "$url"; then
     local bytes
-    bytes=$(stat -c%s "$destino")
-    if [ "$bytes" -ge "$tamano_minimo" ]; then
+    bytes=$(stat -c%s "$target")
+    if [ "$bytes" -ge "$min_size" ]; then
       return 0
     fi
-    echo "WARNING: $(basename "$destino") came out as $bytes bytes, expected at least $tamano_minimo."
+    echo "WARNING: $(basename "$target") came out as $bytes bytes, expected at least $min_size."
   else
-    echo "WARNING: could not download $(basename "$destino")."
+    echo "WARNING: could not download $(basename "$target")."
   fi
-  rm -f "$destino"          # nunca dejar un fichero a medias
+  rm -f "$target"          # never leave a half-downloaded file
   return 1
 }
 
@@ -67,13 +67,13 @@ echo "=== Downloading YOLOv4-tiny model ==="
 BASE_RAW="https://raw.githubusercontent.com/AlexeyAB/darknet/master"
 BASE_REL="https://github.com/AlexeyAB/darknet/releases/download/darknet_yolo_v4_pre"
 
-descargar "$CFG_DIR/yolov4-tiny.cfg"     "$BASE_RAW/cfg/yolov4-tiny.cfg"  1000     "~3 KB"  || FALTAN="$FALTAN yolov4-tiny.cfg"
-descargar "$CFG_DIR/yolov4-tiny.weights" "$BASE_REL/yolov4-tiny.weights"  20000000 "~24 MB" || FALTAN="$FALTAN yolov4-tiny.weights"
-descargar "$CFG_DIR/coco.names"          "$BASE_RAW/data/coco.names"      500      "~1 KB"  || FALTAN="$FALTAN coco.names"
+download "$CFG_DIR/yolov4-tiny.cfg"     "$BASE_RAW/cfg/yolov4-tiny.cfg"  1000     "~3 KB"  || MISSING="$MISSING yolov4-tiny.cfg"
+download "$CFG_DIR/yolov4-tiny.weights" "$BASE_REL/yolov4-tiny.weights"  20000000 "~24 MB" || MISSING="$MISSING yolov4-tiny.weights"
+download "$CFG_DIR/coco.names"          "$BASE_RAW/data/coco.names"      500      "~1 KB"  || MISSING="$MISSING coco.names"
 
-if [ -n "$FALTAN" ]; then
+if [ -n "$MISSING" ]; then
   echo ""
-  echo "Skipping the YOLOv4-tiny download - still missing:$FALTAN"
+  echo "Skipping the YOLOv4-tiny download - still missing:$MISSING"
   echo "The build continues; 18_02_yolov4_darknet will report the missing model"
   echo "when you run it. Re-run 'bash download_model.sh' in this folder once you"
   echo "have network access."

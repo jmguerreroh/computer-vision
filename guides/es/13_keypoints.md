@@ -1,4 +1,4 @@
-<!-- source_digest: fadb3919d1cb -->
+<!-- source_digest: 865c1f11c697 -->
 # Capítulo 13 · Puntos de interés
 
 [English version](../en/13_keypoints.md) · [Índice de guías](README.md)
@@ -58,6 +58,7 @@ La consola no da el recuento, que va en el rótulo de la ventana: con el umbral 
 - **Lo que se cuenta son píxeles, no esquinas.** El ejemplo umbraliza la respuesta, pero no busca sus máximos locales, el paso que el libro exige para pasar de la respuesta a una lista de esquinas. Cada esquina da un grupo de píxeles marcados: los 328 forman 115 grupos si se juntan los que están a pocos píxeles. Al bajar el umbral, los grupos crecen y el rótulo sube mucho más deprisa que el número de esquinas reales.
 - **El umbral no es sobre R, sino sobre R normalizada.** `cv::NORM_MINMAX` lleva el valor más negativo de R a 0 y el más alto a 255. Los bordes dan R negativa, así que en *Corner Response Map* salen más oscuros que el fondo, y las zonas planas (R ≈ 0) quedan en un gris intermedio, en torno a 104 con esta imagen. Con un umbral por debajo de ese valor se marca casi toda la imagen.
 - **El mismo umbral no significa lo mismo en otra imagen.** Como la escala la fijan el mínimo y el máximo de cada imagen, 120 es «el 47 % del camino entre la peor y la mejor respuesta», no un valor de R.
+- **Con 120, casi ninguna marca cae en las esquinas de las casillas.** Están en las letras, los números y el marco, cuyos trazos negros tienen más contraste que dos casillas vecinas. Los cruces del tablero aparecen al bajar el umbral a entre 110 y 106, justo antes de que se marquen también las zonas planas.
 
 ### Cómo funciona
 
@@ -264,7 +265,7 @@ cd vision_examples/bin
 ./13_04_orb_features mi_foto.jpg      # cualquier imagen, que se pasa a gris
 ```
 
-Se abre una sola ventana, *ORB Features*, con dos barras: *Max Features* (de 10 a 2000, empieza en 500) y *Pyramid Levels* (de 1 a 16). Un panel semitransparente arriba a la izquierda resume la detección y da los puntos de cada nivel. La tecla `i` escribe en la consola los datos y los primeros bytes del descriptor de los cinco primeros puntos, `r` vuelve a los valores iniciales y `ESC` cierra la ventana.
+Se abre una sola ventana, *ORB Features*, con dos barras: *Max Features* (de 10 a 2000, empieza en 500) y *Pyramid Levels* (de 1 a 16). Un panel semitransparente arriba a la izquierda resume la detección y da los puntos de cada nivel. La tecla `i` escribe en la consola los datos y los primeros bytes del descriptor del primer punto de cada nivel de la pirámide, `r` vuelve a los valores iniciales y `ESC` cierra la ventana.
 
 ### Qué mirar
 
@@ -322,7 +323,7 @@ Detectar y describir en una sola llamada es más eficiente que hacerlo por separ
 
 ### Para probar
 
-1. Pulsa `i`. ¿En qué nivel de la pirámide está cada uno de los cinco primeros puntos, y qué relación hay entre su nivel y su tamaño?
+1. Pulsa `i`, que escribe el primer punto de cada nivel de la pirámide. ¿Qué relación hay entre el nivel de un punto y su tamaño?
 2. Sube *Max Features* a 2000. ¿Dónde aparecen los puntos nuevos?
 3. Cambia `Config::DEFAULT_FAST_THRESHOLD` a 50. ¿Siguen saliendo 500 puntos?
 4. Ejecútalo sobre `../../data/chess.png` y compara los puntos con los de SIFT de [13_03](#13_03). ¿Caen en las esquinas o en las casillas?

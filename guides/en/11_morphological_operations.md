@@ -88,7 +88,7 @@ if (morph_operator == 0) {
 1. With *Kernel size* at 1, switch between the cross and the ellipse. Does anything change? From what size on can you tell them apart?
 2. Replace the erosion with three iterations of the 3 × 3 square (`cv::erode(app.src, app.dst, element, cv::Point(-1, -1), 3)`) and compare it with a single erosion with the 7 × 7 one, counting with `cv::countNonZero` the pixels where they differ. Does the same happen with the cross?
 3. Run it on `../../data/fruits.jpg` with a large dilation. Do colors that were not in the image appear at the edges of the fruit?
-4. Pass `cv::BORDER_CONSTANT` with `cv::Scalar(0)` as the border to the erosion. What happens to the frame of the image as the SE grows?
+4. Still on `fruits.jpg`, whose objects reach the edge, pass `cv::BORDER_CONSTANT` with `cv::Scalar(0)` as the border to the erosion. What happens to the frame of the image as the SE grows?
 
 <a id="11_02"></a>
 ## 11_02 · Morphological contours
@@ -486,7 +486,7 @@ cv::watershed(src, markers);
 
 ### Things to try
 
-1. Change `FG_THRESHOLD` to 0.3, 0.4, 0.7 and 0.8. How many objects does it detect with each value? Between which values do the ten coins come out?
+1. Change `FG_THRESHOLD` to 0.1, 0.2, 0.3, 0.4, 0.7 and 0.8. How many objects does it detect with each value? Between which values do the ten coins come out?
 2. Comment out the loop that fills the holes. How many objects does it detect now? What do you see in window 3?
 3. Pass the binary image converted to three channels (`cv::cvtColor(cleaned, x, cv::COLOR_GRAY2BGR)`) to `cv::watershed` instead of the original. What happens to the 1 euro coin? And where does the boundary between two touching coins fall now?
 4. Replace `cv::DIST_L2` with `cv::DIST_L1` and with `cv::DIST_C`. Does the number of objects change?

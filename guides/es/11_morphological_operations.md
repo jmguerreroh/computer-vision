@@ -1,4 +1,4 @@
-<!-- source_digest: 073bb4afb99f -->
+<!-- source_digest: f7ad35570e11 -->
 # Capítulo 11 · Operaciones morfológicas
 
 [English version](../en/11_morphological_operations.md) · [Índice de guías](README.md)
@@ -89,7 +89,7 @@ if (morph_operator == 0) {
 1. Con *Kernel size* en 1, alterna entre la cruz y la elipse. ¿Cambia algo? ¿A partir de qué tamaño empiezas a distinguirlas?
 2. Sustituye la erosión por tres iteraciones con el cuadrado de 3 × 3 (`cv::erode(app.src, app.dst, element, cv::Point(-1, -1), 3)`) y compárala con una sola erosión con el de 7 × 7, contando con `cv::countNonZero` los píxeles en que difieren. ¿Pasa lo mismo con la cruz?
 3. Ejecútalo sobre `../../data/fruits.jpg` con una dilatación grande. ¿Aparecen en los bordes de las frutas colores que no estaban en la imagen?
-4. Pasa a la erosión `cv::BORDER_CONSTANT` con `cv::Scalar(0)` como borde. ¿Qué le pasa al marco de la imagen a medida que crece el EE?
+4. También con `fruits.jpg`, cuyos objetos llegan hasta el borde, pasa a la erosión `cv::BORDER_CONSTANT` con `cv::Scalar(0)` como borde. ¿Qué le pasa al marco de la imagen a medida que crece el EE?
 
 <a id="11_02"></a>
 ## 11_02 · Contornos morfológicos
@@ -487,7 +487,7 @@ cv::watershed(src, markers);
 
 ### Para probar
 
-1. Cambia `FG_THRESHOLD` a 0.3, 0.4, 0.7 y 0.8. ¿Cuántos objetos detecta con cada valor? ¿Entre qué valores salen las diez monedas?
+1. Cambia `FG_THRESHOLD` a 0.1, 0.2, 0.3, 0.4, 0.7 y 0.8. ¿Cuántos objetos detecta con cada valor? ¿Entre qué valores salen las diez monedas?
 2. Comenta el bucle que rellena los huecos. ¿Cuántos objetos detecta ahora? ¿Qué se ve en la ventana 3?
 3. Pasa a `cv::watershed` la binaria convertida a tres canales (`cv::cvtColor(cleaned, x, cv::COLOR_GRAY2BGR)`) en lugar de la original. ¿Qué le pasa a la moneda de 1 euro? ¿Y dónde cae ahora la frontera entre dos monedas que se tocan?
 4. Cambia `cv::DIST_L2` por `cv::DIST_L1` y por `cv::DIST_C`. ¿Cambia el número de objetos?

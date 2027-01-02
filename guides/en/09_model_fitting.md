@@ -129,8 +129,8 @@ Each circle comes out as a `cv::Vec3f` with the center and the radius, `(x, y, r
 ### Things to try
 
 1. Remove the median filter and pass the gray image directly. Do false circles appear?
-2. Lower `param2` to 15 and raise it to 60. How many circles come out in each case?
-3. Set `minDist` to `rows/64`. Do several circles appear on the same candy?
+2. Lower `param2` to 5 and raise it to 150. How many circles come out in each case? Try also 15 and 60: what does it tell you about how clear these circles are?
+3. Set `minDist` to 5 pixels and then to 300. In which case do several circles appear on the same candy, and in which are candies lost?
 4. Switch to `cv::HOUGH_GRADIENT_ALT` with `dp = 1.5` and `param2 = 0.9`. Do the circles or their radii change?
 
 <a id="09_03"></a>
@@ -192,8 +192,8 @@ The number of iterations comes from the options: the integer part of `log(1 - p)
 
 ### Things to try
 
-1. Run it with `--threshold=1` and with `--threshold=40`. Is the consensus still exactly the cornice?
-2. Change the seed `12345` to others. Does the result change with 17 iterations? And with far fewer, for instance with `--confidence=0.5`?
+1. Run it with `--threshold=1`, with `--threshold=40` and with `--threshold=100`. In which cases is the consensus still exactly the cornice, and when does the bird get in?
+2. Change the seed `12345` to others. Does the result change with 17 iterations? And with far fewer, for instance with `--confidence=0.1`, which leaves only one?
 3. Run it with `--outliers=0.8`. How many iterations does it ask for now? Compare it with the second exercise of the chapter.
 4. Replace the vertical residual by the perpendicular distance, for instance with `cv::fitLine` and `cv::DIST_L2`. Does the line of the cornice change? And the one the bird drags?
 
@@ -259,7 +259,7 @@ The corners are looked for only once, when the first curve has stopped. A point 
 
 1. Run it with `--beta=0` and with `--beta=1.5`. What happens to the vertices in window 2?
 2. Run it with `--gamma=0.1`. Does the curve reach the rhombus?
-3. Change `SIGMA` to 2 (and `KERNEL` to 13). Does the curve with corners reach the vertices now? From which starting radius does the curve stop noticing the rhombus?
+3. Change `SIGMA` to 2 (and `KERNEL` to 13). Does the curve with corners reach the vertices now? If the curve does not move, it is too far to notice the edge: try `--radius=70`. From which starting radius does it stop noticing the rhombus?
 4. Call `findCorners` at every iteration, inside `evolve`, instead of only once. Does the curve still stop?
 
 ---

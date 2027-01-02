@@ -144,7 +144,7 @@ int main(int argc, char ** argv)
     }
 
     // --- Draw cluster centroids as large hollow circles ---
-    // The centroid is the geometric mean of all points in the cluster.
+    // The centroid is the mean of all the points in the cluster.
     // A large ring (radius 40) makes centers easy to spot visually.
     for (int i = 0; i < static_cast<int>(centers.size()); ++i) {
       cv::Point2f c = centers[i];

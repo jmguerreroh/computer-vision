@@ -1,4 +1,4 @@
-<!-- source_digest: 4d56b1023f1d -->
+<!-- source_digest: 67716b092e5e -->
 # Capítulo 19 · Visión en ROS 2
 
 [English version](../en/19_vision_ros2.md) · [Índice de guías](README.md)
@@ -303,6 +303,19 @@ ros2 launch launch_demo depth_processing.launch.py --show-args    # sus argument
 ```
 
 Espera la profundidad en bruto en `/stereo/depth` y el color, rectificado y registrado sobre la profundidad, en `/color/image`, con su `CameraInfo` en `/color/camera_info`: el nodo lo busca junto a la imagen de color. Si la cámara usa otros nombres, se cambian con los argumentos `depth_topic`, `rgb_topic` y `points_topic` (por ejemplo, `depth_topic:=/camera/depth/image_raw`). Ctrl+C para los dos nodos.
+
+**Sin cámara RGB-D** sirve la grabación de [slam_demo](#slam_demo). La deja `19_vision_ros2/slam_demo/get_strataslam.sh` en `slam_demo/data` (569 MB), y sus tópicos se dan como argumentos:
+
+```bash
+# terminal 1
+ros2 launch launch_demo depth_processing.launch.py \
+    depth_topic:=/camera/aligned_depth_to_color/image_raw \
+    rgb_topic:=/camera/color/image_raw
+# terminal 2
+ros2 bag play 19_vision_ros2/slam_demo/data/bag --loop
+```
+
+`/stereo/points` lleva entonces una nube de 320 × 240 puntos hasta 15 veces por segundo, el ritmo de la grabación. Sale en gris porque la cámara simulada publica su imagen en `mono8`, y su profundidad viene ya en `32FC1`. El aviso `Ignoring a topic '/strataslam/features'` no importa: ese tópico no se usa aquí.
 
 ### Qué mirar
 

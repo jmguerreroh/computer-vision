@@ -493,13 +493,13 @@ export const IMAGE_DEMOS = {
     run(cv, src, dst, v) {
       const d = new cv.Mat();
       if (v.mask < 2) {
-        const mask = cv.matFromArray(3, 3, cv.CV_32F, [[0, 1, 0, 1, -4, 1, 0, 1, 0], [1, 1, 1, 1, -8, 1, 1, 1, 1]][v.mask]);
+        const mask = cv.matFromArray(3, 3, cv.CV_32F, [[0, -1, 0, -1, 4, -1, 0, -1, 0], [-1, -1, -1, -1, 8, -1, -1, -1, -1]][v.mask]);
         cv.filter2D(src, d, cv.CV_16S, mask);
         mask.delete();
       } else cv.Laplacian(src, d, cv.CV_16S, v.mask === 2 ? 1 : 3);
       cv.convertScaleAbs(d, dst);
       d.delete();
-      return ['0 1 0 · 1 −4 1 · 0 1 0', '1 1 1 · 1 −8 1 · 1 1 1', say('The same as 4 neighbors', 'Igual que con 4 vecinos'), '2 0 2 · 0 −8 0 · 2 0 2'][v.mask];
+      return ['0 −1 0 · −1 4 −1 · 0 −1 0', '−1 −1 −1 · −1 8 −1 · −1 −1 −1', say('0 1 0 · 1 −4 1 · 0 1 0: 4 neighbors with the opposite sign', '0 1 0 · 1 −4 1 · 0 1 0: la de 4 vecinos con el signo contrario'), '2 0 2 · 0 −8 0 · 2 0 2'][v.mask];
     },
   },
   contours: {
@@ -558,7 +558,7 @@ export const IMAGE_DEMOS = {
     image: 'smarties.webp',
     controls: [
       { id: 'canny', label: say('Canny threshold (param1)', 'Umbral de Canny (param1)'), value: 100, min: 20, max: 300, step: 5 },
-      { id: 'votes', label: say('Votes (param2)', 'Votos (param2)'), value: 30, min: 5, max: 100 }],
+      { id: 'votes', label: say('Votes (param2)', 'Votos (param2)'), value: 30, min: 5, max: 200 }],
     run(cv, src, dst, v) {
       const grey = new cv.Mat();
       const found = new cv.Mat();

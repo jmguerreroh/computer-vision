@@ -4,7 +4,7 @@
 
 Guide to the examples of chapter 18 of the book. Each section covers one example of the [`18_deep_learning`](../../18_deep_learning/) folder: what it does, how to run it, what output to expect, how it works and what to try next. The commands are written from the root of the repository, with the examples already configured as the [installation guide](installation.md) explains.
 
-All the examples run on the CPU. [18_01](#18_01) trains a small network, which comes already trained in the repository. The other five use networks trained by others: four run them with OpenCV's `dnn` module, and [18_05](#18_05), the only one written in Python, with `ultralytics`. Those five networks do not come with the repository. The build downloads or exports them the first time it builds each example, so **the first build needs internet access**, and 18_03, 18_04 and 18_05 also need Python packages, installed as the [installation guide](installation.md#models) explains. If something is missing, the build warns and finishes anyway, and the example itself reports the missing model when you run it. The models end up in `data/models/`. If you build with `make` in the example's folder, the model is not fetched for you: run `bash download_model.sh` in that folder first. Inference times change from one machine to another, and with the load of the same machine, so they are given here as orders of magnitude.
+All the examples run on the CPU. [18_01](#18_01) trains a small network, which comes already trained in the repository. The other five use networks trained by others: four run them with OpenCV's `dnn` module, and [18_05](#18_05), the only one written in Python, with `ultralytics`. Those five networks do not come with the repository. The build downloads or exports them the first time it builds each example, so **the first build needs internet access**, and 18_03, 18_04 and 18_05 also need Python packages, installed as the [installation guide](installation.md#models) explains. If you do not have an NVIDIA card, install PyTorch from there before running the `pip` commands below: the version for the CPU takes up several GB less. If something is missing, the build warns and finishes anyway, and the example itself reports the missing model when you run it. The models end up in `data/models/`. If you build with `make` in the example's folder, the model is not fetched for you: run `bash download_model.sh` in that folder first. Inference times change from one machine to another, and with the load of the same machine, so they are given here as orders of magnitude.
 
 | Example | What it does | Book section |
 |---------|--------------|--------------|
@@ -131,7 +131,7 @@ cv::Mat cv::dnn::blobFromImages(cv::InputArrayOfArrays images, double scalefacto
 1. Train with `--seed=1` and `--seed=2`. How much does the accuracy on the test set change? From what difference between two networks would you start to take it seriously?
 2. Train with `--epochs=100`, with and without `--no-regularization`. Which epoch does each one keep, and what do the two losses do from there on?
 3. Remove the two convolutions and leave only the dense layers. How many parameters does the network have now, and how accurate is it?
-4. In `main.cpp`, change `1.0 / 255.0` into `1.0`. Does it give any error? What accuracy comes out?
+4. In `main.cpp`, change `1.0 / 255.0` into `1.0`. Does it give any error? What accuracy comes out? Make the same change in [18_02](#18_02): which of the two networks tolerates it?
 
 <a id="18_02"></a>
 ## 18_02 · Detection with YOLOv4-tiny
@@ -163,7 +163,7 @@ Classes loaded: 80
 Press 'q' or ESC to exit
 ```
 
-- **The console only confirms that the model loaded.** Everything else is in the window. The time drawn there is that of the network, without the preparation or the post-processing, and on a desktop CPU it is in the order of a few tens of milliseconds per frame.
+- **The console only confirms that the model loaded.** Everything else is in the window. The time drawn there is that of the network, without the preparation or the post-processing, and on a desktop CPU it is in the order of a few tens of milliseconds per frame. With a single image it is longer, because it is that of the first pass, which also prepares the network.
 - **The boxes flicker.** Each frame is processed on its own, with no memory of the previous one, so a person whose confidence hovers around the threshold (0.5) shows up in some frames and vanishes in others. Following it from one frame to the next is another problem, tracking.
 - **The labels of `coco.names` are Darknet's**, which differ from COCO's in a few classes (`motorbike`, `aeroplane`, `sofa`, `tvmonitor`).
 
@@ -270,6 +270,7 @@ The output is a single tensor of [1, 84, 8400]: 8400 predictions, one per cell o
 2. Raise `CONF_THRESHOLD` to 0.5, the one of 18_02. Which boxes disappear?
 3. Replace the stretching with letterboxing: resize keeping the aspect ratio, pad up to 640 × 640 and correct the boxes. Do the confidences change?
 4. Export `yolo11s.pt` instead of `yolo11n.pt` (in `export_model.py`, and the path in `main.cpp`). How much longer does it take, and what does it detect that it did not before?
+5. Blur each frame with `cv::GaussianBlur` (σ = 5) before the network, and then, instead, darken it ten times (`convertTo` with `alpha = 0.1`). Count the boxes left after the NMS: which of the two changes loses more people?
 
 <a id="18_04"></a>
 ## 18_04 · Semantic segmentation
@@ -382,7 +383,7 @@ Click at (690, 700), 54 ms:
 - **The photo is encoded once and each click costs ten times less.** Almost all the work is in the encoder, which does not depend on the click. That is what makes it possible to use the model interactively.
 - **The second mask of the ball is the ball**, with a score of 0.99. The first one covers only a piece of it, and the third one adds the player, full of holes: two worse answers, and their score, 0.80, says so.
 - **On the back, the three of them make sense**: the shirt and part of the shorts, the whole kit and the person. The score cannot tell which one you wanted, because that is not in the click.
-- **The score is not a class probability.** The model does not know that this is a ball. It is its own estimate of how well the mask fits an object.
+- **The score is not a class probability.** The model does not know that this is a ball. It is its own estimate of how well the mask fits an object, and it is not bounded by 1: with other clicks it can go slightly above.
 
 ### How it works
 
@@ -470,7 +471,7 @@ The model is loaded with `cv::dnn::readNetFromONNX` (signature in [18_03](#18_03
 
 1. Run it on `football_player.png` or on a photo of your own with `--gt=`. Is the order of the depths (what is in front of what) right? Where does it fail?
 2. Fit only `s` (no shift) and compare the error. Why does the shift matter?
-3. Instead of the full reference, fit `s` and `t` with only 20 random pixels of it, as if they came from a sparse sensor (a LiDAR). How much worse is it?
+3. Instead of the full reference, fit `s` and `t` with only 20 random pixels of it, as if they came from a sparse sensor (a LiDAR). How much does the error change? Bear in mind that the fit minimizes the squared error, and the program measures the absolute one.
 4. Time the first `forward()` too, the one the code discards. How much longer does it take than the second, and would every frame of a video pay that cost?
 
 ---

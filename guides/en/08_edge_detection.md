@@ -38,7 +38,7 @@ The console shows a single line, and the rest is in the windows:
 Largest difference between the manual masks and cv::Sobel: 0 in x, 0 in y
 ```
 
-- **Both ways give exactly the same result.** The largest difference between the two gradients is 0 in both directions, so the *Manual* and *Sobel* windows are identical, pixel by pixel. Behind `cv::Sobel` there is nothing other than a convolution with the mask of the book, only a faster (separable) implementation.
+- **Both ways give exactly the same result.** The largest difference between the two gradients is 0 in both directions, so the *Manual* and *Sobel* windows are identical, pixel by pixel. Behind `cv::Sobel` there is nothing other than a filter with the mask of the book, only a faster (separable) implementation.
 - **Each derivative sees one orientation.** *Gradient X* shows only the vertical edges of the facade, such as the sides of the windows, and *Gradient Y* only the horizontal ones. The combination responds to both.
 - **Bright-to-dark and dark-to-bright edges come out equally white.** The gradient has a sign, but `cv::convertScaleAbs` takes the absolute value before going back to 8 bits. It also saturates: in this image G<sub>x</sub> goes from −756 to 786, and everything above 255 looks equally white.
 - **The mixed derivative is zero along horizontal and vertical edges, and responds at corners and along slanted edges.** That is why it is neither a corner detector nor a diagonal edge detector: it does not tell one from the other.
@@ -65,7 +65,7 @@ cv::convertScaleAbs(grad_x, abs_grad_x);      // |Gx|, saturated to [0, 255]
 cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
 ```
 
-`cv::convertScaleAbs` takes the absolute value and saturates, so edges in both directions become bright. The magnitude is approximated with 0.5·|G<sub>x</sub>| + 0.5·|G<sub>y</sub>|, which is the scaled L1 norm: much faster than the square root and good enough for thresholding. The 0.5 weights keep the sum from exceeding 255.
+`cv::convertScaleAbs` takes the absolute value and saturates, so edges in both directions become bright. The magnitude is approximated with 0.5·|G<sub>x</sub>| + 0.5·|G<sub>y</sub>|, which is the scaled L1 norm: much faster than the square root and good enough for thresholding. The 0.5 weights keep the sum from exceeding 255. The approximation is not exact on the strongest edges: each absolute value saturates at 255 before the sum.
 
 The comparison between the two methods uses the infinity norm of the difference, which is the largest absolute value:
 
@@ -79,7 +79,7 @@ What is compared are the `CV_16S` gradients, with their sign and before `cv::con
 
 1. Replace `CV_16S` with `CV_8U` in the calls to `cv::Sobel` that compute G<sub>x</sub> and G<sub>y</sub>, and remove the line that prints the difference, because `cv::norm` requires both matrices to have the same type. Which edges disappear from *Sobel: Gradient X*?
 2. Compute the Euclidean magnitude with `cv::magnitude` on the gradients in `CV_32F` and compare it with the L1 approximation. At which edge orientations do they differ most?
-3. Pass `ksize = -1` in the calls for G<sub>x</sub> and G<sub>y</sub> to use Scharr. Can you tell the difference on slanted edges?
+3. Pass `ksize = -1` in the calls for G<sub>x</sub> and G<sub>y</sub> to use Scharr, with `scale = 0.25`, because its weights add up to four times more and without it a quarter of the image saturates. Can you tell the difference on slanted edges?
 4. Replace the Sobel masks with the Prewitt masks of the book in the manual method. What changes in the textured areas?
 
 <a id="08_02"></a>
@@ -134,7 +134,7 @@ Without that step, noise produces spurious edges that hysteresis can no longer t
 
 1. Try the pairs (25, 75) and (100, 300) on the smoothed version, which keep the same 3:1 ratio. Which edges of the facade are lost first?
 2. Add a trackbar with `cv::createTrackbar` for the high threshold and keep the low one at a third of it. From which value do the outlines of the windows start to break?
-3. Raise the σ of the Gaussian to 3. Which details disappear, and how far do the remaining edges move?
+3. Raise the σ of the Gaussian to 3, with `cv::Size()` instead of `cv::Size(5, 5)` so that the kernel grows with it, and lower the thresholds to (15, 45), because smoothing weakens the gradient. Which details disappear, and how far do the remaining edges move?
 4. Pass `L2gradient = true`. Does the map change on slanted edges?
 
 <a id="08_03"></a>
@@ -386,7 +386,7 @@ With `cv::CHAIN_APPROX_SIMPLE`, the usual option, only the end points of each st
 1. Remove from `computeChainCode` the step that closes the contour (let the loop stop at the last but one point). Does any turn disappear from the first difference of the square? And what changes in that of the triangle?
 2. Compute the direction histogram of each contour. Do the square and the diamond have the same profile shifted by one bin?
 3. Normalize the code with respect to the starting point: of all its circular rotations, keep the smallest. Does the square give the same code if you start from another corner?
-4. Replace `cv::CHAIN_APPROX_NONE` with `cv::CHAIN_APPROX_SIMPLE`. How many points are left in the square, and what does the `CV_Assert` do?
+4. Replace `cv::CHAIN_APPROX_NONE` with `cv::CHAIN_APPROX_SIMPLE`. Print `contours[i].size()` before the call to `computeChainCode`: how many points are left in the square, and what does the `CV_Assert` do?
 
 ---
 

@@ -57,8 +57,8 @@ async function masksAt(engine, [x, y], width, height) {
 export const SEGMENT_DEMO = {
   image: 'football_player.webp', corners: [[1116, 1205]], free: true, load,
   input: say('Input: click on anything in the photo', 'Entrada: haz clic en cualquier cosa de la foto'),
-  note: say('The photo of the example and its network, MobileSAM (Apache 2.0). The part that looks at the whole photo has already run; the one that answers each click runs in your browser. About 10 MB.',
-    'La foto del ejemplo y su red, MobileSAM (Apache 2.0). La parte que mira la foto entera ya se ha ejecutado; la que responde a cada clic se ejecuta en tu navegador. Unos 10 MB.'),
+  note: say('The photo of the example and its network, MobileSAM (Apache 2.0). The part that looks at the whole photo has already run; the one that answers each click runs in your browser, with another library, so its figures differ a little from those of the example. About 10 MB.',
+    'La foto del ejemplo y su red, MobileSAM (Apache 2.0). La parte que mira la foto entera ya se ha ejecutado; la que responde a cada clic se ejecuta en tu navegador, con otra biblioteca, y por eso sus cifras se apartan un poco de las del ejemplo. Unos 10 MB.'),
   controls: [{ id: 'mask', label: say('Mask shown', 'Máscara mostrada'), value: 1, options: say(['1, the smallest', '2', '3, the largest'], ['1, la más pequeña', '2', '3, la más grande']) }],
   async run(engine, photo, canvas, v, { corners: [[x, y]] }) {
     const [width, height] = [photo.naturalWidth, photo.naturalHeight];

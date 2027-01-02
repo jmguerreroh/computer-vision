@@ -58,9 +58,6 @@ constexpr int BLOCK_SIZE = 5;          // SGBM matching window (odd)
 // Assumed rig parameters for the hand-built Q (see file header):
 constexpr double FOCAL_PX = 800.0;     // Focal length in pixels
 constexpr double BASELINE_M = 0.06;    // Distance between cameras (6 cm)
-// Default depth limit, overridable with --maxz. Its unit is whatever Q uses:
-// meters with the assumed rig below, calibration-pattern units with --calib.
-constexpr float MAX_Z = 10.0f;
 }
 
 /**

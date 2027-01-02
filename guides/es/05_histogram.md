@@ -1,4 +1,4 @@
-<!-- source_digest: c3fd585e1ca2 -->
+<!-- source_digest: d0623718cefb -->
 # Capítulo 5 · El histograma
 
 [English version](../en/05_histogram.md) · [Índice de guías](README.md)
@@ -125,6 +125,7 @@ Bhattacharyya  0.0000      0.2379      0.6798      0.8742
 - **Dos métricas mejoran al crecer y dos al decrecer**, y en escalas muy distintas: el chi-cuadrado no tiene techo.
 - **Tres de las cuatro ordenan las imágenes igual** (ella misma, la mitad, la prueba 1 y la prueba 2). El chi-cuadrado intercambia las dos últimas porque divide cada diferencia por el bin de la imagen base. En un solo bin, que en la base tiene un píxel y en la prueba 1 reúne el 6 % de la imagen, se acumulan 142 de los 182 puntos: un bin casi vacío basta para dominar la suma.
 - **La intersección se lee como un porcentaje.** Con los histogramas normalizados para sumar 1, es la parte de los píxeles cuyo color comparten las dos imágenes: el 75 % con la mitad inferior y el 9 % con la prueba 2.
+- **La mano oscura es la misma mano y, sin embargo, la que peor puntúa** en tres de las cuatro métricas. Con tan poca luz, el matiz y la saturación dejan de ser fiables: salen de valores muy pequeños, en los que el ruido pesa tanto como el color. El histograma H-S aguanta un cambio de luz moderado (propuesta 3), no una foto tan subexpuesta.
 
 ### Cómo funciona
 
@@ -149,7 +150,7 @@ double cv::compareHist(cv::InputArray H1, cv::InputArray H2, int method);
 
 1. Normaliza los histogramas por su bin más alto (`cv::normalize(hist, hist, 0, 1, cv::NORM_MINMAX)`) y vuelve a ejecutarlo. ¿Qué métricas cambian y cuáles no?
 2. Usa solo el matiz (un histograma de una dimensión con 50 bins). ¿Cambia el orden de las imágenes?
-3. Aclara la imagen base (`convertTo` con `beta = 60`) y compárala con la original, primero con el histograma H-S y después con uno de gris. ¿Cuál de los dos aguanta mejor el cambio de luz?
+3. Oscurece la imagen base a la mitad (`convertTo` con `alpha = 0.5`) y compárala con la original, primero con el histograma H-S y después con uno de gris. ¿Cuál de los dos aguanta mejor el cambio de luz?
 4. Cambia el número de bins a 10 × 10 y a 180 × 256. ¿Qué le pasa al chi-cuadrado de la mitad inferior?
 
 <a id="05_03"></a>

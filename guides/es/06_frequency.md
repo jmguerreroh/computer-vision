@@ -1,4 +1,4 @@
-<!-- source_digest: 0a74f9280183 -->
+<!-- source_digest: 893fe14c81a1 -->
 # Capítulo 6 · Transformaciones en el dominio de la frecuencia
 
 [English version](../en/06_frequency.md) · [Índice de guías](README.md)
@@ -52,6 +52,7 @@ DFT computed successfully
 
 Windows displayed:
   - Original grayscale image
+  - Magnitude spectrum before centering
   - Magnitude spectrum (centered)
   - Magnitude spectrum after rearrangement
   - Reconstructed image from IDFT
@@ -145,7 +146,7 @@ Aquí la inversa sí lleva `cv::DFT_SCALE`, y el resultado no se normaliza a [0,
 
 ### Para probar
 
-1. Pasa `cv::DFT_SCALE` a `cv::idft` y quita la normalización a [0, 1]. ¿Salen los niveles de gris de la imagen original?
+1. Pasa `cv::DFT_SCALE` a `cv::idft` y quita la normalización a [0, 1]. ¿Salen los niveles de gris de la imagen original? Para verla, convierte el resultado a `CV_8U` o divídelo entre 255: `cv::imshow` espera las imágenes de coma flotante en [0, 1] y la enseñaría toda blanca.
 2. Reconstruye a partir de `shifted_complex`, el espectro centrado, en lugar de `rearranged`. ¿Qué aparece en la imagen?
 3. Quita de `computeDFT` el ajuste a tamaño par. `fftShift` recortará entonces la última fila del espectro de `starry_night.png` (1125 filas). ¿Cómo queda la reconstrucción, y por qué?
 4. Con `./06_01_dft_frequencies`, pausa con la barra espaciadora en cuanto la reconstrucción se reconozca. ¿Cuántas frecuencias lleva sumadas según el título?
@@ -333,7 +334,7 @@ Se abren nueve ventanas: *Original*, los cuatro kernels (*Kernel 0 deg* a *Kerne
 ```
 === Gabor Filter Bank ===
 Kernel: 31x31  sigma=4  lambda=10  gamma=0.5
-Orientations: 4 (0, 45, 90, 135 degrees)
+Orientations: 4 (0, 45, 90, 135 degrees, clockwise)
   theta = 0 deg -> responds to structures oriented at 90 deg
   theta = 45 deg -> responds to structures oriented at 135 deg
   theta = 90 deg -> responds to structures oriented at 0 deg
@@ -342,6 +343,7 @@ Orientations: 4 (0, 45, 90, 135 degrees)
 ```
 
 - **`theta` es la normal a las franjas, no su dirección.** El filtro de 0° responde a las estructuras a 90°, es decir, verticales. Compara cada kernel con su respuesta.
+- **Los ángulos crecen en sentido horario**, porque en una imagen el eje y apunta hacia abajo. Por eso el filtro de 45°, cuyas franjas van a 135°, las dibuja como `/`, y el de 135°, como `\`.
 - **La fachada enciende sobre todo dos filtros**: el de 0°, en las líneas verticales, y el de 90°, en las horizontales. Los dos oblicuos responden con menos de la mitad de fuerza que el de 0°.
 - **Las respuestas tienen signo.** Se muestran como 0,5 + r / (2 · máx), con el máximo de las cuatro, de modo que el gris medio es respuesta nula y los brillos de las cuatro ventanas se pueden comparar entre sí.
 - **Con `psi = 0` el filtro es par**, y su respuesta oscila con las propias franjas de la textura. El ejemplo no calcula la energía (ver el apartado siguiente).

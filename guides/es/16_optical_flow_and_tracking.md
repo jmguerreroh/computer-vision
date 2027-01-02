@@ -1,4 +1,4 @@
-<!-- source_digest: 59abb772698d -->
+<!-- source_digest: c9be427b1617 -->
 # Capítulo 16 · Flujo óptico y seguimiento
 
 [English version](../en/16_optical_flow_and_tracking.md) · [Índice de guías](README.md)
@@ -559,8 +559,8 @@ P_ = (cv::Mat::eye(n_, n_, CV_64F) - K * H) * P_;
 1. Pon `R_WHEEL_W` al ruido real de la simulación (0,01) y vuelve a ejecutarlo. ¿Qué estimación empeora, y por qué el filtro no se da cuenta?
 2. Quita la odometría visual de la última ejecución. ¿Puede el filtro estimar todavía el sesgo? ¿Qué sensor haría falta?
 3. Alarga el hueco (`GAP_END`) y representa el error final de la última ejecución frente a su duración. Compáralo con el de las ruedas y el giróscopo.
-4. Añade un quinto sensor que mida la posición absoluta cada 10 s (un GPS), con su propia `H`. ¿Qué le pasa a la deriva?
-5. Ejecútalo con `--no-gap`. ¿Mejora la última fila al tener la odometría visual todo el recorrido?
+4. Añade un cuarto sensor que mida la posición absoluta cada 10 s (un GPS), con su propia `H`. ¿Qué le pasa a la deriva?
+5. Ejecútalo con `--no-gap` y repite con varios valores de `--seed`, con el hueco y sin él. ¿Mejora siempre la última fila al tener la odometría visual todo el recorrido?
 
 ---
 

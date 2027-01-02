@@ -99,7 +99,6 @@ constexpr int TEXT_THICKNESS_MAIN = 1;
 constexpr int TEXT_MARGIN_X = 10;
 
 // Analysis parameters
-constexpr int MAX_KEYPOINTS_INFO = 5;
 constexpr int DESCRIPTOR_BYTES_TO_SHOW = 8;
 
 // Key codes
@@ -376,10 +375,14 @@ void showDescriptorInfo()
             << descriptors.cols << " (CV_8U)" << std::endl;
   std::cout << "Each descriptor: 256 bits = 32 bytes\n" << std::endl;
 
-  // Show first N keypoints
-  const int n = std::min(Config::MAX_KEYPOINTS_INFO, static_cast<int>(keypoints.size()));
-  for (int i = 0; i < n; ++i) {
+  // Show the first keypoint of each level: ORB returns them level by level
+  int level = -1;
+  for (int i = 0; i < static_cast<int>(keypoints.size()); ++i) {
     const auto & kp = keypoints[i];
+    if (kp.octave == level) {
+      continue;
+    }
+    level = kp.octave;
     std::cout << "Keypoint #" << i << ":" << std::endl;
     std::cout << "  Position: (" << static_cast<int>(kp.pt.x) << ", "
               << static_cast<int>(kp.pt.y) << ")" << std::endl;

@@ -205,8 +205,8 @@ Use:
   ESC - to quit the demo.
 ```
 
-- **Normal Bayes draws a conic.** It models each class with a single Gaussian, and the boundary between two Gaussians is an ellipse, a parabola or a hyperbola. If a class forms two separate groups, it cannot represent it well.
-- **The SVM and the perceptron close the boundary around a class.** The RBF kernel and the hidden layer let them surround a group, and also separate two classes placed crosswise (XOR), each in two opposite corners.
+- **Normal Bayes draws a conic.** It models each class with a single Gaussian, and the boundary between two Gaussians is an ellipse, a parabola or a hyperbola. If a class forms two separate groups, it cannot represent it well, with one exception: two classes placed crosswise (XOR), which a hyperbola does separate.
+- **The SVM and the perceptron close the boundary around a class.** The RBF kernel and the hidden layer let them surround a group, and also separate the crosswise classes, each in two opposite corners.
 - **With k = 15, k-NN needs many points.** The neighbors of the larger class end up winning, and, with 15 points or more on the canvas, a class with fewer than eight wins nowhere.
 - **The white dots of the SVMs are the support vectors.** Compare how many there are with C = 1 and with C = 10.
 
@@ -490,7 +490,7 @@ At the end, each neuron is labeled with the majority digit of the training sampl
 ### Things to try
 
 1. Keep the radius fixed at 6 for the whole training. Do areas per digit still form? What happens to the quantization error?
-2. Start with a radius of 1 instead of 6. How many borders between digits appear now?
+2. Start with a radius of 1 instead of 6. The number of borders and the accuracy hardly change: look at the map. Is each digit still in a single area, or split into several?
 3. Change the map to 6 × 6 and to 20 × 20. How do the quantization error, the accuracy and the number of unlabeled neurons change?
 4. Initialize the weights with uniform noise in [0, 1]. Do neurons with `-` appear?
 

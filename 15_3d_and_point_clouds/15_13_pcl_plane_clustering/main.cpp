@@ -17,7 +17,7 @@
  * makes the objects fall out as separate connected components.
  *
  * The numbers this program prints are the ones quoted in the book: on
- * tabletop_scene.pcd the table is around 90 % of the cloud and
+ * tabletop_scene.pcd the table is around 88 % of the cloud and
  * six objects survive the minimum-size filter.
  */
 
@@ -193,7 +193,7 @@ int main(int argc, char ** argv)
       object->push_back((*rest)[idx]);
     }
     const auto & c = colors[i % colors.size()];
-    const std::string id = "object" + std::to_string(i);
+    const std::string id = "object" + std::to_string(i + 1);
     viewer.addPointCloud<PointT>(
       object, pcl::visualization::PointCloudColorHandlerCustom<PointT>(
         object, c[0] * 255, c[1] * 255, c[2] * 255), id);

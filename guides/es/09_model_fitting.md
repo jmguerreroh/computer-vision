@@ -1,4 +1,4 @@
-<!-- source_digest: 60a515feb6ec -->
+<!-- source_digest: 0a4cf1eb8043 -->
 # Capítulo 9 · Ajuste de modelos
 
 [English version](../en/09_model_fitting.md) · [Índice de guías](README.md)
@@ -130,8 +130,8 @@ Cada círculo sale como un `cv::Vec3f` con el centro y el radio, `(x, y, r)`.
 ### Para probar
 
 1. Quita el filtro de mediana y pasa la imagen en gris directamente. ¿Aparecen círculos falsos?
-2. Baja `param2` a 15 y súbelo a 60. ¿Cuántos círculos salen en cada caso?
-3. Pon `minDist` a `rows/64`. ¿Aparecen varios círculos sobre el mismo caramelo?
+2. Baja `param2` a 5 y súbelo a 150. ¿Cuántos círculos salen en cada caso? Prueba también con 15 y 60: ¿qué te dice eso de lo claros que son estos círculos?
+3. Pon `minDist` a 5 píxeles y después a 300. ¿En qué caso aparecen varios círculos sobre el mismo caramelo, y en cuál se pierden caramelos?
 4. Cambia a `cv::HOUGH_GRADIENT_ALT` con `dp = 1.5` y `param2 = 0.9`. ¿Cambian los círculos o sus radios?
 
 <a id="09_03"></a>
@@ -193,8 +193,8 @@ El número de iteraciones sale de las opciones: la parte entera de `log(1 - p) /
 
 ### Para probar
 
-1. Ejecútalo con `--threshold=1` y con `--threshold=40`. ¿Sigue el consenso siendo exactamente la cornisa?
-2. Cambia la semilla `12345` por otras. ¿Cambia el resultado con 17 iteraciones? ¿Y con muchas menos, por ejemplo con `--confidence=0.5`?
+1. Ejecútalo con `--threshold=1`, con `--threshold=40` y con `--threshold=100`. ¿En qué casos sigue el consenso siendo exactamente la cornisa, y cuándo entra el pájaro?
+2. Cambia la semilla `12345` por otras. ¿Cambia el resultado con 17 iteraciones? ¿Y con muchas menos, por ejemplo con `--confidence=0.1`, que deja solo una?
 3. Ejecútalo con `--outliers=0.8`. ¿Cuántas iteraciones pide ahora? Compáralo con el segundo ejercicio del capítulo.
 4. Sustituye el residuo vertical por la distancia perpendicular, por ejemplo con `cv::fitLine` y `cv::DIST_L2`. ¿Cambia la recta de la cornisa? ¿Y la que arrastra el pájaro?
 
@@ -260,7 +260,7 @@ Las esquinas se buscan una sola vez, cuando la primera curva ya se ha parado. Un
 
 1. Ejecútalo con `--beta=0` y con `--beta=1.5`. ¿Qué les pasa a los vértices en la ventana 2?
 2. Ejecútalo con `--gamma=0.1`. ¿Llega la curva al rombo?
-3. Cambia `SIGMA` a 2 (y `KERNEL` a 13). ¿Llega ahora a los vértices la curva con esquinas? ¿Desde qué radio de partida deja la curva de notar el rombo?
+3. Cambia `SIGMA` a 2 (y `KERNEL` a 13). ¿Llega ahora a los vértices la curva con esquinas? Si la curva no se mueve, está demasiado lejos para notar el borde: prueba con `--radius=70`. ¿Desde qué radio de partida deja de notar el rombo?
 4. Llama a `findCorners` en cada iteración, dentro de `evolve`, en lugar de una sola vez. ¿Se sigue deteniendo la curva?
 
 ---

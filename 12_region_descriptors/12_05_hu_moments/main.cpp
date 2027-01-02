@@ -235,6 +235,10 @@ int main(int argc, char ** argv)
   // ========================================
   // Edge Detection and Contour Finding
   // ========================================
+  // 12_04 takes its contours from a segmentation, and that is the safe way: on a
+  // real image the edges of Canny break, or show what is inside. Here they will
+  // do, because the shapes are solid: the edge of each one closes, and
+  // RETR_EXTERNAL keeps its outer side
   cv::Mat edges;
   cv::Canny(blurred, edges,
             Config::CANNY_THRESHOLD_LOW,

@@ -1,4 +1,4 @@
-<!-- source_digest: de42e09591d4 -->
+<!-- source_digest: 6d107da8fb4a -->
 # Capítulo 7 · Transformaciones geométricas y registro
 
 [English version](../en/07_geometric_and_registration.md) · [Índice de guías](README.md)
@@ -206,7 +206,7 @@ Press any key to exit...
 
 - **La última fila no es (0, 0, 1).** Sus dos primeros términos son pequeños, pero se multiplican por coordenadas de cientos de píxeles, de modo que la tercera coordenada homogénea cambia de un punto a otro. Esa división, distinta en cada píxel, es la que deja converger las rectas paralelas.
 - **El último elemento vale exactamente 1.** La homografía está definida salvo un factor de escala, y `cv::getPerspectiveTransform` lo fija así. Quedan ocho incógnitas para las ocho ecuaciones de las cuatro correspondencias.
-- **En la vista rectificada las casillas son cuadradas.** La salida mide 290 × 464 píxeles, 5 × 8 casillas de 58 píxeles, la misma proporción que la cuadrícula interior del tablero.
+- **En la vista rectificada las casillas son cuadradas.** La salida mide 290 × 464 píxeles, 5 × 8 casillas de 58 píxeles, la misma proporción que la cuadrícula interior del tablero. Si te fijas, algunos bordes se curvan unos píxeles: es la distorsión de la lente, que ninguna homografía puede quitar y que se corrige en [14_01](14_camera_calibration.md#14_01).
 - **La afín falla en el cuarto punto.** Fijada por tres esquinas, la cuarta va a parar a 84,9755 píxeles de su sitio, fuera incluso de la imagen de salida. En *Affine attempt (3 points)* el tablero sigue torcido y las casillas no son cuadradas.
 
 ### Cómo funciona
@@ -232,7 +232,7 @@ void cv::warpPerspective(cv::InputArray src, cv::OutputArray dst,
                          const cv::Scalar & borderValue = cv::Scalar());
 ```
 
-Los parámetros son los de `cv::warpAffine` ([07_02](#07_02)), con `M` de 3 × 3. `dsize` es aquí el tamaño del rectángulo de destino (290 × 464), y recorta la salida justo al tablero. Como `cv::warpAffine`, recorre los píxeles de **salida** y busca de dónde viene cada uno en la entrada (correspondencia inversa), interpolando las posiciones fraccionarias.
+Los parámetros son los de `cv::warpAffine` ([07_02](#07_02)), con `M` de 3 × 3. `dsize` es aquí el tamaño del rectángulo de destino (290 × 464), y recorta la salida justo al tablero. Como `cv::warpAffine`, recorre los píxeles de **salida** y busca de dónde viene cada uno en la entrada (mapeo inverso), interpolando las posiciones fraccionarias.
 
 Para comparar, el ejemplo ajusta una afín con `cv::getAffineTransform` usando las esquinas 1, 2 y 4, y lleva la esquina 3 con `cv::transform` para ver dónde cae. Ese hueco es la perspectiva que una afín no puede representar.
 

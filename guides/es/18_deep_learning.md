@@ -1,11 +1,11 @@
-<!-- source_digest: f108b5d195ca -->
+<!-- source_digest: fc4b0b688ed1 -->
 # Capítulo 18 · Aprendizaje profundo
 
 [English version](../en/18_deep_learning.md) · [Índice de guías](README.md)
 
 Guía de los ejemplos del capítulo 18 del libro. Cada apartado corresponde a un ejemplo del directorio [`18_deep_learning`](../../18_deep_learning/): qué hace, cómo ejecutarlo, qué salida esperar, cómo funciona y qué probar después. Los comandos se escriben desde la raíz del repositorio, con los ejemplos ya configurados como explica la [guía de instalación](installation.md).
 
-Todos los ejemplos se ejecutan en la CPU. [18_01](#18_01) entrena una red pequeña, que viene ya entrenada en el repositorio. Los otros cinco usan redes que entrenaron otros: cuatro las ejecutan con el módulo `dnn` de OpenCV, y [18_05](#18_05), el único escrito en Python, con `ultralytics`. Esas cinco redes no vienen en el repositorio. La compilación las descarga o las exporta la primera vez que construye cada ejemplo, así que **la primera compilación necesita conexión a internet**, y 18_03, 18_04 y 18_05 necesitan además paquetes de Python, que se instalan como explica la [guía de instalación](installation.md#models). Si falta algo, la compilación avisa y termina igual, y es el ejemplo el que dice, al ejecutarlo, qué modelo le falta. Los modelos quedan en `data/models/`. Si compilas con `make` en la carpeta del ejemplo, el modelo no se descarga solo: ejecuta antes `bash download_model.sh` en esa carpeta. Los tiempos de inferencia cambian de una máquina a otra, y también con la carga de la misma máquina, así que aquí se dan como órdenes de magnitud.
+Todos los ejemplos se ejecutan en la CPU. [18_01](#18_01) entrena una red pequeña, que viene ya entrenada en el repositorio. Los otros cinco usan redes que entrenaron otros: cuatro las ejecutan con el módulo `dnn` de OpenCV, y [18_05](#18_05), el único escrito en Python, con `ultralytics`. Esas cinco redes no vienen en el repositorio. La compilación las descarga o las exporta la primera vez que construye cada ejemplo, así que **la primera compilación necesita conexión a internet**, y 18_03, 18_04 y 18_05 necesitan además paquetes de Python, que se instalan como explica la [guía de instalación](installation.md#models). Si no tienes una tarjeta de NVIDIA, instala PyTorch desde ahí antes de usar las órdenes de `pip` de más abajo: la versión para la CPU ocupa varios GB menos. Si falta algo, la compilación avisa y termina igual, y es el ejemplo el que dice, al ejecutarlo, qué modelo le falta. Los modelos quedan en `data/models/`. Si compilas con `make` en la carpeta del ejemplo, el modelo no se descarga solo: ejecuta antes `bash download_model.sh` en esa carpeta. Los tiempos de inferencia cambian de una máquina a otra, y también con la carga de la misma máquina, así que aquí se dan como órdenes de magnitud.
 
 | Ejemplo | Qué hace | Sección del libro |
 |---------|----------|-------------------|
@@ -132,7 +132,7 @@ cv::Mat cv::dnn::blobFromImages(cv::InputArrayOfArrays images, double scalefacto
 1. Entrena con `--seed=1` y `--seed=2`. ¿Cuánto cambia el acierto en el test? ¿Qué diferencia entre dos redes empezarías a tomar en serio?
 2. Entrena con `--epochs=100`, con y sin `--no-regularization`. ¿En qué época se queda cada una, y qué hacen las dos pérdidas a partir de ahí?
 3. Quita las dos convoluciones y deja solo las capas densas. ¿Cuántos parámetros tiene ahora la red, y cuánto acierta?
-4. En `main.cpp`, cambia `1.0 / 255.0` por `1.0`. ¿Da algún error? ¿Qué acierto sale?
+4. En `main.cpp`, cambia `1.0 / 255.0` por `1.0`. ¿Da algún error? ¿Qué acierto sale? Haz el mismo cambio en [18_02](#18_02): ¿cuál de las dos redes lo tolera?
 
 <a id="18_02"></a>
 ## 18_02 · Detección con YOLOv4-tiny
@@ -164,7 +164,7 @@ Classes loaded: 80
 Press 'q' or ESC to exit
 ```
 
-- **La consola solo confirma que el modelo ha cargado.** Todo lo demás está en la ventana. El tiempo que se dibuja es el de la red, sin la preparación ni el postprocesado, y en la CPU de un ordenador de sobremesa es del orden de algunas decenas de milisegundos por fotograma.
+- **La consola solo confirma que el modelo ha cargado.** Todo lo demás está en la ventana. El tiempo que se dibuja es el de la red, sin la preparación ni el postprocesado, y en la CPU de un ordenador de sobremesa es del orden de algunas decenas de milisegundos por fotograma. Con una sola imagen es mayor, porque es el de la primera pasada, que además prepara la red.
 - **Las cajas parpadean.** Cada fotograma se procesa por separado, sin memoria del anterior, así que una persona cuya confianza ronda el umbral (0,5) aparece en unos fotogramas y desaparece en otros. Seguirla de un fotograma al siguiente es otro problema, el del seguimiento.
 - **Las etiquetas de `coco.names` son las de Darknet**, que difieren en algunas clases de las de COCO (`motorbike`, `aeroplane`, `sofa`, `tvmonitor`).
 
@@ -271,6 +271,7 @@ La salida es un solo tensor de [1, 84, 8400]: 8400 predicciones, una por celda d
 2. Sube `CONF_THRESHOLD` a 0,5, el de 18_02. ¿Qué cajas desaparecen?
 3. Sustituye el estiramiento por un *letterbox*: reescala conservando la proporción, rellena hasta 640 × 640 y corrige las cajas. ¿Cambian las confianzas?
 4. Exporta `yolo11s.pt` en lugar de `yolo11n.pt` (en `export_model.py`, y la ruta en `main.cpp`). ¿Cuánto más tarda, y qué detecta que antes no?
+5. Desenfoca cada fotograma con `cv::GaussianBlur` (σ = 5) antes de la red y después, en su lugar, oscurécelo diez veces (`convertTo` con `alpha = 0.1`). Cuenta las cajas que quedan tras la NMS: ¿cuál de los dos cambios pierde más personas?
 
 <a id="18_04"></a>
 ## 18_04 · Segmentación semántica
@@ -383,7 +384,7 @@ Click at (690, 700), 54 ms:
 - **La foto se codifica una vez y cada clic cuesta diez veces menos.** Casi todo el trabajo está en el codificador, que no depende del clic. Es lo que permite usar el modelo de forma interactiva.
 - **La segunda máscara del balón es el balón**, con una puntuación de 0,99. La primera solo cubre un trozo, y la tercera añade al jugador, llena de huecos: dos respuestas peores, y su puntuación, 0,80, lo dice.
 - **En la espalda, las tres son razonables**: la camiseta y parte del pantalón, el uniforme entero y la persona. La puntuación no puede decir cuál querías, porque eso no está en el clic.
-- **La puntuación no es una probabilidad de clase.** El modelo no sabe que eso es un balón. Es su propia estimación de lo bien que la máscara se ajusta a un objeto.
+- **La puntuación no es una probabilidad de clase.** El modelo no sabe que eso es un balón. Es su propia estimación de lo bien que la máscara se ajusta a un objeto, y no está acotada a 1: con otros clics puede pasar un poco de ahí.
 
 ### Cómo funciona
 
@@ -471,7 +472,7 @@ El modelo se carga con `cv::dnn::readNetFromONNX` (firma en [18_03](#18_03)) den
 
 1. Ejecútalo sobre `football_player.png` o sobre una foto tuya con `--gt=`. ¿Es correcto el orden de las profundidades (qué está delante de qué)? ¿Dónde falla?
 2. Ajusta solo `s` (sin desplazamiento) y compara el error. ¿Por qué importa el desplazamiento?
-3. En lugar de la referencia completa, ajusta `s` y `t` con solo 20 píxeles suyos elegidos al azar, como si vinieran de un sensor disperso (un LiDAR). ¿Cuánto empeora?
+3. En lugar de la referencia completa, ajusta `s` y `t` con solo 20 píxeles suyos elegidos al azar, como si vinieran de un sensor disperso (un LiDAR). ¿Cuánto cambia el error? Ten en cuenta que el ajuste minimiza el error cuadrático, y el programa mide el absoluto.
 4. Mide también el primer `forward()`, el que el código descarta. ¿Cuánto más tarda que el segundo, y pagaría ese coste cada fotograma de un vídeo?
 
 ---

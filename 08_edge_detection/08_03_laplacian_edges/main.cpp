@@ -3,8 +3,10 @@
  * @brief Laplacian edge detection using manual masks and OpenCV's Laplacian function
  * @author José Miguel Guerrero Hernández
  * @note The Laplacian is a second-order derivative operator that detects edges
- *       by finding areas of rapid intensity change. It's isotropic (rotation invariant)
- *       and detects edges in all directions simultaneously.
+ *       by finding areas of rapid intensity change. It is isotropic
+ *       (rotation invariant), exactly so only in the continuous operator:
+ *       a 3x3 mask is for turns of 90 degrees. It detects edges in all
+ *       directions at once.
  *
  *       Next to an edge the response has two lobes, one of each sign, and the
  *       edge is where it changes sign. The last part of the example looks for
@@ -172,8 +174,9 @@ int main(int argc, char ** argv)
     -1, 8, -1,
     -1, -1, -1);
 
-  // Apply convolution with Laplacian masks
-  // filter2D(src, dst, ddepth, kernel) - convolves image with kernel
+  // Apply the Laplacian masks
+  // filter2D(src, dst, ddepth, kernel) - correlates the image with the kernel,
+  // the same as a convolution because these masks are symmetric
   // Note: CV_16S (16-bit signed) is used to properly handle negative values
   //       from the second derivative. Using CV_8U would clip negatives to 0.
   cv::Mat laplacian_4conn, laplacian_8conn;

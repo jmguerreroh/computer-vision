@@ -1,4 +1,4 @@
-<!-- source_digest: b42c84fdc258 -->
+<!-- source_digest: 453b22141475 -->
 # Capítulo 10 · Segmentación de regiones
 
 [English version](../en/10_region_segmentation.md) · [Índice de guías](README.md)
@@ -253,7 +253,7 @@ Keyboard controls:
   r    - Restore original image
   s    - Simple mode (exact color match)
   f    - Fixed range mode (compare to seed)
-  g    - Gradient mode (compare to neighbors)
+  g    - Floating range mode (compare to neighbors)
   4    - Use 4-connectivity
   8    - Use 8-connectivity
 
@@ -345,7 +345,7 @@ Merge: 33657 pairs of neighboring leaves
 - **La división por sí sola corta el fondo en cuadrados**, porque un bloque solo puede partirse por la mitad. Arreglarlo es el trabajo de la fusión, que une vecinos aunque cuelguen de ramas distintas del árbol.
 - **Con el mismo predicado, el fondo queda en varios trozos** (ventana 3). Cada unión ensancha el rango de niveles de la región, y llega un momento en el que una región grande ya no admite a nadie.
 - **Con la diferencia de medias, el fondo queda en una sola región** (ventana 4), el 71 % del recorte. A cambio, el criterio encadena: cada paso es pequeño, pero los extremos de una región pueden ser muy distintos.
-- **Ninguno de los dos entrega una región por moneda.** El relieve tiene demasiado contraste para un predicado basado en el nivel de gris: quedan miles de regiones pequeñas dentro de las monedas.
+- **Con estos umbrales, ninguno de los dos entrega una región por moneda.** El relieve de las monedas tiene mucho contraste, y dentro de ellas quedan miles de regiones pequeñas. Al subir `--merge` se unen (propuesta 2).
 
 ### Cómo funciona
 
@@ -371,7 +371,7 @@ void cv::minMaxLoc(cv::InputArray src, double * minVal, double * maxVal = 0,
 ### Para probar
 
 1. Pasa `--split=40` y después `--split=10`. ¿Cómo cambian el número de hojas y el reparto por tamaños?
-2. Sube `--merge` de 8 a 30 poco a poco. ¿En qué momento empiezan a unirse las monedas con el fondo?
+2. Sube `--merge` de 8 a 110 poco a poco. ¿Con qué valor queda una región por moneda, además del fondo? ¿Y a partir de cuál se unen las monedas al fondo?
 3. Pasa `--min=1`. ¿Merece la pena llegar hasta el píxel? Mira cuántas hojas nuevas aparecen y cuántas regiones quedan después de fusionar.
 4. Recorre las parejas en orden inverso (`pairs.rbegin()`). ¿Cuántas regiones salen con cada criterio, y cuál de los dos depende más del orden?
 

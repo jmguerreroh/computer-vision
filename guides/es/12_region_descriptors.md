@@ -1,4 +1,4 @@
-<!-- source_digest: f5b7031934aa -->
+<!-- source_digest: 21cb73fe4ae1 -->
 # Capítulo 12 · Descriptores de región
 
 [English version](../en/12_region_descriptors.md) · [Índice de guías](README.md)
@@ -435,7 +435,7 @@ void cv::HuMoments(const cv::Moments & m, double hu[7]);
 
 Sus magnitudes son muy dispares (en esta salida, de `1.9e-01` a `1.5e-53`), así que el programa los imprime también como `-sign(h)·log10|h|`, la escala de la tabla del libro, y escribe 0 cuando el invariante es exactamente cero. La marca `✓ similar` aparece cuando la diferencia es menor que 0,5, un umbral elegido por el programa.
 
-La segunda parte suaviza la imagen, aplica Canny con umbrales 50 y 150 y busca los contornos externos (`cv::RETR_EXTERNAL`), de los que se quedan los de área mayor que 500. Cada pareja se compara con:
+La segunda parte suaviza la imagen, aplica Canny con umbrales 50 y 150 y busca los contornos externos (`cv::RETR_EXTERNAL`), de los que se quedan los de área mayor que 500. Aquí basta con Canny porque las figuras son macizas: el borde de cada una se cierra, y `cv::RETR_EXTERNAL` se queda con su lado exterior. En una imagen real los bordes se rompen, y antes hay que segmentar el objeto, como en [12_04](#12_04). Cada pareja se compara con:
 
 ```cpp
 double cv::matchShapes(cv::InputArray contour1, cv::InputArray contour2,
@@ -450,9 +450,9 @@ double cv::matchShapes(cv::InputArray contour1, cv::InputArray contour2,
 ### Para probar
 
 1. Quita la inversión (`cv::bitwise_not`), para que la masa sea el lienzo blanco y no las figuras. ¿Siguen siendo pequeñas las diferencias? ¿Qué forma describen ahora los invariantes?
-2. Pasa `true` como segundo argumento de `cv::moments(mass, ...)`. ¿Qué invariantes cambian, y por qué?
+2. Pasa `true` como segundo argumento en las dos llamadas a `cv::moments`, la de la imagen original y la de la transformada. ¿Qué invariantes cambian, y por qué?
 3. Cambia `ROTATION_ANGLE` a 45. ¿Se queda alguna figura cortada por el borde del lienzo, y cómo afecta a la comparación?
-4. Cambia `cv::CONTOURS_MATCH_I1` por `I2` y por `I3`. ¿Sigue siendo el rombo la figura más parecida al cuadrado? ¿Cambia el orden de las demás?
+4. Cambia `cv::CONTOURS_MATCH_I1` por `I2` y por `I3`. ¿Sigue siendo el rombo la figura más parecida al cuadrado? ¿Cambia el orden de las demás? ¿Y sigue siendo simétrica la matriz con las dos?
 5. Recorta de `../../data/test_chart.png`, la carta de prueba del libro, la casilla de las formas canónicas (fila 3, columna 1: x de 0 a 255, y de 512 a 767), que tiene un círculo, un cuadrado girado, un triángulo y una estrella, y pásasela al ejemplo. ¿Qué pareja de formas da el valor más bajo de `cv::matchShapes`, y te lo esperabas?
 
 ---

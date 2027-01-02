@@ -51,6 +51,7 @@ DFT computed successfully
 
 Windows displayed:
   - Original grayscale image
+  - Magnitude spectrum before centering
   - Magnitude spectrum (centered)
   - Magnitude spectrum after rearrangement
   - Reconstructed image from IDFT
@@ -144,7 +145,7 @@ Here the inverse does take `cv::DFT_SCALE`, and the result is not normalized to 
 
 ### Things to try
 
-1. Pass `cv::DFT_SCALE` to `cv::idft` and remove the normalization to [0, 1]. Do the gray levels of the original image come out?
+1. Pass `cv::DFT_SCALE` to `cv::idft` and remove the normalization to [0, 1]. Do the gray levels of the original image come out? To see it, convert the result to `CV_8U` or divide it by 255: `cv::imshow` expects floating-point images in [0, 1], and would show it all white.
 2. Reconstruct from `shifted_complex`, the centered spectrum, instead of `rearranged`. What appears in the image?
 3. Remove the even-size adjustment from `computeDFT`. `fftShift` will then crop the last row of the spectrum of `starry_night.png` (1125 rows). What does the reconstruction look like, and why?
 4. With `./06_01_dft_frequencies`, pause with the space bar as soon as the reconstruction is recognizable. How many frequencies have been added, according to the title?
@@ -332,7 +333,7 @@ Nine windows open: *Original*, the four kernels (*Kernel 0 deg* to *Kernel 135 d
 ```
 === Gabor Filter Bank ===
 Kernel: 31x31  sigma=4  lambda=10  gamma=0.5
-Orientations: 4 (0, 45, 90, 135 degrees)
+Orientations: 4 (0, 45, 90, 135 degrees, clockwise)
   theta = 0 deg -> responds to structures oriented at 90 deg
   theta = 45 deg -> responds to structures oriented at 135 deg
   theta = 90 deg -> responds to structures oriented at 0 deg
@@ -341,6 +342,7 @@ Orientations: 4 (0, 45, 90, 135 degrees)
 ```
 
 - **`theta` is the normal to the stripes, not their direction.** The 0° filter responds to structures at 90°, that is, vertical ones. Compare each kernel with its response.
+- **The angles grow clockwise**, because in an image the y axis points down. That is why the 45° filter, whose stripes run at 135°, draws them like `/`, and the 135° one, like `\`.
 - **The facade lights up two filters above all**: the 0° one, on the vertical lines, and the 90° one, on the horizontal ones. The two slanted ones respond less than half as strongly as the 0° one.
 - **The responses are signed.** They are shown as 0.5 + r / (2 · max), with the maximum of the four, so mid gray is a zero response and the brightness of the four windows can be compared.
 - **With `psi = 0` the filter is even**, and its response oscillates with the stripes of the texture themselves. The example does not compute the energy (see the next section).

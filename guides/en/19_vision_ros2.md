@@ -303,6 +303,19 @@ ros2 launch launch_demo depth_processing.launch.py --show-args    # its argument
 
 It expects the raw depth on `/stereo/depth` and the color image, rectified and registered on the depth one, on `/color/image`, with its `CameraInfo` on `/color/camera_info`: the node looks for it next to the color image. If the camera uses other names, the arguments `depth_topic`, `rgb_topic` and `points_topic` change them (for example, `depth_topic:=/camera/depth/image_raw`). Ctrl+C stops both nodes.
 
+**Without an RGB-D camera**, the recording of [slam_demo](#slam_demo) does the job. `19_vision_ros2/slam_demo/get_strataslam.sh` leaves it in `slam_demo/data` (569 MB), and its topics are given as arguments:
+
+```bash
+# terminal 1
+ros2 launch launch_demo depth_processing.launch.py \
+    depth_topic:=/camera/aligned_depth_to_color/image_raw \
+    rgb_topic:=/camera/color/image_raw
+# terminal 2
+ros2 bag play 19_vision_ros2/slam_demo/data/bag --loop
+```
+
+`/stereo/points` then carries a cloud of 320 × 240 points up to 15 times per second, the rate of the recording. It comes out in gray because the simulated camera publishes its image in `mono8`, and its depth is already in `32FC1`. The warning `Ignoring a topic '/strataslam/features'` is harmless: that topic is not used here.
+
 ### What to look at
 
 In this test, a small script published at 5 Hz, as a driver would, the first color and depth pair of `data/tum_rgbd/rgbd_dataset_freiburg1_desk`, with the depth converted to millimeters (TUM stores it with 5000 units per meter) and its `CameraInfo`.

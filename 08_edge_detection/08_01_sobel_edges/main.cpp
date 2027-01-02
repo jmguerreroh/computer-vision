@@ -92,8 +92,9 @@ int main(int argc, char ** argv)
     0, 0, 0,
     1, 2, 1);
 
-  // Apply convolution with Sobel kernels using filter2D
-  // filter2D(src, dst, ddepth, kernel) - convolves image with kernel
+  // Apply the Sobel kernels with filter2D
+  // filter2D(src, dst, ddepth, kernel) - correlates the image with the kernel: it
+  // does not flip it, as a convolution would, and here that only changes the sign
   // Note: CV_16S (16-bit signed) is used instead of src.depth() to properly handle
   //       negative gradient values. Using CV_8U would clip negatives to 0, losing information.
   cv::Mat manual_grad_x, manual_grad_y;

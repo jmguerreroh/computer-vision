@@ -1,4 +1,4 @@
-<!-- source_digest: 2948cdf675fa -->
+<!-- source_digest: 60c62649f329 -->
 # Capítulo 17 · Aprendizaje automático clásico
 
 [English version](../en/17_classical_ml.md) · [Índice de guías](README.md)
@@ -206,8 +206,8 @@ Use:
   ESC - to quit the demo.
 ```
 
-- **Bayes normal dibuja una cónica.** Modela cada clase con una sola gaussiana, y la frontera entre dos gaussianas es una elipse, una parábola o una hipérbola. Si una clase forma dos grupos separados, no puede representarla bien.
-- **La SVM y el perceptrón cierran la frontera alrededor de una clase.** El kernel RBF y la capa oculta les permiten rodear un grupo, y también separar dos clases colocadas en cruz (XOR), cada una en dos esquinas opuestas.
+- **Bayes normal dibuja una cónica.** Modela cada clase con una sola gaussiana, y la frontera entre dos gaussianas es una elipse, una parábola o una hipérbola. Si una clase forma dos grupos separados, no puede representarla bien, con una excepción: dos clases colocadas en cruz (XOR), que una hipérbola sí separa.
+- **La SVM y el perceptrón cierran la frontera alrededor de una clase.** El kernel RBF y la capa oculta les permiten rodear un grupo, y también separar las clases en cruz, cada una en dos esquinas opuestas.
 - **Con k = 15, k-NN necesita muchos puntos.** Los vecinos de la clase mayoritaria acaban imponiéndose, y, con 15 puntos o más en el lienzo, una clase con menos de ocho no gana en ninguna parte.
 - **Los puntos blancos de las SVM son los vectores soporte.** Compara cuántos hay con C = 1 y con C = 10.
 
@@ -491,7 +491,7 @@ Al final, cada neurona se rotula con el dígito mayoritario de las muestras de e
 ### Para probar
 
 1. Deja el radio fijo en 6 durante todo el entrenamiento. ¿Siguen formándose zonas por dígito? ¿Qué le pasa al error de cuantificación?
-2. Empieza con un radio de 1 en lugar de 6. ¿Cuántas fronteras entre dígitos aparecen ahora?
+2. Empieza con un radio de 1 en lugar de 6. El número de fronteras y el acierto apenas cambian: mira el mapa. ¿Sigue cada dígito en una sola zona, o partido en varias?
 3. Cambia el mapa a 6 × 6 y a 20 × 20. ¿Cómo cambian el error de cuantificación, el acierto y el número de neuronas sin rótulo?
 4. Inicializa los pesos con ruido uniforme en [0, 1]. ¿Aparecen neuronas con `-`?
 

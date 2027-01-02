@@ -558,8 +558,8 @@ P_ = (cv::Mat::eye(n_, n_, CV_64F) - K * H) * P_;
 1. Set `R_WHEEL_W` to the true noise of the simulation (0.01) and run again. Which estimate gets worse, and why does the filter not notice?
 2. Remove the visual odometry from the last run. Can the filter still estimate the bias? What sensor would be needed?
 3. Make the gap longer (`GAP_END`) and plot the final error of the last run against its length. Compare with the wheels-and-gyro run.
-4. Add a fifth sensor that measures the absolute position every 10 s (a GPS), with its own `H`. What happens to the drift?
-5. Run it with `--no-gap`. Does the last row improve when the visual odometry is there the whole way?
+4. Add a fourth sensor that measures the absolute position every 10 s (a GPS), with its own `H`. What happens to the drift?
+5. Run it with `--no-gap`, and repeat with several values of `--seed`, with the gap and without it. Does the last row always improve when the visual odometry is there the whole way?
 
 ---
 

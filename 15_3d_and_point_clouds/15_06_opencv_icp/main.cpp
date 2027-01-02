@@ -34,39 +34,6 @@
 #include <string>
 
 /**
- * @brief Display point cloud in 3D visualization window
- * @param windowName Name of the visualization window
- * @param cloud Point cloud matrix (Nx6: x,y,z,nx,ny,nz)
- * @param color Color for the point cloud
- * @param waitKey If true, wait for key press (blocking)
- */
-void showCloud(
-  const std::string & windowName,
-  const cv::Mat & cloud,
-  const cv::viz::Color & color = cv::viz::Color::white(),
-  bool waitKey = false)
-{
-  cv::viz::Viz3d window(windowName);
-  window.setBackgroundColor(cv::viz::Color::black());
-  window.showWidget("coords", cv::viz::WCoordinateSystem(50.0));
-
-  // Extract XYZ from Nx6 matrix and reshape for viz (needs 1xN with 3 channels)
-  cv::Mat xyz;
-  cloud.colRange(0, 3).convertTo(xyz, CV_32F);
-  xyz = xyz.reshape(3, 1);  // 1 row, N cols, 3 channels
-
-  cv::viz::WCloud cloudWidget(xyz, color);
-  cloudWidget.setRenderingProperty(cv::viz::POINT_SIZE, 2.0);
-  window.showWidget("cloud", cloudWidget);
-
-  if (waitKey) {
-    window.spin();
-  } else {
-    window.spinOnce(1, true);
-  }
-}
-
-/**
  * @brief Display two point clouds overlaid for comparison
  * @param windowName Window name
  * @param source Source point cloud (will be shown in red)

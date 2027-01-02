@@ -78,7 +78,7 @@ Route makeRoute()
     r.v.insert(r.v.end(), n_straight, Config::SPEED);
     r.w.insert(r.w.end(), n_straight, 0.0);
     r.v.insert(r.v.end(), n_turn, 0.0);
-    r.w.insert(r.w.end(), n_turn, (M_PI / 2.0) / Config::TURN_TIME);
+    r.w.insert(r.w.end(), n_turn, (CV_PI / 2.0) / Config::TURN_TIME);
   }
   return r;
 }
@@ -310,7 +310,7 @@ int main(int argc, char ** argv)
     const cv::Vec3d & e = run.estimate.back();
     const cv::Vec3d & g = truth.back();
     const double err = std::hypot(e[0] - g[0], e[1] - g[1]);
-    const double heading = wrap(e[2] - g[2]) * 180.0 / M_PI;
+    const double heading = wrap(e[2] - g[2]) * 180.0 / CV_PI;
     std::cout << std::left << std::setw(30) << run.label << std::right << std::setprecision(2)
               << std::setw(12) << err << " m" << std::setw(12) << heading << " deg";
     if (run.with_bias) {

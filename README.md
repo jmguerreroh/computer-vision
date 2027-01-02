@@ -59,7 +59,7 @@ sudo apt update
 sudo apt install build-essential cmake git pkg-config libopencv-dev libpcl-dev
 git clone https://github.com/jmguerreroh/computer-vision.git && cd computer-vision
 echo "export OPENCV_SAMPLES_DATA_PATH=$(pwd)/data/" >> ~/.bashrc && source ~/.bashrc
-cmake -B vision_examples/build && cmake --build vision_examples/build
+cmake -B vision_examples/build && cmake --build vision_examples/build -j4
 cd vision_examples/bin && ./03_01_read_image
 ```
 

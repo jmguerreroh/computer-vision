@@ -157,7 +157,7 @@ void printHelp()
             << "  r    - Restore original image\n"
             << "  s    - Simple mode (exact color match)\n"
             << "  f    - Fixed range mode (compare to seed)\n"
-            << "  g    - Gradient mode (compare to neighbors)\n"
+            << "  g    - Floating range mode (compare to neighbors)\n"
             << "  4    - Use 4-connectivity\n"
             << "  8    - Use 8-connectivity\n" << std::endl;
 }
@@ -252,9 +252,9 @@ int main(int argc, char ** argv)
         std::cout << "Fill mode: Fixed range (compare to seed)" << std::endl;
         break;
 
-      case 'g':  // Gradient/floating range
+      case 'g':  // Floating range
         app.fill_mode = 2;
-        std::cout << "Fill mode: Gradient (compare to neighbors)" << std::endl;
+        std::cout << "Fill mode: Floating range (compare to neighbors)" << std::endl;
         break;
 
       case '4':  // 4-connectivity

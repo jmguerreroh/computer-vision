@@ -1,4 +1,4 @@
-<!-- source_digest: 6a0d3e2edd69 -->
+<!-- source_digest: 610989878fc6 -->
 # Capítulo 8 · Detección de bordes
 
 [English version](../en/08_edge_detection.md) · [Índice de guías](README.md)
@@ -39,7 +39,7 @@ La consola muestra una sola línea, y lo demás está en las ventanas:
 Largest difference between the manual masks and cv::Sobel: 0 in x, 0 in y
 ```
 
-- **Las dos vías dan exactamente lo mismo.** La diferencia máxima entre los dos gradientes es 0 en las dos direcciones, así que las ventanas *Manual* y *Sobel* son idénticas, píxel a píxel. Detrás de `cv::Sobel` no hay nada distinto de una convolución con la máscara del libro, solo una implementación más rápida (separable).
+- **Las dos vías dan exactamente lo mismo.** La diferencia máxima entre los dos gradientes es 0 en las dos direcciones, así que las ventanas *Manual* y *Sobel* son idénticas, píxel a píxel. Detrás de `cv::Sobel` no hay nada distinto de un filtrado con la máscara del libro, solo una implementación más rápida (separable).
 - **Cada derivada ve una orientación.** En *Gradient X* solo aparecen los bordes verticales de la fachada, como los laterales de las ventanas, y en *Gradient Y* solo los horizontales. La combinación responde a los dos.
 - **Los bordes claro-oscuro y oscuro-claro salen igual de blancos.** El gradiente tiene signo, pero `cv::convertScaleAbs` toma el valor absoluto antes de pasar a 8 bits. También satura: en esta imagen G<sub>x</sub> va de −756 a 786, y todo lo que pasa de 255 se ve igual de blanco.
 - **La derivada cruzada se anula en los bordes horizontales y verticales, y responde en las esquinas y en los bordes inclinados.** Por eso no sirve de detector de esquinas ni de bordes diagonales: no distingue unas de otros.
@@ -66,7 +66,7 @@ cv::convertScaleAbs(grad_x, abs_grad_x);      // |Gx|, saturado a [0, 255]
 cv::addWeighted(abs_grad_x, 0.5, abs_grad_y, 0.5, 0, combined);
 ```
 
-`cv::convertScaleAbs` toma el valor absoluto y satura, así que los bordes en los dos sentidos se vuelven claros. La magnitud se aproxima con 0,5·|G<sub>x</sub>| + 0,5·|G<sub>y</sub>|, que es la norma L1 escalada: mucho más rápida que la raíz cuadrada y suficiente para umbralizar. Los pesos de 0,5 evitan que la suma pase de 255.
+`cv::convertScaleAbs` toma el valor absoluto y satura, así que los bordes en los dos sentidos se vuelven claros. La magnitud se aproxima con 0,5·|G<sub>x</sub>| + 0,5·|G<sub>y</sub>|, que es la norma L1 escalada: mucho más rápida que la raíz cuadrada y suficiente para umbralizar. Los pesos de 0,5 evitan que la suma pase de 255. En los bordes más fuertes la aproximación no es exacta: cada valor absoluto satura en 255 antes de sumarse.
 
 La comparación entre los dos métodos usa la norma infinito de la diferencia, que es el mayor valor absoluto:
 
@@ -80,7 +80,7 @@ Se comparan los gradientes `CV_16S`, con su signo y antes de `cv::convertScaleAb
 
 1. Cambia `CV_16S` por `CV_8U` en las llamadas a `cv::Sobel` que calculan G<sub>x</sub> y G<sub>y</sub>, y quita la línea que imprime la diferencia, porque `cv::norm` exige que las dos matrices sean del mismo tipo. ¿Qué bordes desaparecen de *Sobel: Gradient X*?
 2. Calcula la magnitud euclídea con `cv::magnitude` sobre los gradientes en `CV_32F` y compárala con la aproximación L1. ¿En qué orientaciones de borde se separan más?
-3. Pasa `ksize = -1` en las llamadas de G<sub>x</sub> y G<sub>y</sub> para usar Scharr. ¿Se nota en los bordes inclinados?
+3. Pasa `ksize = -1` en las llamadas de G<sub>x</sub> y G<sub>y</sub> para usar Scharr, con `scale = 0.25`, porque sus pesos suman cuatro veces más y sin él satura la cuarta parte de la imagen. ¿Se nota en los bordes inclinados?
 4. Sustituye las máscaras de Sobel por las de Prewitt del libro en el método manual. ¿Qué cambia en las zonas con textura?
 
 <a id="08_02"></a>
@@ -135,7 +135,7 @@ Sin ese paso el ruido genera bordes espurios que la histéresis ya no puede dist
 
 1. Prueba en la versión suavizada los pares (25, 75) y (100, 300), que guardan la misma razón 3:1. ¿Qué bordes de la fachada se pierden primero?
 2. Añade una barra con `cv::createTrackbar` para el umbral alto y deja el bajo en un tercio. ¿A partir de qué valor empiezan a partirse los contornos de las ventanas?
-3. Sube la σ del gaussiano a 3. ¿Qué detalles desaparecen y cuánto se desplazan los bordes que quedan?
+3. Sube la σ del gaussiano a 3, con `cv::Size()` en lugar de `cv::Size(5, 5)` para que el kernel crezca con ella, y baja los umbrales a (15, 45), porque el suavizado debilita el gradiente. ¿Qué detalles desaparecen y cuánto se desplazan los bordes que quedan?
 4. Pasa `L2gradient = true`. ¿Cambia el mapa en los bordes inclinados?
 
 <a id="08_03"></a>
@@ -387,7 +387,7 @@ Con `cv::CHAIN_APPROX_SIMPLE`, la opción habitual, solo se guardan los extremos
 1. Quita de `computeChainCode` el salto que cierra el contorno (que el bucle llegue solo hasta el penúltimo punto). ¿Desaparece algún giro de la primera diferencia del cuadrado? ¿Y qué cambia en la del triángulo?
 2. Calcula el histograma de direcciones de cada contorno. ¿Tienen el cuadrado y el rombo el mismo perfil desplazado una casilla?
 3. Normaliza el código respecto al punto de partida: de todas sus rotaciones circulares, quédate con la menor. ¿Da el mismo código el cuadrado si empiezas a recorrerlo desde otra esquina?
-4. Cambia `cv::CHAIN_APPROX_NONE` por `cv::CHAIN_APPROX_SIMPLE`. ¿Cuántos puntos quedan en el cuadrado, y qué hace el `CV_Assert`?
+4. Cambia `cv::CHAIN_APPROX_NONE` por `cv::CHAIN_APPROX_SIMPLE`. Imprime `contours[i].size()` antes de llamar a `computeChainCode`: ¿cuántos puntos quedan en el cuadrado, y qué hace el `CV_Assert`?
 
 ---
 

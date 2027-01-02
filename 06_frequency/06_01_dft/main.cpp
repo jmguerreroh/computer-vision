@@ -65,7 +65,7 @@ void printHelp(char ** argv)
   std::cout << "\n"
             << "Discrete Fourier Transform (DFT) Demo\n"
             << "=====================================\n"
-            << "This program computes the DFT of an image and displays its power spectrum.\n\n"
+            << "This program computes the DFT of an image and displays its magnitude spectrum.\n\n"
             << "Usage: " << argv[0] << " [image_path]\n"
             << "  image_path: Path to input image (default: starry_night.png)\n\n";
 }
@@ -272,6 +272,9 @@ int main(int argc, char ** argv)
   // normalized to [0,1] right after for display anyway.
   cv::Mat reconstructed;
   cv::idft(rearranged, reconstructed, cv::DFT_REAL_OUTPUT);
+  // The zeros added on the right and below to reach the DFT size come back as a
+  // black band: they are not part of the image
+  reconstructed = reconstructed(cv::Rect(0, 0, image.cols, image.rows)).clone();
   cv::normalize(reconstructed, reconstructed, 0, 1, cv::NORM_MINMAX);
 
   // Display results
@@ -283,6 +286,7 @@ int main(int argc, char ** argv)
 
   std::cout << "\nWindows displayed:" << std::endl;
   std::cout << "  - Original grayscale image" << std::endl;
+  std::cout << "  - Magnitude spectrum before centering" << std::endl;
   std::cout << "  - Magnitude spectrum (centered)" << std::endl;
   std::cout << "  - Magnitude spectrum after rearrangement" << std::endl;
   std::cout << "  - Reconstructed image from IDFT" << std::endl;

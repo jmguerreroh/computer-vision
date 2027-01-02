@@ -57,6 +57,7 @@ The console does not give the count, which goes on the window label: with the in
 - **What is counted are pixels, not corners.** The example thresholds the response but does not look for its local maxima, the step the book requires to go from the response to a list of corners. Each corner gives a cluster of marked pixels: the 328 form 115 clusters if those a few pixels apart are joined. As the threshold goes down, the clusters grow and the label rises much faster than the number of real corners.
 - **The threshold is not on R but on normalized R.** `cv::NORM_MINMAX` takes the most negative value of R to 0 and the highest to 255. Edges give a negative R, so in *Corner Response Map* they come out darker than the background, and flat areas (R ≈ 0) land on an intermediate gray, around 104 with this image. With a threshold below that value almost the whole image is marked.
 - **The same threshold means something else on another image.** Since the scale is set by the minimum and maximum of each image, 120 is "47 % of the way between the worst and the best response", not a value of R.
+- **With 120, almost no mark falls on the corners of the squares.** They are on the letters, the numbers and the frame, whose black strokes have more contrast than two neighboring squares. The crossings of the board appear when the threshold goes down to between 110 and 106, just before the flat areas are marked as well.
 
 ### How it works
 
@@ -263,7 +264,7 @@ cd vision_examples/bin
 ./13_04_orb_features my_photo.jpg     # any image, converted to gray
 ```
 
-A single window opens, *ORB Features*, with two trackbars: *Max Features* (10 to 2000, starts at 500) and *Pyramid Levels* (1 to 16). A semi-transparent panel at the top left sums up the detection and gives the keypoints of each level. The `i` key writes to the console the data and the first bytes of the descriptor of the first five keypoints, `r` restores the initial values and `ESC` closes the window.
+A single window opens, *ORB Features*, with two trackbars: *Max Features* (10 to 2000, starts at 500) and *Pyramid Levels* (1 to 16). A semi-transparent panel at the top left sums up the detection and gives the keypoints of each level. The `i` key writes to the console the data and the first bytes of the descriptor of the first keypoint of each pyramid level, `r` restores the initial values and `ESC` closes the window.
 
 ### What to look at
 
@@ -321,7 +322,7 @@ Detecting and describing in a single call is more efficient than doing it separa
 
 ### Things to try
 
-1. Press `i`. At which pyramid level is each of the first five keypoints, and how does its level relate to its size?
+1. Press `i`, which prints the first keypoint of each pyramid level. How does the level of a keypoint relate to its size?
 2. Raise *Max Features* to 2000. Where do the new keypoints appear?
 3. Change `Config::DEFAULT_FAST_THRESHOLD` to 50. Do 500 keypoints still come out?
 4. Run it on `../../data/chess.png` and compare the keypoints with the SIFT ones of [13_03](#13_03). Do they fall on the corners or on the squares?

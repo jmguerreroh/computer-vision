@@ -1,4 +1,4 @@
-<!-- source_digest: 08d6056b9bb5 -->
+<!-- source_digest: 98ef7fc57d7a -->
 # Capítulo 15 · Visión 3D y nubes de puntos
 
 [English version](../en/15_3d_and_point_clouds.md) · [Índice de guías](README.md)
@@ -223,7 +223,7 @@ Las cifras salen de `cv::ximgproc::computeMSE` y `cv::ximgproc::computeBadPixelP
 1. Prueba `--window_size` 5, 11 y 21 con BM, que no admite menos de 5. ¿Cómo cambian el MSE y el porcentaje de píxeles malos del mapa crudo?
 2. Cambia `--wls_lambda` a 800 y a 80000, y `--wls_sigma` a 0,8 y a 2,0. ¿Qué zonas del mapa filtrado cambian?
 3. Guarda el mapa de confianza con `--dst_conf_path=conf.png`. ¿Dónde es más baja la confianza, y coincide con los bordes de las hojas?
-4. Baja `--max_disparity` a 32. ¿Qué parte de la escena deja de medirse?
+4. Baja `--max_disparity` a 96 y después a 64. ¿Qué parte de la escena deja de medirse, la cercana o la lejana?
 
 <a id="15_03"></a>
 ## 15_03 · De la disparidad a la nube de puntos
@@ -555,7 +555,7 @@ El ejemplo aplica la pose con `cv::ppf_match_3d::transformPCPose` y guarda el re
 
 1. Gira la nube destino 45° alrededor de Z con `transformPCPose` antes de alinear. ¿Recupera el ICP el giro?
 2. Pon `numLevels` a 1 con esa nube girada. ¿Cambia el resultado?
-3. Pasa la misma nube como origen y como destino. ¿Qué pose y qué residuo devuelve?
+3. Pasa la misma nube como origen y como destino. ¿Qué pose devuelve? El residuo, `1e+10`, no es un fallo: es el valor del que parte OpenCV y, como no hay nada que corregir, no llega a actualizarse.
 4. Baja `rejectionScale` a 1. ¿Qué le pasa al residuo con las nubes por defecto?
 
 <a id="15_07"></a>
@@ -967,7 +967,7 @@ ransac.getModelCoefficients(Eigen::VectorXf & coefficients);
 1. Sube el umbral (`DISTANCE_THRESHOLD`) a 0,1 y bájalo a 0,001. ¿Cuántos espurios acepta en cada caso? ¿Siguen siendo exactos los coeficientes?
 2. Añade a los puntos del plano un ruido de unas centésimas en z, como el de un sensor. ¿Cuántos recupera RANSAC con el umbral de 0,01? ¿Qué umbral pondrías?
 3. Sube la proporción de espurios del plano al 80 % y al 95 %. ¿Hasta dónde encuentra RANSAC el plano?
-4. Ajusta una esfera a los puntos del plano. ¿Qué encuentra RANSAC?
+4. Ajusta una esfera a los puntos del plano: en `main.cpp`, deja solo `-s` en la condición de `sphere` y ejecútalo con `-sf`. ¿Qué encuentra RANSAC?
 
 <a id="15_12"></a>
 ## 15_12 · Registro incremental de varias nubes

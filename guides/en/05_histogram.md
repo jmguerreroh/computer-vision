@@ -124,6 +124,7 @@ Bhattacharyya  0.0000      0.2379      0.6798      0.8742
 - **Two of the metrics improve as they grow and two as they shrink**, and on very different scales: the chi-square has no upper bound.
 - **Three of the four order the images the same way** (self, half, test 1 and test 2). The chi-square swaps the last two because it divides each difference by the bin of the base image. A single bin, which holds one pixel in the base and 6% of the image in test 1, adds up 142 of the 182 points: one almost empty bin is enough to dominate the sum.
 - **The intersection reads as a percentage.** With the histograms normalized to add up to 1, it is the fraction of the pixels whose color the two images share: 75% with the lower half and 9% with test 2.
+- **The dark hand is the same hand, and yet it scores the worst** in three of the four metrics. With so little light, hue and saturation stop being reliable: they come from very small values, where the noise weighs as much as the color. The H-S histogram holds up against a moderate change of light (proposal 3), not against such an underexposed photo.
 
 ### How it works
 
@@ -148,7 +149,7 @@ double cv::compareHist(cv::InputArray H1, cv::InputArray H2, int method);
 
 1. Normalize the histograms by their highest bin (`cv::normalize(hist, hist, 0, 1, cv::NORM_MINMAX)`) and run it again. Which metrics change, and which ones do not?
 2. Use only the hue (a 1-D histogram of 50 bins). Does the order of the images change?
-3. Brighten the base image (`convertTo` with `beta = 60`) and compare it with the original, first with the H-S histogram and then with a gray histogram. Which of the two is more robust to the change of light?
+3. Darken the base image to half (`convertTo` with `alpha = 0.5`) and compare it with the original, first with the H-S histogram and then with a gray histogram. Which of the two is more robust to the change of light?
 4. Change the number of bins to 10 × 10 and to 180 × 256. What happens to the chi-square of the lower half?
 
 <a id="05_03"></a>

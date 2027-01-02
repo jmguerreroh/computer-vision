@@ -3,7 +3,8 @@
  * @brief Hough Line Transform detection using Standard and Probabilistic methods
  * @author José Miguel Guerrero Hernández
  * @note The Hough Transform is a feature extraction technique used to detect lines.
- *       It transforms points in (x,y) space to lines in (rho,theta) parameter space.
+ *       Each point in (x,y) space becomes a sinusoid in (rho,theta) parameter space,
+ *       and the points of a line give sinusoids that cross at the same place.
  *       Standard Hough: detects infinite lines using (rho, theta) representation
  *       Probabilistic Hough: more efficient, returns finite line segments
  */

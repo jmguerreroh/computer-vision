@@ -222,7 +222,7 @@ The numbers come from `cv::ximgproc::computeMSE` and `cv::ximgproc::computeBadPi
 1. Try `--window_size` 5, 11 and 21 with BM, which does not accept less than 5. How do the MSE and the percentage of bad pixels of the raw map change?
 2. Set `--wls_lambda` to 800 and 80000, and `--wls_sigma` to 0.8 and 2.0. Which areas of the filtered map change?
 3. Save the confidence map with `--dst_conf_path=conf.png`. Where is the confidence lowest, and does it match the edges of the leaves?
-4. Lower `--max_disparity` to 32. Which part of the scene is no longer measured?
+4. Lower `--max_disparity` to 96 and then to 64. Which part of the scene is no longer measured, the near one or the far one?
 
 <a id="15_03"></a>
 ## 15_03 · From disparity to point cloud
@@ -554,7 +554,7 @@ The example applies the pose with `cv::ppf_match_3d::transformPCPose` and saves 
 
 1. Rotate the target cloud 45° about Z with `transformPCPose` before aligning. Does ICP recover the rotation?
 2. Set `numLevels` to 1 with that rotated cloud. Does the result change?
-3. Pass the same cloud as source and target. Which pose and residual does it return?
+3. Pass the same cloud as source and target. Which pose does it return? The residual, `1e+10`, is not an error: it is the value OpenCV starts from, and with nothing to correct it is never updated.
 4. Lower `rejectionScale` to 1. What happens to the residual with the default clouds?
 
 <a id="15_07"></a>
@@ -966,7 +966,7 @@ ransac.getModelCoefficients(Eigen::VectorXf & coefficients);
 1. Raise the threshold (`DISTANCE_THRESHOLD`) to 0.1 and lower it to 0.001. How many outliers does it accept in each case? Are the coefficients still exact?
 2. Add to the points of the plane a noise of a few hundredths in z, like that of a sensor. How many does RANSAC recover with the threshold of 0.01? What threshold would you set?
 3. Raise the share of outliers of the plane to 80 % and to 95 %. Up to where does RANSAC find the plane?
-4. Fit a sphere to the points of the plane. What does RANSAC find?
+4. Fit a sphere to the points of the plane: in `main.cpp`, leave only `-s` in the condition of `sphere`, and run it with `-sf`. What does RANSAC find?
 
 <a id="15_12"></a>
 ## 15_12 · Incremental registration of several clouds
